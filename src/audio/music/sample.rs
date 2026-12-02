@@ -32,6 +32,10 @@ pub const LONGEST: f32 = 10.0;
 /// 66 MB, holds them with the rest).
 pub const MOST_BYTES: u64 = 64 << 20;
 
+/// The longest a recording read without a game's limits lasts
+/// (`Samples::read_dir_unbounded`): a song's length, not a game's sample.
+pub const UNBOUNDED_SECONDS: f32 = 2.0 * 3600.0;
+
 /// The rates a sample may be recorded at, in Hz.
 pub const RATES: (u32, u32) = (22_050, 48_000);
 
@@ -93,9 +97,29 @@ impl Samples {
         Self::read_listed(&crate::files::Files::folder(&dir), &dir, &label, MOST_BYTES)
     }
 
+    /// As `read_dir`, without a game's limits: for a tool that plays songs
+    /// outside a game (DAWinci, the DAW of Voxcade's MML). A recording of
+    /// any length, 32-bit float too, at any rate from 8000 to 192000 Hz,
+    /// and no most for all of them together; every size in a file still
+    /// checked against its bytes. A game's samples are never read so:
+    /// `read_folder` and `read_dir` keep `LONGEST` and `MOST_BYTES`, and
+    /// what a game holds is checked by them alone.
+    pub fn read_dir_unbounded(dir: &Path) -> Result<Samples> {
+        let dir = std::path::absolute(dir).unwrap_or_else(|_| dir.to_path_buf());
+        let dir = if dir.join(FOLDER).is_dir() { dir.join(FOLDER) } else { dir };
+        let label = dir.display().to_string();
+        Self::read_ruled(&crate::files::Files::folder(&dir), &dir, &label, u64::MAX, Some(UNBOUNDED_SECONDS))
+    }
+
     /// The WAV files of `folder` (its path in `files`), named in mistakes
     /// as `label/NAME.wav`.
     fn read_listed(files: &crate::files::Files, folder: &Path, label: &str, most: u64) -> Result<Samples> {
+        Self::read_ruled(files, folder, label, most, None)
+    }
+
+    /// `read_listed`, each file read by a game's rules (`longest` None) or
+    /// as a WAV to look at of up to `longest` seconds.
+    fn read_ruled(files: &crate::files::Files, folder: &Path, label: &str, most: u64, longest: Option<f32>) -> Result<Samples> {
         let mut by_name: BTreeMap<String, Arc<Recording>> = BTreeMap::new();
         let mut total = 0u64;
         for path in files.list(folder) {
@@ -121,7 +145,10 @@ impl Samples {
                 bail!("{file}: the samples come to more than {} MB together, the most a game holds (a game played over a network sends them to the others)", most >> 20);
             }
             let bytes = files.read(&path).map_err(|e| anyhow::anyhow!("{file}: {e}"))?;
-            let wav = decode(&file, &bytes)?;
+            let wav = match longest {
+                None => decode(&file, &bytes)?,
+                Some(_) => decode_with(&file, &bytes, longest)?,
+            };
             let frames = resample(&wav.frames, wav.rate);
             by_name.insert(stem.to_string(), Arc::new(Recording { name: stem.to_string(), file, hash: crate::files::hash(&bytes), frames }));
         }

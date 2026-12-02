@@ -396,3 +396,46 @@ fn the_samples_folder_holds_wavs_within_its_limit() {
     std::fs::write(dir.join("samples/b.wav"), &other).unwrap();
     assert!(!x.same(&Samples::read_folder(&files).unwrap()));
 }
+
+/// A game refuses a sample longer than `LONGEST` and a 32-bit float one,
+/// by `read_folder` and `read_dir` alike; the DAW's reader without a
+/// game's limits (`read_dir_unbounded`) takes both, whole, and still
+/// refuses what is no WAV.
+#[test]
+fn a_game_refuses_a_long_sample_the_daw_reads_it_whole() {
+    let dir = crate::scratch::Scratch::new("sample-unbounded");
+    std::fs::create_dir_all(dir.join("samples")).unwrap();
+    std::fs::write(dir.join("samples/long.wav"), wav_file(22_050, 1, 16, false, &sine(220.0, 11.0, 22_050, 0.3))).unwrap();
+    let files = crate::files::Files::folder(&dir);
+    let e = format!("{:#}", Samples::read_folder(&files).unwrap_err());
+    assert!(e.contains("samples/long.wav: lasts 11.00 seconds; a sample is 10 seconds at most"), "{e}");
+    let e = format!("{:#}", Samples::read_dir(&dir).unwrap_err());
+    assert!(e.contains("long.wav: lasts 11.00 seconds"), "{e}");
+    // 32-bit float, two seconds at 44100 Hz.
+    let values = sine(440.0, 2.0, 44_100, 0.25);
+    let data: Vec<u8> = values.iter().flat_map(|v| v.to_le_bytes()).collect();
+    let mut float = b"RIFF".to_vec();
+    float.extend_from_slice(&((4 + 8 + 16 + 8 + data.len()) as u32).to_le_bytes());
+    float.extend_from_slice(b"WAVEfmt ");
+    float.extend_from_slice(&16u32.to_le_bytes());
+    for v in [3u16, 1] {
+        float.extend_from_slice(&v.to_le_bytes());
+    }
+    float.extend_from_slice(&44_100u32.to_le_bytes());
+    float.extend_from_slice(&(44_100u32 * 4).to_le_bytes());
+    for v in [4u16, 32] {
+        float.extend_from_slice(&v.to_le_bytes());
+    }
+    float.extend_from_slice(b"data");
+    float.extend_from_slice(&(data.len() as u32).to_le_bytes());
+    float.extend_from_slice(&data);
+    std::fs::write(dir.join("samples/float.wav"), &float).unwrap();
+    std::fs::remove_file(dir.join("samples/long.wav")).unwrap();
+    assert!(Samples::read_folder(&files).is_err(), "a game takes no float");
+    std::fs::write(dir.join("samples/long.wav"), wav_file(22_050, 1, 16, false, &sine(220.0, 11.0, 22_050, 0.3))).unwrap();
+    let all = Samples::read_dir_unbounded(&dir).unwrap();
+    assert!((all.get("long").unwrap().seconds() - 11.0).abs() < 0.01, "{}", all.get("long").unwrap().seconds());
+    assert!((all.get("float").unwrap().seconds() - 2.0).abs() < 0.01);
+    std::fs::write(dir.join("samples/junk.wav"), b"no wav").unwrap();
+    assert!(Samples::read_dir_unbounded(&dir).is_err(), "what is no WAV is still refused");
+}
