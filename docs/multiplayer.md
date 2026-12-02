@@ -1124,7 +1124,10 @@ As built (step 5, 2026-12-02), the code together:
   result) in one place. Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z and the makers'
   UNDO take one's own steps (`Shell::jam_step`), never another's. The
   others' cursors and choices are painted in their colour with their
-  name (`code::paint_others`), said ten times a second at most.
+  name (`code::paint_others`), said ten times a second at most; a cursor
+  said while its author's typing is on the way stands after it once it is
+  logged (the host moves an author's cursor on past its own inserts and
+  says it again, test `a_cursor_stands_after_its_own_typing`).
 - **Coming back:** a guest whose connection is lost tries again every
   3 s by the same key while the host keeps its place, says its texts'
   revisions, is sent what followed, and its change in flight again
@@ -1192,7 +1195,8 @@ As built (step 7, 2026-12-02), PLAY together:
   folder: what is changed meanwhile comes by APPLY. It runs on while the
   file is shown or the window is elsewhere (the others play on). PLAY's
   saves are the host's slots.
-- **APPLY** (the host's AGAIN in a JAM): the texts written, the folder
+- **APPLY** (the host's AGAIN in a JAM, and its F5; a guest's F5 does
+  nothing there, begun anew alone it would run apart): the texts written, the folder
   sealed anew, the network game begun again for everyone on it (the
   plan's first form: a restart for all, the fingerprint the new set's);
   each guest joins anew once it has the new files. Hot reload of a
@@ -1205,6 +1209,10 @@ As built (step 7, 2026-12-02), PLAY together:
 - **A script's error** halts every machine at the same tick (the same
   code on the same bundles): a guest's halted game takes the bundles on,
   no longer leaving the game; the next APPLY that mends it begins anew.
+- Tried in two IDE windows on this machine through our matchmaker (a
+  code, the four signs, the copy opened, typing together, PLAY joined,
+  the keeper's move on both screens, a colour changed on the host's disk
+  and APPLY, STOP, END JAM; both `main.lua` byte for byte the same).
 - Test `a_jams_play_is_one_game_for_everyone` (over iroh: sealed and
   hosted, the guest told, fetching, joining, both alike tick for tick,
   the guest's keys on its seat; APPLY with a changed rule for both; STOP
