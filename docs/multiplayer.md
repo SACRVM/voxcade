@@ -1137,6 +1137,40 @@ As built (step 5, 2026-12-02), the code together:
   disks, cursors, undo, DISK, a copy put back) and `two_ides_make_a_jam`
   (the shells' code views).
 
+As built (step 6, 2026-12-02), assets one at a time, files made and gone:
+
+- **Holding files:** an editor opened in the IDE holds its files in a JAM
+  (`Lock`, `Unlock`, `Locks`; a model its file, a level its file and
+  `blocks/`, a path ending in `/` a folder, `host::overlaps`): all of
+  them or none, the host's own at once, a guest's once the host says so
+  (the editor opens then; `Shell::jam_may_edit`), another's said ("ANNA
+  EDITS HERO.VVX"). Given back when the editor closes, when the person
+  leaves, is away or removed; the host's TAKE BACK beside a person's
+  EDITS in the popup. Meanwhile the file is read only in everyone else's
+  code view (`Code::read_only`). Models and levels are texts (`.vvx`,
+  `.toml`), so what an editor saves is a change like typing: on the host
+  by DISK, on a guest that holds the file its own change; saved by a
+  guest that does not hold it, it is put back and what was written kept
+  beside the JAM's config folder (`set-aside/PATH (yours)`), never lost.
+  This replaces the plan's token and "the save to the host first": the
+  texts already go through the host's order.
+- **Files made, changed and gone:** the host's folder and a guest's copy
+  are looked at once a second (`names::look`). On the host a file new or
+  changed there (its editors, its agent) is carried and sent to everyone
+  (`File`, a new text shared at revision 0), one gone is gone for all
+  (`Gone`). A guest's new file in its copy (the plus, RENAME's new name,
+  its own agent) is asked of the host (`Make`, at most 900 KB; a bigger
+  one is said, give it to the host), checked by the host's rules (a name
+  every system holds, none taken but for case) and made in the host's
+  folder; a file it deleted is asked too (`Delete`, refused while
+  another holds it). An ask the host did not take within 5 s: a deleted
+  file comes back, a made one stays in the guest's copy alone, both said.
+  Any other file of the copy changed there is put back from the store. A
+  file the JAM takes out goes to the system's trash (else set aside),
+  never deleted. Tests `assets_are_held_and_files_come_and_go` (over
+  iroh) and `two_ides_make_a_jam` (the shells: a model held by the guest,
+  the host told and read only).
+
 ### 7. The server, and the rest of GAME JAM
 
 Planned: `multiplayer-plan.md`.

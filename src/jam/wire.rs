@@ -44,7 +44,18 @@ pub enum ToHost {
     /// Back after a lost connection: the revision of each text it holds,
     /// to be sent what followed.
     Since(Vec<(String, u64)>),
+    /// Asks to hold these files (an editor opened on them; a path ending
+    /// in `/` a folder), or gives them back.
+    Lock(Vec<String>),
+    Unlock(Vec<String>),
+    /// A new file made in its copy (at most `MOST_MADE` bytes).
+    Make { path: String, bytes: Vec<u8> },
+    /// A file deleted in its copy.
+    Delete(String),
 }
+
+/// The biggest new file a guest makes (a file's bytes in one message).
+pub const MOST_MADE: usize = 900 << 10;
 
 /// A cursor in a shared text, characters at a revision.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -108,6 +119,13 @@ pub enum ToGuest {
     Changed { path: String, logged: Logged },
     /// Where a person's cursor is now (None: in no shared text).
     Cursor { slot: u8, at: Option<Cursor> },
+    /// Who holds which files (an editor open on them).
+    Locks(Vec<(String, u8)>),
+    /// A file new or changed (not a text edited together: those change by
+    /// `Changed`); a new shared text says its revision.
+    File { entry: Entry, rev: Option<u64> },
+    /// A file gone from the game.
+    Gone(String),
 }
 
 fn write_str(w: &mut Writer, s: &str, max: usize) {
@@ -182,6 +200,21 @@ impl ToHost {
                 w.u8(7);
                 write_revisions(&mut w, revs);
             }
+            Self::Lock(paths) | Self::Unlock(paths) => {
+                w.u8(if matches!(self, Self::Lock(_)) { 8 } else { 9 }).varint(paths.len() as u64);
+                for p in paths {
+                    write_str(&mut w, p, MOST_PATH);
+                }
+            }
+            Self::Make { path, bytes } => {
+                w.u8(10);
+                write_str(&mut w, path, MOST_PATH);
+                w.bytes(bytes);
+            }
+            Self::Delete(path) => {
+                w.u8(11);
+                write_str(&mut w, path, MOST_PATH);
+            }
         }
         w.buf
     }
@@ -199,6 +232,13 @@ impl ToHost {
             5 => Self::Edit { path: path(&mut r)?, rev: r.varint()?, seq: r.varint()?, change: read_change(&mut r)? },
             6 => Self::Cursor(read_cursor(&mut r)?),
             7 => Self::Since(read_revisions(&mut r)?),
+            kind @ (8 | 9) => {
+                let n = r.count(16)?;
+                let paths = (0..n).map(|_| path(&mut r)).collect::<Result<Vec<_>, _>>()?;
+                if kind == 8 { Self::Lock(paths) } else { Self::Unlock(paths) }
+            }
+            10 => Self::Make { path: path(&mut r)?, bytes: r.bytes(MOST_MADE)?.to_vec() },
+            11 => Self::Delete(path(&mut r)?),
             _ => return Err(Broken),
         };
         r.done()?;
@@ -260,6 +300,30 @@ impl ToGuest {
             Self::Cursor { slot, at } => {
                 w.u8(9).u8(*slot);
                 write_cursor(&mut w, at);
+            }
+            Self::Locks(locks) => {
+                w.u8(10).varint(locks.len() as u64);
+                for (p, slot) in locks {
+                    write_str(&mut w, p, MOST_PATH);
+                    w.u8(*slot);
+                }
+            }
+            Self::File { entry, rev } => {
+                w.u8(11);
+                write_str(&mut w, &entry.path, MOST_PATH);
+                w.varint(entry.size).str(&entry.hash);
+                match rev {
+                    None => {
+                        w.u8(0);
+                    }
+                    Some(rev) => {
+                        w.u8(1).varint(*rev);
+                    }
+                }
+            }
+            Self::Gone(path) => {
+                w.u8(12);
+                write_str(&mut w, path, MOST_PATH);
             }
         }
         w.buf
@@ -327,6 +391,25 @@ impl ToGuest {
                 Self::Changed { path, logged: Logged { rev: r.varint()?, author: r.u8()?, seq: r.varint()?, change: read_change(&mut r)? } }
             }
             9 => Self::Cursor { slot: slot(&mut r)?, at: read_cursor(&mut r)? },
+            10 => {
+                let n = r.count(MOST_FILES)?;
+                Self::Locks((0..n).map(|_| Ok((path(&mut r)?, slot(&mut r)?))).collect::<Result<_, _>>()?)
+            }
+            11 => {
+                let path = path(&mut r)?;
+                let size = r.varint()?;
+                if size > MOST_FILE_BYTES {
+                    return Err(Broken);
+                }
+                let entry = Entry { path, size, hash: hash(&mut r)? };
+                let rev = match r.u8()? {
+                    0 => None,
+                    1 => Some(r.varint()?),
+                    _ => return Err(Broken),
+                };
+                Self::File { entry, rev }
+            }
+            12 => Self::Gone(path(&mut r)?),
             _ => return Err(Broken),
         };
         r.done()?;
@@ -455,6 +538,10 @@ mod tests {
             ToHost::Cursor(Some(Cursor { path: "main.lua".into(), rev: 3, anchor: 1, head: 4 })),
             ToHost::Cursor(None),
             ToHost::Since(vec![("main.lua".into(), 3)]),
+            ToHost::Lock(vec!["levels/a.toml".into(), "blocks/".into()]),
+            ToHost::Unlock(vec!["hero.vvx".into()]),
+            ToHost::Make { path: "b.lua".into(), bytes: b"x".to_vec() },
+            ToHost::Delete("b.lua".into()),
         ];
         for m in &up {
             let bytes = m.write();
@@ -472,6 +559,10 @@ mod tests {
             ToGuest::Revisions(vec![("conf.lua".into(), 0)]),
             ToGuest::Changed { path: "a.lua".into(), logged: Logged { rev: 2, author: 254, seq: 1, change: change() } },
             ToGuest::Cursor { slot: 1, at: None },
+            ToGuest::Locks(vec![("hero.vvx".into(), 2)]),
+            ToGuest::File { entry: Entry { path: "b.png".into(), size: 3, hash: h('d') }, rev: None },
+            ToGuest::File { entry: Entry { path: "b.lua".into(), size: 3, hash: h('e') }, rev: Some(0) },
+            ToGuest::Gone("b.lua".into()),
         ];
         for m in &down {
             let bytes = m.write();

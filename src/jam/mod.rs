@@ -37,6 +37,22 @@ pub use host::{Host, Knock, Shared};
 pub use ot::Change;
 pub use wire::{Entry, Person, Refusal};
 
+/// How long a guest waits for the host to take a file it made or deleted.
+const ASK_ANSWERED: Duration = Duration::from_secs(5);
+
+/// A file the JAM no longer has moved out of a guest's copy: to the
+/// system's trash, else beside the config folder's JAM.
+fn set_aside(file: &Path, places: &Places, path: &str) {
+    if places.system_trash && trash::delete(file).is_ok() {
+        return;
+    }
+    let to = places.aside.join(path);
+    if let Some(folder) = to.parent() {
+        let _ = std::fs::create_dir_all(folder);
+    }
+    let _ = std::fs::rename(file, &to);
+}
+
 /// How often a guest whose connection is lost tries again.
 const RETRY: Duration = Duration::from_secs(3);
 
@@ -54,6 +70,22 @@ struct Disk {
     due: BTreeMap<String, Instant>,
     seen: BTreeMap<String, Option<SystemTime>>,
     look_at: Option<Instant>,
+    /// The folder's other files as last seen (their times), when to look
+    /// at the folder next, and a guest's asks of files made or deleted in
+    /// its copy, with when asked.
+    files: BTreeMap<String, Option<SystemTime>>,
+    folder_at: Option<Instant>,
+    asked: BTreeMap<String, Instant>,
+}
+
+/// What a look at a game folder found besides the shared texts' contents:
+/// files there the JAM does not carry, files changed (by their time), files
+/// carried but gone.
+#[derive(Default)]
+struct Found {
+    new: Vec<(String, PathBuf)>,
+    changed: Vec<(String, PathBuf)>,
+    missing: Vec<String>,
 }
 
 fn modified(file: &Path) -> Option<SystemTime> {
@@ -61,6 +93,40 @@ fn modified(file: &Path) -> Option<SystemTime> {
 }
 
 impl Disk {
+    /// The folder `dir` looked at once a second against the files the JAM
+    /// carries (`carried`); the shared texts' contents are `look`'s.
+    fn look_folder(&mut self, dir: &Path, now: Instant, carried: &std::collections::BTreeSet<String>) -> Found {
+        let mut found = Found::default();
+        if self.folder_at.is_some_and(|at| now < at) {
+            return found;
+        }
+        self.folder_at = Some(now + LOOK_EVERY);
+        let folder = names::look(dir);
+        for (path, file) in &folder.files {
+            let stamp = modified(file);
+            let before = self.files.insert(path.clone(), stamp);
+            if !carried.contains(path) {
+                found.new.push((path.clone(), file.clone()));
+            } else if before.is_some_and(|b| b != stamp) {
+                found.changed.push((path.clone(), file.clone()));
+            }
+        }
+        for path in carried {
+            if !folder.files.contains_key(path) {
+                found.missing.push(path.clone());
+            }
+        }
+        self.files.retain(|p, _| folder.files.contains_key(p));
+        found
+    }
+
+    /// A file written here by the JAM: not seen as changed.
+    fn wrote(&mut self, dir: &Path, path: &str) {
+        let stamp = modified(&dir.join(path));
+        self.files.insert(path.to_string(), stamp);
+        self.seen.insert(path.to_string(), stamp);
+    }
+
     /// `path` changed: written a second from now.
     fn changed(&mut self, path: &str, now: Instant) {
         self.due.insert(path.to_string(), now);
@@ -154,6 +220,16 @@ impl Places {
         let jam = crate::settings::config_dir().join("jam");
         Self { store: Store::local(), book: copies::Book::path(), projects: projects.to_path_buf(), system_trash: true, aside: jam.join("set-aside") }
     }
+}
+
+/// The answer to asking to hold files.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Lock {
+    Held,
+    /// Asked of the host: held once `holder` says so.
+    Asked,
+    /// The person at this place holds one of them.
+    Taken(u8),
 }
 
 /// What a JAM did that the window shows.
@@ -449,6 +525,76 @@ impl Jam {
         }
     }
 
+    /// Asks to hold `paths` (an editor opened on them): held now, asked
+    /// of the host (a guest's), or held by the person at that place.
+    pub fn lock(&mut self, paths: &[String]) -> Lock {
+        let held = |holder: &dyn Fn(&str) -> Option<u8>, me: u8| {
+            let others = paths.iter().filter_map(|p| holder(p)).find(|&s| s != me);
+            match others {
+                Some(s) => Some(Lock::Taken(s)),
+                None if paths.iter().all(|p| holder(p) == Some(me)) => Some(Lock::Held),
+                None => None,
+            }
+        };
+        let answer = match &mut self.role {
+            Role::Host { host, .. } => {
+                if host.lock(0, paths) {
+                    Lock::Held
+                } else {
+                    paths.iter().find_map(|p| host.holder(p)).map_or(Lock::Asked, Lock::Taken)
+                }
+            }
+            Role::Guest(j) => {
+                let me = match j.guest.standing() {
+                    Standing::In { slot, .. } => *slot,
+                    _ => return Lock::Asked,
+                };
+                match held(&|p| j.guest.holder(p), me) {
+                    Some(answer) => answer,
+                    None => {
+                        j.guest.lock(paths.to_vec());
+                        Lock::Asked
+                    }
+                }
+            }
+        };
+        self.flush();
+        answer
+    }
+
+    /// Gives `paths` back (the editor closed).
+    pub fn unlock(&mut self, paths: &[String]) {
+        match &mut self.role {
+            Role::Host { host, .. } => host.unlock(0, paths),
+            Role::Guest(j) => j.guest.unlock(paths.to_vec()),
+        }
+        self.flush();
+    }
+
+    /// Who holds `path` (or a folder it is in).
+    pub fn holder(&self, path: &str) -> Option<u8> {
+        match &self.role {
+            Role::Host { host, .. } => host.holder(path),
+            Role::Guest(j) => j.guest.holder(path),
+        }
+    }
+
+    /// Who holds which files.
+    pub fn locks(&self) -> Vec<(String, u8)> {
+        match &self.role {
+            Role::Host { host, .. } => host.locks(),
+            Role::Guest(j) => j.guest.locks().to_vec(),
+        }
+    }
+
+    /// The host takes `path` back from whoever holds it.
+    pub fn take_back(&mut self, path: &str) {
+        if let Role::Host { host, .. } = &mut self.role {
+            host.take_back(path);
+        }
+        self.flush();
+    }
+
     /// The host lets the machine `peer` in.
     pub fn let_in(&mut self, peer: u32) {
         if let Role::Host { host, .. } = &mut self.role {
@@ -563,6 +709,25 @@ impl Jam {
         let mut said = Vec::new();
         match &mut self.role {
             Role::Host { host, dir, .. } => {
+                // Files new, changed and gone in the host's folder (its
+                // editors, its agent, anything outside the JAM).
+                let carried: std::collections::BTreeSet<String> = host.entries().iter().map(|e| e.path.clone()).collect();
+                let found = self.disk.look_folder(dir, now, &carried);
+                let changed: Vec<(String, PathBuf)> = found.changed.into_iter().filter(|(p, _)| !host.texts().has(p)).collect();
+                for (path, file) in found.new.into_iter().chain(changed) {
+                    match std::fs::read(&file) {
+                        Ok(bytes) if bytes.len() as u64 <= names::MOST_FILE_BYTES => host.came(&path, bytes),
+                        Ok(_) => said.push(Happened::Said(format!("{path}: more than a JAM carries in one file, not sent"))),
+                        Err(_) => {}
+                    }
+                }
+                for path in found.missing {
+                    // (A text waiting to be written is not gone.)
+                    if !self.disk.due.contains_key(&path) {
+                        host.went(&path);
+                        said.push(Happened::Said(format!("{path}: gone from the folder, gone from the JAM")));
+                    }
+                }
                 self.disk.write(dir, now, |p| host.texts().text(p).map(str::to_string), &mut said);
                 let paths: Vec<String> = host.texts().revisions().into_iter().map(|(p, _)| p).collect();
                 for (path, text) in self.disk.look(dir, now, paths.iter().map(String::as_str)) {
@@ -576,15 +741,115 @@ impl Jam {
             }
             Role::Guest(j) => {
                 let Some(copy) = j.copy.clone() else { return };
+                let me = match j.guest.standing() {
+                    Standing::In { slot, .. } => *slot,
+                    _ => u8::MAX,
+                };
+                // Files the host sent since, and files gone.
+                let (files, gone) = j.guest.take_files();
+                for e in files {
+                    // (A file it made itself is answered so.)
+                    self.disk.asked.remove(&e.path);
+                    if j.guest.shares(&e.path) && copy.join(&e.path).is_file() {
+                        continue;
+                    }
+                    match self.places.store.get(&e.hash).and_then(|f| {
+                        let file = copy.join(&e.path);
+                        if let Some(folder) = file.parent() {
+                            std::fs::create_dir_all(folder)?;
+                        }
+                        crate::blocks::save_at_once(&file, &f.bytes)
+                    }) {
+                        Ok(()) => {
+                            self.disk.wrote(&copy, &e.path);
+                            self.disk.asked.remove(&e.path);
+                            said.push(Happened::Said(format!("{}: from the JAM", e.path)));
+                        }
+                        Err(e2) => said.push(Happened::Said(format!("writing {}: {e2:#}", e.path))),
+                    }
+                }
+                for path in gone {
+                    self.disk.asked.remove(&path);
+                    self.disk.due.remove(&path);
+                    let file = copy.join(&path);
+                    if file.is_file() {
+                        set_aside(&file, &self.places, &path);
+                    }
+                    said.push(Happened::Said(format!("{path}: deleted in the JAM")));
+                }
                 for path in j.guest.take_shadows() {
                     self.disk.changed(&path, now);
                 }
                 self.disk.write(&copy, now, |p| j.guest.shadow(p).map(str::to_string), &mut said);
                 let paths: Vec<String> = j.guest.texts_shared();
                 for (path, text) in self.disk.look(&copy, now, paths.iter().map(String::as_str)) {
-                    if j.guest.shadow(&path).is_some_and(|s| s != text) {
-                        self.disk.changed(&path, now - WRITE_AFTER);
-                        said.push(Happened::Said(format!("{path}: changed in your copy outside the IDE, put back as the JAM has it (change it in the IDE)")));
+                    if j.guest.shadow(&path).is_none_or(|s| s == text) {
+                        continue;
+                    }
+                    // A file it holds (its editor saved it): its own change.
+                    if j.guest.holder(&path) == Some(me)
+                        && let Some(view) = j.guest.view(&path).map(str::to_string)
+                        && j.guest.edit(&path, Change::between(&view, &text)).is_ok()
+                    {
+                        continue;
+                    }
+                    self.disk.changed(&path, now - WRITE_AFTER);
+                    // What was written there is kept beside, not lost.
+                    let kept = self.places.aside.join(format!("{path} (yours)"));
+                    let _ = kept.parent().map(std::fs::create_dir_all);
+                    let where_ = if std::fs::write(&kept, &text).is_ok() { format!("; what was written is kept in {}", kept.display()) } else { String::new() };
+                    said.push(Happened::Said(format!("{path}: changed in your copy while not yours to change, put back as the JAM has it{where_}")));
+                }
+                // Files made and deleted in the copy: asked of the host;
+                // another file changed there: put back.
+                let entries: BTreeMap<String, String> = j.guest.entries().iter().map(|e| (e.path.clone(), e.hash.clone())).collect();
+                let carried: std::collections::BTreeSet<String> = entries.keys().cloned().collect();
+                let found = self.disk.look_folder(&copy, now, &carried);
+                for (path, file) in found.new {
+                    if self.disk.asked.contains_key(&path) {
+                        continue;
+                    }
+                    self.disk.asked.insert(path.clone(), now);
+                    match std::fs::read(&file) {
+                        Ok(bytes) if bytes.len() <= wire::MOST_MADE => j.guest.make(&path, bytes),
+                        Ok(_) => said.push(Happened::Said(format!("{path}: too big to add from here ({} KB at most): give it to the host", wire::MOST_MADE >> 10))),
+                        Err(_) => {}
+                    }
+                }
+                for path in found.missing {
+                    if !self.disk.asked.contains_key(&path) && !self.disk.due.contains_key(&path) {
+                        self.disk.asked.insert(path.clone(), now);
+                        j.guest.delete(&path);
+                    }
+                }
+                for (path, _) in found.changed {
+                    if j.guest.shares(&path) {
+                        continue;
+                    }
+                    if let Some(hash) = entries.get(&path)
+                        && let Ok(f) = self.places.store.get(hash)
+                        && std::fs::read(copy.join(&path)).is_ok_and(|b| crate::files::hash(&b) != *hash)
+                        && crate::blocks::save_at_once(&copy.join(&path), &f.bytes).is_ok()
+                    {
+                        self.disk.wrote(&copy, &path);
+                        said.push(Happened::Said(format!("{path}: changed in your copy outside the JAM, put back as the JAM has it")));
+                    }
+                }
+                // An ask the host did not take within a while: a deleted
+                // file comes back, a made one stays the guest's alone.
+                let late: Vec<String> = self.disk.asked.iter().filter(|(_, at)| now.duration_since(**at) >= ASK_ANSWERED).map(|(p, _)| p.clone()).collect();
+                for path in late {
+                    self.disk.asked.remove(&path);
+                    if let Some(hash) = entries.get(&path) {
+                        if let Ok(f) = self.places.store.get(hash)
+                            && crate::blocks::save_at_once(&copy.join(&path), &f.bytes).is_ok()
+                        {
+                            self.disk.wrote(&copy, &path);
+                            said.push(Happened::Said(format!("{path}: the JAM keeps it (another holds it, or it may not go): put back")));
+                        }
+                    } else if copy.join(&path).is_file() {
+                        said.push(Happened::Said(format!("{path}: not taken into the JAM, it stays in your copy alone")));
+                        self.disk.asked.insert(path, now + Duration::from_secs(3600 * 24));
                     }
                 }
                 self.disk.write(&copy, now, |p| j.guest.shadow(p).map(str::to_string), &mut said);
@@ -790,11 +1055,25 @@ impl Jam {
     fn flush(&mut self) {
         let Net::Up(q) = &self.net else { return };
         match &mut self.role {
-            Role::Host { host, taken, undo, shown, .. } => {
+            Role::Host { host, taken, undo, shown, dir, .. } => {
                 for out in host.take() {
                     match out {
                         host::Out::Send(peer, bytes) => q.message(peer, bytes),
                         host::Out::Close(peer) => q.close(peer),
+                        host::Out::Write(path, bytes) => {
+                            let file = dir.join(&path);
+                            let written = file.parent().map_or(Ok(()), std::fs::create_dir_all).map_err(anyhow::Error::from).and_then(|()| crate::blocks::save_at_once(&file, &bytes));
+                            match written {
+                                Ok(()) => self.disk.wrote(dir, &path),
+                                Err(e) => self.happened.push(Happened::Said(format!("writing {path}: {e:#}"))),
+                            }
+                        }
+                        host::Out::Remove(path) => {
+                            set_aside(&dir.join(&path), &self.places, &path);
+                            self.disk.files.remove(&path);
+                            self.disk.due.remove(&path);
+                        }
+                        host::Out::Said(line) => self.happened.push(Happened::Said(line)),
                         host::Out::Changed(path, logged) => {
                             self.disk.changed(&path, Instant::now());
                             if logged.author != 0 {

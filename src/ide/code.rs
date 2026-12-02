@@ -99,6 +99,9 @@ pub struct Code {
     /// The others' cursors in a GAME JAM: their colour, name, and what they
     /// have chosen (characters, from and to; the same where nothing is).
     pub others: Vec<(Color32, String, usize, usize)>,
+    /// Another holds the file in a GAME JAM (an editor open on it): read
+    /// only here meanwhile.
+    pub read_only: bool,
 }
 
 /// What `Code::ui` laid out last: the text as coloured and marked, and the
@@ -156,7 +159,7 @@ impl Code {
             "vvx" => Syntax::Model,
             _ => Syntax::Plain,
         };
-        let mut code = Self { text, revision: fresh_revision(), syntax, file: file.to_string(), error: None, sound: None, song: None, studio: false, model: None, stopped: None, checked: None, offer: None, declined: None, marking: None, reveal: None, reader: None, laid: Laid::default(), others: Vec::new() };
+        let mut code = Self { text, revision: fresh_revision(), syntax, file: file.to_string(), error: None, sound: None, song: None, studio: false, model: None, stopped: None, checked: None, offer: None, declined: None, marking: None, reveal: None, reader: None, laid: Laid::default(), others: Vec::new(), read_only: false };
         code.check();
         code
     }
@@ -330,6 +333,7 @@ impl Code {
                     .margin(egui::Margin::ZERO)
                     .desired_width(f32::INFINITY)
                     .lock_focus(true)
+                    .interactive(!self.read_only)
                     .layouter(&mut layouter)
                     .show(ui),
             );

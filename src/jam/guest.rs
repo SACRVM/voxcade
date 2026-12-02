@@ -58,6 +58,13 @@ pub struct Guest {
     shadows: BTreeSet<String>,
     /// Where the others' cursors are, in the texts shown.
     cursors: BTreeMap<u8, (String, usize, usize)>,
+    /// Who holds which files.
+    locks: Vec<(String, u8)>,
+    /// Files new or changed since the files' list, to write once in the
+    /// store (with a new shared text's revision); files gone.
+    coming_files: Vec<(Entry, Option<u64>)>,
+    files: Vec<Entry>,
+    gone: Vec<String>,
 }
 
 impl Guest {
@@ -87,6 +94,10 @@ impl Guest {
             shown: Vec::new(),
             shadows: BTreeSet::new(),
             cursors: BTreeMap::new(),
+            locks: Vec::new(),
+            coming_files: Vec::new(),
+            files: Vec::new(),
+            gone: Vec::new(),
         }
     }
 
@@ -111,6 +122,84 @@ impl Guest {
     /// Says which file it has open.
     pub fn opened(&mut self, open: Option<String>) {
         self.out.push(ToHost::Opened(open));
+    }
+
+    /// Who holds `path` (or a folder it is in), if anyone.
+    pub fn holder(&self, path: &str) -> Option<u8> {
+        self.locks.iter().find(|(k, _)| super::host::overlaps(k, path)).map(|(_, s)| *s)
+    }
+
+    pub fn locks(&self) -> &[(String, u8)] {
+        &self.locks
+    }
+
+    /// Asks to hold `paths`, or gives them back.
+    pub fn lock(&mut self, paths: Vec<String>) {
+        self.out.push(ToHost::Lock(paths));
+    }
+
+    pub fn unlock(&mut self, paths: Vec<String>) {
+        self.out.push(ToHost::Unlock(paths));
+    }
+
+    /// A new file made in the copy, a file deleted there: asked of the host.
+    pub fn make(&mut self, path: &str, bytes: Vec<u8>) {
+        self.out.push(ToHost::Make { path: path.to_string(), bytes });
+    }
+
+    pub fn delete(&mut self, path: &str) {
+        self.out.push(ToHost::Delete(path.to_string()));
+    }
+
+    /// The files the JAM carries, as last heard.
+    pub fn entries(&self) -> &[Entry] {
+        self.manifest.as_deref().unwrap_or(&[])
+    }
+
+    /// Files new or changed (each in the store) to write into the copy, and
+    /// files gone, since taken last.
+    pub fn take_files(&mut self) -> (Vec<Entry>, Vec<String>) {
+        let (ready, waiting): (Vec<_>, Vec<_>) = std::mem::take(&mut self.coming_files).into_iter().partition(|(e, _)| self.store.has(&e.hash));
+        self.coming_files = waiting;
+        for (e, rev) in &ready {
+            if let Some(rev) = rev
+                && !self.texts.contains_key(&e.path)
+                && let Ok(Ok(text)) = self.store.get(&e.hash).map(|f| String::from_utf8(f.bytes.to_vec()))
+            {
+                self.texts.insert(e.path.clone(), Client::new(&e.path, text, *rev));
+            }
+        }
+        self.files.extend(ready.into_iter().map(|(e, _)| e));
+        (std::mem::take(&mut self.files), std::mem::take(&mut self.gone))
+    }
+
+    /// A file new or changed: carried from now on, asked for if the store
+    /// lacks it.
+    fn file(&mut self, entry: Entry, rev: Option<u64>) {
+        if names::trouble(&entry.path).is_some() || names::left_out(&entry.path) {
+            self.refused_names.push(format!("{}: a name a JAM never writes", entry.path));
+            return;
+        }
+        let list = self.manifest.get_or_insert_with(Vec::new);
+        match list.iter_mut().find(|e| e.path == entry.path) {
+            Some(e) => *e = entry.clone(),
+            None => list.push(entry.clone()),
+        }
+        if !self.store.has(&entry.hash) && self.wanted.insert(entry.hash.clone()) {
+            self.out.push(ToHost::Want(vec![entry.hash.clone()]));
+        }
+        self.coming_files.push((entry, rev));
+    }
+
+    /// A file gone from the game.
+    fn gone(&mut self, path: String) {
+        if let Some(list) = &mut self.manifest {
+            list.retain(|e| e.path != path);
+        }
+        self.texts.remove(&path);
+        self.cursors.retain(|_, (p, _, _)| *p != path);
+        self.coming_files.retain(|(e, _)| e.path != path);
+        self.gone.push(path);
     }
 
     /// Back after a lost connection: the hello again, the revision of each
@@ -297,6 +386,9 @@ impl Guest {
                     self.early.push((path, logged));
                 }
             }
+            ToGuest::Locks(locks) if let_in => self.locks = locks,
+            ToGuest::File { entry, rev } if let_in => self.file(entry, rev),
+            ToGuest::Gone(path) if let_in => self.gone(path),
             ToGuest::Cursor { slot, at } if let_in => match at.and_then(|c| self.texts.get(&c.path).filter(|t| t.rev() == c.rev).map(|t| (c.path.clone(), t.place_shown(c.anchor), t.place_shown(c.head)))) {
                 Some(at) => {
                     self.cursors.insert(slot, at);

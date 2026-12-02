@@ -24,6 +24,17 @@ pub enum Out {
     /// A shared text changed (the host's own editor shows it, its disk
     /// takes it).
     Changed(String, Logged),
+    /// A guest's new file to write into the host's folder, a file a guest
+    /// deleted to take out of it; a line for OUTPUT.
+    Write(String, Vec<u8>),
+    Remove(String),
+    Said(String),
+}
+
+/// Whether two locks meet: the same file, or a folder (a path ending in
+/// `/`) and a file in it.
+pub fn overlaps(a: &str, b: &str) -> bool {
+    a == b || (a.ends_with('/') && b.starts_with(a)) || (b.ends_with('/') && a.starts_with(b))
 }
 
 /// A machine that connected and asks in, before the host let it in.
@@ -80,6 +91,8 @@ pub struct Host {
     /// The texts edited together, and where each person's cursor is.
     texts: Server,
     cursors: BTreeMap<u8, Cursor>,
+    /// Who holds which files (an editor open on them).
+    locks: BTreeMap<String, u8>,
     out: Vec<Out>,
     /// Messages from guests dropped as broken or not theirs to send.
     pub dropped: u32,
@@ -117,6 +130,7 @@ impl Host {
             removed: BTreeSet::new(),
             texts: texts_of(&shared),
             cursors: BTreeMap::new(),
+            locks: BTreeMap::new(),
             shared,
             out: Vec::new(),
             dropped: 0,
@@ -208,6 +222,122 @@ impl Host {
         let logged = self.texts.local(path, author, change)?;
         self.changed(path, logged);
         Ok(())
+    }
+
+    /// Who holds `path` (or a folder it is in), if anyone.
+    pub fn holder(&self, path: &str) -> Option<u8> {
+        self.locks.iter().find(|(k, _)| overlaps(k, path)).map(|(_, &s)| s)
+    }
+
+    pub fn locks(&self) -> Vec<(String, u8)> {
+        self.locks.iter().map(|(p, &s)| (p.clone(), s)).collect()
+    }
+
+    fn tell_locks(&mut self) {
+        let message = ToGuest::Locks(self.locks());
+        for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+            self.send(peer, &message);
+        }
+    }
+
+    /// `slot` asks to hold `paths`: all of them, or none if another holds
+    /// one. Whether it holds them now.
+    pub fn lock(&mut self, slot: u8, paths: &[String]) -> bool {
+        if paths.iter().any(|p| self.locks.iter().any(|(k, &s)| s != slot && overlaps(k, p))) {
+            // (Said again, so the one who asked learns it was refused.)
+            self.tell_locks();
+            return false;
+        }
+        for p in paths {
+            self.locks.insert(p.clone(), slot);
+        }
+        self.tell_locks();
+        true
+    }
+
+    /// `slot` gives `paths` back.
+    pub fn unlock(&mut self, slot: u8, paths: &[String]) {
+        let before = self.locks.len();
+        self.locks.retain(|p, s| !(*s == slot && paths.contains(p)));
+        if self.locks.len() != before {
+            self.tell_locks();
+        }
+    }
+
+    /// Every file `slot` holds given back (it left, is away, was removed).
+    fn free_locks(&mut self, slot: u8) {
+        let before = self.locks.len();
+        self.locks.retain(|_, s| *s != slot);
+        if self.locks.len() != before {
+            self.tell_locks();
+        }
+    }
+
+    /// The host takes `path` back from whoever holds it.
+    pub fn take_back(&mut self, path: &str) {
+        let before = self.locks.len();
+        self.locks.retain(|k, _| !overlaps(k, path));
+        if self.locks.len() != before {
+            self.tell_locks();
+        }
+    }
+
+    /// A file new or changed in the host's folder (or a guest's new one,
+    /// written there): carried from now on and sent to everyone; a text
+    /// already shared changes by DISK instead.
+    pub fn came(&mut self, path: &str, bytes: Vec<u8>) {
+        if self.texts.has(path) {
+            if let Ok(text) = std::str::from_utf8(&bytes) {
+                let _ = self.disk(path, text);
+            }
+            return;
+        }
+        let hash = crate::files::hash(&bytes);
+        let entry = Entry { path: path.to_string(), size: bytes.len() as u64, hash: hash.clone() };
+        if self.shared.entries.contains(&entry) {
+            return;
+        }
+        let text = (names::is_text(path) && bytes.len() <= texts::MOST_TEXT).then(|| std::str::from_utf8(&bytes).ok().map(str::to_string)).flatten();
+        let rev = text.map(|t| {
+            self.texts.share(path, t);
+            0
+        });
+        self.shared.bytes.insert(hash, std::sync::Arc::new(bytes));
+        match self.shared.entries.iter_mut().find(|e| e.path == path) {
+            Some(e) => *e = entry.clone(),
+            None => {
+                self.shared.entries.push(entry.clone());
+                self.shared.entries.sort_by(|a, b| a.path.cmp(&b.path));
+            }
+        }
+        let message = ToGuest::File { entry, rev };
+        for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+            self.send(peer, &message);
+        }
+    }
+
+    /// A file gone from the host's folder (or deleted by a guest).
+    pub fn went(&mut self, path: &str) {
+        let before = self.shared.entries.len();
+        self.shared.entries.retain(|e| e.path != path);
+        if self.shared.entries.len() == before {
+            return;
+        }
+        self.texts.unshare(path);
+        self.cursors.retain(|_, c| c.path != path);
+        let message = ToGuest::Gone(path.to_string());
+        for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+            self.send(peer, &message);
+        }
+    }
+
+    /// Whether the JAM carries a file at `path`.
+    pub fn carries(&self, path: &str) -> bool {
+        self.shared.entries.iter().any(|e| e.path == path)
+    }
+
+    fn name_of(&self, slot: u8) -> String {
+        self.seats.get(slot as usize).and_then(Option::as_ref).map_or_else(String::new, |s| s.name.clone())
     }
 
     /// The host's own cursor.
@@ -313,6 +443,7 @@ impl Host {
                 self.seats[slot as usize] = None;
                 self.out.push(Out::Close(peer));
                 self.set_cursor(slot, None);
+                self.free_locks(slot);
                 self.tell_people();
             }
             ToHost::Edit { path, rev, seq, change } => match self.texts.receive(&path, rev, slot, seq, change) {
@@ -321,6 +452,29 @@ impl Host {
                 Err(_) => self.dropped += 1,
             },
             ToHost::Cursor(at) => self.set_cursor(slot, at),
+            ToHost::Lock(paths) => {
+                self.lock(slot, &paths);
+            }
+            ToHost::Unlock(paths) => self.unlock(slot, &paths),
+            ToHost::Make { path, bytes } => {
+                let lower = path.to_lowercase();
+                if names::trouble(&path).is_some() || names::left_out(&path) || self.shared.entries.iter().any(|e| e.path.to_lowercase() == lower) {
+                    self.dropped += 1;
+                    return;
+                }
+                self.out.push(Out::Said(format!("{} made {path}", self.name_of(slot))));
+                self.out.push(Out::Write(path.clone(), bytes.clone()));
+                self.came(&path, bytes);
+            }
+            ToHost::Delete(path) => {
+                if !self.carries(&path) || self.holder(&path).is_some_and(|s| s != slot) {
+                    self.dropped += 1;
+                    return;
+                }
+                self.out.push(Out::Said(format!("{} deleted {path}", self.name_of(slot))));
+                self.out.push(Out::Remove(path.clone()));
+                self.went(&path);
+            }
             ToHost::Since(revs) => {
                 for (path, rev) in revs {
                     let since: Vec<Logged> = self.texts.since(&path, rev).to_vec();
@@ -398,6 +552,7 @@ impl Host {
                 self.send(peer, &ToGuest::Cursor { slot: s, at: Some(c) });
             }
         }
+        self.send(peer, &ToGuest::Locks(self.locks()));
     }
 
     /// The files of `hashes` sent to `peer` in pieces; a hash the JAM does
@@ -430,6 +585,7 @@ impl Host {
                 (seat.peer, seat.away) = (None, Some(now));
             }
             self.set_cursor(slot, None);
+            self.free_locks(slot);
             self.tell_people();
         }
     }
@@ -464,6 +620,7 @@ impl Host {
             self.refuse(peer, Refusal::Removed);
         }
         self.set_cursor(slot, None);
+        self.free_locks(slot);
         self.tell_people();
     }
 

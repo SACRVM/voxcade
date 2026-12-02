@@ -2191,6 +2191,7 @@ fn two_ides_make_a_jam() {
     host.host_jam();
     assert!(host.jam.jam.is_none() && host.jam.problems.iter().any(|p| p.contains("NUL")), "{:?}", host.jam.problems);
     std::fs::remove_file(host_dir.join("nul.lua")).unwrap();
+    std::fs::write(host_dir.join("hero.vvx"), "voxcade model 1\nsize = [1, 1, 1]\n").unwrap();
     host.host_jam();
     assert!(host.jam.jam.is_some(), "{:?}", host.jam.problems);
     let mut guest = shell_on(&guest_dir, &guest_memory);
@@ -2248,12 +2249,26 @@ fn two_ides_make_a_jam() {
     assert!(pump(&mut [&mut host, &mut guest], &mut |_| std::fs::read_to_string(host_dir.join("main.lua")).is_ok_and(|t| t.contains("the guest's"))));
     assert!(guest.jam_step(false));
     assert!(pump(&mut [&mut host, &mut guest], &mut |s| !code(s[0]).contains("the guest's") && code(s[0]).contains("the host's") && code(s[0]) == code(s[1])));
+    // The guest opens the model's editor: asked, it opens once held; the
+    // host's own EDIT is told it is the guest's, and the host's text of it
+    // is read only meanwhile.
+    assert!(!guest.jam_may_edit("hero.vvx", &["hero.vvx".to_string()]));
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].take_edits().contains(&"hero.vvx".to_string())));
+    assert!(!host.jam_may_edit("hero.vvx", &["hero.vvx".to_string()]));
+    assert!(host.message.as_deref().is_some_and(|m| m.contains("EDITS HERO.VVX")), "{:?}", host.message);
+    host.open("hero.vvx");
+    host.model_as_text();
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| matches!(&s[0].shown, Some(Shown::Code(b)) if b.code.read_only)));
+    guest.jam_unlock(&["hero.vvx".to_string()]);
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| matches!(&s[0].shown, Some(Shown::Code(b)) if !b.code.read_only)));
+    assert!(host.jam_may_edit("hero.vvx", &["hero.vvx".to_string()]), "the host's now");
+    host.jam_unlock(&["hero.vvx".to_string()]);
+    host.open("main.lua");
     // The host ends it; the guest hears so.
     host.jam.jam.as_mut().unwrap().leave();
     let ended = pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam.jam.is_none() && s[0].jam.jam.is_none());
     assert!(ended, "host {:?} guest {:?} {:?}", host.jam.jam.is_some(), guest.jam.jam.as_ref().map(|j| (j.standing().cloned(), j.reconnecting(), j.over())), guest.below.output.text());
     assert!(guest.jam.over.as_deref().is_some_and(|w| w.contains("ended")), "{:?}", guest.jam.over);
     // Each buffer saves itself again.
-    assert!(matches!(&host.shown, Some(Shown::Code(b)) if !b.shared));
-    assert!(matches!(&guest.shown, Some(Shown::Code(b)) if !b.shared));
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s.iter().all(|s| matches!(&s.shown, Some(Shown::Code(b)) if !b.shared))));
 }

@@ -38,6 +38,9 @@ pub struct JamState {
     cursor_said: Option<(Option<Chosen>, std::time::Instant)>,
     /// The window's egui, for the text's cursor between frames.
     ctx: Option<egui::Context>,
+    /// Files to open in an editor once held (asked of the host), with
+    /// what they hold and when asked.
+    pending: Vec<(String, Vec<String>, std::time::Instant)>,
     /// Where a test keeps what a JAM brings, and how it reaches the others
     /// (else this machine's places, `net::quic::reach`).
     #[cfg(test)]
@@ -122,6 +125,7 @@ impl Shell {
         }
         changed |= !happened.is_empty();
         changed |= self.jam_sync();
+        self.jam_pending(now);
         for h in happened {
             match h {
                 Happened::Said(line) => self.report(Kind::Note, format!("JAM: {line}"), None),
@@ -177,6 +181,11 @@ impl Shell {
         };
         let Some(Shown::Code(buffer)) = &mut self.shown else { return false };
         buffer.shared = true;
+        let me = jam.slot();
+        let read_only = jam.holder(&path).is_some_and(|h| Some(h) != me);
+        if buffer.code.read_only != read_only {
+            buffer.code.read_only = read_only;
+        }
         let (mut changed, mut refused) = (false, false);
         match &self.jam.synced {
             Some((p, revision, text)) if *p == path => {
@@ -284,6 +293,65 @@ impl Shell {
         }
     }
 
+    /// Whether an editor may open on `path` (holding `held`): without a
+    /// JAM, or held now; asked of the host, it opens once held; held by
+    /// another, it is said.
+    pub fn jam_may_edit(&mut self, path: &str, held: &[String]) -> bool {
+        let Some(jam) = &mut self.jam.jam else { return true };
+        match jam.lock(held) {
+            crate::jam::Lock::Held => true,
+            crate::jam::Lock::Asked => {
+                if !self.jam.pending.iter().any(|(p, _, _)| p == path) {
+                    self.jam.pending.push((path.to_string(), held.to_vec(), std::time::Instant::now()));
+                }
+                false
+            }
+            crate::jam::Lock::Taken(slot) => {
+                let name = jam.people().into_iter().find(|p| p.slot == slot).map_or_else(|| "SOMEONE".into(), |p| p.name.to_uppercase());
+                self.tell(format!("{name} EDITS {}: it opens here once they close it (the text shows read only meanwhile).", path.to_uppercase()));
+                false
+            }
+        }
+    }
+
+    /// An editor closed: what it held given back.
+    pub fn jam_unlock(&mut self, held: &[String]) {
+        if let Some(jam) = &mut self.jam.jam {
+            jam.unlock(held);
+        }
+    }
+
+    /// Editors asked for, opened once the host gave them their files.
+    fn jam_pending(&mut self, now: std::time::Instant) {
+        let Some(jam) = &self.jam.jam else {
+            self.jam.pending.clear();
+            return;
+        };
+        let me = jam.slot();
+        let mut open = Vec::new();
+        let mut taken = Vec::new();
+        self.jam.pending.retain(|(path, held, at)| {
+            let holders: Vec<Option<u8>> = held.iter().map(|p| jam.holder(p)).collect();
+            if holders.iter().all(|h| *h == me && me.is_some()) {
+                open.push(path.clone());
+                false
+            } else if let Some(other) = holders.iter().flatten().find(|h| Some(**h) != me) {
+                taken.push((path.clone(), *other));
+                false
+            } else {
+                now.duration_since(*at) < std::time::Duration::from_secs(10)
+            }
+        });
+        let people = jam.people();
+        for path in open {
+            self.ask_edit(path);
+        }
+        for (path, slot) in taken {
+            let name = people.iter().find(|p| p.slot == slot).map_or_else(|| "SOMEONE".into(), |p| p.name.to_uppercase());
+            self.tell(format!("{name} EDITS {}: it opens here once they close it (the text shows read only meanwhile).", path.to_uppercase()));
+        }
+    }
+
     /// The colours of the others by the file each has open.
     pub(super) fn jam_marks(&self) -> std::collections::BTreeMap<String, Vec<egui::Color32>> {
         let mut marks: std::collections::BTreeMap<String, Vec<egui::Color32>> = Default::default();
@@ -381,6 +449,8 @@ impl Shell {
             }
         }
         let me = jam.slot();
+        let (locks, hosting) = (jam.locks(), jam.hosting());
+        let mut take_back = None;
         for p in jam.people() {
             ui.horizontal(|ui| {
                 let colour = COLOURS[p.slot as usize % 4];
@@ -390,6 +460,10 @@ impl Shell {
                     name.push_str(" (YOU)");
                 }
                 let named = ui.add(egui::Label::new(RichText::new(name).color(TEXT)).sense(egui::Sense::click()));
+                let editing: Vec<&str> = locks.iter().filter(|(path, s)| *s == p.slot && !path.ends_with('/')).map(|(path, _)| path.as_str()).collect();
+                if !editing.is_empty() {
+                    ui.label(RichText::new(format!("EDITS {}", editing.join(", "))).small().color(COLOURS[p.slot as usize % 4]));
+                }
                 if let Some(open) = &p.open {
                     let named = named.on_hover_text(format!("Has {open} open: a click opens it here."));
                     if named.clicked() {
@@ -400,6 +474,11 @@ impl Shell {
                 if p.away {
                     ui.label(RichText::new("AWAY").small().color(WARNING)).on_hover_text("Their connection is lost; their place is kept a few minutes.");
                 }
+                for (held, _) in locks.iter().filter(|(_, s)| *s == p.slot && p.slot != 0) {
+                    if hosting && ui.small_button("TAKE BACK").on_hover_text(format!("{held} is theirs while their editor is open: takes it back (what they change after it no longer counts).")).clicked() {
+                        take_back = Some(held.clone());
+                    }
+                }
                 if jam.hosting() && p.slot != 0 && ui.small_button("REMOVE").on_hover_text("Takes them out of the JAM; they cannot come back to it.").clicked() {
                     removed = Some(p.slot);
                 }
@@ -409,6 +488,9 @@ impl Shell {
         let (word, tip) = if jam.hosting() { ("END JAM", "Ends the JAM for everyone. Every copy stays where it is.") } else { ("LEAVE JAM", "Leaves the JAM. Your copy of the game stays.") };
         if ui.button(word).on_hover_text(tip).clicked() {
             leave = true;
+        }
+        if let Some(path) = take_back {
+            jam.take_back(&path);
         }
         if let Some(peer) = let_in {
             jam.let_in(peer);

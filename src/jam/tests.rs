@@ -57,7 +57,7 @@ impl Room {
                             *open = false;
                         }
                     }
-                    Out::Changed(..) => {}
+                    Out::Changed(..) | Out::Write(..) | Out::Remove(_) | Out::Said(_) => {}
                 }
             }
             if !moved {
@@ -377,4 +377,54 @@ fn a_guest_comes_back_and_catches_up() {
     assert!(v.starts_with("-- meanwhile\n"));
     assert_eq!(host.people().iter().filter(|p| !p.away).count(), 2);
     assert!(host.knocking().is_empty());
+}
+
+/// Assets one at a time, and files made and deleted, over iroh: a guest
+/// holds a model, the host cannot take it meanwhile; what the guest's
+/// editor saves goes in as its change, what it saves without holding the
+/// file is put back; a picture the host adds and deletes reaches the
+/// guest's copy and goes from it; a file the guest makes or deletes in
+/// its copy is made or deleted in the host's folder, a picture it changes
+/// is put back.
+#[test]
+fn assets_are_held_and_files_come_and_go() {
+    let root = crate::scratch::Scratch::new("jam-assets");
+    let game = root.join("beans");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("hero.vvx"), "voxcade model 1\n").unwrap();
+    let (mut host, mut guest, copy, _) = jam_of_two(&root);
+    let hero = vec!["hero.vvx".to_string()];
+    assert_eq!(guest.lock(&hero), Lock::Asked);
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[1].holder("hero.vvx") == Some(1) && j[0].holder("hero.vvx") == Some(1)));
+    assert_eq!(guest.lock(&hero), Lock::Held);
+    assert_eq!(host.lock(&hero), Lock::Taken(1));
+    // The guest's editor saves it: its change.
+    std::thread::sleep(Duration::from_millis(20));
+    std::fs::write(copy.join("hero.vvx"), "voxcade model 1\nsize = [1, 1, 1]\n").unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].view("hero.vvx").is_some_and(|v| v.contains("size"))));
+    guest.unlock(&hero);
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].holder("hero.vvx").is_none()));
+    // Saved without holding it: put back.
+    std::thread::sleep(Duration::from_millis(20));
+    std::fs::write(copy.join("hero.vvx"), "not held").unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| std::fs::read_to_string(copy.join("hero.vvx")).is_ok_and(|t| t.contains("size"))));
+    // A picture the host adds, then deletes.
+    std::fs::create_dir_all(game.join("images")).unwrap();
+    std::fs::write(game.join("images/sky.png"), [1u8, 2, 3]).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| std::fs::read(copy.join("images/sky.png")).is_ok_and(|b| b == [1, 2, 3])));
+    std::fs::remove_file(game.join("images/sky.png")).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| !copy.join("images/sky.png").exists()));
+    // A script the guest makes: in the host's folder, a shared text.
+    std::fs::write(copy.join("beans.lua"), "return {}\n").unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| std::fs::read_to_string(game.join("beans.lua")).is_ok_and(|t| t == "return {}\n") && j[0].shares("beans.lua") && j[1].shares("beans.lua")));
+    // A picture it makes, then changes: put back.
+    std::fs::write(copy.join("mine.png"), [9u8]).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| game.join("mine.png").is_file()));
+    std::thread::sleep(Duration::from_millis(20));
+    std::fs::write(copy.join("mine.png"), [8u8, 8]).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| std::fs::read(copy.join("mine.png")).is_ok_and(|b| b == [9])));
+    // The guest deletes the script: gone from the host's folder.
+    std::fs::remove_file(copy.join("beans.lua")).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| !game.join("beans.lua").exists() && !j[0].shares("beans.lua")));
+    assert!(root.join("host/aside/beans.lua").is_file(), "set aside, not deleted");
 }

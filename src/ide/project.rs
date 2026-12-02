@@ -25,6 +25,17 @@ enum Editing {
     Model(String),
 }
 
+impl Editing {
+    /// The files an editor on this holds in a GAME JAM: a model; a level
+    /// and the blocks (any of them, the level editor shapes them all).
+    fn held(&self) -> Vec<String> {
+        match self {
+            Editing::Level(file) => vec![file.clone(), "blocks/".into()],
+            Editing::Model(file) => vec![file.clone()],
+        }
+    }
+}
+
 /// The game in the IDE's window, between frames.
 struct Project<'w, G: Game> {
     window: &'w mut Window,
@@ -342,6 +353,9 @@ impl<G: Game> Project<'_, G> {
                 self.hands.captured(editor.id(), picture);
             }
         }
+        for (what, _) in self.editors.iter().filter(|(_, e)| e.closing()) {
+            self.shell.jam_unlock(&what.held());
+        }
         self.editors.retain(|(_, e)| !e.closing());
     }
 
@@ -637,6 +651,10 @@ impl<G: Game> Project<'_, G> {
                 _ if !super::shell::is_model_file(&path) => Editing::Level(path.clone()),
                 _ => Editing::Model(path.clone()),
             };
+            // In a JAM the editor holds its files: opened once held.
+            if !self.editors.iter().any(|(w, _)| *w == what) && !self.shell.jam_may_edit(&path, &what.held()) {
+                continue;
+            }
             let Some(i) = self.editor_for(what) else { continue };
             let editor = &mut self.editors[i].1;
             if let Some(name) = block {
@@ -693,6 +711,9 @@ impl<G: Game> Project<'_, G> {
     /// bridge go with the project.
     fn leave(mut self) {
         self.shell.flush();
+        for (what, _) in &self.editors {
+            self.shell.jam_unlock(&what.held());
+        }
         self.window.jam = self.shell.take_jam();
         if let Some(p) = self.play.take() {
             p.end(&mut self.window.painter.renderer);
