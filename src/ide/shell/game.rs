@@ -14,7 +14,24 @@ impl Shell {
             Some(stage) => stage.shown = true,
             None => {
                 self.flush();
-                self.asks.push(Ask::Play(None));
+                match &mut self.jam.jam {
+                    // A JAM's PLAY is the host's, for everyone; a guest
+                    // joins the game the host plays.
+                    Some(jam) if jam.hosting() => {
+                        jam.write_all();
+                        self.asks.push(Ask::JamPlay);
+                    }
+                    Some(jam) => match jam.playing() {
+                        Some(set) => self.asks.push(Ask::JamJoin(set.clone())),
+                        None => {
+                            self.note("THE HOST STARTS PLAY IN A JAM: YOU JOIN THEN".into());
+                            if let Some(s) = &mut self.stage {
+                                s.shown = false;
+                            }
+                        }
+                    },
+                    None => self.asks.push(Ask::Play(None)),
+                }
             }
         }
     }
@@ -25,7 +42,19 @@ impl Shell {
         (self.bar.notice, self.help) = (None, false);
         if let Some(stage) = &mut self.stage {
             stage.shown = true;
-            self.asks.push(Ask::Again);
+            // In a JAM the host's AGAIN is APPLY: the files as they are now,
+            // for everyone, the game begun anew on them; a guest has none.
+            match &mut self.jam.jam {
+                Some(jam) if jam.hosting() => {
+                    self.flush();
+                    if let Some(jam) = &mut self.jam.jam {
+                        jam.write_all();
+                    }
+                    self.asks.push(Ask::JamPlay);
+                }
+                Some(_) => {}
+                None => self.asks.push(Ask::Again),
+            }
         }
     }
 
@@ -88,6 +117,11 @@ impl Shell {
         }
         if let Some(id) = stage.picture {
             ui.painter().image(id, rect, egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)), egui::Color32::WHITE);
+        }
+        // A JAM's guest joining: how far, over the picture.
+        if let Some(joining) = &stage.joining {
+            ui.painter().rect_filled(rect, 0.0, crate::gui::GROUND);
+            ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, joining, TextStyle::Heading.resolve(ui.style()), QUIET);
         }
     }
 

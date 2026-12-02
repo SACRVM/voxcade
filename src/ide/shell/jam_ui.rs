@@ -55,6 +55,11 @@ impl Shell {
         self
     }
 
+    /// The JAM, if one runs.
+    pub fn jam_mut(&mut self) -> Option<&mut Jam> {
+        self.jam.jam.as_mut()
+    }
+
     /// The JAM, handed back to the window as the game closes.
     pub fn take_jam(&mut self) -> Option<Jam> {
         self.jam.jam.take()
@@ -138,6 +143,20 @@ impl Shell {
                     }
                 }
                 Happened::OwnChanges(list) => self.jam.own = Some(list),
+                // The host's PLAY: joined at once (once more after an
+                // APPLY); stopped for all.
+                Happened::Play(Some(set)) => {
+                    if self.jam.jam.as_ref().is_some_and(|j| j.folder() == Some(self.dir.as_path())) {
+                        self.flush();
+                        self.asks.push(Ask::JamJoin(set));
+                    }
+                }
+                Happened::Play(None) => {
+                    if self.stage.is_some() {
+                        self.report(Kind::Note, "JAM: the host stopped PLAY", None);
+                        self.asks.push(Ask::Stop);
+                    }
+                }
                 Happened::Over(why) => {
                     self.report(Kind::Note, format!("JAM: {why}"), None);
                     self.jam.over = Some(why);

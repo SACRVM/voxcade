@@ -37,6 +37,10 @@ pub use host::{Host, Knock, Shared};
 pub use ot::Change;
 pub use wire::{Entry, Person, Refusal};
 
+/// A network game's datagram on a JAM's connection: the peer there, its
+/// bytes.
+type Datagram = (u32, Vec<u8>);
+
 /// How long a guest waits for the host to take a file it made or deleted.
 const ASK_ANSWERED: Duration = Duration::from_secs(5);
 
@@ -245,6 +249,9 @@ pub enum Happened {
     OwnChanges(Vec<String>),
     /// The JAM is over here: why.
     Over(String),
+    /// The host's PLAY plays these files, every one of them here now (a
+    /// guest joins its network game), or PLAY stopped (None).
+    Play(Option<crate::files::Set>),
 }
 
 /// One side of a JAM.
@@ -295,6 +302,12 @@ pub struct Jam {
     joining: Option<String>,
     over: bool,
     disk: Disk,
+    /// The network game's datagrams on this JAM's connections
+    /// (`link`): where those that came go, and what to send.
+    pipe: Option<(mpsc::Sender<Datagram>, mpsc::Receiver<Datagram>)>,
+    /// The set of files PLAY plays (the host's last, as a guest heard it),
+    /// by path and hash; whether it plays.
+    play: Option<crate::files::Set>,
 }
 
 /// Starts iroh on a thread of its own (it may wait for the relay).
@@ -347,13 +360,13 @@ impl Jam {
         let game = dir.file_name().map(|n| names::nfc(&n.to_string_lossy())).unwrap_or_else(|| "game".into());
         let host = Host::new(id, title, &game, name, shared);
         let happened = said.into_iter().map(Happened::Said).collect();
-        Ok(Self { net: Net::Starting(start(reach, wake)), role: Role::Host { host: Box::new(host), dir: dir.to_path_buf(), code: None, taken: 1, undo: BTreeMap::new(), shown: Vec::new() }, places, happened, joining: None, over: false, disk: Disk::default() })
+        Ok(Self { net: Net::Starting(start(reach, wake)), role: Role::Host { host: Box::new(host), dir: dir.to_path_buf(), code: None, taken: 1, undo: BTreeMap::new(), shown: Vec::new() }, places, happened, joining: None, over: false, disk: Disk::default(), pipe: None, play: None })
     }
 
     /// Joins the JAM of a code or a ticket, going by `name`.
     pub fn join(text: &str, name: &str, places: Places, reach: Reach, wake: Option<Wake>) -> Self {
         let joined = Joined { guest: Guest::new(name, places.store.clone()), looking: false, host_key: None, host_peer: None, last_peer: None, signs: None, copy: None, waiting: None, ticket: None, name: name.to_string(), lost: None, retry_at: None };
-        Self { net: Net::Starting(start(reach, wake)), role: Role::Guest(Box::new(joined)), places, happened: Vec::new(), joining: Some(text.trim().to_string()), over: false, disk: Disk::default() }
+        Self { net: Net::Starting(start(reach, wake)), role: Role::Guest(Box::new(joined)), places, happened: Vec::new(), joining: Some(text.trim().to_string()), over: false, disk: Disk::default(), pipe: None, play: None }
     }
 
     /// Whether this machine hosts.
@@ -593,6 +606,54 @@ impl Jam {
             host.take_back(path);
         }
         self.flush();
+    }
+
+    /// A link for a network game over this JAM's connections (stage 4's
+    /// datagrams, `net::link::Link::through`): the host's to every person
+    /// let in, a guest's to the host; datagrams from anyone else dropped.
+    pub fn link(&mut self) -> crate::net::link::Link {
+        let (came_tx, came) = mpsc::channel();
+        let (out, out_rx) = mpsc::channel();
+        self.pipe = Some((came_tx, out_rx));
+        crate::net::link::Link::through(crate::net::link::Pipe { came, out })
+    }
+
+    /// The host's connection's number, where the network game's guest
+    /// sends (a guest's).
+    pub fn host_peer(&self) -> Option<u32> {
+        match &self.role {
+            Role::Guest(j) => j.host_peer,
+            Role::Host { .. } => None,
+        }
+    }
+
+    /// Where this machine keeps files by their hashes.
+    pub fn store(&self) -> &Store {
+        &self.places.store
+    }
+
+    /// The host plays the files `set` (PLAY, APPLY; every one in the store):
+    /// every guest is told, and may want their bytes; None: PLAY stopped
+    /// for all.
+    pub fn play(&mut self, set: Option<crate::files::Set>) {
+        let Role::Host { host, .. } = &mut self.role else { return };
+        match set {
+            Some(set) => {
+                let bytes = set.iter().filter_map(|(p, h)| self.places.store.get(h).ok().map(|f| (p.clone(), f.bytes.to_vec()))).collect();
+                host.play(&set, bytes);
+                self.play = Some(set);
+            }
+            None => {
+                host.stop();
+                self.play = None;
+            }
+        }
+        self.flush();
+    }
+
+    /// The set PLAY plays now, if it plays.
+    pub fn playing(&self) -> Option<&crate::files::Set> {
+        self.play.as_ref()
     }
 
     /// The host lets the machine `peer` in.
@@ -931,6 +992,18 @@ impl Jam {
     fn event(&mut self, event: Event, now: Instant) {
         let Net::Up(q) = &self.net else { return };
         match (&mut self.role, event) {
+            (Role::Host { host, .. }, Event::Datagram { peer, bytes, .. }) => {
+                if host.seated(peer)
+                    && let Some((came, _)) = &self.pipe
+                {
+                    let _ = came.send((peer, bytes));
+                }
+            }
+            (Role::Guest(j), Event::Datagram { peer, bytes, .. }) if Some(peer) == j.host_peer => {
+                if let Some((came, _)) = &self.pipe {
+                    let _ = came.send((peer, bytes));
+                }
+            }
             (Role::Host { host, .. }, Event::Joined { peer, key }) => host.joined(peer, key),
             (Role::Host { host, .. }, Event::Message { peer, bytes }) => host.message(peer, &bytes),
             (Role::Host { host, .. }, Event::Gone { peer, .. }) => host.gone(peer, now),
@@ -1004,6 +1077,10 @@ impl Jam {
             self.happened.push(Happened::Over(refusal_words(*r).into()));
             return;
         }
+        if let Some(play) = j.guest.take_play() {
+            self.play = play.clone();
+            self.happened.push(Happened::Play(play));
+        }
         let Some(entries) = j.guest.take_manifest() else { return };
         for name in &j.guest.refused_names {
             self.happened.push(Happened::Said(format!("not written: {name}")));
@@ -1054,6 +1131,11 @@ impl Jam {
     /// What the sides say, sent.
     fn flush(&mut self) {
         let Net::Up(q) = &self.net else { return };
+        if let Some((_, out)) = &self.pipe {
+            for (peer, bytes) in out.try_iter() {
+                q.send(peer, bytes);
+            }
+        }
         match &mut self.role {
             Role::Host { host, taken, undo, shown, dir, .. } => {
                 for out in host.take() {

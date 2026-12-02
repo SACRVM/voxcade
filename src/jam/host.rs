@@ -93,6 +93,8 @@ pub struct Host {
     cursors: BTreeMap<u8, Cursor>,
     /// Who holds which files (an editor open on them).
     locks: BTreeMap<String, u8>,
+    /// The files PLAY plays, while it plays.
+    play: Option<Vec<(String, String)>>,
     out: Vec<Out>,
     /// Messages from guests dropped as broken or not theirs to send.
     pub dropped: u32,
@@ -131,6 +133,7 @@ impl Host {
             texts: texts_of(&shared),
             cursors: BTreeMap::new(),
             locks: BTreeMap::new(),
+            play: None,
             shared,
             out: Vec::new(),
             dropped: 0,
@@ -222,6 +225,36 @@ impl Host {
         let logged = self.texts.local(path, author, change)?;
         self.changed(path, logged);
         Ok(())
+    }
+
+    /// Whether the connection `peer` is a person's let in (their datagrams
+    /// reach the network game).
+    pub fn seated(&self, peer: u32) -> bool {
+        self.peers.contains_key(&peer)
+    }
+
+    /// PLAY plays the files `set` (path to hash), their bytes kept to send
+    /// to whoever lacks them: every guest is told, and one joining later.
+    pub fn play(&mut self, set: &crate::files::Set, bytes: Vec<(String, Vec<u8>)>) {
+        for (_, b) in bytes {
+            let hash = crate::files::hash(&b);
+            self.shared.bytes.entry(hash).or_insert_with(|| std::sync::Arc::new(b));
+        }
+        let list: Vec<(String, String)> = set.iter().map(|(p, h)| (p.clone(), h.clone())).collect();
+        let message = ToGuest::Play(list.clone());
+        for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+            self.send(peer, &message);
+        }
+        self.play = Some(list);
+    }
+
+    /// PLAY stopped for everyone.
+    pub fn stop(&mut self) {
+        if self.play.take().is_some() {
+            for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+                self.send(peer, &ToGuest::Stop);
+            }
+        }
     }
 
     /// Who holds `path` (or a folder it is in), if anyone.
@@ -553,6 +586,9 @@ impl Host {
             }
         }
         self.send(peer, &ToGuest::Locks(self.locks()));
+        if let Some(play) = self.play.clone() {
+            self.send(peer, &ToGuest::Play(play));
+        }
     }
 
     /// The files of `hashes` sent to `peer` in pieces; a hash the JAM does

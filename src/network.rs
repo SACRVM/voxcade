@@ -159,6 +159,26 @@ impl<G: Game> Network<G> {
         Ok(Self::with(Side::Guest(Box::new(Self::joining(dir, host))), link, Vec::new(), shown, Locals::new(players.max(1) as usize, false)))
     }
 
+    /// Hosts `game` (a run about to begin, on sealed files) in a GAME JAM:
+    /// its datagrams through the JAM's connections (`jam::Jam::link`),
+    /// every person there let in already.
+    pub fn host_jam(game: &Session<G>, link: Link) -> Result<Self> {
+        let mut hosting = Hosting::new(game, machine::random(), &machine::machine_name())?;
+        hosting.reports_to = Some(crate::net::play::reports());
+        hosting.host.set_limit(crate::net::link::NET_LIMIT);
+        let players = game.cfg.players.max(1) as usize;
+        Ok(Self::with(Side::Host(Box::new(hosting)), Linking::Up(link), Vec::new(), String::new(), Locals::new(players, true)))
+    }
+
+    /// Joins the network game of a GAME JAM's host (the connection
+    /// `host` there), its files from `store` (the run so far names them by
+    /// hash), the game in `dir`.
+    pub fn join_jam(dir: &std::path::Path, link: Link, host: u32, players: u32, store: crate::files::Store) -> Self {
+        let mut joining = Self::joining(dir, Where::Net(host));
+        joining.store = Some(store);
+        Self::with(Side::Guest(Box::new(joining)), Linking::Up(link), Vec::new(), String::new(), Locals::new(players.max(1) as usize, false))
+    }
+
     /// Joins any game of `app` and `version` across the internet with a
     /// free seat (our matchmaker's quick join).
     pub fn join_any(dir: &std::path::Path, players: u32, app: String, version: String) -> Result<Self> {

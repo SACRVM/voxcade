@@ -341,6 +341,8 @@ pub struct Stage {
     /// The keys of the game as seat 1 plays it (`Play::keys`): what each
     /// does and the key as the keyboard names it, shown under the game.
     pub keys: Vec<(String, String)>,
+    /// A JAM's guest waiting for the host's game or catching up: how far.
+    pub joining: Option<String>,
 }
 
 impl Stage {
@@ -371,6 +373,11 @@ pub enum Ask {
     /// Another game, or the system's dialog to pick a folder (the menu on
     /// the game's name, the settings).
     Project(Wish),
+    /// A GAME JAM's PLAY: the host's network game for everyone on its files
+    /// sealed now (APPLY: again, on the files as they are now); a guest's
+    /// joining the host's on the set it plays.
+    JamPlay,
+    JamJoin(crate::files::Set),
 }
 
 /// The game's picture as a widget: it has the keys while focused.

@@ -126,6 +126,10 @@ pub enum ToGuest {
     File { entry: Entry, rev: Option<u64> },
     /// A file gone from the game.
     Gone(String),
+    /// PLAY plays these files (each path and hash: the set a network game
+    /// plays sealed), or no more (STOP).
+    Play(Vec<(String, String)>),
+    Stop,
 }
 
 fn write_str(w: &mut Writer, s: &str, max: usize) {
@@ -325,6 +329,16 @@ impl ToGuest {
                 w.u8(12);
                 write_str(&mut w, path, MOST_PATH);
             }
+            Self::Play(set) => {
+                w.u8(13).varint(set.len() as u64);
+                for (p, h) in set {
+                    write_str(&mut w, p, MOST_PATH);
+                    w.str(h);
+                }
+            }
+            Self::Stop => {
+                w.u8(14);
+            }
         }
         w.buf
     }
@@ -410,6 +424,11 @@ impl ToGuest {
                 Self::File { entry, rev }
             }
             12 => Self::Gone(path(&mut r)?),
+            13 => {
+                let n = r.count(MOST_FILES)?;
+                Self::Play((0..n).map(|_| Ok((path(&mut r)?, hash(&mut r)?))).collect::<Result<_, _>>()?)
+            }
+            14 => Self::Stop,
             _ => return Err(Broken),
         };
         r.done()?;
@@ -563,6 +582,8 @@ mod tests {
             ToGuest::File { entry: Entry { path: "b.png".into(), size: 3, hash: h('d') }, rev: None },
             ToGuest::File { entry: Entry { path: "b.lua".into(), size: 3, hash: h('e') }, rev: Some(0) },
             ToGuest::Gone("b.lua".into()),
+            ToGuest::Play(vec![("main.lua".into(), h('f'))]),
+            ToGuest::Stop,
         ];
         for m in &down {
             let bytes = m.write();

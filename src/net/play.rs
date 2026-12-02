@@ -692,6 +692,9 @@ pub struct Joining<G: Game, A> {
     pub host_commit: String,
     /// Where a report of its game run apart goes (none: nowhere).
     pub reports_to: Option<PathBuf>,
+    /// Where the files the run so far names by hash are (a GAME JAM's
+    /// sealed set; none: this machine's store).
+    pub store: Option<crate::files::Store>,
     /// A test's: the next bundle played has seat 1's keys changed, as a
     /// network that broke it would.
     #[cfg(test)]
@@ -712,6 +715,7 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
             ended: None,
             host_commit: String::new(),
             reports_to: None,
+            store: None,
             #[cfg(test)]
             break_next: false,
         }
@@ -768,8 +772,18 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
             let Some(blob) = self.guest.take(1) else { return Ok(None) };
             let run = RunSoFar::read(&blob).map_err(|_| anyhow::anyhow!("the run so far does not read"))?;
             let replay: Replay = toml::from_str(&run.replay).context("the run so far")?;
-            let mut game = replay_session::<G>(&self.run.dir, &replay)?;
-            let playback = Playback::new(&replay, &mut game)?;
+            let (game, playback) = match &self.store {
+                Some(store) => {
+                    let mut game = crate::replay::replay_session_in::<G>(&self.run.dir, &replay, store)?;
+                    let playback = Playback::new_in(&replay, &mut game, store)?;
+                    (game, playback)
+                }
+                None => {
+                    let mut game = replay_session::<G>(&self.run.dir, &replay)?;
+                    let playback = Playback::new(&replay, &mut game)?;
+                    (game, playback)
+                }
+            };
             self.run.fingerprint = game.fingerprint()?;
             if !replay.fits(self.run.fingerprint) {
                 // Which files, by name.

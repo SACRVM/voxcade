@@ -1,6 +1,6 @@
 # Multiplayer: what is planned
 
-What `multiplayer.md` describes is built (stages 0 to 4, steps 1 to 6 of stage 6, game codes and our matchmaker). What follows is the plan, not the program: GAME JAM from step 7 on ( PLAY together, the round, BUILD and UNDO) and stage 7 (the server). Nothing here is in the code yet, but steps 4 to 6 ("Joining a JAM", "The code together", "Assets one at a time", built as `multiplayer.md` says).
+What `multiplayer.md` describes is built (stages 0 to 4, steps 1 to 7 of stage 6 but hot reload on APPLY, game codes and our matchmaker). What follows is the plan, not the program: GAME JAM from step 8 on (the round, BUILD and UNDO; and hot reload on APPLY) and stage 7 (the server). Nothing here is in the code yet, but steps 4 to 7 ("Joining a JAM", "The code together", "Assets one at a time", "PLAY" with APPLY as a restart for all, built as `multiplayer.md` says).
 
 ## What is decided for GAME JAM
 

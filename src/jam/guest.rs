@@ -65,6 +65,10 @@ pub struct Guest {
     coming_files: Vec<(Entry, Option<u64>)>,
     files: Vec<Entry>,
     gone: Vec<String>,
+    /// What PLAY plays as the host last said (None: nothing), and whether
+    /// that changed since asked.
+    play: Option<crate::files::Set>,
+    play_news: bool,
 }
 
 impl Guest {
@@ -98,6 +102,8 @@ impl Guest {
             coming_files: Vec::new(),
             files: Vec::new(),
             gone: Vec::new(),
+            play: None,
+            play_news: false,
         }
     }
 
@@ -149,6 +155,25 @@ impl Guest {
 
     pub fn delete(&mut self, path: &str) {
         self.out.push(ToHost::Delete(path.to_string()));
+    }
+
+    /// What PLAY plays, when the host's word on it is new: Some(set) once
+    /// every file of it is in the store, None when PLAY stopped.
+    pub fn take_play(&mut self) -> Option<Option<crate::files::Set>> {
+        if !self.play_news {
+            return None;
+        }
+        match &self.play {
+            Some(set) if set.values().all(|h| self.store.has(h)) => {
+                self.play_news = false;
+                Some(Some(set.clone()))
+            }
+            Some(_) => None,
+            None => {
+                self.play_news = false;
+                Some(None)
+            }
+        }
     }
 
     /// The files the JAM carries, as last heard.
@@ -387,6 +412,19 @@ impl Guest {
                 }
             }
             ToGuest::Locks(locks) if let_in => self.locks = locks,
+            ToGuest::Play(set) if let_in => {
+                let wanted: Vec<String> = set.iter().map(|(_, h)| h.clone()).filter(|h| !self.store.has(h) && !self.wanted.contains(h)).collect();
+                if !wanted.is_empty() {
+                    self.wanted.extend(wanted.iter().cloned());
+                    self.out.push(ToHost::Want(wanted));
+                }
+                self.play = Some(set.into_iter().collect());
+                self.play_news = true;
+            }
+            ToGuest::Stop if let_in => {
+                self.play = None;
+                self.play_news = true;
+            }
             ToGuest::File { entry, rev } if let_in => self.file(entry, rev),
             ToGuest::Gone(path) if let_in => self.gone(path),
             ToGuest::Cursor { slot, at } if let_in => match at.and_then(|c| self.texts.get(&c.path).filter(|t| t.rev() == c.rev).map(|t| (c.path.clone(), t.place_shown(c.anchor), t.place_shown(c.head)))) {

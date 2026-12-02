@@ -1171,6 +1171,45 @@ As built (step 6, 2026-12-02), assets one at a time, files made and gone:
   iroh) and `two_ides_make_a_jam` (the shells: a model held by the guest,
   the host told and read only).
 
+As built (step 7, 2026-12-02), PLAY together:
+
+- **The network game over the JAM:** stage 4 as it is (`Hosting`,
+  `Joining`, `network::Network`), its datagrams carried by the JAM's own
+  iroh connections (`Link::through` over a `link::Pipe`, made by
+  `jam::Jam::link`): the host's to every person let in, a guest's to the
+  host, datagrams from any other connection dropped. Nobody knocks again:
+  the JAM let them in (`Network::host_jam`, `join_jam`).
+- **PLAY, the host's:** its shared texts written, the folder sealed
+  (`Files::seal`, every file into the store), the game begun on those
+  bytes as PLAY begins it (`Play::host_jam`), a network game for everyone;
+  every guest is told the set (`Play`, each path and hash; a guest let in
+  later too), fetches what its store lacks, and joins once every file is
+  there (`Play::join_jam`: the run so far played through from its store,
+  `Joining::store`), "JOINING THE HOST'S GAME…" and "CATCHING UP" over the
+  picture meanwhile. Each takes a seat as at a machine of its own; more
+  people than seats watch. A guest's PLAY joins the game the host plays,
+  else says the host starts it. The game plays sealed files, not the
+  folder: what is changed meanwhile comes by APPLY. It runs on while the
+  file is shown or the window is elsewhere (the others play on). PLAY's
+  saves are the host's slots.
+- **APPLY** (the host's AGAIN in a JAM): the texts written, the folder
+  sealed anew, the network game begun again for everyone on it (the
+  plan's first form: a restart for all, the fingerprint the new set's);
+  each guest joins anew once it has the new files. Hot reload of a
+  running network game is not built yet (the plan: once an APPLY across
+  three machines comes out as its recording).
+- **STOP**, the host's, ends it for everyone (`Stop`); a guest's STOP
+  leaves it alone. A guest whose network game ended (the host left, it
+  ran apart, its connection lost) is said and stops; let in again, it is
+  told PLAY's set and joins again.
+- **A script's error** halts every machine at the same tick (the same
+  code on the same bundles): a guest's halted game takes the bundles on,
+  no longer leaving the game; the next APPLY that mends it begins anew.
+- Test `a_jams_play_is_one_game_for_everyone` (over iroh: sealed and
+  hosted, the guest told, fetching, joining, both alike tick for tick,
+  the guest's keys on its seat; APPLY with a changed rule for both; STOP
+  heard).
+
 ### 7. The server, and the rest of GAME JAM
 
 Planned: `multiplayer-plan.md`.

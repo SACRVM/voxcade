@@ -138,6 +138,11 @@ pub struct Play<G: Game> {
     /// game in place of the one played).
     remesh: bool,
     rate: Rate,
+    /// A GAME JAM's PLAY: the network game everyone plays (stage 4 over
+    /// the JAM's connections, `network::Network::host_jam`, `join_jam`),
+    /// and why it ended here.
+    net: Option<crate::network::Network<G>>,
+    net_over: Option<String>,
 }
 
 impl<G: Game> Play<G> {
@@ -147,6 +152,56 @@ impl<G: Game> Play<G> {
     pub fn start(dir: &Path, device: &wgpu::Device, queue: &wgpu::Queue, speaker: Option<crate::audio::Speaker>, scenario: Option<&str>) -> Result<Self> {
         let mut game = Session::<G>::load_with(dir, Slots::on_disk(dir))?;
         begin(&mut game, scenario, true)?;
+        Ok(Self::with_game(dir, game, device, queue, speaker, scenario))
+    }
+
+    /// A GAME JAM's PLAY, the host's: the game on the sealed `files`, begun
+    /// as PLAY begins it, a network game for everyone over `link`.
+    pub fn host_jam(dir: &Path, files: crate::files::Files, link: crate::net::link::Link, device: &wgpu::Device, queue: &wgpu::Queue, speaker: Option<crate::audio::Speaker>) -> Result<Self> {
+        let mut game = Session::<G>::load_from(files, Slots::on_disk(dir))?;
+        begin(&mut game, None, true)?;
+        let net = crate::network::Network::host_jam(&game, link)?;
+        let mut play = Self::with_game(dir, game, device, queue, speaker, None);
+        play.net = Some(net);
+        Ok(play)
+    }
+
+    /// A GAME JAM's PLAY, a guest's: the host's network game joined over
+    /// `to` (a link, and the host's connection there), its files the set
+    /// `set` from `store`; the game shown once caught up.
+    pub fn join_jam(dir: &Path, set: &crate::files::Set, store: &crate::files::Store, to: (crate::net::link::Link, u32), device: &wgpu::Device, queue: &wgpu::Queue, speaker: Option<crate::audio::Speaker>) -> Result<Self> {
+        let (link, host) = to;
+        let files = crate::files::Files::of_set(dir, set, store)?;
+        let game = Session::<G>::load_from(files, Slots::on_disk(dir))?;
+        let players = game.cfg.players;
+        let net = crate::network::Network::join_jam(dir, link, host, players, store.clone());
+        let mut play = Self::with_game(dir, game, device, queue, speaker, None);
+        play.net = Some(net);
+        Ok(play)
+    }
+
+    /// Whether this plays a JAM's network game, and why that ended here.
+    pub fn networked(&self) -> bool {
+        self.net.is_some()
+    }
+
+    pub fn net_over(&self) -> Option<&str> {
+        self.net_over.as_deref()
+    }
+
+    /// A guest still waiting for the host's game or catching up with it:
+    /// how far, in words.
+    pub fn joining(&self) -> Option<String> {
+        let Some(crate::network::Side::Guest(j)) = self.net.as_ref().map(|n| &n.side) else { return None };
+        match j.state() {
+            crate::net::play::Joined::Waiting(_) => Some("JOINING THE HOST'S GAME…".into()),
+            crate::net::play::Joined::CatchingUp(done, of) => Some(format!("CATCHING UP {done} OF {of}")),
+            _ => None,
+        }
+    }
+
+    fn with_game(dir: &Path, game: Session<G>, device: &wgpu::Device, queue: &wgpu::Queue, speaker: Option<crate::audio::Speaker>, scenario: Option<&str>) -> Self {
+        let mut game = game;
         let settings_path = crate::settings::path_for(dir);
         let mut settings = Settings::load(&settings_path);
         settings.adopt(game.actions(), &game.default_keys(), &game.default_pad(), game.has_pointer());
@@ -164,10 +219,10 @@ impl<G: Game> Play<G> {
         let mut front = Front::new(Menu::default());
         front.straight_in();
         let rate = Rate { since: Instant::now(), frames: 0, fps: 0.0 };
-        let mut play = Self { dir: dir.to_path_buf(), game, renderer, mask, target: None, settings, settings_path, on_disk: true, watch: FolderWatch::new(dir), speaker, runs, failed: Vec::new(), unloaded: Default::default(), clock: Default::default(), last: None, scenario: scenario.map(str::to_string), seating, mark, notes: Vec::new(), guard: Default::default(), hidden: Vec::new(), keys: Vec::new(), quit: false, front, mouse: Default::default(), sticks: Vec::new(), seat_pads: Vec::new(), named: Vec::new(), remesh: false, rate };
+        let mut play = Self { dir: dir.to_path_buf(), game, renderer, mask, target: None, settings, settings_path, on_disk: true, watch: FolderWatch::new(dir), speaker, runs, failed: Vec::new(), unloaded: Default::default(), clock: Default::default(), last: None, scenario: scenario.map(str::to_string), seating, mark, notes: Vec::new(), guard: Default::default(), hidden: Vec::new(), keys: Vec::new(), quit: false, front, mouse: Default::default(), sticks: Vec::new(), seat_pads: Vec::new(), named: Vec::new(), remesh: false, rate, net: None, net_over: None };
         play.guard.begin(play.game.game.hidden());
         play.name_keys();
-        Ok(play)
+        play
     }
 
     /// The game from its files again (F5, AGAIN), as PLAY began it: from
@@ -740,6 +795,11 @@ impl<G: Game> Play<G> {
     /// What was saved since comes in (hot reload; held too, so a file
     /// mended takes away the error that stopped it): whether anything did.
     pub fn reload(&mut self, device: &wgpu::Device, queue: &wgpu::Queue) -> bool {
+        // A JAM's network game plays its sealed files: what changes comes
+        // by APPLY.
+        if self.net.is_some() {
+            return false;
+        }
         let changed = self.watch.poll();
         let mut rebuild = false;
         let mut took = false;
@@ -937,14 +997,118 @@ impl<G: Game> Play<G> {
         self.pointer_shown();
         // The ticks due (a page over the game: its animations alone).
         self.controls();
-        for _ in 0..self.clock.due(keep) {
-            if self.front.menu.is_open() {
-                self.front.menu.update();
-            } else {
-                self.play_tick(input);
+        let due = self.clock.due(keep);
+        if self.net.is_some() {
+            self.net_ticks(input, due);
+        } else {
+            for _ in 0..due {
+                if self.front.menu.is_open() {
+                    self.front.menu.update();
+                } else {
+                    self.play_tick(input);
+                }
             }
         }
         self.draw(device, queue, egui, size)
+    }
+
+    /// A frame of a JAM's network game: what came in, a guest catching up
+    /// (its game shown once caught up), seat 1's keys read and sent, the
+    /// host's `due` ticks built and played, a guest's bundles played as
+    /// they come; a script's error halts every machine at the same tick,
+    /// the bundles still counting, until an APPLY mends it.
+    fn net_ticks(&mut self, held: &crate::input::Input, due: u32) {
+        let Some(mut n) = self.net.take() else { return };
+        let lang = self.settings.language().to_string();
+        if let Err(e) = n.receive(&self.game, &lang) {
+            self.notes.push(format!("the network game: {e:#}"));
+        }
+        if let crate::network::Side::Guest(j) = &mut n.side {
+            match j.catch_up(std::time::Duration::from_millis(40)) {
+                Ok(Some(caught)) => {
+                    self.adopt(caught);
+                    self.game.fades = true;
+                }
+                Ok(None) => {}
+                Err(e) => {
+                    let _ = j.end(&format!("{e:#}"));
+                }
+            }
+            if let crate::net::play::Joined::Gone(why) = j.state() {
+                self.net_over = Some(why);
+            }
+        }
+        // Seat 1 sits; its keys (with the mouse's, the text typed) go out.
+        for _ in n.settle(|local| local == 1) {
+            n.watching = true;
+            self.notes.push("NO SEAT FREE: YOU WATCH".into());
+        }
+        if let Some(seat) = n.locals.seat(1) {
+            let input = if self.front.menu.is_open() { crate::input::Input::default() } else { self.tick_input(held) };
+            let controls = self.game.player_controls(self.front.played_with, self.front.pad_kind, &self.settings);
+            n.read(seat, input, controls);
+        }
+        let mut stopped = None;
+        let now = n.now();
+        match &mut n.side {
+            crate::network::Side::Host(h) => {
+                for _ in 0..due {
+                    match h.tick(&mut self.game) {
+                        Ok(renewed) => self.remesh |= renewed,
+                        Err(e) => {
+                            stopped = Some(format!("{e:#}"));
+                            break;
+                        }
+                    }
+                    self.net_sounds();
+                    self.after_net_tick();
+                }
+            }
+            crate::network::Side::Guest(j) => {
+                if !self.game.fading() {
+                    let bundles: Vec<_> = n.held.drain(..).chain(j.ticks(now, 30)).collect();
+                    for b in bundles {
+                        match j.play(&mut self.game, &b) {
+                            Ok(renewed) => self.remesh |= renewed,
+                            // A script's error is a state of the game: it
+                            // halts here as on every machine.
+                            Err(_) if self.game.trouble().is_some() => {}
+                            Err(e) => {
+                                stopped = Some(format!("{e:#}"));
+                                break;
+                            }
+                        }
+                        self.net_sounds();
+                        self.after_net_tick();
+                    }
+                } else {
+                    j.fade(&mut self.game);
+                }
+            }
+        }
+        n.send();
+        if let Some(why) = stopped {
+            n.leave();
+            self.net_over = Some(why);
+        }
+        self.net = Some(n);
+    }
+
+    /// A network tick's sounds.
+    fn net_sounds(&mut self) {
+        if !self.game.game.sim().sounds.is_empty()
+            && let Some(mut mixer) = self.speaker.as_mut().and_then(|s| s.lock())
+        {
+            self.game.play_sounds(&mut mixer, self.settings.sound_gain());
+        }
+    }
+
+    /// After a network tick: only the hidden-state guard (a network game
+    /// opens no page for the game, nor goes to a title alone).
+    fn after_net_tick(&mut self) {
+        let _ = self.game.requests();
+        let game = &self.game.game;
+        self.hidden.extend(self.guard.tick(|| game.hidden()));
     }
 
     /// The music's volume PLAY's speaker plays at: the game's times the
@@ -1048,6 +1212,9 @@ impl<G: Game> Play<G> {
 
     /// Ends it: its run over (kept if long enough), its texture freed.
     pub fn end(mut self, egui: &mut egui_wgpu::Renderer) {
+        if let Some(mut n) = self.net.take() {
+            n.leave();
+        }
         self.runs.end(&self.game);
         if let Some(t) = &self.target {
             egui.free_texture(&t.id);
@@ -1058,6 +1225,21 @@ impl<G: Game> Play<G> {
     #[cfg(test)]
     pub fn state_hash(&self) -> u64 {
         self.game.game.state_hash()
+    }
+
+    /// A network game's frame without a picture (a test's): `ticks` of
+    /// the host's, a guest's bundles as they came.
+    #[cfg(test)]
+    pub fn net_step(&mut self, ticks: u32, input: &crate::input::Input) {
+        self.net_ticks(input, ticks);
+    }
+
+    /// Leaves its network game (a test's; `end` does it as PLAY stops).
+    #[cfg(test)]
+    pub fn end_net(&mut self) {
+        if let Some(mut n) = self.net.take() {
+            n.leave();
+        }
     }
 }
 
@@ -1792,5 +1974,115 @@ end
         std::fs::write(dir.join("scenarios/late.lua"), "return {\n  about = \"late\",\n  setup = function()\n    world.state.late = true\n  end,\n}\n").unwrap();
         let play = Play::<crate::Voxcade>::start(&dir, device, queue, None, Some("late")).unwrap();
         assert!(!play.game.on_title() && play.game.scenario.is_some(), "the scenario, not the title");
+    }
+
+    /// A JAM's PLAY over iroh on this machine: the host's game sealed and
+    /// hosted, a guest told, its files fetched, joined; both play tick for
+    /// tick alike, each on its seat. APPLY: a rule changed on the host
+    /// reaches both, begun anew on the new files. STOP ends it for the
+    /// guest too.
+    #[test]
+    fn a_jams_play_is_one_game_for_everyone() {
+        use crate::jam::{Happened, Jam, Places};
+        use crate::net::quic::Reach;
+        let canvas = crate::headless::Canvas::new(64, 64, false).unwrap();
+        let (device, queue, _) = canvas.gpu();
+        let root = crate::scratch::Scratch::new("play-jam");
+        let game = root.join("beans");
+        std::fs::create_dir_all(&game).unwrap();
+        std::fs::write(game.join("conf.lua"), "function conf(c)\n  c.world.size = { 32, 32, 8 }\n  c.players = 2\nend\n").unwrap();
+        let main = |step: u32| format!("function on_tick()\n  world.state.n = (world.state.n or 0) + {step}\n  for _, p in ipairs(world.players) do\n    if p and p.input and p.input.right then world.state.r = (world.state.r or 0) + 1 end\n  end\nend\n");
+        std::fs::write(game.join("main.lua"), main(1)).unwrap();
+        let place = |name: &str| Places { store: crate::files::Store::at(&root.join(name).join("store")), book: root.join(name).join("book.toml"), projects: root.join(name).join("projects"), system_trash: false, aside: root.join(name).join("aside") };
+        let mut host = Jam::host(&game, "Beans", "Host", place("host"), Reach::Direct, None).unwrap();
+        let pump = |host: &mut Jam, guest: &mut Jam| {
+            let mut came = host.pump(Instant::now());
+            came.extend(guest.pump(Instant::now()));
+            came
+        };
+        let limit = || Instant::now() + std::time::Duration::from_secs(20);
+        let until = limit();
+        while host.ticket().is_none() && Instant::now() < until {
+            host.pump(Instant::now());
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let mut guest = Jam::join(host.ticket().unwrap(), "Anna", place("guest"), Reach::Direct, None);
+        let until = limit();
+        while !(host.knocking().iter().any(|(k, _)| k.name.is_some())) && Instant::now() < until {
+            pump(&mut host, &mut guest);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let peer = host.knocking()[0].0.peer;
+        host.let_in(peer);
+        let until = limit();
+        while guest.folder().is_none() && Instant::now() < until {
+            pump(&mut host, &mut guest);
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let copy = guest.folder().unwrap().to_path_buf();
+        // PLAY, the host's: sealed, hosted, told.
+        let start = |host: &mut Jam| {
+            host.write_all();
+            let (set, files) = crate::files::Files::seal(&game, host.store()).unwrap();
+            let link = host.link();
+            let play = Play::<crate::Voxcade>::host_jam(&game, files, link, device, queue, None).unwrap();
+            host.play(Some(set));
+            play
+        };
+        let mut hosted = start(&mut host);
+        let join = |host: &mut Jam, guest: &mut Jam| {
+            let until = limit();
+            while Instant::now() < until {
+                for h in pump(host, guest) {
+                    if let Happened::Play(Some(set)) = h {
+                        let store = guest.store().clone();
+                        let link = guest.link();
+                        return Play::<crate::Voxcade>::join_jam(&copy, &set, &store, (link, guest.host_peer().unwrap()), device, queue, None).unwrap();
+                    }
+                }
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            panic!("the guest was never told of PLAY");
+        };
+        let mut joined = join(&mut host, &mut guest);
+        let right = crate::input::Input { right: true, ..Default::default() };
+        // Both play: the host builds a tick a round, the guest plays what came.
+        let run = |hosted: &mut Play<crate::Voxcade>, joined: &mut Play<crate::Voxcade>, host: &mut Jam, guest: &mut Jam, ticks: u64| {
+            let until = limit();
+            while Instant::now() < until {
+                pump(host, guest);
+                let behind = hosted.game.game.sim().tick < ticks;
+                hosted.net_step(behind as u32, &crate::input::Input::default());
+                joined.net_step(0, &right);
+                pump(host, guest);
+                if !behind && joined.joining().is_none() && joined.game.game.sim().tick == hosted.game.game.sim().tick {
+                    return;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            panic!("the guest never caught up: host at {}, guest at {} ({:?})", hosted.game.game.sim().tick, joined.game.game.sim().tick, joined.joining());
+        };
+        run(&mut hosted, &mut joined, &mut host, &mut guest, 120);
+        assert_eq!(hosted.state_hash(), joined.state_hash(), "one game");
+        let state = |p: &Play<crate::Voxcade>| p.game.game.inspect().to_string();
+        assert!(state(&joined).contains("\"r\""), "the guest's keys played: {}", state(&joined));
+        // APPLY: twice as fast now, for both.
+        std::fs::write(game.join("main.lua"), main(2)).unwrap();
+        hosted.end_net();
+        let mut hosted = start(&mut host);
+        joined.end_net();
+        let mut joined = join(&mut host, &mut guest);
+        run(&mut hosted, &mut joined, &mut host, &mut guest, 60);
+        assert_eq!(hosted.state_hash(), joined.state_hash(), "one game after APPLY");
+        assert!(state(&hosted).contains("\"n\":120") || state(&hosted).contains("\"n\": 120"), "the new rule: {}", state(&hosted));
+        // STOP: the guest hears it.
+        host.play(None);
+        let until = limit();
+        let mut stopped = false;
+        while !stopped && Instant::now() < until {
+            stopped = pump(&mut host, &mut guest).contains(&Happened::Play(None));
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        assert!(stopped);
     }
 }

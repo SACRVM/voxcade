@@ -84,7 +84,16 @@ impl Shell {
                     if self.stage.is_some() && ui.button("STOP").on_hover_text("Ends the game.").clicked() {
                         self.asks.push(Ask::Stop);
                     }
-                    if self.stage.is_some() && ui.button("AGAIN").on_hover_text("Begins the game again from the start, as F5 does (from its scenario, if it was played from one).").clicked() {
+                    // In a JAM the host's AGAIN is APPLY; a guest has none.
+                    let (again, tip) = match &self.jam.jam {
+                        Some(j) if j.hosting() => (Some("APPLY"), "The files as they are now go to everyone, and the game begins anew on them for all."),
+                        Some(_) => (None, ""),
+                        None => (Some("AGAIN"), "Begins the game again from the start, as F5 does (from its scenario, if it was played from one)."),
+                    };
+                    if let Some(word) = again
+                        && self.stage.is_some()
+                        && ui.button(word).on_hover_text(tip).clicked()
+                    {
                         self.again();
                         ui.memory_mut(|m| m.request_focus(game_id()));
                     }

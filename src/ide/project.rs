@@ -520,7 +520,13 @@ impl<G: Game> Project<'_, G> {
                         self.start_watch = Some(crate::watch::FolderWatch::new(&self.dir));
                     }
                 },
+                Ask::JamPlay => self.jam_play(),
+                Ask::JamJoin(set) => self.jam_join(&set),
                 Ask::Stop => {
+                    // The host's STOP stops a JAM's PLAY for everyone.
+                    if let Some(jam) = self.shell.jam_mut().filter(|j| j.hosting() && j.playing().is_some()) {
+                        jam.play(None);
+                    }
                     if let Some(mut p) = self.play.take() {
                         let mut said = p.said();
                         said.extend(p.sound_said().map(|line| (super::output::Kind::Note, line)));
@@ -548,6 +554,62 @@ impl<G: Game> Project<'_, G> {
             }
         }
         None
+    }
+
+    /// A JAM's PLAY (and APPLY), the host's: the game folder sealed as it
+    /// is now (its texts written first), a network game for everyone on
+    /// it; the game played before ended. Every guest is told and joins
+    /// once it has the files.
+    fn jam_play(&mut self) {
+        if let Some(p) = self.play.take() {
+            p.end(&mut self.window.painter.renderer);
+        }
+        let Some(jam) = self.shell.jam_mut() else { return };
+        let sealed = crate::files::Files::seal(&self.dir, jam.store());
+        let (set, files) = match sealed {
+            Ok(sealed) => sealed,
+            Err(e) => {
+                self.shell.wont_start(format!("{e:#}"));
+                return;
+            }
+        };
+        let link = jam.link();
+        match Play::<G>::host_jam(&self.dir, files, link, &self.window.screen.device, &self.window.screen.queue, crate::audio::speaker(&self.window.sdl)) {
+            Ok(p) => {
+                self.shell.stage = Some(Stage { shown: true, keys: p.keys().to_vec(), ..Stage::default() });
+                self.play = Some(p);
+                self.shell.start_mended();
+                self.start_watch = None;
+                if let Some(jam) = self.shell.jam_mut() {
+                    jam.play(Some(set));
+                }
+            }
+            Err(e) => {
+                self.shell.stage = None;
+                self.shell.wont_start(format!("{e:#}"));
+                self.start_watch = Some(crate::watch::FolderWatch::new(&self.dir));
+            }
+        }
+    }
+
+    /// A JAM's PLAY, a guest's: the host's network game joined, on the
+    /// files `set` it plays (every one of them in the store); one played
+    /// before ended.
+    fn jam_join(&mut self, set: &crate::files::Set) {
+        if let Some(p) = self.play.take() {
+            p.end(&mut self.window.painter.renderer);
+        }
+        let Some(jam) = self.shell.jam_mut() else { return };
+        let Some(host) = jam.host_peer() else { return };
+        let store = jam.store().clone();
+        let link = jam.link();
+        match Play::<G>::join_jam(&self.dir, set, &store, (link, host), &self.window.screen.device, &self.window.screen.queue, crate::audio::speaker(&self.window.sdl)) {
+            Ok(p) => {
+                self.shell.stage = Some(Stage { shown: true, keys: p.keys().to_vec(), ..Stage::default() });
+                self.play = Some(p);
+            }
+            Err(e) => self.shell.tell(format!("JOINING THE HOST'S GAME: {e:#}")),
+        }
     }
 
     /// PLAY SONG: the song in `path` through the song's speaker (opened
@@ -595,11 +657,19 @@ impl<G: Game> Project<'_, G> {
         let keys = self.shell.keys_to_game(&self.window.ctx);
         let (Some(p), Some(stage)) = (&mut self.play, &mut self.shell.stage) else { return false };
         // (For another session testing it, `--remote`, it runs on with the
-        // window elsewhere: what it fetches is the game as it goes.)
-        let Some(size) = stage.wanted.filter(|_| stage.shown && (self.focused || self.remote)) else {
-            p.hold();
-            return false;
+        // window elsewhere: what it fetches is the game as it goes. A JAM's
+        // network game runs on while the file is shown or the window is
+        // elsewhere: the others play on.)
+        let networked = p.networked();
+        let size = match stage.wanted.filter(|_| stage.shown && (self.focused || self.remote)) {
+            Some(size) => size,
+            None if networked => stage.wanted.unwrap_or([320, 180]),
+            None => {
+                p.hold();
+                return false;
+            }
         };
+        let keys = keys && stage.shown && (self.focused || self.remote);
         let window = &mut *self.window;
         // The pads always, the keyboard while the game has it (and the
         // keys another session holds down for it).
@@ -610,12 +680,19 @@ impl<G: Game> Project<'_, G> {
         stage.picture = Some(p.frame(&window.screen.device, &window.screen.queue, &mut window.painter.renderer, size, &held));
         stage.trouble = p.trouble();
         stage.unloaded = p.unloaded();
+        stage.joining = p.joining();
         if stage.keys != p.keys() {
             stage.keys = p.keys().to_vec();
         }
         (stage.arrow_hidden, stage.shape) = (p.arrow_hidden(), p.shape());
         // The game's `world:quit()`: STOP, never the IDE.
         if p.quits() {
+            self.shell.stop();
+        }
+        // A JAM's network game ended here (the host left, it ran apart).
+        if let Some(why) = p.net_over() {
+            let why = why.to_string();
+            self.shell.note(format!("THE JAM'S GAME ENDED HERE: {why}"));
             self.shell.stop();
         }
         true

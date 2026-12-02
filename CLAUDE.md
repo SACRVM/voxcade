@@ -69,7 +69,10 @@ together (the host orders, ot.js's client, each person's own undo),
 `host` and `guest` the sides without I/O, `copies` the host's JAM ids and a guest's copy, `Jam` the
 glue over iroh's reliable messages (`Quic::message`); in the IDE
 `ide/shell/jam_ui.rs` (JAM beside OPEN and NEW), the JAM kept in the
-window (`Window::jam`) while it shows one game after another.
+window (`Window::jam`) while it shows one game after another; PLAY in a
+JAM is stage 4's network game over the JAM's connections
+(`net::link::Link::through`, `Play::host_jam`, `Play::join_jam`), the
+host's AGAIN its APPLY.
 `src/files.rs` is a game's files as the engine reads them (`Files`: the
 folder, or bytes laid over it; `Store` by BLAKE3; `docs/multiplayer.md`
 stage 6): every loader reads through the session's `files`, never the

@@ -58,6 +58,16 @@ pub struct Link {
 enum How {
     Lan(Udp),
     Net(Box<Net>),
+    /// Through another's connection (a GAME JAM's iroh, its machines let
+    /// in there already): its datagrams by peer.
+    Through(Pipe),
+}
+
+/// Datagrams carried by a connection another owns (`jam::Jam::link`): what
+/// came, and where what to send goes, each by the peer's number there.
+pub struct Pipe {
+    pub came: std::sync::mpsc::Receiver<(u32, Vec<u8>)>,
+    pub out: std::sync::mpsc::Sender<(u32, Vec<u8>)>,
 }
 
 struct Net {
@@ -84,6 +94,11 @@ impl Link {
     pub fn lan_host(port: Option<u16>) -> Result<(Self, u16)> {
         let (udp, port) = Udp::host(port)?;
         Ok((Self { how: How::Lan(udp) }, port))
+    }
+
+    /// Through a connection another owns (a GAME JAM's).
+    pub fn through(pipe: Pipe) -> Self {
+        Self { how: How::Through(pipe) }
     }
 
     pub fn lan_guest() -> Result<Self> {
@@ -143,7 +158,7 @@ impl Link {
     pub fn found_code(&self) -> Option<&str> {
         match &self.how {
             How::Net(n) => n.found_code.as_deref(),
-            How::Lan(_) => None,
+            How::Lan(_) | How::Through(_) => None,
         }
     }
 
@@ -152,7 +167,7 @@ impl Link {
     pub fn refused(&mut self) -> Option<mm::Refusal> {
         match &mut self.how {
             How::Net(n) => n.refused.take(),
-            How::Lan(_) => None,
+            How::Lan(_) | How::Through(_) => None,
         }
     }
 
@@ -176,7 +191,7 @@ impl Link {
     pub fn limit(&self) -> usize {
         match self.how {
             How::Lan(_) => wire::MAX_DATAGRAM,
-            How::Net(_) => NET_LIMIT,
+            How::Net(_) | How::Through(_) => NET_LIMIT,
         }
     }
 
@@ -200,7 +215,7 @@ impl Link {
     pub fn knocking(&self) -> Vec<Knock> {
         match &self.how {
             How::Net(n) => n.knocking.values().cloned().collect(),
-            How::Lan(_) => Vec::new(),
+            How::Lan(_) | How::Through(_) => Vec::new(),
         }
     }
 
@@ -237,7 +252,7 @@ impl Link {
     pub fn code(&self) -> Option<&str> {
         match &self.how {
             How::Net(n) => n.code.as_deref(),
-            How::Lan(_) => None,
+            How::Lan(_) | How::Through(_) => None,
         }
     }
 
@@ -245,7 +260,7 @@ impl Link {
     pub fn trouble(&mut self) -> Vec<String> {
         match &mut self.how {
             How::Net(n) => std::mem::take(&mut n.trouble),
-            How::Lan(_) => Vec::new(),
+            How::Lan(_) | How::Through(_) => Vec::new(),
         }
     }
 
@@ -253,6 +268,9 @@ impl Link {
         match (&self.how, to) {
             (How::Lan(udp), Where::Lan(addr)) => udp.send(addr, &bytes),
             (How::Net(n), Where::Net(peer)) if !n.hosting || n.let_in.contains(&peer) => n.quic.send(peer, bytes),
+            (How::Through(pipe), Where::Net(peer)) => {
+                let _ = pipe.out.send((peer, bytes));
+            }
             _ => {}
         }
     }
@@ -263,6 +281,7 @@ impl Link {
         match &mut self.how {
             How::Lan(udp) => udp.drain().into_iter().map(|(from, bytes)| (Where::Lan(from), bytes)).collect(),
             How::Net(n) => n.drain(),
+            How::Through(pipe) => pipe.came.try_iter().map(|(from, bytes)| (Where::Net(from), bytes)).collect(),
         }
     }
 }
