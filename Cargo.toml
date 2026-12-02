@@ -40,6 +40,9 @@ zip = { version = "9.0.5", default-features = false, features = ["deflate-flate2
 blake3 = "1.8.7"
 base64 = "0.22"
 iroh = "1.4.1"
+# A GAME JAM's file names in one Unicode form (NFC) on every system (src/jam/names.rs);
+# iroh's URLs bring it in already.
+icu_normalizer = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
 # The matchmaker's words (../matchmaker, SACRVM/matchmaker): rooms, codes, the list.
 matchmaker-protocol = { git = "https://github.com/SACRVM/matchmaker", rev = "ca061f3c56b5e3f265af64c0ccc8ca6670b5f276" }
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "sync"] }

@@ -39,6 +39,7 @@ mod main_area;
 mod manage;
 mod new_files;
 mod instrument_ui;
+mod jam_ui;
 mod channel_ui;
 mod sound_ui;
 mod view_state;
@@ -151,6 +152,9 @@ pub struct Shell {
     pub search: super::find::Search,
     /// The filter over the list's names (Ctrl+P); not kept between sessions.
     filter: list::Filter,
+    /// GAME JAM: the JAM this window takes part in, and its part of the
+    /// window.
+    jam: jam_ui::JamState,
 }
 
 /// What `Shell` looks at again now and then.
@@ -438,6 +442,7 @@ impl Shell {
             find: Default::default(),
             search: Default::default(),
             filter: Default::default(),
+            jam: Default::default(),
         }
     }
 
@@ -549,7 +554,7 @@ impl Shell {
         }
         // BUILD's answer, looked for while it works (a tenth of a second).
         let mut built = false;
-        let mut wait = None;
+        let mut wait: Option<std::time::Duration> = None;
         if let Some((receive, out)) = self.bar.building.take() {
             match receive.try_recv() {
                 Ok(made) => {
@@ -577,6 +582,12 @@ impl Shell {
         // The folder's file names: a file made, removed or renamed from
         // outside comes into the list (or goes from it).
         let mut changed = built;
+        // A JAM: what came; looked at at least four times a second (places
+        // kept for those away run out, the window woken by the network).
+        if self.jam.jam.is_some() {
+            changed |= self.jam_tick(now);
+            wait = Some(wait.unwrap_or(std::time::Duration::from_millis(250)).min(std::time::Duration::from_millis(250)));
+        }
         if now >= self.polling.list_at {
             changed |= self.look_at_folder();
             changed |= self.starts.look(&self.dir, &self.cfg, &self.files);
@@ -837,6 +848,7 @@ impl Shell {
         self.below(ui);
         egui::CentralPanel::default().frame(egui::Frame::new().fill(GROUND).inner_margin(egui::Margin { left: 20, right: 0, top: 14, bottom: 0 })).show(ui, |ui| self.main(ui));
         self.question_ui(ui);
+        self.jam_question(ui);
         // NEW's form over everything; the game begun opens.
         if let Some(new) = &mut self.forms.new_game {
             match new.ui(ui.ctx(), &self.forms.prefs.projects_dir(), &self.forms.prefs) {

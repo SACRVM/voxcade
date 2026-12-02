@@ -324,7 +324,7 @@ impl Net {
                     self.refused = Some(refusal);
                     self.trouble.push(refusal.text().to_string());
                 }
-                Event::Found(_) | Event::Refused(_) | Event::Rooms(_) => {}
+                Event::Found(_) | Event::Refused(_) | Event::Rooms(_) | Event::Message { .. } => {}
                 Event::Trouble(t) => self.trouble.push(t),
             }
         }

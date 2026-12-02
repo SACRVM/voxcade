@@ -73,7 +73,7 @@ pub(super) fn project<G: Game>(window: &mut Window, dir: &Path, remote: bool) ->
     let bridge = bridge::Bridge::open(&bridge::lock_path(dir), dir, window.wake.clone()).map_err(|e| eprintln!("no MCP bridge: {e:#}")).ok();
     let console = Console::new(dir.to_path_buf(), Start::Shell, window.wake.clone());
     let brought = G::sounds(&cfg);
-    let mut shell = Shell::new(dir, cfg, memory::Memory::path_for(dir), console).with_journals(memory::Memory::journals_for(dir)).with_sounds(brought).with_conf(crate::session::config::<G>).with_prefs(prefs::Prefs::path()).with_output(output::Output::path_for(dir));
+    let mut shell = Shell::new(dir, cfg, memory::Memory::path_for(dir), console).with_journals(memory::Memory::journals_for(dir)).with_sounds(brought).with_conf(crate::session::config::<G>).with_prefs(prefs::Prefs::path()).with_output(output::Output::path_for(dir)).with_jam(window.jam.take(), window.wake.clone());
     if let Some(said) = window.note.take() {
         shell.note(said);
     }
@@ -401,6 +401,12 @@ impl<G: Game> Project<'_, G> {
     fn tick(&mut self, happened: &mut bool) -> bool {
         let (changed, next) = self.shell.tick(Instant::now());
         self.tick_at = Instant::now() + next;
+        // The host's machine is kept awake while it hosts a JAM.
+        let hosting = self.shell.hosting_jam();
+        if hosting != self.window.awake {
+            let _ = if hosting { self.window.video.disable_screen_saver() } else { self.window.video.enable_screen_saver() };
+            self.window.awake = hosting;
+        }
         // A song that plays once ends by itself: looked for twice a second.
         if self.song.is_some() {
             if self.song.as_mut().and_then(|s| s.lock()).is_none_or(|m| m.music_over()) {
@@ -687,6 +693,7 @@ impl<G: Game> Project<'_, G> {
     /// bridge go with the project.
     fn leave(mut self) {
         self.shell.flush();
+        self.window.jam = self.shell.take_jam();
         if let Some(p) = self.play.take() {
             p.end(&mut self.window.painter.renderer);
         }

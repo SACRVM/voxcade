@@ -4499,6 +4499,7 @@ dependencies = [
  "getrandom 0.3.4",
  "gif",
  "glam",
+ "icu_normalizer",
  "iroh",
  "libc",
  "libm",

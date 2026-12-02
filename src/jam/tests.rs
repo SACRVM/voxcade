@@ -1,0 +1,267 @@
+//! A JAM's session without a window: the host and guests talking in
+//! memory (each message as bytes, as the network carries it), then over
+//! iroh on this machine.
+
+use std::time::{Duration, Instant};
+
+use super::host::Out;
+use super::*;
+
+/// A host and its guests in memory: what each says goes to the other as
+/// bytes, a connection closed is gone for both.
+struct Room {
+    host: Host,
+    guests: Vec<(u32, Guest, bool)>,
+    now: Instant,
+}
+
+impl Room {
+    fn new(files: &[(&str, &str)]) -> Self {
+        let shared = Shared::of(files.iter().map(|(p, t)| (p.to_string(), t.as_bytes().to_vec())));
+        Self { host: Host::new([9; 16], "Beans", "beans", "Host", shared), guests: Vec::new(), now: Instant::now() }
+    }
+
+    /// A machine with the key `key` connects as the next peer.
+    fn connect(&mut self, key: u8, name: &str, store: &Store) -> u32 {
+        let peer = self.guests.len() as u32;
+        self.host.joined(peer, [key; 32]);
+        self.guests.push((peer, Guest::new(name, store.clone()), true));
+        peer
+    }
+
+    /// Messages both ways until nothing more is said.
+    fn settle(&mut self) {
+        loop {
+            let mut moved = false;
+            for (peer, guest, open) in &mut self.guests {
+                if !*open {
+                    continue;
+                }
+                for m in guest.take() {
+                    self.host.message(*peer, &m.write());
+                    moved = true;
+                }
+            }
+            for out in self.host.take() {
+                moved = true;
+                match out {
+                    Out::Send(peer, bytes) => {
+                        if let Some((_, g, true)) = self.guests.get_mut(peer as usize) {
+                            g.message(&bytes);
+                        }
+                    }
+                    Out::Close(peer) => {
+                        if let Some((_, _, open)) = self.guests.get_mut(peer as usize) {
+                            *open = false;
+                        }
+                    }
+                }
+            }
+            if !moved {
+                return;
+            }
+        }
+    }
+
+    fn guest(&self, peer: u32) -> &Guest {
+        &self.guests[peer as usize].1
+    }
+}
+
+/// Asks in, is let in, gets the files' list and every file into its store;
+/// what it opens everyone sees; away and back keeps its place; removed it
+/// may not come back; a fifth is told the JAM is full, another build that
+/// it needs the same version; the host ends it for all.
+#[test]
+fn guests_ask_in_get_the_files_and_keep_their_places() {
+    let root = crate::scratch::Scratch::new("jam-room");
+    let store = Store::at(&root.join("store"));
+    let mut room = Room::new(&[("main.lua", "print(1)\n"), ("big.vvx", &"x".repeat(wire::PIECE * 2 + 7))]);
+    let anna = room.connect(1, "Anna", &store);
+    room.settle();
+    assert_eq!(room.guest(anna).standing(), &Standing::Asking);
+    assert_eq!(room.host.knocking(), [Knock { peer: anna, key: [1; 32], name: Some("Anna".into()) }]);
+    assert!(room.host.let_in(anna));
+    room.settle();
+    assert!(matches!(room.guest(anna).standing(), Standing::In { slot: 1, .. }));
+    let mut anna_guest = std::mem::replace(&mut room.guests[0].1, Guest::new("x", store.clone()));
+    let entries = anna_guest.take_manifest().expect("every file in the store");
+    room.guests[0].1 = anna_guest;
+    assert_eq!(entries.len(), 2);
+    for e in &entries {
+        assert_eq!(store.get(&e.hash).unwrap().bytes.len() as u64, e.size);
+    }
+    assert_eq!(room.guest(anna).to_come(), (0, 0));
+    // What each has open.
+    room.guests[0].1.opened(Some("main.lua".into()));
+    room.host.opened(Some("big.vvx".into()));
+    room.settle();
+    let people = room.guest(anna).people().to_vec();
+    assert_eq!(people.iter().map(|p| (p.slot, p.name.as_str(), p.open.as_deref(), p.away)).collect::<Vec<_>>(), [(0, "Host", Some("big.vvx"), false), (1, "Anna", Some("main.lua"), false)]);
+    // Two more fill it; a second Anna is numbered.
+    let ben = room.connect(2, "Anna", &store);
+    let cleo = room.connect(3, "Cleo", &store);
+    room.settle();
+    assert!(room.host.let_in(ben) && room.host.let_in(cleo));
+    room.settle();
+    assert_eq!(room.host.people().iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), ["Host", "Anna", "Anna 2", "Cleo"]);
+    let dora = room.connect(4, "Dora", &store);
+    room.settle();
+    assert_eq!(room.guest(dora).standing(), &Standing::Refused(Refusal::Full));
+    // Anna's connection is lost: away, her place kept; she comes back by
+    // her key and is in again without asking.
+    room.host.gone(anna, room.now);
+    room.guests[anna as usize].2 = false;
+    room.settle();
+    assert!(room.guest(cleo).people()[1].away);
+    let anna_again = room.connect(1, "Anna", &store);
+    room.settle();
+    assert!(matches!(room.guest(anna_again).standing(), Standing::In { slot: 1, .. }));
+    assert!(!room.host.people()[1].away);
+    // Away too long: the place is free.
+    room.host.gone(cleo, room.now);
+    room.host.tick(room.now + host::AWAY_KEPT);
+    assert_eq!(room.host.people().len(), 3);
+    // Removed: told, and turned away when it tries again.
+    room.host.remove(2);
+    room.settle();
+    assert_eq!(room.guest(ben).standing(), &Standing::Refused(Refusal::Removed));
+    let ben_again = room.connect(2, "Ben", &store);
+    room.settle();
+    assert_eq!(room.guest(ben_again).standing(), &Standing::Refused(Refusal::Removed));
+    // Another build.
+    let peer = room.guests.len() as u32;
+    room.host.joined(peer, [5; 32]);
+    room.guests.push((peer, Guest::built_as("Eve", store.clone(), "elsewhere"), true));
+    room.settle();
+    assert_eq!(room.guest(peer).standing(), &Standing::Refused(Refusal::OtherBuild));
+    // The end.
+    room.host.end();
+    room.settle();
+    assert_eq!(room.guest(anna_again).standing(), &Standing::Ended);
+}
+
+/// What a guest may say is a written list: before it is let in only its
+/// hello, after it no second hello, nothing broken, no file the JAM does
+/// not carry; the host counts what it dropped. A guest drops what is not
+/// the host's to say then, and names it would not write.
+#[test]
+fn messages_off_the_list_are_dropped() {
+    let root = crate::scratch::Scratch::new("jam-list");
+    let store = Store::at(&root.join("store"));
+    let mut room = Room::new(&[("main.lua", "x")]);
+    let peer = room.connect(1, "Anna", &store);
+    // Before its hello: asking for files, saying what it opened.
+    room.host.message(peer, &wire::ToHost::Want(vec!["a".repeat(64)]).write());
+    room.host.message(peer, &wire::ToHost::Opened(Some("main.lua".into())).write());
+    room.host.message(peer, &[0xff, 1, 2]);
+    assert_eq!(room.host.dropped, 3);
+    assert!(room.host.take().is_empty());
+    assert!(!room.host.let_in(peer), "no hello yet: nothing to let in");
+    room.settle();
+    assert!(room.host.let_in(peer));
+    room.settle();
+    let dropped = room.host.dropped;
+    room.host.message(peer, &wire::ToHost::Hello { version: wire::VERSION, build: crate::net::machine::COMMIT.into(), name: "again".into() }.write());
+    room.host.message(peer, &wire::ToHost::Want(vec!["b".repeat(64)]).write());
+    room.host.message(peer + 7, &wire::ToHost::Leave.write());
+    assert_eq!(room.host.dropped, dropped + 3);
+    assert!(room.host.take().is_empty());
+    // The guest: a piece it never wanted, a second welcome.
+    let mut guest = Guest::new("Anna", store.clone());
+    guest.message(&wire::ToGuest::People(Vec::new()).write());
+    assert_eq!(guest.dropped, 1, "not let in yet");
+    guest.message(&wire::ToGuest::Welcome { jam: [1; 16], title: "t".into(), game: "../up".into(), slot: 1 }.write());
+    assert!(matches!(guest.standing(), Standing::In { game, .. } if game == "jam"));
+    guest.message(&wire::ToGuest::Piece { hash: "c".repeat(64), at: 0, size: 1, bytes: vec![1] }.write());
+    assert_eq!(guest.dropped, 2);
+    let h = store.put(b"x").unwrap();
+    guest.message(
+        &wire::ToGuest::Manifest(vec![
+            Entry { path: "main.lua".into(), size: 1, hash: h.clone() },
+            Entry { path: ".claude/settings.json".into(), size: 1, hash: h.clone() },
+            Entry { path: "CLAUDE.md".into(), size: 1, hash: h.clone() },
+            Entry { path: "a:b".into(), size: 1, hash: h.clone() },
+            Entry { path: "MAIN.lua".into(), size: 1, hash: h.clone() },
+        ])
+        .write(),
+    );
+    let entries = guest.take_manifest().expect("all there");
+    assert_eq!(entries.iter().map(|e| e.path.as_str()).collect::<Vec<_>>(), ["main.lua"]);
+    assert_eq!(guest.refused_names.len(), 4, "{:?}", guest.refused_names);
+}
+
+/// Over iroh on this machine (no relay, no internet): a guest joins by the
+/// host's ticket, says its four signs (the host sees the same), is let in,
+/// and its copy is written in its projects folder; joining again it finds
+/// the copy, and its own change there is named before it is overwritten.
+#[test]
+fn a_guest_joins_over_iroh_and_its_copy_is_written() {
+    let root = crate::scratch::Scratch::new("jam-iroh");
+    let game = root.join("beans");
+    std::fs::create_dir_all(game.join("levels")).unwrap();
+    std::fs::write(game.join("main.lua"), "print(1)\r\n").unwrap();
+    std::fs::write(game.join("conf.lua"), "function conf(c) end\n").unwrap();
+    std::fs::write(game.join("levels/a.toml"), "x").unwrap();
+    std::fs::write(game.join("CLAUDE.md"), "the host's own").unwrap();
+    let place = |name: &str| Places { store: Store::at(&root.join(name).join("store")), book: root.join(name).join("book.toml"), projects: root.join(name).join("projects"), system_trash: false, aside: root.join(name).join("aside") };
+    let mut host = Jam::host(&game, "Beans", "Host", place("host"), Reach::Direct, None).unwrap();
+    let until = |jams: &mut [&mut Jam], done: &mut dyn FnMut(&mut [&mut Jam], Vec<Happened>) -> bool| {
+        let limit = Instant::now() + Duration::from_secs(10);
+        while Instant::now() < limit {
+            let mut all = Vec::new();
+            for j in jams.iter_mut() {
+                all.extend(j.pump(Instant::now()));
+            }
+            if done(jams, all) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        false
+    };
+    assert!(until(&mut [&mut host], &mut |j, _| j[0].ticket().is_some()));
+    let ticket = host.ticket().unwrap().to_string();
+    let mut guest = Jam::join(&ticket, "Anna", place("guest"), Reach::Direct, None);
+    assert!(until(&mut [&mut host, &mut guest], &mut |j, _| !j[0].knocking().is_empty() && j[1].signs().is_some() && j[0].knocking()[0].0.name.is_some()));
+    let (knock, signs) = host.knocking()[0].clone();
+    assert_eq!(Some(signs.as_str()), guest.signs(), "both screens show the same signs");
+    host.let_in(knock.peer);
+    let mut copied = None;
+    assert!(until(&mut [&mut host, &mut guest], &mut |_, came| {
+        for h in came {
+            if let Happened::Copied { folder, written, first } = h {
+                copied = Some((folder, written, first));
+            }
+        }
+        copied.is_some()
+    }));
+    let (folder, written, first) = copied.unwrap();
+    assert!(first && folder == root.join("guest/projects/beans"));
+    assert_eq!(written.len(), 3);
+    assert_eq!(std::fs::read_to_string(folder.join("main.lua")).unwrap(), "print(1)\n", "line ends made \\n");
+    assert!(!folder.join("CLAUDE.md").exists());
+    assert_eq!(guest.people().len(), 2);
+    // Again, after a change of the guest's own.
+    guest.leave();
+    assert!(until(&mut [&mut host, &mut guest], &mut |j, _| j[0].people().len() == 1));
+    std::fs::write(folder.join("main.lua"), "mine").unwrap();
+    let mut again = Jam::join(&ticket, "Anna", place("guest"), Reach::Direct, None);
+    assert!(until(&mut [&mut host, &mut again], &mut |j, _| !j[0].knocking().is_empty() && j[0].knocking()[0].0.name.is_some()));
+    let peer = host.knocking()[0].0.peer;
+    host.let_in(peer);
+    let mut own = None;
+    assert!(until(&mut [&mut host, &mut again], &mut |_, came| {
+        for h in came {
+            if let Happened::OwnChanges(list) = h {
+                own = Some(list);
+            }
+        }
+        own.is_some()
+    }));
+    assert_eq!(own.unwrap(), ["main.lua"]);
+    again.update_copy(true);
+    assert_eq!(std::fs::read_to_string(folder.join("main.lua")).unwrap(), "print(1)\n");
+    host.leave();
+    assert!(until(&mut [&mut host, &mut again], &mut |_, came| came.iter().any(|h| matches!(h, Happened::Over(w) if w.contains("ended")))));
+}

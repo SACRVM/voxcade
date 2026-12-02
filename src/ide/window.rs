@@ -41,6 +41,11 @@ pub(super) struct Window {
     /// What the game opened next is to say in OUTPUT (which one was opened
     /// of the games below a folder).
     pub note: Option<String>,
+    /// A GAME JAM this window takes part in, kept while it shows one game
+    /// after another (a guest's copy opens once written); whether the
+    /// machine is kept awake for it.
+    pub jam: Option<crate::jam::Jam>,
+    pub awake: bool,
 }
 
 /// A frame of egui as the window runs it: what egui made of it, at the
@@ -78,7 +83,7 @@ impl Window {
         };
         let pads = crate::pads::Pads::new(&sdl);
         let events = sdl.event_pump().context("SDL events")?;
-        Ok(Self { sdl, video, screen, ctx, painter, input: sdl_egui::Input::default(), woken, wake, pads, events, cursor: (egui::CursorIcon::Default, None), picked: mpsc::channel(), note: None })
+        Ok(Self { sdl, video, screen, ctx, painter, input: sdl_egui::Input::default(), woken, wake, pads, events, cursor: (egui::CursorIcon::Default, None), picked: mpsc::channel(), note: None, jam: None, awake: false })
     }
 
     /// egui with nothing remembered of widgets, in the IDE's look (its

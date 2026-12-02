@@ -2169,3 +2169,63 @@ fn a_file_made_while_filtering_shows() {
     assert_eq!(shell.filter.text, "", "the filter goes with the plus");
     assert!(shell.managing.naming.as_ref().is_some_and(|n| n.sort == "Models"));
 }
+
+/// A JAM between two IDEs on this machine (iroh without a relay): HOST JAM
+/// on a folder that cannot go into one names why; on one that can, a guest
+/// joins by the ticket, is let in by its signs, and its window is asked
+/// to open its copy; what each has open shows in the other's list.
+#[test]
+fn two_ides_make_a_jam() {
+    let root = crate::scratch::Scratch::new("shell-jam");
+    let (host_dir, host_memory) = bare_game("jam-host");
+    let (guest_dir, guest_memory) = bare_game("jam-guest");
+    let here = |name: &str| {
+        let at = root.join(name);
+        (crate::jam::Places { store: crate::files::Store::at(&at.join("store")), book: at.join("book.toml"), projects: at.join("projects"), system_trash: false, aside: at.join("aside") }, crate::net::quic::Reach::Direct)
+    };
+    let ctx = egui::Context::default();
+    let mut host = shell_on(&host_dir, &host_memory);
+    host.jam.here = Some(here("host"));
+    // A name Windows keeps for itself stands in the way.
+    std::fs::write(host_dir.join("nul.lua"), "").unwrap();
+    host.host_jam();
+    assert!(host.jam.jam.is_none() && host.jam.problems.iter().any(|p| p.contains("NUL")), "{:?}", host.jam.problems);
+    std::fs::remove_file(host_dir.join("nul.lua")).unwrap();
+    host.host_jam();
+    assert!(host.jam.jam.is_some(), "{:?}", host.jam.problems);
+    let mut guest = shell_on(&guest_dir, &guest_memory);
+    guest.jam.here = Some(here("guest"));
+    let pump = |shells: &mut [&mut Shell], done: &mut dyn FnMut(&mut [&mut Shell]) -> bool| {
+        let limit = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while std::time::Instant::now() < limit {
+            for s in shells.iter_mut() {
+                s.tick(std::time::Instant::now());
+                frame(&ctx, s);
+            }
+            if done(shells) {
+                return true;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        false
+    };
+    assert!(pump(&mut [&mut host], &mut |s| s[0].jam.jam.as_ref().is_some_and(|j| j.ticket().is_some())));
+    guest.jam.joining = host.jam.jam.as_ref().unwrap().ticket().unwrap().to_string();
+    guest.join_jam();
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[0].jam.jam.as_ref().unwrap().knocking().iter().any(|(k, _)| k.name.is_some()) && s[1].jam.jam.as_ref().unwrap().signs().is_some()));
+    let (knock, signs) = host.jam.jam.as_ref().unwrap().knocking()[0].clone();
+    assert_eq!(Some(signs.as_str()), guest.jam.jam.as_ref().unwrap().signs());
+    host.jam.jam.as_mut().unwrap().let_in(knock.peer);
+    let copy = root.join("guest/projects").join(host_dir.file_name().unwrap());
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].take_asks().contains(&Ask::Project(Wish::Open(copy.clone())))));
+    assert!(copy.join("main.lua").is_file() && copy.join("conf.lua").is_file());
+    // The window opens the copy: a shell on it, the JAM handed over.
+    let jam = guest.take_jam();
+    let mut guest = shell_on(&copy, &guest_memory).with_jam(jam, std::sync::Arc::new(|| {}));
+    host.open("conf.lua");
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam_marks().get("conf.lua").is_some_and(|m| m == &[crate::gui::ACCENT]) && s[0].jam_marks().contains_key("main.lua")));
+    // The host ends it; the guest hears so.
+    host.jam.jam.as_mut().unwrap().leave();
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam.jam.is_none() && s[0].jam.jam.is_none()));
+    assert!(guest.jam.over.as_deref().is_some_and(|w| w.contains("ended")), "{:?}", guest.jam.over);
+}

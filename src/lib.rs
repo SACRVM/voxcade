@@ -25,6 +25,7 @@ pub mod headless;
 pub mod gui;
 pub mod ide;
 pub mod input;
+pub mod jam;
 pub mod kept;
 pub mod lang;
 pub mod levels;

@@ -34,7 +34,7 @@ game whose runs travel as inputs, and a session one machine hosts.
   6's model: the relay comes with GAME JAM, before friends play; the
   lobby and matchmaking stay the server's, stage 7).
 
-**Making a game together: GAME JAM** (JAM in the IDE) is planned, not built: see `multiplayer-plan.md`. Its first three steps (files from bytes, iroh, stage 4 over iroh) are built and described below.
+**Making a game together: GAME JAM** (JAM in the IDE) is planned, not built: see `multiplayer-plan.md`. Its first four steps (files from bytes, iroh, stage 4 over iroh, the JAM session) are built and described below.
 
 ## What carries it already
 
@@ -1010,6 +1010,78 @@ simpler than a ticket):
   host given B5XP6J, a guest joining by `b5x-p6j`: caught up, the two
   recordings the same byte for byte; joining the code after the host
   ended: "no game with this code" in 3 s, the server's book empty again.
+
+As built (step 4, 2026-12-02), the JAM session:
+
+- **`src/jam/`:** `names` what of a folder a JAM carries (not hidden
+  files, `builds/`, `shots/`, `target/`, nor the host's agent's
+  `CLAUDE.md` and `CLAUDE.local.md`) and whether every system can hold
+  it (`names::trouble`: a sign Windows forbids or a control character, a
+  trailing dot or space, a device's name like `CON` or `nul.lua`, a path
+  past 200 bytes, a name not in NFC; `names::look` adds links and
+  anything not a plain file, two names alike but for case, and the
+  bounds: 2,000 files, 16 MB a file, 64 MB in all); names are made NFC
+  (`icu_normalizer`, which iroh brought in already). `wire` the
+  messages, our own bytes as stage 4's (`ToHost`, the written list a
+  guest may send: hello, the files it wants, the file it has open,
+  leaving; `ToGuest`: refused, welcome, the files' list, a piece of a
+  file of up to 256 KB, who is there, the end); a message that does not
+  read whole is dropped (test
+  `every_message_reads_back_and_nothing_else_reads`). `host` and `guest`
+  the two sides without I/O, `copies` where the game lies on each
+  machine, `Jam` the glue over iroh.
+- **Reliable messages over iroh** (`Quic::message`, `Event::Message`):
+  one stream of each side's per connection, each message its length and
+  its bytes, at most `MAX_MESSAGE` (1 MB); a longer one is not sent but
+  said, and one announced longer ends the connection (test
+  `messages_arrive_whole_and_in_order`). `Quic::start_waking` calls a
+  function whenever something came (the IDE waits on its window).
+- **Hosting:** the host's folder checked first, nothing hosted while a
+  problem stands; text files (`.lua`, `.toml`, `.mml`, `.md`, `.txt`,
+  `.vvx` and the like) with `\r\n` written with `\n` and said (the
+  fingerprint folds them, no replay notices). The JAM's id is kept per
+  folder in `config_dir()/jam/book.toml`, so the same game is the same
+  JAM another evening. A room at our matchmaker, app `voxcade-jam`, its
+  version the protocol and the commit (only the same build meets), not
+  listed: found by its code; the ticket too.
+- **Joining:** by a code (through the matchmaker) or a ticket. A machine
+  that connects only asks in; its hello says its protocol, build and
+  name; another build is told it needs the same version, a fifth that
+  the JAM is full, one removed that it was. Both screens show the four
+  signs of the two keys (`net::link::code`); the host lets in or turns
+  away (that key may not ask again). A second "Anna" is "Anna 2". Lost,
+  a person is AWAY and keeps name, colour and place `AWAY_KEPT` (5
+  minutes), coming back by the same key without asking. Every message
+  checked against what that machine may say then; anything else is
+  counted and dropped (test `messages_off_the_list_are_dropped`).
+- **The files:** the host sends its list (path, size, BLAKE3); the guest
+  checks every name by the host's rules (one that should not be written,
+  a hidden name, `CLAUDE.md`, `.claude/`, `.mcp.json`, or a second of one
+  name but for case, left out and said), asks for what its store
+  (`config_dir()/jam/objects/`) lacks, puts the pieces together, checks
+  each file's hash and keeps it there. Its copy is a folder in its
+  projects folder (`~/Voxcade/<game>`, numbered where taken), found
+  again by the JAM's id; written from the store, each file that differs
+  written whole beside itself and renamed, a file the host lacks moved to
+  the system's trash, never deleted. Joining again, what the guest
+  changed alone meanwhile is named first (TAKE THE HOST'S, or LEAVE THE
+  JAM; test `a_guest_joins_over_iroh_and_its_copy_is_written`).
+- **The IDE** (`ide/shell/jam_ui.rs`): JAM beside OPEN and NEW, a dot
+  for each person in their colour (the host's the accent, then teal,
+  rose, violet). Its popup: NAME (kept in the IDE's settings), HOST JAM,
+  what stands in the way, a code or ticket and JOIN JAM; while one runs
+  the code with COPY, COPY THE TICKET, each machine asking in ("ANNA
+  SAYS KQ7P", LET IN, TURN AWAY), who is there with the file each has
+  open (a click opens it here), AWAY, REMOVE, END JAM or LEAVE JAM. The
+  list marks a file others have open with a dot in their colour. The JAM
+  lives in the window, not the game (`Window::jam`): the guest's window
+  opens its copy once written and the JAM goes on there. The host's
+  machine is kept from sleeping while it hosts (SDL's screen saver off).
+  Test `two_ides_make_a_jam` (two shells over iroh on this machine).
+- **Not yet:** a guest's own edits are not sent (step 5) and its copy is
+  not put back from the host's text; the files change on the host
+  without reaching the guests (steps 5 and 6); joining from the start
+  page without a game open.
 
 ### 7. The server, and the rest of GAME JAM
 

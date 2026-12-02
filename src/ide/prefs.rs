@@ -29,11 +29,13 @@ pub struct Prefs {
     /// Whether the launcher looks for a new version when it opens (it
     /// asks our site for a small file; nothing is fetched unasked).
     pub updates: bool,
+    /// The name this machine goes by in a GAME JAM (None: the machine's).
+    pub name: Option<String>,
 }
 
 impl Default for Prefs {
     fn default() -> Self {
-        Self { console: true, agent: Agent::Claude, claude: Claude::default(), projects: None, recent: Vec::new(), updates: true }
+        Self { console: true, agent: Agent::Claude, claude: Claude::default(), projects: None, recent: Vec::new(), updates: true, name: None }
     }
 }
 

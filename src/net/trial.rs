@@ -279,7 +279,7 @@ pub fn host(reach: Reach) -> Result<()> {
                 Event::Path { peer, relay, rtt, max_datagram } => println!("machine {peer}: {} ({:.1} ms, datagrams up to {max_datagram:?})", if relay { "through the relay" } else { "directly" }, rtt.as_secs_f64() * 1000.0),
                 Event::Gone { peer, why } => println!("machine {peer} gone: {why}"),
                 Event::Trouble(t) => eprintln!("{t}"),
-                Event::Code(_) | Event::Found(_) | Event::Rooms(_) | Event::Refused(_) => {}
+                Event::Code(_) | Event::Found(_) | Event::Rooms(_) | Event::Refused(_) | Event::Message { .. } => {}
             }
         }
         std::thread::sleep(Duration::from_millis(1));

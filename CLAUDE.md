@@ -61,6 +61,14 @@ as a `.vvx` (`Scene`: its colours the world's numbers in the palette's
 order, markers as palette entries naming a kind); `src/upgrade/` brings a game made for an older
 Voxcade up to date (its steps, `c.voxcade`, `opens`, `standing` for the
 IDE's upgrade page, `src/ide/wizard.rs`).
+`src/jam/` is GAME JAM, making a game together in the IDE
+(`docs/multiplayer.md` stage 6 from step 4, `multiplayer-plan.md`):
+`names` what a JAM carries and whether every system holds it, `wire`
+its messages (a guest's a written list), `host` and `guest` the sides
+without I/O, `copies` the host's JAM ids and a guest's copy, `Jam` the
+glue over iroh's reliable messages (`Quic::message`); in the IDE
+`ide/shell/jam_ui.rs` (JAM beside OPEN and NEW), the JAM kept in the
+window (`Window::jam`) while it shows one game after another.
 `src/files.rs` is a game's files as the engine reads them (`Files`: the
 folder, or bytes laid over it; `Store` by BLAKE3; `docs/multiplayer.md`
 stage 6): every loader reads through the session's `files`, never the

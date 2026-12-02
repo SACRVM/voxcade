@@ -48,6 +48,7 @@ impl Shell {
                 if ui.button("NEW").on_hover_text("Begins a new game from a template, in the projects folder (settings).").clicked() {
                     self.forms.new_game = Some(NewGame::new(&self.forms.prefs));
                 }
+                self.jam_button(ui);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     // The settings, apart from the game's buttons.
                     let gear = ui.button(RichText::new("⚙").size(18.0)).on_hover_text("Settings: the console, the agent in it and how it starts.");

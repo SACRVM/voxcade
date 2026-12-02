@@ -20,6 +20,14 @@ pub const ALPN: &[u8] = b"voxcade/1";
 /// A connection silent this long is gone: as stage 4's `SILENT`.
 pub const SILENT: Duration = Duration::from_secs(10);
 
+/// The largest message (`Quic::message`) one machine sends another: a
+/// GAME JAM's piece of a file and its head (`crate::jam::wire`).
+pub const MAX_MESSAGE: usize = 1 << 20;
+
+/// What wakes the user's loop when something came (the IDE waits on its
+/// window's events, not on the network).
+pub type Wake = std::sync::Arc<dyn Fn() + Send + Sync>;
+
 /// Our own relay (`docs/multiplayer.md` stage 6, step 3): its address and
 /// the token every Voxcade shows it (our matchmaker's, `../matchmaker`: its
 /// log says it), an access gate rather than a secret. `VOXCADE_RELAY` and
@@ -89,6 +97,8 @@ pub enum Event {
     /// A machine connected, as `peer` from now on, known by its key.
     Joined { peer: u32, key: [u8; 32] },
     Datagram { peer: u32, bytes: Vec<u8>, at: Instant },
+    /// A message, reliable and in the order it was sent (`Quic::message`).
+    Message { peer: u32, bytes: Vec<u8> },
     /// The path a connection uses now: through a relay or directly, its
     /// round trip, and the biggest datagram it carries.
     Path { peer: u32, relay: bool, rtt: Duration, max_datagram: Option<usize> },
@@ -109,6 +119,7 @@ pub enum Event {
 enum Command {
     Connect(EndpointAddr),
     Send { peer: u32, bytes: Vec<u8> },
+    Message { peer: u32, bytes: Vec<u8> },
     /// Ends a connection (a machine not let in).
     Close(u32),
     /// Asks the matchmaker (in turn, on one connection kept).
@@ -130,8 +141,14 @@ impl Quic {
     /// Starts an endpoint and waits until it can be reached (at most 15 s
     /// for the relays); its ticket says how.
     pub fn start(reach: Reach) -> Result<Self> {
+        Self::start_waking(reach, None)
+    }
+
+    /// As `start`, calling `wake` whenever something came.
+    pub fn start_waking(reach: Reach, wake: Option<Wake>) -> Result<Self> {
         let (commands, take) = tokio::sync::mpsc::unbounded_channel();
-        let (tell, events) = mpsc::channel();
+        let (sender, events) = mpsc::channel();
+        let tell = Tell { sender, wake };
         let (ready, started) = mpsc::channel();
         std::thread::Builder::new()
             .name("iroh".into())
@@ -204,6 +221,12 @@ impl Quic {
         let _ = self.commands.send(Command::Send { peer, bytes });
     }
 
+    /// Sends a message to `peer`: reliable, in order, at most
+    /// `MAX_MESSAGE` bytes (longer ones are not sent: trouble).
+    pub fn message(&self, peer: u32, bytes: Vec<u8>) {
+        let _ = self.commands.send(Command::Message { peer, bytes });
+    }
+
     /// What came since asked last.
     pub fn drain(&self) -> Vec<Event> {
         self.events.try_iter().collect()
@@ -229,9 +252,32 @@ fn read_ticket(ticket: &str) -> Result<EndpointAddr> {
     serde_json::from_slice(&bytes).context("a ticket broken in copying")
 }
 
+/// Where the endpoint's thread tells what came, waking its user.
+#[derive(Clone)]
+struct Tell {
+    sender: mpsc::Sender<Event>,
+    wake: Option<Wake>,
+}
+
+impl Tell {
+    fn send(&self, event: Event) -> Result<(), mpsc::SendError<Event>> {
+        self.sender.send(event)?;
+        if let Some(wake) = &self.wake {
+            wake();
+        }
+        Ok(())
+    }
+}
+
+/// One connection, and the messages waiting to go out on it.
+struct Peer {
+    conn: Connection,
+    out: tokio::sync::mpsc::UnboundedSender<Vec<u8>>,
+}
+
 /// The endpoint's life: binds it, says its ticket, then serves commands
 /// and connections until the program ends.
-async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Command>, tell: mpsc::Sender<Event>, ready: mpsc::Sender<Result<(String, [u8; 32])>>) {
+async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Command>, tell: Tell, ready: mpsc::Sender<Result<(String, [u8; 32])>>) {
     let endpoint = match bind(reach).await {
         Ok(e) => e,
         Err(e) => {
@@ -247,7 +293,7 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
         addr.addrs.retain(TransportAddr::is_relay);
     }
     let _ = ready.send(write_ticket(&addr).map(|t| (t, *endpoint.id().as_bytes())));
-    let mut peers: Vec<Option<Connection>> = Vec::new();
+    let mut peers: Vec<Option<Peer>> = Vec::new();
     let (joined, mut joins) = tokio::sync::mpsc::unbounded_channel::<Connection>();
     // The matchmaker, asked in turn on a task of its own.
     let (asking, asks) = tokio::sync::mpsc::unbounded_channel::<mm::Ask>();
@@ -268,8 +314,8 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
             conn = joins.recv() => {
                 let Some(conn) = conn else { break };
                 let peer = peers.len() as u32;
-                peers.push(Some(conn.clone()));
-                serve(peer, conn, tell.clone());
+                let out = serve(peer, conn.clone(), tell.clone());
+                peers.push(Some(Peer { conn, out }));
             }
             command = take.recv() => {
                 match command {
@@ -287,15 +333,22 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
                         let _ = asking.send(ask);
                     }
                     Some(Command::Close(peer)) => {
-                        if let Some(conn) = peers.get_mut(peer as usize).and_then(Option::take) {
-                            conn.close(VarInt::from_u32(1), b"not let in");
+                        if let Some(p) = peers.get_mut(peer as usize).and_then(Option::take) {
+                            p.conn.close(VarInt::from_u32(1), b"not let in");
                         }
                     }
                     Some(Command::Send { peer, bytes }) => {
-                        if let Some(Some(conn)) = peers.get(peer as usize)
-                            && let Err(e) = conn.send_datagram(bytes.into())
+                        if let Some(Some(p)) = peers.get(peer as usize)
+                            && let Err(e) = p.conn.send_datagram(bytes.into())
                         {
                             let _ = tell.send(Event::Trouble(format!("sending to {peer}: {e}")));
+                        }
+                    }
+                    Some(Command::Message { peer, bytes }) => {
+                        if bytes.len() > MAX_MESSAGE {
+                            let _ = tell.send(Event::Trouble(format!("a message of {} bytes to {peer}, past {MAX_MESSAGE}: not sent", bytes.len())));
+                        } else if let Some(Some(p)) = peers.get(peer as usize) {
+                            let _ = p.out.send(bytes);
                         }
                     }
                     Some(Command::Vanish) => {
@@ -317,7 +370,7 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
 /// answered in turn. Should the connection end while a room is open here
 /// (the matchmaker started anew), the room is opened again and its new
 /// code told.
-async fn matchmaker(endpoint: Endpoint, mut asks: tokio::sync::mpsc::UnboundedReceiver<mm::Ask>, tell: mpsc::Sender<Event>) {
+async fn matchmaker(endpoint: Endpoint, mut asks: tokio::sync::mpsc::UnboundedReceiver<mm::Ask>, tell: Tell) {
     let mut conn: Option<Connection> = None;
     let mut room: Option<mm::Room> = None;
     let mut reopen: Option<tokio::time::Instant> = None;
@@ -419,7 +472,7 @@ async fn ask_matchmaker(endpoint: &Endpoint, conn: &mut Option<Connection>, ask:
 }
 
 /// What the game hears of an answer.
-fn tell_answer(tell: &mpsc::Sender<Event>, ask: &mm::Ask, answer: Result<mm::Answer>) {
+fn tell_answer(tell: &Tell, ask: &mm::Ask, answer: Result<mm::Answer>) {
     let event = match answer {
         Err(e) => Event::Trouble(format!("the matchmaker: {e:#}")),
         Ok(mm::Answer::Code(code)) => Event::Code(code),
@@ -480,10 +533,55 @@ async fn bind(reach: Reach) -> Result<Endpoint> {
     Ok(endpoint)
 }
 
-/// Tells of a connection: it joined, its datagrams, its path as it
-/// changes, its end.
-fn serve(peer: u32, conn: Connection, tell: mpsc::Sender<Event>) {
+/// Tells of a connection: it joined, its datagrams and messages, its path
+/// as it changes, its end; what to send it as messages, in order.
+fn serve(peer: u32, conn: Connection, tell: Tell) -> tokio::sync::mpsc::UnboundedSender<Vec<u8>> {
     let _ = tell.send(Event::Joined { peer, key: *conn.remote_id().as_bytes() });
+    // Messages go out on one stream of this side's, opened with the first,
+    // each its length (4 bytes) and its bytes.
+    let (out, mut outgoing) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+    let (writing, telling) = (conn.clone(), tell.clone());
+    tokio::spawn(async move {
+        let Some(first) = outgoing.recv().await else { return };
+        let written = async {
+            let mut stream = writing.open_uni().await?;
+            let mut next = Some(first);
+            while let Some(bytes) = next {
+                stream.write_all(&(bytes.len() as u32).to_le_bytes()).await?;
+                stream.write_all(&bytes).await?;
+                next = outgoing.recv().await;
+            }
+            anyhow::Ok(())
+        };
+        if let Err(e) = written.await
+            && writing.close_reason().is_none()
+        {
+            let _ = telling.send(Event::Trouble(format!("sending messages to {peer}: {e}")));
+        }
+    });
+    // And come in on the other side's.
+    let (reading, telling) = (conn.clone(), tell.clone());
+    tokio::spawn(async move {
+        while let Ok(mut stream) = reading.accept_uni().await {
+            let (conn, telling) = (reading.clone(), telling.clone());
+            tokio::spawn(async move {
+                let mut head = [0u8; 4];
+                while stream.read_exact(&mut head).await.is_ok() {
+                    let len = u32::from_le_bytes(head) as usize;
+                    if len > MAX_MESSAGE {
+                        // Not ours: the connection ends.
+                        conn.close(VarInt::from_u32(2), b"a message too long");
+                        let _ = telling.send(Event::Trouble(format!("a message of {len} bytes from {peer}, past {MAX_MESSAGE}: the connection ended")));
+                        return;
+                    }
+                    let mut bytes = vec![0u8; len];
+                    if stream.read_exact(&mut bytes).await.is_err() || telling.send(Event::Message { peer, bytes }).is_err() {
+                        return;
+                    }
+                }
+            });
+        }
+    });
     let (reading, telling) = (conn.clone(), tell.clone());
     tokio::spawn(async move {
         while let Ok(bytes) = reading.read_datagram().await {
@@ -513,6 +611,7 @@ fn serve(peer: u32, conn: Connection, tell: mpsc::Sender<Event>) {
         let why = conn.closed().await.to_string();
         let _ = tell.send(Event::Gone { peer, why });
     });
+    out
 }
 
 #[cfg(test)]
@@ -568,5 +667,45 @@ mod tests {
             }
             up && down
         }));
+    }
+
+    /// Messages arrive whole and in the order sent, a big one among small
+    /// ones too; one past `MAX_MESSAGE` is not sent but said.
+    #[test]
+    fn messages_arrive_whole_and_in_order() {
+        let host = Quic::start(Reach::Direct).unwrap();
+        let guest = Quic::start(Reach::Direct).unwrap();
+        guest.connect(host.ticket()).unwrap();
+        let mut peer = None;
+        assert!(until(&host, &guest, |at_host, e| {
+            if let (true, Event::Joined { peer: p, .. }) = (at_host, e) {
+                peer = Some(p);
+            }
+            peer.is_some()
+        }));
+        let big: Vec<u8> = (0..MAX_MESSAGE).map(|n| (n % 251) as u8).collect();
+        for n in 0..50u8 {
+            guest.message(0, if n == 25 { big.clone() } else { vec![n; n as usize + 1] });
+        }
+        guest.message(0, vec![0; MAX_MESSAGE + 1]);
+        let (mut came, mut said) = (Vec::new(), false);
+        assert!(until(&host, &guest, |at_host, e| {
+            match e {
+                Event::Message { bytes, .. } if at_host => came.push(bytes),
+                Event::Trouble(t) if !at_host && t.contains("not sent") => said = true,
+                _ => {}
+            }
+            came.len() == 50 && said
+        }));
+        for (n, bytes) in came.iter().enumerate() {
+            if n == 25 {
+                assert!(*bytes == big);
+            } else {
+                assert_eq!(*bytes, vec![n as u8; n + 1]);
+            }
+        }
+        // And the other way.
+        host.message(peer.unwrap(), b"down".to_vec());
+        assert!(until(&host, &guest, |at_host, e| matches!(e, Event::Message { bytes, .. } if !at_host && bytes == b"down")));
     }
 }

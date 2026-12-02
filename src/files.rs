@@ -264,6 +264,7 @@ fn gather(dir: &Path, folder: &Path, files: &mut BTreeMap<String, File>) -> Resu
 }
 
 /// Files kept by their content (`hash`): each under its hash, written once.
+#[derive(Clone)]
 pub struct Store {
     dir: PathBuf,
 }

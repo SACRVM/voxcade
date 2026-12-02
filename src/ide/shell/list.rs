@@ -57,6 +57,7 @@ impl Shell {
         let mut managed: Option<(Act, String)> = None;
         let mut renamed: Option<(String, String)> = None;
         let (mut stop_renaming, mut unfilter) = (false, false);
+        let marks = self.jam_marks();
         // The margins on the right lie inside the scroll areas, so that their
         // bars sit at the edge.
         let (mut hit, mut search_closed) = (None, false);
@@ -253,6 +254,11 @@ impl Shell {
                             // they are by their group (`Files::label`).
                             let on = open.as_deref() == Some(f.as_str());
                             let response = crate::gui::row(ui, self.files.label(sort, f), TextStyle::Body, if on { ACCENT } else { TEXT }, on, self.starts.of(f));
+                            // A JAM: the others who have it open, a dot
+                            // each in their colour at the row's left.
+                            for (n, colour) in marks.get(f).into_iter().flatten().enumerate() {
+                                ui.painter().circle_filled(egui::pos2(response.rect.left() + 4.0, response.rect.top() + 6.0 + n as f32 * 7.0), 2.5, *colour);
+                            }
                             if response.clicked() {
                                 clicked = Some(f.clone());
                             }
