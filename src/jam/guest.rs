@@ -9,7 +9,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::files::Store;
 
 use super::names;
-use super::wire::{Entry, MOST_PEOPLE, Person, Refusal, ToGuest, ToHost, VERSION};
+use super::ot::{Change, Misfit};
+use super::texts::{Came, Client, Logged};
+use super::wire::{Cursor, Entry, MOST_PEOPLE, Person, Refusal, ToGuest, ToHost, VERSION};
 
 /// Where a guest stands.
 #[derive(Clone, Debug, PartialEq)]
@@ -45,6 +47,17 @@ pub struct Guest {
     /// The files' list changed since it was taken (`take_manifest`).
     fresh: bool,
     trouble: Vec<String>,
+    /// The texts edited together, once the files are here; the revision
+    /// of each the files' list holds; what the host logged before that.
+    texts: BTreeMap<String, Client>,
+    revisions: BTreeMap<String, u64>,
+    early: Vec<(String, Logged)>,
+    /// Others' changes on the texts shown, to show; texts whose shadow
+    /// changed, for the copy.
+    shown: Vec<(String, Change)>,
+    shadows: BTreeSet<String>,
+    /// Where the others' cursors are, in the texts shown.
+    cursors: BTreeMap<u8, (String, usize, usize)>,
 }
 
 impl Guest {
@@ -68,6 +81,12 @@ impl Guest {
             dropped: 0,
             fresh: false,
             trouble: Vec::new(),
+            texts: BTreeMap::new(),
+            revisions: BTreeMap::new(),
+            early: Vec::new(),
+            shown: Vec::new(),
+            shadows: BTreeSet::new(),
+            cursors: BTreeMap::new(),
         }
     }
 
@@ -94,19 +113,155 @@ impl Guest {
         self.out.push(ToHost::Opened(open));
     }
 
+    /// Back after a lost connection: the hello again, the revision of each
+    /// text held (to be sent what followed), and the change in flight sent
+    /// again (the host counts it once).
+    pub fn again(&mut self, name: &str) {
+        self.out.push(ToHost::Hello { version: VERSION, build: crate::net::machine::COMMIT.to_string(), name: name.to_string() });
+        self.out.push(ToHost::Since(self.texts.iter().map(|(p, c)| (p.clone(), c.rev())).collect()));
+        for client in self.texts.values() {
+            if let Some(out) = client.resend() {
+                self.out.push(ToHost::Edit { path: out.path, rev: out.rev, seq: out.seq, change: out.change });
+            }
+        }
+    }
+
     /// Leaves the JAM.
     pub fn leave(&mut self) {
         self.out.push(ToHost::Leave);
     }
 
     /// The files of the game once every one is in the store: the list
-    /// (when it is new since last taken).
+    /// (when it is new since last taken). The texts edited together are
+    /// taken up then, at the revisions the list holds.
     pub fn take_manifest(&mut self) -> Option<Vec<Entry>> {
         if !self.fresh || !self.wanted.is_empty() {
             return None;
         }
         self.fresh = false;
-        self.manifest.clone()
+        let entries = self.manifest.clone()?;
+        for e in &entries {
+            if self.texts.contains_key(&e.path) {
+                continue;
+            }
+            let Some(&rev) = self.revisions.get(&e.path) else { continue };
+            match self.store.get(&e.hash).map(|f| String::from_utf8(f.bytes.to_vec())) {
+                Ok(Ok(text)) => {
+                    self.texts.insert(e.path.clone(), Client::new(&e.path, text, rev));
+                }
+                _ => self.trouble.push(format!("{}: a shared text that does not read", e.path)),
+            }
+        }
+        for (path, logged) in std::mem::take(&mut self.early) {
+            if self.texts.get(&path).is_some_and(|c| logged.rev > c.rev()) {
+                self.came(&path, &logged);
+            }
+        }
+        Some(entries)
+    }
+
+    fn slot(&self) -> u8 {
+        match self.standing {
+            Standing::In { slot, .. } => slot,
+            _ => u8::MAX,
+        }
+    }
+
+    /// The paths of the texts edited together.
+    pub fn texts_shared(&self) -> Vec<String> {
+        self.texts.keys().cloned().collect()
+    }
+
+    /// Whether `path` is a text edited together here.
+    pub fn shares(&self, path: &str) -> bool {
+        self.texts.contains_key(path)
+    }
+
+    /// A shared text as shown here, and as the host acknowledged it.
+    pub fn view(&self, path: &str) -> Option<&str> {
+        self.texts.get(path).map(Client::view)
+    }
+
+    pub fn shadow(&self, path: &str) -> Option<&str> {
+        self.texts.get(path).map(Client::shadow)
+    }
+
+    /// One's own change of the shared text `path` as shown.
+    pub fn edit(&mut self, path: &str, change: Change) -> Result<(), Misfit> {
+        let client = self.texts.get_mut(path).ok_or(Misfit)?;
+        if let Some(out) = client.local(change.clone())? {
+            self.out.push(ToHost::Edit { path: out.path, rev: out.rev, seq: out.seq, change: out.change });
+        }
+        self.moved_cursors(path, &change);
+        Ok(())
+    }
+
+    /// One's last step in `path` taken back (`forth`: again): the change it
+    /// made to the text shown.
+    pub fn step(&mut self, path: &str, forth: bool) -> Option<Change> {
+        let client = self.texts.get_mut(path)?;
+        let (change, out) = client.step(forth).ok()??;
+        if let Some(out) = out {
+            self.out.push(ToHost::Edit { path: out.path, rev: out.rev, seq: out.seq, change: out.change });
+        }
+        self.moved_cursors(path, &change);
+        Some(change)
+    }
+
+    /// Where this guest's cursor is in the text shown (None: in no shared
+    /// text).
+    pub fn cursor(&mut self, at: Option<(&str, usize, usize)>) {
+        let at = at.and_then(|(path, anchor, head)| {
+            let c = self.texts.get(path)?;
+            Some(Cursor { path: path.to_string(), rev: c.rev(), anchor: c.place_at_rev(anchor), head: c.place_at_rev(head) })
+        });
+        self.out.push(ToHost::Cursor(at));
+    }
+
+    /// The others' cursors in the texts shown: place, text, from, to.
+    pub fn cursors(&self) -> &BTreeMap<u8, (String, usize, usize)> {
+        &self.cursors
+    }
+
+    /// Others' changes on the texts shown since taken last.
+    pub fn take_shown(&mut self) -> Vec<(String, Change)> {
+        std::mem::take(&mut self.shown)
+    }
+
+    /// The texts whose acknowledged state changed since taken last.
+    pub fn take_shadows(&mut self) -> BTreeSet<String> {
+        std::mem::take(&mut self.shadows)
+    }
+
+    /// The others' cursors in `path` moved by a change of its text shown.
+    fn moved_cursors(&mut self, path: &str, change: &Change) {
+        for (p, a, h) in self.cursors.values_mut() {
+            if p == path {
+                (*a, *h) = (change.place(*a, false), change.place(*h, false));
+            }
+        }
+    }
+
+    /// A change the host logged on `path`.
+    fn came(&mut self, path: &str, logged: &Logged) {
+        let me = self.slot();
+        let Some(client) = self.texts.get_mut(path) else {
+            self.dropped += 1;
+            return;
+        };
+        match client.remote(logged, me) {
+            Ok((came, out)) => {
+                if let Some(out) = out {
+                    self.out.push(ToHost::Edit { path: out.path, rev: out.rev, seq: out.seq, change: out.change });
+                }
+                self.shadows.insert(path.to_string());
+                if let Came::Shown(change) = came {
+                    self.moved_cursors(path, &change);
+                    self.shown.push((path.to_string(), change));
+                }
+            }
+            Err(_) => self.trouble.push(format!("{path}: a change from the host that does not fit (the text is shown as the host had it when you joined)")),
+        }
     }
 
     /// The files still to come: how many, and their bytes.
@@ -134,6 +289,22 @@ impl Guest {
             ToGuest::People(people) if let_in => self.people = people.into_iter().take(MOST_PEOPLE).collect(),
             ToGuest::Manifest(entries) if let_in => self.manifest(entries),
             ToGuest::Piece { hash, at, size, bytes } if let_in => self.piece(hash, at, size, bytes),
+            ToGuest::Revisions(revs) if let_in => self.revisions.extend(revs),
+            ToGuest::Changed { path, logged } if let_in => {
+                if self.texts.contains_key(&path) {
+                    self.came(&path, &logged);
+                } else {
+                    self.early.push((path, logged));
+                }
+            }
+            ToGuest::Cursor { slot, at } if let_in => match at.and_then(|c| self.texts.get(&c.path).filter(|t| t.rev() == c.rev).map(|t| (c.path.clone(), t.place_shown(c.anchor), t.place_shown(c.head)))) {
+                Some(at) => {
+                    self.cursors.insert(slot, at);
+                }
+                None => {
+                    self.cursors.remove(&slot);
+                }
+            },
             _ => self.dropped += 1,
         }
     }

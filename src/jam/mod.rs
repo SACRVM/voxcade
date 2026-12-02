@@ -15,13 +15,16 @@ pub mod copies;
 pub mod guest;
 pub mod host;
 pub mod names;
+pub mod ot;
+pub mod texts;
 pub mod wire;
 #[cfg(test)]
 mod tests;
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
-use std::time::Instant;
+use std::time::{Duration, Instant, SystemTime};
 
 use anyhow::{Context, Result, bail};
 use matchmaker_protocol as mm;
@@ -31,7 +34,99 @@ use crate::net::quic::{self, Event, Quic, Reach, Wake};
 
 pub use guest::{Guest, Standing};
 pub use host::{Host, Knock, Shared};
+pub use ot::Change;
 pub use wire::{Entry, Person, Refusal};
+
+/// How often a guest whose connection is lost tries again.
+const RETRY: Duration = Duration::from_secs(3);
+
+/// A shared text is written to the disk so long after its last change.
+pub const WRITE_AFTER: Duration = Duration::from_secs(1);
+
+/// How often the disk is looked at for a shared text changed outside.
+const LOOK_EVERY: Duration = Duration::from_secs(1);
+
+/// The shared texts on this machine's disk: the host's folder or a
+/// guest's copy, written a second after the last change, each file's time
+/// as last written, so a change made outside is seen.
+#[derive(Default)]
+struct Disk {
+    due: BTreeMap<String, Instant>,
+    seen: BTreeMap<String, Option<SystemTime>>,
+    look_at: Option<Instant>,
+}
+
+fn modified(file: &Path) -> Option<SystemTime> {
+    std::fs::metadata(file).and_then(|m| m.modified()).ok()
+}
+
+impl Disk {
+    /// `path` changed: written a second from now.
+    fn changed(&mut self, path: &str, now: Instant) {
+        self.due.insert(path.to_string(), now);
+    }
+
+    /// The texts due written into `dir` (`text` gives each); trouble said.
+    fn write(&mut self, dir: &Path, now: Instant, text: impl Fn(&str) -> Option<String>, said: &mut Vec<Happened>) {
+        let due: Vec<String> = self.due.iter().filter(|(_, at)| now.duration_since(**at) >= WRITE_AFTER).map(|(p, _)| p.clone()).collect();
+        for path in due {
+            self.due.remove(&path);
+            self.write_now(dir, &path, &text, said);
+        }
+    }
+
+    fn write_now(&mut self, dir: &Path, path: &str, text: &impl Fn(&str) -> Option<String>, said: &mut Vec<Happened>) {
+        let Some(text) = text(path) else { return };
+        let file = dir.join(path);
+        if std::fs::read_to_string(&file).is_ok_and(|t| t == text) {
+            self.seen.insert(path.to_string(), modified(&file));
+            return;
+        }
+        if let Some(folder) = file.parent() {
+            let _ = std::fs::create_dir_all(folder);
+        }
+        match crate::blocks::save_at_once(&file, text.as_bytes()) {
+            Ok(()) => {
+                self.seen.insert(path.to_string(), modified(&file));
+            }
+            Err(e) => said.push(Happened::Said(format!("writing {path}: {e:#}"))),
+        }
+    }
+
+    /// Everything due written now (the JAM ends, the game is played).
+    fn flush(&mut self, dir: &Path, text: impl Fn(&str) -> Option<String>, said: &mut Vec<Happened>) {
+        for path in std::mem::take(&mut self.due).into_keys() {
+            self.write_now(dir, &path, &text, said);
+        }
+    }
+
+    /// The shared texts in `paths` whose file changed on disk since last
+    /// written or looked at, not waiting to be written, with what they hold
+    /// (once a second).
+    fn look<'a>(&mut self, dir: &Path, now: Instant, paths: impl Iterator<Item = &'a str>) -> Vec<(String, String)> {
+        if self.look_at.is_some_and(|at| now < at) {
+            return Vec::new();
+        }
+        self.look_at = Some(now + LOOK_EVERY);
+        let mut changed = Vec::new();
+        for path in paths {
+            let file = dir.join(path);
+            let stamp = modified(&file);
+            if self.due.contains_key(path) || self.seen.get(path) == Some(&stamp) {
+                continue;
+            }
+            let first = !self.seen.contains_key(path);
+            self.seen.insert(path.to_string(), stamp);
+            if first {
+                continue;
+            }
+            if let Ok(text) = std::fs::read_to_string(&file) {
+                changed.push((path.to_string(), text));
+            }
+        }
+        changed
+    }
+}
 
 /// What the matchmaker knows a JAM's room by: only the same protocol and
 /// build meet.
@@ -78,7 +173,7 @@ pub enum Happened {
 
 /// One side of a JAM.
 enum Role {
-    Host { host: Box<Host>, dir: PathBuf, code: Option<String>, taken: usize },
+    Host { host: Box<Host>, dir: PathBuf, code: Option<String>, taken: usize, undo: BTreeMap<String, texts::Undo>, shown: Vec<(String, Change)> },
     Guest(Box<Joined>),
 }
 
@@ -89,12 +184,21 @@ struct Joined {
     looking: bool,
     host_key: Option<[u8; 32]>,
     host_peer: Option<u32>,
+    /// The host's connection before it was lost: its last messages may
+    /// come after the news that it ended.
+    last_peer: Option<u32>,
     /// The four signs to say while it asks in.
     signs: Option<String>,
     /// The copy's folder once written, and the files' list waiting for
     /// the guest's yes to overwrite its own changes.
     copy: Option<PathBuf>,
     waiting: Option<Vec<Entry>>,
+    /// The host's ticket (to connect again), the name gone by, and since
+    /// when the connection is lost, when to try again.
+    ticket: Option<String>,
+    name: String,
+    lost: Option<Instant>,
+    retry_at: Option<Instant>,
 }
 
 /// The network under a JAM: starting (iroh takes a few seconds to reach
@@ -114,6 +218,7 @@ pub struct Jam {
     /// network is up.
     joining: Option<String>,
     over: bool,
+    disk: Disk,
 }
 
 /// Starts iroh on a thread of its own (it may wait for the relay).
@@ -166,13 +271,13 @@ impl Jam {
         let game = dir.file_name().map(|n| names::nfc(&n.to_string_lossy())).unwrap_or_else(|| "game".into());
         let host = Host::new(id, title, &game, name, shared);
         let happened = said.into_iter().map(Happened::Said).collect();
-        Ok(Self { net: Net::Starting(start(reach, wake)), role: Role::Host { host: Box::new(host), dir: dir.to_path_buf(), code: None, taken: 1 }, places, happened, joining: None, over: false })
+        Ok(Self { net: Net::Starting(start(reach, wake)), role: Role::Host { host: Box::new(host), dir: dir.to_path_buf(), code: None, taken: 1, undo: BTreeMap::new(), shown: Vec::new() }, places, happened, joining: None, over: false, disk: Disk::default() })
     }
 
     /// Joins the JAM of a code or a ticket, going by `name`.
     pub fn join(text: &str, name: &str, places: Places, reach: Reach, wake: Option<Wake>) -> Self {
-        let joined = Joined { guest: Guest::new(name, places.store.clone()), looking: false, host_key: None, host_peer: None, signs: None, copy: None, waiting: None };
-        Self { net: Net::Starting(start(reach, wake)), role: Role::Guest(Box::new(joined)), places, happened: Vec::new(), joining: Some(text.trim().to_string()), over: false }
+        let joined = Joined { guest: Guest::new(name, places.store.clone()), looking: false, host_key: None, host_peer: None, last_peer: None, signs: None, copy: None, waiting: None, ticket: None, name: name.to_string(), lost: None, retry_at: None };
+        Self { net: Net::Starting(start(reach, wake)), role: Role::Guest(Box::new(joined)), places, happened: Vec::new(), joining: Some(text.trim().to_string()), over: false, disk: Disk::default() }
     }
 
     /// Whether this machine hosts.
@@ -268,6 +373,82 @@ impl Jam {
         }
     }
 
+    /// Whether `path` is a text edited together here.
+    pub fn shares(&self, path: &str) -> bool {
+        match &self.role {
+            Role::Host { host, .. } => host.texts().has(path),
+            Role::Guest(j) => j.copy.is_some() && j.guest.shares(path),
+        }
+    }
+
+    /// A shared text as this machine shows it.
+    pub fn view(&self, path: &str) -> Option<&str> {
+        match &self.role {
+            Role::Host { host, .. } => host.texts().text(path),
+            Role::Guest(j) => j.guest.view(path),
+        }
+    }
+
+    /// This machine's own change of the shared text `path` as shown.
+    pub fn edit(&mut self, path: &str, change: Change) -> Result<(), ot::Misfit> {
+        match &mut self.role {
+            Role::Host { host, undo, .. } => {
+                let before = host.texts().text(path).ok_or(ot::Misfit)?.to_string();
+                host.edit(path, change.clone()).map_err(|_| ot::Misfit)?;
+                undo.entry(path.to_string()).or_default().made(&change, &before);
+            }
+            Role::Guest(j) => j.guest.edit(path, change)?,
+        }
+        self.flush();
+        Ok(())
+    }
+
+    /// This machine's last own step in `path` taken back (`forth`: done
+    /// again): the change it made to the text shown.
+    pub fn step(&mut self, path: &str, forth: bool) -> Option<Change> {
+        let change = match &mut self.role {
+            Role::Host { host, undo, .. } => {
+                let text = host.texts().text(path)?.to_string();
+                let stack = undo.get_mut(path)?;
+                let change = if forth { stack.forth(&text) } else { stack.back(&text) }?;
+                host.edit(path, change.clone()).ok()?;
+                Some(change)
+            }
+            Role::Guest(j) => j.guest.step(path, forth),
+        };
+        self.flush();
+        change
+    }
+
+    /// Where this machine's cursor is (a shared text, from, to).
+    pub fn cursor(&mut self, at: Option<(&str, usize, usize)>) {
+        match &mut self.role {
+            Role::Host { host, .. } => {
+                let at = at.and_then(|(path, anchor, head)| Some(wire::Cursor { path: path.to_string(), rev: host.texts().rev(path)?, anchor, head }));
+                host.cursor(at);
+            }
+            Role::Guest(j) => j.guest.cursor(at),
+        }
+        self.flush();
+    }
+
+    /// The others' cursors in the texts shown: their place (colour), the
+    /// text, from, to.
+    pub fn cursors(&self) -> Vec<(u8, String, usize, usize)> {
+        match &self.role {
+            Role::Host { host, .. } => host.cursors().into_iter().filter(|(s, _)| *s != 0).map(|(s, c)| (s, c.path, c.anchor, c.head)).collect(),
+            Role::Guest(j) => j.guest.cursors().iter().map(|(&s, (p, a, h))| (s, p.clone(), *a, *h)).collect(),
+        }
+    }
+
+    /// Others' changes of the texts shown since taken last, to show.
+    pub fn take_shown(&mut self) -> Vec<(String, Change)> {
+        match &mut self.role {
+            Role::Host { shown, .. } => std::mem::take(shown),
+            Role::Guest(j) => j.guest.take_shown(),
+        }
+    }
+
     /// The host lets the machine `peer` in.
     pub fn let_in(&mut self, peer: u32) {
         if let Role::Host { host, .. } = &mut self.role {
@@ -317,8 +498,23 @@ impl Jam {
         }
     }
 
+    /// Every shared text waiting to be written, written now.
+    pub fn write_all(&mut self) {
+        let mut said = Vec::new();
+        match &self.role {
+            Role::Host { host, dir, .. } => self.disk.flush(dir, |p| host.texts().text(p).map(str::to_string), &mut said),
+            Role::Guest(j) => {
+                if let Some(copy) = &j.copy {
+                    self.disk.flush(copy, |p| j.guest.shadow(p).map(str::to_string), &mut said);
+                }
+            }
+        }
+        self.happened.extend(said);
+    }
+
     /// Leaves the JAM (the host: ends it for everyone). Every copy stays.
     pub fn leave(&mut self) {
+        self.write_all();
         match &mut self.role {
             Role::Host { host, .. } => host.end(),
             Role::Guest(j) => j.guest.leave(),
@@ -352,9 +548,83 @@ impl Jam {
         if let Role::Host { host, .. } = &mut self.role {
             host.tick(now);
         }
+        self.reconnect(now);
         self.after();
         self.flush();
+        self.disk_work(now);
+        self.flush();
         std::mem::take(&mut self.happened)
+    }
+
+    /// The shared texts on the disk: written a second after their last
+    /// change; a file changed there from outside goes in as a change by
+    /// DISK on the host, and is put back from the host's text on a guest.
+    fn disk_work(&mut self, now: Instant) {
+        let mut said = Vec::new();
+        match &mut self.role {
+            Role::Host { host, dir, .. } => {
+                self.disk.write(dir, now, |p| host.texts().text(p).map(str::to_string), &mut said);
+                let paths: Vec<String> = host.texts().revisions().into_iter().map(|(p, _)| p).collect();
+                for (path, text) in self.disk.look(dir, now, paths.iter().map(String::as_str)) {
+                    if host.texts().text(&path) != Some(text.as_str()) {
+                        // (Its own undo hears of it as it is logged.)
+                        if host.disk(&path, &text).is_ok() {
+                            said.push(Happened::Said(format!("{path}: changed on the disk, taken into the JAM")));
+                        }
+                    }
+                }
+            }
+            Role::Guest(j) => {
+                let Some(copy) = j.copy.clone() else { return };
+                for path in j.guest.take_shadows() {
+                    self.disk.changed(&path, now);
+                }
+                self.disk.write(&copy, now, |p| j.guest.shadow(p).map(str::to_string), &mut said);
+                let paths: Vec<String> = j.guest.texts_shared();
+                for (path, text) in self.disk.look(&copy, now, paths.iter().map(String::as_str)) {
+                    if j.guest.shadow(&path).is_some_and(|s| s != text) {
+                        self.disk.changed(&path, now - WRITE_AFTER);
+                        said.push(Happened::Said(format!("{path}: changed in your copy outside the IDE, put back as the JAM has it (change it in the IDE)")));
+                    }
+                }
+                self.disk.write(&copy, now, |p| j.guest.shadow(p).map(str::to_string), &mut said);
+            }
+        }
+        self.happened.extend(said);
+    }
+
+    /// A guest whose connection is lost tries again now and then, until
+    /// the host no longer keeps its place.
+    fn reconnect(&mut self, now: Instant) {
+        let (Role::Guest(j), Net::Up(q)) = (&mut self.role, &self.net) else { return };
+        let Some(lost) = j.lost else { return };
+        // The host's last word came after the news of the end.
+        let ended = match j.guest.standing() {
+            Standing::Ended => Some("the host ended the JAM".to_string()),
+            Standing::Refused(r) => Some(refusal_words(*r).to_string()),
+            _ => None,
+        };
+        if let Some(why) = ended {
+            j.lost = None;
+            self.end_with(why);
+            return;
+        }
+        if now.duration_since(lost) >= host::AWAY_KEPT {
+            j.lost = None;
+            self.end_with("the host could not be reached again".into());
+            return;
+        }
+        if j.retry_at.is_some_and(|at| now >= at)
+            && let Some(ticket) = &j.ticket
+        {
+            j.retry_at = Some(now + RETRY);
+            let _ = q.connect(ticket);
+        }
+    }
+
+    /// Whether a guest's connection is lost and it is connecting again.
+    pub fn reconnecting(&self) -> bool {
+        matches!(&self.role, Role::Guest(j) if j.lost.is_some())
     }
 
     fn end_with(&mut self, why: String) {
@@ -380,7 +650,7 @@ impl Jam {
                         j.looking = true;
                     }
                     _ => match q.connect(&text) {
-                        Ok(key) => j.host_key = Some(key),
+                        Ok(key) => (j.host_key, j.ticket) = (Some(key), Some(text)),
                         Err(e) => {
                             self.net = Net::Up(q);
                             self.end_with(format!("{e:#}"));
@@ -406,7 +676,7 @@ impl Jam {
             (Role::Guest(j), Event::Found(found)) if j.looking => {
                 j.looking = false;
                 match q.connect(&found.ticket) {
-                    Ok(key) => j.host_key = Some(key),
+                    Ok(key) => (j.host_key, j.ticket) = (Some(key), Some(found.ticket)),
                     Err(e) => self.happened.push(Happened::Over(format!("{e:#}"))),
                 }
             }
@@ -419,11 +689,25 @@ impl Jam {
             (Role::Guest(j), Event::Joined { peer, key }) if Some(key) == j.host_key && j.host_peer.is_none() => {
                 j.host_peer = Some(peer);
                 j.signs = Some(crate::net::link::code(&key, &q.key()));
+                if j.lost.take().is_some() {
+                    j.retry_at = None;
+                    j.guest.again(&j.name);
+                    self.happened.push(Happened::Said("connected to the host again".into()));
+                }
             }
             (Role::Guest(_), Event::Joined { peer, .. }) => q.close(peer),
-            (Role::Guest(j), Event::Message { peer, bytes }) if Some(peer) == j.host_peer => j.guest.message(&bytes),
+            (Role::Guest(j), Event::Message { peer, bytes }) if Some(peer) == j.host_peer || Some(peer) == j.last_peer => j.guest.message(&bytes),
             (Role::Guest(j), Event::Gone { peer, why }) if Some(peer) == j.host_peer => {
                 j.host_peer = None;
+                j.last_peer = Some(peer);
+                // Let in and lost: connecting again, for as long as the host
+                // keeps the place.
+                if matches!(j.guest.standing(), Standing::In { .. }) && j.ticket.is_some() && !self.over {
+                    j.lost.get_or_insert(now);
+                    j.retry_at = Some(now + RETRY);
+                    self.happened.push(Happened::Said(format!("the connection to the host is lost ({why}): connecting again")));
+                    return;
+                }
                 let said = match j.guest.standing() {
                     Standing::Ended => "the host ended the JAM".to_string(),
                     Standing::Refused(r) => refusal_words(*r).to_string(),
@@ -434,6 +718,8 @@ impl Jam {
                     self.happened.push(Happened::Over(said));
                 }
             }
+            // (Connecting again fails until the host is there: not said each time.)
+            (Role::Guest(j), Event::Trouble(_)) if j.lost.is_some() => {}
             (_, Event::Trouble(t)) => self.happened.push(Happened::Said(t)),
             _ => {}
         }
@@ -504,11 +790,20 @@ impl Jam {
     fn flush(&mut self) {
         let Net::Up(q) = &self.net else { return };
         match &mut self.role {
-            Role::Host { host, taken, .. } => {
+            Role::Host { host, taken, undo, shown, .. } => {
                 for out in host.take() {
                     match out {
                         host::Out::Send(peer, bytes) => q.message(peer, bytes),
                         host::Out::Close(peer) => q.close(peer),
+                        host::Out::Changed(path, logged) => {
+                            self.disk.changed(&path, Instant::now());
+                            if logged.author != 0 {
+                                if let Some(stack) = undo.get_mut(&path) {
+                                    stack.came(&logged.change);
+                                }
+                                shown.push((path, logged.change));
+                            }
+                        }
                     }
                 }
                 // The room says how many are there.

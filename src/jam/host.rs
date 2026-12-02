@@ -6,7 +6,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::{Duration, Instant};
 
-use super::wire::{Entry, MOST_NAME, MOST_PEOPLE, PIECE, Person, Refusal, ToGuest, ToHost, VERSION};
+use super::names;
+use super::ot::Change;
+use super::texts::{self, Logged, Refused, Server};
+use super::wire::{Cursor, Entry, MOST_NAME, MOST_PEOPLE, PIECE, Person, Refusal, ToGuest, ToHost, VERSION};
 
 /// A person whose connection is lost keeps their name, colour and place
 /// so long (the plan's "within minutes").
@@ -18,6 +21,9 @@ pub const AWAY_KEPT: Duration = Duration::from_secs(5 * 60);
 pub enum Out {
     Send(u32, Vec<u8>),
     Close(u32),
+    /// A shared text changed (the host's own editor shows it, its disk
+    /// takes it).
+    Changed(String, Logged),
 }
 
 /// A machine that connected and asks in, before the host let it in.
@@ -71,10 +77,29 @@ pub struct Host {
     peers: BTreeMap<u32, u8>,
     removed: BTreeSet<[u8; 32]>,
     shared: Shared,
+    /// The texts edited together, and where each person's cursor is.
+    texts: Server,
+    cursors: BTreeMap<u8, Cursor>,
     out: Vec<Out>,
     /// Messages from guests dropped as broken or not theirs to send.
     pub dropped: u32,
     build: String,
+}
+
+/// The texts of `shared` a JAM edits together: every text file
+/// (`names::is_text`) that reads as UTF-8 and is not too big.
+fn texts_of(shared: &Shared) -> Server {
+    let mut server = Server::default();
+    for e in &shared.entries {
+        if names::is_text(&e.path)
+            && let Some(bytes) = shared.bytes.get(&e.hash)
+            && bytes.len() <= texts::MOST_TEXT
+            && let Ok(text) = std::str::from_utf8(bytes)
+        {
+            server.share(&e.path, text.to_string());
+        }
+    }
+    server
 }
 
 impl Host {
@@ -90,6 +115,8 @@ impl Host {
             knocking: BTreeMap::new(),
             peers: BTreeMap::new(),
             removed: BTreeSet::new(),
+            texts: texts_of(&shared),
+            cursors: BTreeMap::new(),
             shared,
             out: Vec::new(),
             dropped: 0,
@@ -115,6 +142,94 @@ impl Host {
     /// The files the JAM carries.
     pub fn entries(&self) -> &[Entry] {
         &self.shared.entries
+    }
+
+    /// The shared texts.
+    pub fn texts(&self) -> &Server {
+        &self.texts
+    }
+
+    /// The files as they stand now, each shared text at its revision now.
+    fn manifest(&mut self) -> Vec<Entry> {
+        let mut entries = self.shared.entries.clone();
+        for e in &mut entries {
+            if let Some(text) = self.texts.text(&e.path) {
+                let bytes = text.as_bytes().to_vec();
+                let hash = crate::files::hash(&bytes);
+                if hash != e.hash {
+                    (e.size, e.hash) = (bytes.len() as u64, hash.clone());
+                    self.shared.bytes.entry(hash).or_insert_with(|| std::sync::Arc::new(bytes));
+                }
+            }
+        }
+        entries
+    }
+
+    /// Where the others' cursors are, at the texts' revisions now.
+    pub fn cursors(&self) -> Vec<(u8, Cursor)> {
+        self.cursors.iter().map(|(&slot, c)| (slot, self.now(c))).collect()
+    }
+
+    /// A cursor brought to its text's revision now.
+    fn now(&self, c: &Cursor) -> Cursor {
+        let rev = self.texts.rev(&c.path).unwrap_or(c.rev);
+        Cursor { path: c.path.clone(), rev, anchor: self.texts.place_now(&c.path, c.rev, c.anchor), head: self.texts.place_now(&c.path, c.rev, c.head) }
+    }
+
+    /// A logged change to every guest let in, and to the host's own side.
+    fn changed(&mut self, path: &str, logged: Logged) {
+        let message = ToGuest::Changed { path: path.to_string(), logged: logged.clone() };
+        for peer in self.peers.keys().copied().collect::<Vec<_>>() {
+            self.send(peer, &message);
+        }
+        self.out.push(Out::Changed(path.to_string(), logged));
+    }
+
+    /// The host's own change of a shared text (made on it as it is now).
+    pub fn edit(&mut self, path: &str, change: Change) -> Result<(), Refused> {
+        self.made(path, 0, change)
+    }
+
+    /// A shared text changed on the host's disk from outside the JAM: the
+    /// difference goes in as a change by DISK.
+    pub fn disk(&mut self, path: &str, text: &str) -> Result<(), Refused> {
+        let now = self.texts.text(path).ok_or(Refused::NoText)?;
+        if now == text {
+            return Ok(());
+        }
+        let change = Change::between(now, text);
+        self.made(path, texts::DISK, change)
+    }
+
+    fn made(&mut self, path: &str, author: u8, change: Change) -> Result<(), Refused> {
+        if change.is_noop() {
+            return Ok(());
+        }
+        let logged = self.texts.local(path, author, change)?;
+        self.changed(path, logged);
+        Ok(())
+    }
+
+    /// The host's own cursor.
+    pub fn cursor(&mut self, at: Option<Cursor>) {
+        self.set_cursor(0, at);
+    }
+
+    fn set_cursor(&mut self, slot: u8, at: Option<Cursor>) {
+        let at = at.filter(|c| self.texts.has(&c.path)).map(|c| self.now(&c));
+        if self.cursors.get(&slot) == at.as_ref() {
+            return;
+        }
+        match &at {
+            Some(c) => self.cursors.insert(slot, c.clone()),
+            None => self.cursors.remove(&slot),
+        };
+        let message = ToGuest::Cursor { slot, at };
+        for (peer, s) in self.peers.clone() {
+            if s != slot {
+                self.send(peer, &message);
+            }
+        }
     }
 
     /// Who is there, the host first.
@@ -197,7 +312,22 @@ impl Host {
                 self.peers.remove(&peer);
                 self.seats[slot as usize] = None;
                 self.out.push(Out::Close(peer));
+                self.set_cursor(slot, None);
                 self.tell_people();
+            }
+            ToHost::Edit { path, rev, seq, change } => match self.texts.receive(&path, rev, slot, seq, change) {
+                Ok(Some(logged)) => self.changed(&path, logged),
+                Ok(None) => {}
+                Err(_) => self.dropped += 1,
+            },
+            ToHost::Cursor(at) => self.set_cursor(slot, at),
+            ToHost::Since(revs) => {
+                for (path, rev) in revs {
+                    let since: Vec<Logged> = self.texts.since(&path, rev).to_vec();
+                    for logged in since {
+                        self.send(peer, &ToGuest::Changed { path: path.clone(), logged });
+                    }
+                }
             }
         }
     }
@@ -259,8 +389,15 @@ impl Host {
         self.peers.insert(peer, slot);
         let welcome = ToGuest::Welcome { jam: self.jam, title: self.title.clone(), game: self.game.clone(), slot };
         self.send(peer, &welcome);
-        self.send(peer, &ToGuest::Manifest(self.shared.entries.clone()));
+        let manifest = self.manifest();
+        self.send(peer, &ToGuest::Manifest(manifest));
+        self.send(peer, &ToGuest::Revisions(self.texts.revisions()));
         self.tell_people();
+        for (s, c) in self.cursors() {
+            if s != slot {
+                self.send(peer, &ToGuest::Cursor { slot: s, at: Some(c) });
+            }
+        }
     }
 
     /// The files of `hashes` sent to `peer` in pieces; a hash the JAM does
@@ -292,6 +429,7 @@ impl Host {
             if let Some(seat) = &mut self.seats[slot as usize] {
                 (seat.peer, seat.away) = (None, Some(now));
             }
+            self.set_cursor(slot, None);
             self.tell_people();
         }
     }
@@ -325,6 +463,7 @@ impl Host {
             self.peers.remove(&peer);
             self.refuse(peer, Refusal::Removed);
         }
+        self.set_cursor(slot, None);
         self.tell_people();
     }
 

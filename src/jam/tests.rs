@@ -4,6 +4,8 @@
 
 use std::time::{Duration, Instant};
 
+use std::path::{Path, PathBuf};
+
 use super::host::Out;
 use super::*;
 
@@ -55,6 +57,7 @@ impl Room {
                             *open = false;
                         }
                     }
+                    Out::Changed(..) => {}
                 }
             }
             if !moved {
@@ -264,4 +267,114 @@ fn a_guest_joins_over_iroh_and_its_copy_is_written() {
     assert_eq!(std::fs::read_to_string(folder.join("main.lua")).unwrap(), "print(1)\n");
     host.leave();
     assert!(until(&mut [&mut host, &mut again], &mut |_, came| came.iter().any(|h| matches!(h, Happened::Over(w) if w.contains("ended")))));
+}
+
+/// Pumps every JAM until `done` holds (10 s at most).
+fn pump_until(jams: &mut [&mut Jam], done: &mut dyn FnMut(&mut [&mut Jam], Vec<Happened>) -> bool) -> bool {
+    let limit = Instant::now() + Duration::from_secs(10);
+    while Instant::now() < limit {
+        let mut all = Vec::new();
+        for j in jams.iter_mut() {
+            all.extend(j.pump(Instant::now()));
+        }
+        if done(jams, all) {
+            return true;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    false
+}
+
+/// A host and a guest over iroh on this machine, the guest's copy written.
+fn jam_of_two(root: &Path) -> (Jam, Jam, PathBuf, u32) {
+    let game = root.join("beans");
+    std::fs::create_dir_all(&game).unwrap();
+    std::fs::write(game.join("main.lua"), "function on_tick()\nend\n").unwrap();
+    std::fs::write(game.join("conf.lua"), "function conf(c) end\n").unwrap();
+    let place = |name: &str| Places { store: Store::at(&root.join(name).join("store")), book: root.join(name).join("book.toml"), projects: root.join(name).join("projects"), system_trash: false, aside: root.join(name).join("aside") };
+    let mut host = Jam::host(&game, "Beans", "Host", place("host"), Reach::Direct, None).unwrap();
+    assert!(pump_until(&mut [&mut host], &mut |j, _| j[0].ticket().is_some()));
+    let ticket = host.ticket().unwrap().to_string();
+    let mut guest = Jam::join(&ticket, "Anna", place("guest"), Reach::Direct, None);
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].knocking().iter().any(|(k, _)| k.name.is_some())));
+    let peer = host.knocking()[0].0.peer;
+    host.let_in(peer);
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[1].shares("main.lua")));
+    let copy = guest.folder().unwrap().to_path_buf();
+    (host, guest, copy, peer)
+}
+
+fn insert(text: &str, at: usize, what: &str) -> Change {
+    let mut c = Change::new();
+    c.retain(at).insert(what).retain(text.chars().count() - at);
+    c
+}
+
+/// The code together over iroh: host and guest type into main.lua at once
+/// and end with one text, on the host's disk and in the guest's copy a
+/// second later; each sees the other's cursor; undo takes back only one's
+/// own; a change on the host's disk goes in by DISK, one in the guest's
+/// copy is put back.
+#[test]
+fn host_and_guest_type_into_one_text() {
+    let root = crate::scratch::Scratch::new("jam-texts");
+    let (mut host, mut guest, copy, _) = jam_of_two(&root);
+    let game = root.join("beans");
+    let text = "function on_tick()\nend\n";
+    for n in 0..20 {
+        let h = host.view("main.lua").unwrap().to_string();
+        host.edit("main.lua", insert(&h, 0, "H")).unwrap();
+        let g = guest.view("main.lua").unwrap().to_string();
+        let at = g.chars().count();
+        guest.edit("main.lua", insert(&g, at, &format!("g{n}"))).unwrap();
+        host.pump(Instant::now());
+        guest.pump(Instant::now());
+    }
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].view("main.lua") == j[1].view("main.lua") && j[1].view("main.lua").is_some_and(|v| v.contains("g19"))));
+    let both = host.view("main.lua").unwrap().to_string();
+    assert!(both.starts_with(&"H".repeat(20)) && both.contains(text), "{both:?}");
+    // Both cursors.
+    host.cursor(Some(("main.lua", 3, 5)));
+    guest.cursor(Some(("main.lua", 7, 7)));
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].cursors() == [(1, "main.lua".to_string(), 7, 7)] && j[1].cursors() == [(0, "main.lua".to_string(), 3, 5)]));
+    // The guest takes back its last step: the host's H's stay.
+    guest.step("main.lua", false).unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[0].view("main.lua").is_some_and(|v| !v.contains("g19") && v.contains("g18")) && j[0].view("main.lua") == j[1].view("main.lua")));
+    assert!(host.view("main.lua").unwrap().starts_with(&"H".repeat(20)));
+    // On the disks a second later.
+    std::thread::sleep(WRITE_AFTER);
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| std::fs::read_to_string(game.join("main.lua")).ok().as_deref() == j[0].view("main.lua") && std::fs::read_to_string(copy.join("main.lua")).ok().as_deref() == j[0].view("main.lua")));
+    // The host's agent writes the file: it goes in, the guest sees it.
+    std::thread::sleep(Duration::from_millis(20));
+    std::fs::write(game.join("main.lua"), "-- the agent's\n").unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[1].view("main.lua") == Some("-- the agent's\n")));
+    // The guest's copy changed outside the IDE: put back.
+    std::thread::sleep(Duration::from_millis(20));
+    std::fs::write(copy.join("main.lua"), "mine").unwrap();
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |_, _| std::fs::read_to_string(copy.join("main.lua")).ok().as_deref() == Some("-- the agent's\n")));
+}
+
+/// A guest whose connection is lost connects again by itself, keeps its
+/// place, catches up on what was typed meanwhile, and what it typed while
+/// away reaches the host once.
+#[test]
+fn a_guest_comes_back_and_catches_up() {
+    let root = crate::scratch::Scratch::new("jam-back");
+    let (mut host, mut guest, _, peer) = jam_of_two(&root);
+    if let Net::Up(q) = &host.net {
+        q.close(peer);
+    }
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| j[1].reconnecting() && j[0].people().iter().any(|p| p.away)));
+    let h = host.view("main.lua").unwrap().to_string();
+    host.edit("main.lua", insert(&h, 0, "-- meanwhile\n")).unwrap();
+    let g = guest.view("main.lua").unwrap().to_string();
+    let at = g.chars().count();
+    guest.edit("main.lua", insert(&g, at, "-- away\n")).unwrap();
+    // It comes back within the retry, by its key, without asking.
+    assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| !j[1].reconnecting() && j[0].view("main.lua") == j[1].view("main.lua") && j[0].view("main.lua").is_some_and(|v| v.contains("-- away"))));
+    let v = host.view("main.lua").unwrap();
+    assert_eq!(v.matches("-- away").count(), 1, "{v:?}");
+    assert!(v.starts_with("-- meanwhile\n"));
+    assert_eq!(host.people().iter().filter(|p| !p.away).count(), 2);
+    assert!(host.knocking().is_empty());
 }

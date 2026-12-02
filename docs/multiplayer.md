@@ -1078,10 +1078,64 @@ As built (step 4, 2026-12-02), the JAM session:
   opens its copy once written and the JAM goes on there. The host's
   machine is kept from sleeping while it hosts (SDL's screen saver off).
   Test `two_ides_make_a_jam` (two shells over iroh on this machine).
-- **Not yet:** a guest's own edits are not sent (step 5) and its copy is
-  not put back from the host's text; the files change on the host
-  without reaching the guests (steps 5 and 6); joining from the start
-  page without a game open.
+- **Not yet:** joining from the start page without a game open.
+
+As built (step 5, 2026-12-02), the code together:
+
+- **`jam::ot`:** a change is retain, insert and delete over the whole
+  text, counted in `char`s; `apply`, `invert`, `compose`, `transform`
+  with an explicit side (of two inserts at one place the one the host
+  logged stays first), `place` (a cursor through a change: an insert
+  right at it moves the typist's own on, not another's), and `between`
+  (the change from one text to another, one stretch). Written in the
+  image of ot.js and the `operational-transform` crate (both MIT), no
+  crate taken in. TP1 tested on 2,000 pairs of random changes over
+  umlauts, emoji, combining marks and `\r\n` (test
+  `transformed_changes_meet_in_one_text`).
+- **`jam::texts`:** the host's `Server` (each shared text, its revision,
+  the whole log, each author's last count, so a change sent twice is
+  applied once); a guest's `Client` of ot.js's three states with its
+  shadow at the last acknowledged revision; `Undo`, each person's own
+  steps (50), others' changes brought through them. Four guests and the
+  host typing at random, messages held back and delivered in bunches,
+  end with one text (test `four_typists_end_with_one_text`). Shared are
+  the text files (`names::is_text`) that read as UTF-8, up to 1 MB; a
+  change making one bigger is not taken and said; a paste longer than
+  64 KB goes in pieces on the wire, read back whole.
+- **The messages:** `Edit` (path, revision, count, change), `Cursor`,
+  `Since` (back after a lost connection); `Revisions` (each text's
+  revision in the files' list), `Changed`, `Cursor` of a person. A
+  change logged before a guest has its files waits until it has them.
+- **On the disks** ("one function sets a file's bytes"): the host's
+  shared texts live in its JAM and are written a second after their last
+  change; a file changed on the host's disk from outside (its agent,
+  another program) is taken in as a change by DISK (`texts::DISK`) and
+  reaches everyone. A guest's copy is written from the shadows only; a
+  file of it changed outside the IDE is put back and said in OUTPUT.
+- **In the IDE:** a shared text's buffer neither saves nor journals nor
+  looks at the disk (`Buffer::shared`); the JAM does, and when it ends
+  the buffer saves itself again (`Buffer::unshare`). What is typed goes
+  to the JAM as the change from the text given last (`Change::between`:
+  one stretch, its start and end kept; a key is one change, REPLACE ALL a
+  coarse one) before what came is laid in, the cursor moving with it.
+  This differs from the plan, which recorded egui's own operations: the
+  difference catches every way the text changes (typing, completion, the
+  sound and instrument makers, find and replace, an input method's
+  result) in one place. Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z and the makers'
+  UNDO take one's own steps (`Shell::jam_step`), never another's. The
+  others' cursors and choices are painted in their colour with their
+  name (`code::paint_others`), said ten times a second at most.
+- **Coming back:** a guest whose connection is lost tries again every
+  3 s by the same key while the host keeps its place, says its texts'
+  revisions, is sent what followed, and its change in flight again
+  (counted once; test `a_guest_comes_back_and_catches_up`). A connection
+  closed by the host (refused, removed, ended), and every connection of
+  an endpoint let go of, closes after its last message arrived (2 s at
+  most; `Quic`'s `Outgoing::Close`), so the last word is heard; a word
+  that comes after the news of the end is still read.
+  Tests `host_and_guest_type_into_one_text` (over iroh: one text, both
+  disks, cursors, undo, DISK, a copy put back) and `two_ides_make_a_jam`
+  (the shells' code views).
 
 ### 7. The server, and the rest of GAME JAM
 

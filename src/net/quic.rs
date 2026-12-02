@@ -272,7 +272,15 @@ impl Tell {
 /// One connection, and the messages waiting to go out on it.
 struct Peer {
     conn: Connection,
-    out: tokio::sync::mpsc::UnboundedSender<Vec<u8>>,
+    out: tokio::sync::mpsc::UnboundedSender<Outgoing>,
+}
+
+/// What goes out on a connection's stream of messages, in order: a
+/// message, or the end (the connection closed once what went before has
+/// arrived, so a last word such as "refused" is heard).
+enum Outgoing {
+    Message(Vec<u8>),
+    Close,
 }
 
 /// The endpoint's life: binds it, says its ticket, then serves commands
@@ -294,6 +302,8 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
     }
     let _ = ready.send(write_ticket(&addr).map(|t| (t, *endpoint.id().as_bytes())));
     let mut peers: Vec<Option<Peer>> = Vec::new();
+    // Connections closing once their last messages arrived.
+    let mut closing: Vec<Connection> = Vec::new();
     let (joined, mut joins) = tokio::sync::mpsc::unbounded_channel::<Connection>();
     // The matchmaker, asked in turn on a task of its own.
     let (asking, asks) = tokio::sync::mpsc::unbounded_channel::<mm::Ask>();
@@ -319,7 +329,22 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
             }
             command = take.recv() => {
                 match command {
-                    None => break,
+                    None => {
+                        // The user let go of the endpoint: what each
+                        // connection still has to say goes out first (2 s
+                        // at most), then everything ends.
+                        let mut open: Vec<Connection> = peers.iter_mut().filter_map(Option::take).map(|p| {
+                            let _ = p.out.send(Outgoing::Close);
+                            p.conn
+                        }).collect();
+                        open.append(&mut closing);
+                        let _ = tokio::time::timeout(Duration::from_secs(2), async {
+                            for c in open {
+                                c.closed().await;
+                            }
+                        }).await;
+                        break;
+                    }
                     Some(Command::Connect(addr)) => {
                         let (endpoint, joined, tell) = (endpoint.clone(), joined.clone(), tell.clone());
                         tokio::spawn(async move {
@@ -334,7 +359,9 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
                     }
                     Some(Command::Close(peer)) => {
                         if let Some(p) = peers.get_mut(peer as usize).and_then(Option::take) {
-                            p.conn.close(VarInt::from_u32(1), b"not let in");
+                            let _ = p.out.send(Outgoing::Close);
+                            closing.retain(|c| c.close_reason().is_none());
+                            closing.push(p.conn);
                         }
                     }
                     Some(Command::Send { peer, bytes }) => {
@@ -348,7 +375,7 @@ async fn run(reach: Reach, mut take: tokio::sync::mpsc::UnboundedReceiver<Comman
                         if bytes.len() > MAX_MESSAGE {
                             let _ = tell.send(Event::Trouble(format!("a message of {} bytes to {peer}, past {MAX_MESSAGE}: not sent", bytes.len())));
                         } else if let Some(Some(p)) = peers.get(peer as usize) {
-                            let _ = p.out.send(bytes);
+                            let _ = p.out.send(Outgoing::Message(bytes));
                         }
                     }
                     Some(Command::Vanish) => {
@@ -535,21 +562,32 @@ async fn bind(reach: Reach) -> Result<Endpoint> {
 
 /// Tells of a connection: it joined, its datagrams and messages, its path
 /// as it changes, its end; what to send it as messages, in order.
-fn serve(peer: u32, conn: Connection, tell: Tell) -> tokio::sync::mpsc::UnboundedSender<Vec<u8>> {
+fn serve(peer: u32, conn: Connection, tell: Tell) -> tokio::sync::mpsc::UnboundedSender<Outgoing> {
     let _ = tell.send(Event::Joined { peer, key: *conn.remote_id().as_bytes() });
     // Messages go out on one stream of this side's, opened with the first,
     // each its length (4 bytes) and its bytes.
-    let (out, mut outgoing) = tokio::sync::mpsc::unbounded_channel::<Vec<u8>>();
+    let (out, mut outgoing) = tokio::sync::mpsc::unbounded_channel::<Outgoing>();
     let (writing, telling) = (conn.clone(), tell.clone());
     tokio::spawn(async move {
+        let close = |c: &Connection| c.close(VarInt::from_u32(1), b"closed");
         let Some(first) = outgoing.recv().await else { return };
+        let Outgoing::Message(first) = first else {
+            close(&writing);
+            return;
+        };
         let written = async {
             let mut stream = writing.open_uni().await?;
-            let mut next = Some(first);
-            while let Some(bytes) = next {
+            let mut next = Some(Outgoing::Message(first));
+            while let Some(Outgoing::Message(bytes)) = next {
                 stream.write_all(&(bytes.len() as u32).to_le_bytes()).await?;
                 stream.write_all(&bytes).await?;
                 next = outgoing.recv().await;
+            }
+            if next.is_some() {
+                // The end: what was written arrives first (2 s at most).
+                stream.finish()?;
+                let _ = tokio::time::timeout(Duration::from_secs(2), stream.stopped()).await;
+                close(&writing);
             }
             anyhow::Ok(())
         };

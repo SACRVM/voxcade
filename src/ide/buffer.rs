@@ -129,6 +129,10 @@ pub struct Buffer {
     /// written, so the file does not come back by itself; `put_back` saves
     /// it again.
     pub gone: bool,
+    /// The text is shared in a GAME JAM: the JAM writes the file and takes
+    /// changes on the disk in, not this buffer (no journal, no save, no
+    /// look; never unsaved).
+    pub shared: bool,
 }
 
 impl Buffer {
@@ -153,7 +157,7 @@ impl Buffer {
         let stamp = modified(&file);
         let changed = restored.then(Instant::now);
         let on_disk_hash = hash(&on_disk);
-        Ok(Self { file, whole, journal, code: Code::new(path, text), on_disk, on_disk_hash, stamp, changed, theirs, asked_from, restored, gone: false })
+        Ok(Self { file, whole, journal, code: Code::new(path, text), on_disk, on_disk_hash, stamp, changed, theirs, asked_from, restored, gone: false, shared: false })
     }
 
     /// The file on disk now holds `text`.
@@ -164,12 +168,15 @@ impl Buffer {
 
     /// Whether the text has changes not yet saved.
     pub fn unsaved(&self) -> bool {
-        self.code.text() != self.on_disk
+        !self.shared && self.code.text() != self.on_disk
     }
 
     /// The text changed: into the journal at once, into the file a second
     /// after the last change.
     pub fn edited(&mut self, now: Instant) {
+        if self.shared {
+            return;
+        }
         self.changed = Some(now);
         self.write_journal();
     }
@@ -196,6 +203,9 @@ impl Buffer {
     /// Saves when it is due (not while a change from outside waits for an
     /// answer); whether it did.
     pub fn tick(&mut self, now: Instant) -> Result<bool> {
+        if self.shared {
+            return Ok(false);
+        }
         match self.changed {
             Some(at) if self.theirs.is_none() && !self.gone && now.duration_since(at) >= SAVE_AFTER => self.save().map(|()| true),
             _ => Ok(false),
@@ -204,6 +214,9 @@ impl Buffer {
 
     /// How long until it saves (None: nothing to save).
     pub fn due(&self, now: Instant) -> Option<Duration> {
+        if self.shared {
+            return None;
+        }
         self.changed.filter(|_| self.theirs.is_none() && !self.gone).map(|at| SAVE_AFTER.saturating_sub(now.duration_since(at)))
     }
 
@@ -213,6 +226,9 @@ impl Buffer {
     /// (`theirs`), or the file is gone, nothing is written and the text
     /// stays, in the journal too, to be asked about when it opens again.
     pub fn save(&mut self) -> Result<()> {
+        if self.shared {
+            return Ok(());
+        }
         self.look_closely();
         if self.gone || self.theirs.is_some() {
             return Ok(());
@@ -249,6 +265,9 @@ impl Buffer {
     /// has no changes of its own, else it waits in `theirs`. Whether there
     /// is something new to show.
     pub fn look(&mut self) -> bool {
+        if self.shared {
+            return false;
+        }
         let stamp = modified(&self.file);
         // Gone from the folder, or back (made again by the same name).
         let gone = stamp.is_none() && !self.file.exists();
@@ -294,6 +313,24 @@ impl Buffer {
         } else {
             self.code.set_text(text.clone());
             self.on_disk_is(text);
+        }
+    }
+
+    /// The text is no longer shared (the JAM ended): the file on disk is
+    /// what it was last read from again, and a text that differs is saved
+    /// as any change.
+    pub fn unshare(&mut self) {
+        if !self.shared {
+            return;
+        }
+        self.shared = false;
+        self.code.others.clear();
+        if let Ok(text) = std::fs::read_to_string(&self.file) {
+            self.on_disk_is(text);
+        }
+        self.stamp = modified(&self.file);
+        if self.unsaved() {
+            self.edited(Instant::now());
         }
     }
 

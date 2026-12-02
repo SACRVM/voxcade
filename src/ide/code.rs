@@ -96,6 +96,9 @@ pub struct Code {
     /// The text laid out last and the line numbers (`Laid`): laid out
     /// anew only when what they show changed, not every frame.
     laid: Laid,
+    /// The others' cursors in a GAME JAM: their colour, name, and what they
+    /// have chosen (characters, from and to; the same where nothing is).
+    pub others: Vec<(Color32, String, usize, usize)>,
 }
 
 /// What `Code::ui` laid out last: the text as coloured and marked, and the
@@ -153,7 +156,7 @@ impl Code {
             "vvx" => Syntax::Model,
             _ => Syntax::Plain,
         };
-        let mut code = Self { text, revision: fresh_revision(), syntax, file: file.to_string(), error: None, sound: None, song: None, studio: false, model: None, stopped: None, checked: None, offer: None, declined: None, marking: None, reveal: None, reader: None, laid: Laid::default() };
+        let mut code = Self { text, revision: fresh_revision(), syntax, file: file.to_string(), error: None, sound: None, song: None, studio: false, model: None, stopped: None, checked: None, offer: None, declined: None, marking: None, reveal: None, reader: None, laid: Laid::default(), others: Vec::new() };
         code.check();
         code
     }
@@ -333,6 +336,7 @@ impl Code {
         });
         let out = out.expect("shown above");
         self.laid.text = kept;
+        paint_others(ui, &out, &self.others, self.text.chars().count());
         // The numbers where the view begins, over what scrolled under them
         // sideways: they stay in place.
         let seen = ui.clip_rect();
@@ -502,6 +506,43 @@ impl Code {
             state.cursor.set_char_range(Some(CCursorRange::one(CCursor::new(end))));
             state.store(ctx, id);
         }
+    }
+}
+
+/// The others' cursors of a GAME JAM over the text laid out: what each
+/// has chosen tinted in their colour, their cursor a bar of it with their
+/// name above, small.
+fn paint_others(ui: &egui::Ui, out: &egui::text_edit::TextEditOutput, others: &[(Color32, String, usize, usize)], chars: usize) {
+    let galley = &out.galley;
+    let to_screen = out.galley_pos.to_vec2();
+    let painter = ui.painter();
+    for (colour, name, from, to) in others {
+        let (a, b) = ((*from).min(*to).min(chars), (*from).max(*to).min(chars));
+        if a < b {
+            // Row by row: the part of each row within the choice.
+            let mut start = 0usize;
+            for row in &galley.rows {
+                let count = row.char_count_including_newline().0;
+                let (lo, hi) = (a.max(start), b.min(start + count));
+                if lo < hi {
+                    let left = galley.pos_from_cursor(CCursor::new(lo)).left();
+                    let right = if hi == start + count && row.ends_with_newline { galley.pos_from_cursor(CCursor::new(hi - 1)).right() + 4.0 } else { galley.pos_from_cursor(CCursor::new(hi)).left() };
+                    let rect = egui::Rect::from_x_y_ranges(left..=right.max(left + 2.0), row.pos.y..=row.pos.y + row.rect().height()).translate(to_screen);
+                    painter.rect_filled(rect, 1.0, colour.gamma_multiply(0.25));
+                }
+                start += count;
+                if start >= b {
+                    break;
+                }
+            }
+        }
+        let at = galley.pos_from_cursor(CCursor::new((*to).min(chars))).translate(to_screen);
+        painter.line_segment([at.left_top(), at.left_bottom()], egui::Stroke::new(2.0, *colour));
+        let small = TextStyle::Small.resolve(ui.style());
+        let label = painter.layout_no_wrap(name.clone(), small, crate::gui::GROUND);
+        let tag = egui::Rect::from_min_size(egui::pos2(at.left(), at.top() - label.size().y - 1.0), label.size() + egui::vec2(6.0, 0.0));
+        painter.rect_filled(tag, 2.0, *colour);
+        painter.galley(tag.min + egui::vec2(3.0, 0.0), label, crate::gui::GROUND);
     }
 }
 

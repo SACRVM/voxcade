@@ -843,12 +843,16 @@ impl Shell {
             self.flush();
         }
         self.find_keys(ui);
+        self.jam_keys(ui);
         self.bar(ui);
         self.list(ui);
         self.below(ui);
         egui::CentralPanel::default().frame(egui::Frame::new().fill(GROUND).inner_margin(egui::Margin { left: 20, right: 0, top: 14, bottom: 0 })).show(ui, |ui| self.main(ui));
         self.question_ui(ui);
         self.jam_question(ui);
+        if self.jam_sync() {
+            ui.ctx().request_repaint();
+        }
         // NEW's form over everything; the game begun opens.
         if let Some(new) = &mut self.forms.new_game {
             match new.ui(ui.ctx(), &self.forms.prefs.projects_dir(), &self.forms.prefs) {

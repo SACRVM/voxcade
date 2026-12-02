@@ -2224,8 +2224,36 @@ fn two_ides_make_a_jam() {
     let mut guest = shell_on(&copy, &guest_memory).with_jam(jam, std::sync::Arc::new(|| {}));
     host.open("conf.lua");
     assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam_marks().get("conf.lua").is_some_and(|m| m == &[crate::gui::ACCENT]) && s[0].jam_marks().contains_key("main.lua")));
+    // The code together: both have main.lua open; what the guest types
+    // shows in the host's text and goes to the host's disk, not by the
+    // host's buffer; the guest's undo takes back its own alone.
+    host.open("main.lua");
+    guest.open("main.lua");
+    let code = |s: &Shell| match &s.shown {
+        Some(Shown::Code(b)) => b.code.text().to_string(),
+        _ => String::new(),
+    };
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| code(s[1]) == code(s[0]) && !code(s[0]).is_empty()));
+    let typed = |s: &mut Shell, text: &str| {
+        if let Some(Shown::Code(b)) = &mut s.shown {
+            let t = format!("{}{text}", b.code.text());
+            b.code.set_text(t);
+        }
+    };
+    typed(&mut guest, "-- the guest's\n");
+    typed(&mut host, "-- the host's\n");
+    let met = pump(&mut [&mut host, &mut guest], &mut |s| code(s[0]) == code(s[1]) && code(s[0]).contains("the guest's") && code(s[0]).contains("the host's"));
+    assert!(met, "host {:?}\nguest {:?}\nhost jam {:?}\nguest jam {:?}", code(&host), code(&guest), host.jam.jam.as_ref().unwrap().view("main.lua"), guest.jam.jam.as_ref().unwrap().view("main.lua"));
+    assert!(matches!(&host.shown, Some(Shown::Code(b)) if b.shared && !b.unsaved()));
+    assert!(pump(&mut [&mut host, &mut guest], &mut |_| std::fs::read_to_string(host_dir.join("main.lua")).is_ok_and(|t| t.contains("the guest's"))));
+    assert!(guest.jam_step(false));
+    assert!(pump(&mut [&mut host, &mut guest], &mut |s| !code(s[0]).contains("the guest's") && code(s[0]).contains("the host's") && code(s[0]) == code(s[1])));
     // The host ends it; the guest hears so.
     host.jam.jam.as_mut().unwrap().leave();
-    assert!(pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam.jam.is_none() && s[0].jam.jam.is_none()));
+    let ended = pump(&mut [&mut host, &mut guest], &mut |s| s[1].jam.jam.is_none() && s[0].jam.jam.is_none());
+    assert!(ended, "host {:?} guest {:?} {:?}", host.jam.jam.is_some(), guest.jam.jam.as_ref().map(|j| (j.standing().cloned(), j.reconnecting(), j.over())), guest.below.output.text());
     assert!(guest.jam.over.as_deref().is_some_and(|w| w.contains("ended")), "{:?}", guest.jam.over);
+    // Each buffer saves itself again.
+    assert!(matches!(&host.shown, Some(Shown::Code(b)) if !b.shared));
+    assert!(matches!(&guest.shown, Some(Shown::Code(b)) if !b.shared));
 }

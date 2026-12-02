@@ -13,6 +13,9 @@ use crate::jam::{Happened, Jam, Places, Standing};
 /// The people's colours by their places: the host's the IDE's own accent.
 pub const COLOURS: [egui::Color32; 4] = [ACCENT, egui::Color32::from_rgb(110, 196, 190), egui::Color32::from_rgb(226, 132, 164), egui::Color32::from_rgb(160, 146, 236)];
 
+/// What is chosen in a text: its path, from, to.
+type Chosen = (String, usize, usize);
+
 /// The JAM, and what its part of the window keeps.
 #[derive(Default)]
 pub struct JamState {
@@ -29,6 +32,12 @@ pub struct JamState {
     own: Option<Vec<String>>,
     /// The file this machine was last said to have open.
     told: Option<Option<String>>,
+    /// The shared text open as last given to the JAM: its path, the code
+    /// view's revision and text then; the cursor last said, and when.
+    synced: Option<(String, u64, String)>,
+    cursor_said: Option<(Option<Chosen>, std::time::Instant)>,
+    /// The window's egui, for the text's cursor between frames.
+    ctx: Option<egui::Context>,
     /// Where a test keeps what a JAM brings, and how it reaches the others
     /// (else this machine's places, `net::quic::reach`).
     #[cfg(test)]
@@ -101,7 +110,9 @@ impl Shell {
     /// once written, its own changes asked about, the end. Whether anything
     /// shows anew.
     pub(super) fn jam_tick(&mut self, now: std::time::Instant) -> bool {
-        let Some(jam) = &mut self.jam.jam else { return false };
+        // What was typed here first, on the text as it was: then what came.
+        let mut changed = self.jam_sync();
+        let Some(jam) = &mut self.jam.jam else { return changed };
         let happened = jam.pump(now);
         // What this machine has open, said when it changes.
         let open = self.memory.open.clone();
@@ -109,7 +120,8 @@ impl Shell {
             jam.opened(open.clone());
             self.jam.told = Some(open);
         }
-        let changed = !happened.is_empty();
+        changed |= !happened.is_empty();
+        changed |= self.jam_sync();
         for h in happened {
             match h {
                 Happened::Said(line) => self.report(Kind::Note, format!("JAM: {line}"), None),
@@ -132,6 +144,144 @@ impl Shell {
             }
         }
         changed
+    }
+
+    /// The shared text open and the JAM in step: what was typed here goes
+    /// to the JAM (the change from the text given last: one stretch, its
+    /// start and end kept), the others' changes come into the text (the
+    /// cursor moving with them), the cursor is said (ten times a second at
+    /// most), the others' cursors are painted. A text just opened shows
+    /// the JAM's.
+    pub(super) fn jam_sync(&mut self) -> bool {
+        let Some(jam) = &mut self.jam.jam else {
+            self.jam.synced = None;
+            if let Some(Shown::Code(buffer)) = &mut self.shown {
+                buffer.unshare();
+            }
+            return false;
+        };
+        let path = match self.memory.open.clone() {
+            Some(p) if jam.shares(&p) && jam.folder() == Some(self.dir.as_path()) => p,
+            _ => {
+                self.jam.synced = None;
+                if let Some(Shown::Code(buffer)) = &mut self.shown {
+                    buffer.unshare();
+                }
+                if self.jam.cursor_said.as_ref().is_some_and(|(c, _)| c.is_some()) {
+                    jam.cursor(None);
+                    self.jam.cursor_said = Some((None, std::time::Instant::now()));
+                }
+                let _ = jam.take_shown();
+                return false;
+            }
+        };
+        let Some(Shown::Code(buffer)) = &mut self.shown else { return false };
+        buffer.shared = true;
+        let (mut changed, mut refused) = (false, false);
+        match &self.jam.synced {
+            Some((p, revision, text)) if *p == path => {
+                if buffer.code.revision() != *revision {
+                    let change = crate::jam::Change::between(text, buffer.code.text());
+                    if jam.edit(&path, change).is_err() {
+                        buffer.code.set_text(jam.view(&path).unwrap_or_default().to_string());
+                        changed = true;
+                        refused = true;
+                    }
+                }
+            }
+            _ => {
+                let view = jam.view(&path).unwrap_or_default();
+                if buffer.code.text() != view {
+                    buffer.code.set_text(view.to_string());
+                    changed = true;
+                }
+            }
+        }
+        let id = egui::Id::unique(("code", path.as_str()));
+        let ctx = self.jam.ctx.clone();
+        for (p, change) in jam.take_shown() {
+            if p != path {
+                continue;
+            }
+            changed = true;
+            match change.apply(buffer.code.text()) {
+                Ok(text) => {
+                    let chosen = ctx.as_ref().and_then(|c| buffer.code.selection(c, id));
+                    buffer.code.set_text(text);
+                    if let (Some(ctx), Some((from, to))) = (&ctx, chosen) {
+                        buffer.code.put_selection(ctx, id, change.place(from, false), change.place(to, false));
+                    }
+                }
+                Err(_) => buffer.code.set_text(jam.view(&path).unwrap_or_default().to_string()),
+            }
+        }
+        self.jam.synced = Some((path.clone(), buffer.code.revision(), buffer.code.text().to_string()));
+        // The cursor, said when it moved, ten times a second at most.
+        if let Some(ctx) = &ctx {
+            let at = buffer.code.selection(ctx, id).map(|(a, b)| (path.clone(), a, b));
+            let now = std::time::Instant::now();
+            let due = self.jam.cursor_said.as_ref().is_none_or(|(said, when)| *said != at && now.duration_since(*when) >= std::time::Duration::from_millis(100));
+            if due {
+                jam.cursor(at.as_ref().map(|(p, a, b)| (p.as_str(), *a, *b)));
+                self.jam.cursor_said = Some((at, now));
+            }
+        }
+        let people = jam.people();
+        let name = |slot: u8| people.iter().find(|p| p.slot == slot).map_or(String::new(), |p| p.name.clone());
+        let others: Vec<_> = jam.cursors().into_iter().filter(|(_, p, _, _)| *p == path).map(|(slot, _, a, h)| (COLOURS[slot as usize % 4], name(slot), a, h)).collect();
+        if others != buffer.code.others {
+            buffer.code.others = others;
+            changed = true;
+        }
+        if refused {
+            self.report(Kind::Error, format!("JAM: {path} would hold more than a JAM's text may ({} MB): the change was not taken", crate::jam::texts::MOST_TEXT >> 20), None);
+        }
+        changed
+    }
+
+    /// Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z) and UNDO in a shared text: one's own
+    /// last step back or again, never another's. Whether it was the JAM's.
+    pub(super) fn jam_step(&mut self, forth: bool) -> bool {
+        let Some(path) = self.memory.open.clone() else { return false };
+        if !self.jam.jam.as_ref().is_some_and(|j| j.shares(&path)) {
+            return false;
+        }
+        self.jam_sync();
+        let Some(jam) = &mut self.jam.jam else { return false };
+        let Some(Shown::Code(buffer)) = &mut self.shown else { return true };
+        let Some(change) = jam.step(&path, forth) else { return true };
+        if let Ok(text) = change.apply(buffer.code.text()) {
+            buffer.code.set_text(text);
+        } else {
+            buffer.code.set_text(jam.view(&path).unwrap_or_default().to_string());
+        }
+        // The cursor where the step was.
+        let at = change.steps().first().map_or(0, |s| if let crate::jam::ot::Step::Retain(n) = s { *n } else { 0 });
+        if let Some(ctx) = &self.jam.ctx {
+            let id = egui::Id::unique(("code", path.as_str()));
+            buffer.code.put_cursor(ctx, id, at);
+        }
+        self.jam.synced = Some((path, buffer.code.revision(), buffer.code.text().to_string()));
+        true
+    }
+
+    /// The JAM's keys in a shared text open, before the text takes them.
+    pub(super) fn jam_keys(&mut self, ui: &mut egui::Ui) {
+        self.jam.ctx = Some(ui.ctx().clone());
+        let shared = self.memory.open.as_ref().is_some_and(|p| self.jam.jam.as_ref().is_some_and(|j| j.shares(p)));
+        if !shared || self.stage.as_ref().is_some_and(|s| s.shown) {
+            return;
+        }
+        let (back, forth) = ui.input_mut(|i| {
+            let forth = i.consume_key(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::Z) || i.consume_key(egui::Modifiers::COMMAND, egui::Key::Y);
+            (i.consume_key(egui::Modifiers::COMMAND, egui::Key::Z), forth)
+        });
+        if back {
+            self.jam_step(false);
+        }
+        if forth {
+            self.jam_step(true);
+        }
     }
 
     /// The colours of the others by the file each has open.

@@ -303,6 +303,11 @@ impl Shell {
 
     /// UNDO: the text a step back, as Ctrl+Z in it, and played.
     pub(super) fn go_back(&mut self, ctx: &egui::Context) {
+        // A text shared in a JAM: one's own step back.
+        if self.jam_step(false) {
+            self.play_again();
+            return;
+        }
         let Some((_, id)) = self.code_id() else { return };
         let Some(Shown::Code(buffer)) = &mut self.shown else { return };
         if buffer.code.go_back(ctx, id) {

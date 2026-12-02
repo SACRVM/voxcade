@@ -8,6 +8,8 @@
 use crate::net::wire::{Broken, Reader, Writer};
 
 use super::names::{MOST_FILE_BYTES, MOST_FILES, MOST_PATH};
+use super::ot::{Change, Step};
+use super::texts::{Logged, MOST_INSERT, MOST_TEXT};
 
 /// The JAM's protocol; a machine speaking another is told so.
 pub const VERSION: u32 = 1;
@@ -34,6 +36,23 @@ pub enum ToHost {
     Opened(Option<String>),
     /// It leaves the JAM.
     Leave,
+    /// A change of a shared text made on revision `rev`, its `seq`-th.
+    Edit { path: String, rev: u64, seq: u64, change: Change },
+    /// Where its cursor is (a selection from `anchor` to `head`) in a text
+    /// at revision `rev`; None: in no shared text.
+    Cursor(Option<Cursor>),
+    /// Back after a lost connection: the revision of each text it holds,
+    /// to be sent what followed.
+    Since(Vec<(String, u64)>),
+}
+
+/// A cursor in a shared text, characters at a revision.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cursor {
+    pub path: String,
+    pub rev: u64,
+    pub anchor: usize,
+    pub head: usize,
 }
 
 /// Why the host would not have a machine, or has it no longer.
@@ -83,6 +102,12 @@ pub enum ToGuest {
     People(Vec<Person>),
     /// The host ended the JAM.
     Ended,
+    /// The revision of each shared text the files' list holds.
+    Revisions(Vec<(String, u64)>),
+    /// A change of a shared text the host logged.
+    Changed { path: String, logged: Logged },
+    /// Where a person's cursor is now (None: in no shared text).
+    Cursor { slot: u8, at: Option<Cursor> },
 }
 
 fn write_str(w: &mut Writer, s: &str, max: usize) {
@@ -143,6 +168,20 @@ impl ToHost {
             Self::Leave => {
                 w.u8(4);
             }
+            Self::Edit { path, rev, seq, change } => {
+                w.u8(5);
+                write_str(&mut w, path, MOST_PATH);
+                w.varint(*rev).varint(*seq);
+                write_change(&mut w, change);
+            }
+            Self::Cursor(c) => {
+                w.u8(6);
+                write_cursor(&mut w, c);
+            }
+            Self::Since(revs) => {
+                w.u8(7);
+                write_revisions(&mut w, revs);
+            }
         }
         w.buf
     }
@@ -157,6 +196,9 @@ impl ToHost {
             }
             3 => Self::Opened(option_path(&mut r)?),
             4 => Self::Leave,
+            5 => Self::Edit { path: path(&mut r)?, rev: r.varint()?, seq: r.varint()?, change: read_change(&mut r)? },
+            6 => Self::Cursor(read_cursor(&mut r)?),
+            7 => Self::Since(read_revisions(&mut r)?),
             _ => return Err(Broken),
         };
         r.done()?;
@@ -204,6 +246,20 @@ impl ToGuest {
             }
             Self::Ended => {
                 w.u8(6);
+            }
+            Self::Revisions(revs) => {
+                w.u8(7);
+                write_revisions(&mut w, revs);
+            }
+            Self::Changed { path, logged } => {
+                w.u8(8);
+                write_str(&mut w, path, MOST_PATH);
+                w.varint(logged.rev).u8(logged.author).varint(logged.seq);
+                write_change(&mut w, &logged.change);
+            }
+            Self::Cursor { slot, at } => {
+                w.u8(9).u8(*slot);
+                write_cursor(&mut w, at);
             }
         }
         w.buf
@@ -265,11 +321,102 @@ impl ToGuest {
                 Self::People(people)
             }
             6 => Self::Ended,
+            7 => Self::Revisions(read_revisions(&mut r)?),
+            8 => {
+                let path = path(&mut r)?;
+                Self::Changed { path, logged: Logged { rev: r.varint()?, author: r.u8()?, seq: r.varint()?, change: read_change(&mut r)? } }
+            }
+            9 => Self::Cursor { slot: slot(&mut r)?, at: read_cursor(&mut r)? },
             _ => return Err(Broken),
         };
         r.done()?;
         Ok(message)
     }
+}
+
+/// A change: its steps, none empty, bounded.
+fn write_change(w: &mut Writer, change: &Change) {
+    // A long insert goes in pieces of at most MOST_INSERT bytes, each a
+    // step (read back as one).
+    fn pieces(t: &str) -> Vec<&str> {
+        let mut out = Vec::new();
+        let mut rest = t;
+        while !rest.is_empty() {
+            let cut = crate::net::wire::cut(rest, MOST_INSERT).len().max(rest.chars().next().map_or(1, char::len_utf8));
+            out.push(&rest[..cut]);
+            rest = &rest[cut..];
+        }
+        out
+    }
+    let count: usize = change.steps().iter().map(|s| if let Step::Insert(t) = s { pieces(t).len() } else { 1 }).sum();
+    w.varint(count as u64);
+    for step in change.steps() {
+        match step {
+            Step::Retain(n) => {
+                w.u8(0).varint(*n as u64);
+            }
+            Step::Insert(t) => {
+                for piece in pieces(t) {
+                    w.u8(1).str(piece);
+                }
+            }
+            Step::Delete(n) => {
+                w.u8(2).varint(*n as u64);
+            }
+        }
+    }
+}
+
+fn read_change(r: &mut Reader<'_>) -> Result<Change, Broken> {
+    let n = r.count(MOST_TEXT)?;
+    let mut steps = Vec::with_capacity(n.min(1024));
+    for _ in 0..n {
+        steps.push(match r.u8()? {
+            0 => Step::Retain(r.count(MOST_TEXT)?),
+            1 => Step::Insert(r.str(MOST_INSERT)?),
+            2 => Step::Delete(r.count(MOST_TEXT)?),
+            _ => return Err(Broken),
+        });
+    }
+    let change = Change::of(steps).ok_or(Broken)?;
+    if change.base() > MOST_TEXT || change.target() > MOST_TEXT {
+        return Err(Broken);
+    }
+    Ok(change)
+}
+
+fn write_cursor(w: &mut Writer, c: &Option<Cursor>) {
+    match c {
+        None => {
+            w.u8(0);
+        }
+        Some(c) => {
+            w.u8(1);
+            write_str(w, &c.path, MOST_PATH);
+            w.varint(c.rev).varint(c.anchor as u64).varint(c.head as u64);
+        }
+    }
+}
+
+fn read_cursor(r: &mut Reader<'_>) -> Result<Option<Cursor>, Broken> {
+    Ok(match r.u8()? {
+        0 => None,
+        1 => Some(Cursor { path: path(r)?, rev: r.varint()?, anchor: r.count(MOST_TEXT)?, head: r.count(MOST_TEXT)? }),
+        _ => return Err(Broken),
+    })
+}
+
+fn write_revisions(w: &mut Writer, revs: &[(String, u64)]) {
+    w.varint(revs.len() as u64);
+    for (p, rev) in revs {
+        write_str(w, p, MOST_PATH);
+        w.varint(*rev);
+    }
+}
+
+fn read_revisions(r: &mut Reader<'_>) -> Result<Vec<(String, u64)>, Broken> {
+    let n = r.count(MOST_FILES)?;
+    (0..n).map(|_| Ok((path(r)?, r.varint()?))).collect()
 }
 
 fn slot(r: &mut Reader<'_>) -> Result<u8, Broken> {
@@ -283,6 +430,12 @@ fn slot(r: &mut Reader<'_>) -> Result<u8, Broken> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn change() -> Change {
+        let mut c = Change::new();
+        c.retain(2).insert("üb😀").delete(3).retain(1);
+        c
+    }
 
     fn h(c: char) -> String {
         std::iter::repeat_n(c, 64).collect()
@@ -298,6 +451,10 @@ mod tests {
             ToHost::Opened(Some("main.lua".into())),
             ToHost::Opened(None),
             ToHost::Leave,
+            ToHost::Edit { path: "main.lua".into(), rev: 3, seq: 9, change: change() },
+            ToHost::Cursor(Some(Cursor { path: "main.lua".into(), rev: 3, anchor: 1, head: 4 })),
+            ToHost::Cursor(None),
+            ToHost::Since(vec![("main.lua".into(), 3)]),
         ];
         for m in &up {
             let bytes = m.write();
@@ -312,6 +469,9 @@ mod tests {
             ToGuest::Piece { hash: h('c'), at: 4, size: 10, bytes: vec![1, 2, 3] },
             ToGuest::People(vec![Person { slot: 0, name: "Host".into(), open: Some("main.lua".into()), away: false }, Person { slot: 3, name: "Ben".into(), open: None, away: true }]),
             ToGuest::Ended,
+            ToGuest::Revisions(vec![("conf.lua".into(), 0)]),
+            ToGuest::Changed { path: "a.lua".into(), logged: Logged { rev: 2, author: 254, seq: 1, change: change() } },
+            ToGuest::Cursor { slot: 1, at: None },
         ];
         for m in &down {
             let bytes = m.write();
@@ -321,6 +481,12 @@ mod tests {
         // Unknown kinds, a hash in capitals or short, a piece past its file,
         // a fifth place.
         assert!(ToHost::read(&[9]).is_err());
+        // A paste longer than one step holds, read back whole.
+        let mut long = Change::new();
+        long.insert(&"ü".repeat(MOST_INSERT));
+        assert_eq!(ToHost::read(&ToHost::Edit { path: "a".into(), rev: 0, seq: 1, change: long.clone() }.write()), Ok(ToHost::Edit { path: "a".into(), rev: 0, seq: 1, change: long }));
+        // A change with an empty step.
+        assert!(ToHost::read(&[5, 1, b'a', 0, 1, 1, 0, 0]).is_err());
         assert!(ToHost::read(&[]).is_err());
         assert!(ToHost::read(&ToHost::Want(vec![h('A')]).write()).is_err());
         assert!(ToHost::read(&ToHost::Want(vec!["ab".into()]).write()).is_err());
