@@ -309,6 +309,9 @@ impl<G: Game> Project<'_, G> {
     fn game_key(&mut self, key: Keycode) -> bool {
         match key {
             Keycode::Escape => self.shell.back_to_file(),
+            // In a JAM's network game F5 is the host's APPLY (AGAIN there),
+            // a guest's nothing: begun anew here alone it would run apart.
+            Keycode::F5 if self.play.as_ref().is_some_and(Play::networked) => self.shell.again(),
             Keycode::F5 => self.restart(),
             Keycode::F9 => {
                 if let Some(p) = &self.play {

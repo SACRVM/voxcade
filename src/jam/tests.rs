@@ -428,3 +428,33 @@ fn assets_are_held_and_files_come_and_go() {
     assert!(pump_until(&mut [&mut host, &mut guest], &mut |j, _| !game.join("beans.lua").exists() && !j[0].shares("beans.lua")));
     assert!(root.join("host/aside/beans.lua").is_file(), "set aside, not deleted");
 }
+
+/// A cursor said while its author's typing is still on the way stands
+/// after what they typed once it is logged, at the host and as the others
+/// are told (it stood before it: the owner saw Anna's cursor at the start
+/// of her line, 2026-12-02).
+#[test]
+fn a_cursor_stands_after_its_own_typing() {
+    let root = crate::scratch::Scratch::new("jam-cursor");
+    let store = Store::at(&root.join("store"));
+    let mut room = Room::new(&[("main.lua", "abc")]);
+    let anna = room.connect(1, "Anna", &store);
+    let ben = room.connect(2, "Ben", &store);
+    room.settle();
+    assert!(room.host.let_in(anna) && room.host.let_in(ben));
+    room.settle();
+    for (_, g, _) in &mut room.guests {
+        g.take_manifest().expect("the files");
+    }
+    // Anna types twice before the host hears of the first; her cursor
+    // goes out at once each time.
+    let g = &mut room.guests[anna as usize].1;
+    g.edit("main.lua", insert("abc", 3, "X")).unwrap();
+    g.cursor(Some(("main.lua", 4, 4)));
+    g.edit("main.lua", insert("abcX", 4, "Y")).unwrap();
+    g.cursor(Some(("main.lua", 5, 5)));
+    room.settle();
+    assert_eq!(room.host.texts().text("main.lua"), Some("abcXY"));
+    assert_eq!(room.host.cursors().iter().map(|(s, c)| (*s, c.anchor, c.head)).collect::<Vec<_>>(), [(1, 5, 5)]);
+    assert_eq!(room.guest(ben).cursors().get(&1), Some(&("main.lua".to_string(), 5, 5)));
+}

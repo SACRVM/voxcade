@@ -142,7 +142,12 @@ impl Shell {
                             }
                         }
                     } else if shown {
-                        ui.label(RichText::new("ESCAPE FILE · F5 AGAIN · F9 KEEP RUN").small().color(QUIET));
+                        let keys = match &self.jam.jam {
+                            Some(j) if j.hosting() => "ESCAPE FILE · F5 APPLY · F9 KEEP RUN",
+                            Some(_) => "ESCAPE FILE · F9 KEEP RUN",
+                            None => "ESCAPE FILE · F5 AGAIN · F9 KEEP RUN",
+                        };
+                        ui.label(RichText::new(keys).small().color(QUIET));
                     }
                 });
             });

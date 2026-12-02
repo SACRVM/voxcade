@@ -184,13 +184,13 @@ impl Host {
 
     /// Where the others' cursors are, at the texts' revisions now.
     pub fn cursors(&self) -> Vec<(u8, Cursor)> {
-        self.cursors.iter().map(|(&slot, c)| (slot, self.now(c))).collect()
+        self.cursors.iter().map(|(&slot, c)| (slot, self.now(c, slot))).collect()
     }
 
     /// A cursor brought to its text's revision now.
-    fn now(&self, c: &Cursor) -> Cursor {
+    fn now(&self, c: &Cursor, slot: u8) -> Cursor {
         let rev = self.texts.rev(&c.path).unwrap_or(c.rev);
-        Cursor { path: c.path.clone(), rev, anchor: self.texts.place_now(&c.path, c.rev, c.anchor), head: self.texts.place_now(&c.path, c.rev, c.head) }
+        Cursor { path: c.path.clone(), rev, anchor: self.texts.place_now(&c.path, c.rev, c.anchor, slot), head: self.texts.place_now(&c.path, c.rev, c.head, slot) }
     }
 
     /// A logged change to every guest let in, and to the host's own side.
@@ -198,6 +198,16 @@ impl Host {
         let message = ToGuest::Changed { path: path.to_string(), logged: logged.clone() };
         for peer in self.peers.keys().copied().collect::<Vec<_>>() {
             self.send(peer, &message);
+        }
+        // Its author's cursor moved with it (said before the change came,
+        // it stood before what was typed): said again where it is now.
+        if let Some(c) = self.cursors.get(&logged.author).filter(|c| c.path == path) {
+            let message = ToGuest::Cursor { slot: logged.author, at: Some(self.now(c, logged.author)) };
+            for (peer, s) in self.peers.clone() {
+                if s != logged.author {
+                    self.send(peer, &message);
+                }
+            }
         }
         self.out.push(Out::Changed(path.to_string(), logged));
     }
@@ -379,7 +389,7 @@ impl Host {
     }
 
     fn set_cursor(&mut self, slot: u8, at: Option<Cursor>) {
-        let at = at.filter(|c| self.texts.has(&c.path)).map(|c| self.now(&c));
+        let at = at.filter(|c| self.texts.has(&c.path)).map(|c| self.now(&c, slot));
         if self.cursors.get(&slot) == at.as_ref() {
             return;
         }

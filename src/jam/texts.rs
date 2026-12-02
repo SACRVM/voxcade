@@ -133,8 +133,10 @@ impl Server {
     }
 
     /// A place in `path` at revision `rev`, brought to the revision now.
-    pub fn place_now(&self, path: &str, rev: u64, at: usize) -> usize {
-        self.since(path, rev).iter().fold(at, |at, l| l.change.place(at, false))
+    /// `owner`'s own changes move it on past what they insert there (its
+    /// cursor sent while its typing was on the way).
+    pub fn place_now(&self, path: &str, rev: u64, at: usize, owner: u8) -> usize {
+        self.since(path, rev).iter().fold(at, |at, l| l.change.place(at, l.author == owner))
     }
 }
 
