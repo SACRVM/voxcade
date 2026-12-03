@@ -656,6 +656,10 @@ pub trait Game: Sized + 'static {
     /// only, never the game's state.
     fn set_local(&mut self, _local: &Local) {}
 
+    /// What each channel and bus of its song sounds like now (`music:level`):
+    /// heard, so only the picture reads it, never the game's tick.
+    fn set_heard(&mut self, _levels: Vec<(String, f32)>) {}
+
     /// What lies in its save slots now, and the saves (after a save).
     fn set_slots(&mut self, _slots: Vec<Option<crate::saves::SlotInfo>>, _texts: std::collections::BTreeMap<u32, std::sync::Arc<str>>) {}
 }

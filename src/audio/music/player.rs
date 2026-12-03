@@ -1305,6 +1305,9 @@ pub struct Player {
     /// What song it is, for the one who hands it to tell it from another
     /// (`identified`): None, never the same as any.
     identity: Option<[u8; 32]>,
+    /// The channels' echoes, the game's buses and each one's level
+    /// (`echo::Desk`).
+    desk: super::echo::Desk,
 }
 
 impl Player {
@@ -1330,7 +1333,9 @@ impl Player {
         let giving = (0..song.channels.len()).map(|_| Voice::default()).collect();
         let loud = song.layers.iter().map(|_| 1.0).collect();
         let lane = Lane::at(&Strip::default());
+        let desk = super::echo::Desk::new(&song.echoes);
         Self {
+            desk,
             song,
             voices,
             tails,
@@ -1374,6 +1379,14 @@ impl Player {
         }
         self.lanes_live = self.lanes.iter().any(|l| !l.neutral());
         self.knobs_live = self.lanes.iter().any(|l| l.turning);
+        self.desk.follow(mix, true);
+    }
+
+    /// Each channel's level and each bus's as they play now (the last
+    /// peaks, falling: `music:level`), by the channel's letter or the
+    /// bus's name.
+    pub fn levels(&self) -> Vec<(String, f32)> {
+        self.desk.levels(&self.song.names)
     }
 
     /// Follows the game's `mix`: a new ask glides from where the song
@@ -1391,6 +1404,7 @@ impl Player {
         }
         self.lanes_live = self.lanes.iter().any(|l| !l.neutral());
         self.knobs_live = self.lanes.iter().any(|l| l.turning);
+        self.desk.follow(mix, false);
     }
 
     /// Sets how loud each layer is at once, for the tension it starts at
@@ -1555,6 +1569,8 @@ impl Player {
     pub fn mix(&mut self, out: &mut [f32]) {
         // The layers move towards the tension, a bar's worth a bar.
         let step = self.song.tempo / (60.0 * SAMPLE_RATE as f32 * self.song.meter as f32) * self.ratio as f32;
+        // Samples a beat as heard: the echoes' time.
+        let heard_beat = (self.at_beat(1.0) / self.ratio) as f32;
         for frame in out.as_chunks_mut::<2>().0 {
             // Laid channels swapped in where they are due: a sample or two
             // early rather than late (`LOOP_SLACK`), so a note a sum of
@@ -1599,6 +1615,7 @@ impl Player {
                 }
             }
             let (lanes, turned) = (&self.lanes, &self.turned);
+            let desk = &mut self.desk;
             let knobs = |v: &Voice| (turning && lanes[v.strip as usize].turning).then(|| &turned[v.strip as usize]);
             let mut sum = [0.0f32; 2];
             for (ch, ((v, tail), giving)) in self.voices.iter_mut().zip(&mut self.tails).zip(&mut self.giving).enumerate() {
@@ -1620,6 +1637,7 @@ impl Player {
                 for x in [v, tail, giving] {
                     if let Some([l, r]) = x.sound(&self.song, self.time, beat, ducked, scale, knobs(x)).map(|s| strip(x, s)) {
                         (x.last, sum[0], sum[1]) = ([l, r], sum[0] + l, sum[1] + r);
+                        desk.add(x.strip, [l, r]);
                     }
                 }
             }
@@ -1627,7 +1645,14 @@ impl Player {
             for tail in &mut self.tails[self.voices.len()..] {
                 if let Some([l, r]) = tail.sound(&self.song, self.time, beat, ducked, (self.volume, fade, 1.0), knobs(tail)).map(|s| strip(tail, s)) {
                     (tail.last, sum[0], sum[1]) = ([l, r], sum[0] + l, sum[1] + r);
+                    desk.add(tail.strip, [l, r]);
                 }
+            }
+            // Through the echoes and buses where the game or the song has
+            // any (else the sum as it always was); every level measured.
+            let routed = desk.route(heard_beat);
+            if desk.routed {
+                sum = routed;
             }
             // What had nowhere left to fade, this sample's included.
             let [l, r] = self.residue.next();
@@ -1714,6 +1739,7 @@ impl Player {
         std::mem::swap(&mut self.tails, &mut new.tails);
         std::mem::swap(&mut self.giving, &mut new.giving);
         std::mem::swap(&mut self.loud, &mut new.loud);
+        self.desk.write(&self.song.echoes);
         // (`new` holds what played until now.)
         if !same_span {
             let at = self.within(self.position);
@@ -1747,8 +1773,4 @@ impl Player {
     }
 }
 
-/// The letter of a strip's place among the `LETTERS` (`letter_index`'s
-/// other way).
-fn letter(i: usize) -> char {
-    if i < 26 { (b'A' + i as u8) as char } else { (b'a' + (i - 26) as u8) as char }
-}
+use super::mix::letter;

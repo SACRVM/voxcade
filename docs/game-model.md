@@ -403,6 +403,30 @@ settings. Several players: `player` is seat 1, the others are in
   `loop` and `reverse` are refused, saying why (`mix::NO_KNOB`: another sound,
   not a knob); a sound file's word or a slip is a mistake naming the
   word meant (`words::near`). Only heard, as the rest of a strip.
+  Echoes, buses and levels (UNTZ's ask, the owner's yes, 2026-12-03;
+  `audio/music/echo.rs`): a strip's echo, `echo` (how loud its repeats,
+  0..1), `echo_time` (beats apart, 1/16 to 4, so it follows the tempo
+  and `music.tempo`), `echo_feedback` (0..0.95) and `echo_tone` (0 each
+  repeat darker to 1 hardly darker), gliding as the knobs do, `false`
+  giving one back to the song's own, written in the MML as `#echo K S
+  echo=0.3 echo_time=0.75` (`mix::ECHO`: ranges and defaults); the
+  repeats alone are added, each through a low-pass and a low cut
+  (DAWinci's DELAY, `../dawinci/src/fx.rs`, taken in with the owner's
+  yes), read at a time that slides when turned, as a tape head does,
+  two seconds of line at most. `music:bus(name, { letters } | false)`
+  sums channels into a bus (a word of 2 to 24 signs, at most 8 buses, a
+  channel in one), a strip of its own for `music:mix` by its name
+  (volume, mute, pan and its echo: one echo for all its channels; an
+  instrument's word on a bus is a mistake), in `Mix::buses`, only
+  heard. The player keeps an echo's line only once one is heard or asked,
+  made on the main thread in `follow_mix` (`echo::Desk`), so the audio
+  thread takes no memory; a song without echoes and buses plays as it
+  always did, byte for byte. `music:level(letter | bus)` is how loud it
+  sounds now, its peak falling to a third in a quarter second, read in
+  `on_draw` alone (heard on this machine, `Game::set_heard` after every
+  feed: a replay, another machine and a picture without sound read 0;
+  in a tick it is a mistake). Not yet: a reverb, a compressor or ducking
+  keyed by a channel, an echo going left and right in turns.
   `music.tempo` (stage 2c) is the beats a minute of the game's song, 1
   to 999, settable: its `#tempo` until set, read through thousandths
   (124.4 reads 124.4), kept to a thousandth (124.4567 reads 124.457: the

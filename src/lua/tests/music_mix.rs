@@ -194,7 +194,8 @@ fn strips_are_heard_only_and_their_letters_are_checked() {
         ("music:mix('A', { hold = 1 })", "music:mix: hold is a word of sound files"),
         ("music:mix('A', { cutoff = 10 })", "music:mix: cutoff is a number from 20 to 20000 Hz, or false"),
         ("music:mix('A', { crush_bits = 4.5 })", "music:mix: crush_bits is a whole number from 1 to 16 bits"),
-        ("music:mix('AB', { volume = 1 })", "music:mix: a channel is a letter"),
+        ("music:mix('A B', { volume = 1 })", "music:mix: a channel is a letter"),
+        ("music:mix('AB', { volume = 1 })", "music:mix: no bus AB: music:bus"),
         ("music:mix('A', { volume = 2 })", "music:mix: volume is a number from 0 (silent) to 1"),
         ("music:mix('A', { pan = -3 })", "music:mix: pan is a number from -1 (left) to 1"),
         ("music:mix('A', { mute = 1 })", "music:mix: mute is true or false"),
@@ -251,4 +252,74 @@ end
     let dir = desk_folder("music-mix-knobs-not", "function on_level_start(how) music:play('a', 'now') end\n");
     let plain = played(&mut game_in(&dir), &mut crate::audio::Mixer::default(), 40);
     assert!(turned == plain, "a word the instrument lacks changed the sound at sample {:?}", turned.iter().zip(&plain).position(|(a, b)| a != b));
+}
+
+/// A channel's echo and a bus from the script: `music:mix`'s echo words
+/// read back, a bus made, turned by its name and its echo heard (a beat
+/// after a note begins, the bus's channels come again), taken away; the
+/// mistakes a bus makes are said.
+#[test]
+fn echoes_and_buses_are_the_scripts() {
+    let main = r#"
+function on_level_start(how) music:play('a', 'now') end
+function on_tick()
+  if world.tick == 1 then
+    music:mix('A', { echo = 0.4, echo_time = 0.5, echo_feedback = 0.3, echo_tone = 0.6 }, 0)
+    local m = music:mix('A')
+    world.state.echo = m.echo .. ' ' .. m.echo_time .. ' ' .. m.echo_feedback .. ' ' .. m.echo_tone
+    music:bus('drums', { 'A', 'B' })
+    music:mix('drums', { volume = 0.5, echo = 0.3 }, 0)
+    world.state.bus = table.concat(music:bus('drums'), ',') .. ' ' .. music:mix('drums').volume
+  end
+  if world.tick == 2 then
+    world.state.cutoff = tostring(select(2, pcall(function() music:mix('drums', { cutoff = 900 }) end)))
+    world.state.nobus = tostring(select(2, pcall(function() music:mix('nope', { volume = 1 }) end)))
+    world.state.twice = tostring(select(2, pcall(function() music:bus('more', { 'B' }) end)))
+    world.state.level = tostring(select(2, pcall(function() return music:level('A') end)))
+  end
+  if world.tick == 3 then music:bus('drums', false); world.state.gone = tostring(music:bus('drums')) end
+end
+"#;
+    let dir = desk_folder("music-echo", main);
+    let mut g = game_in(&dir);
+    let mut mixer = crate::audio::Mixer::default();
+    played(&mut g, &mut mixer, 4);
+    assert_eq!(halted(&g), "");
+    let said = |g: &mut Session<LuaGame>, k: &str| {
+        let Some(crate::lua::Value::Table(entries)) = g.game.capture().unwrap().state else { return String::new() };
+        match entries.iter().find(|(key, _)| *key == crate::lua::value::Key::Str(k.as_bytes().to_vec())).map(|(_, v)| v) {
+            Some(crate::lua::Value::Str(b)) => String::from_utf8_lossy(b).into_owned(),
+            other => format!("{other:?}"),
+        }
+    };
+    assert_eq!(said(&mut g, "echo"), "0.40000000596046 0.5 0.30000001192093 0.60000002384186");
+    assert_eq!(said(&mut g, "bus"), "A,B 0.5");
+    let cutoff = said(&mut g, "cutoff");
+    assert!(cutoff.contains("drums is a bus: it turns volume, mute, pan and its echo"), "{cutoff}");
+    assert!(said(&mut g, "nobus").contains("no bus nope: music:bus"));
+    assert!(said(&mut g, "twice").contains("channel B is in the bus drums already"));
+    assert!(said(&mut g, "level").contains("read it in on_draw"));
+    assert_eq!(said(&mut g, "gone"), "nil");
+}
+
+/// `music:level` in `on_draw` reads what the window's mixer measured
+/// (`Game::set_heard`): a channel that sounds, a bus, one that does not.
+#[test]
+fn on_draw_reads_each_channels_level() {
+    let main = r#"
+function on_level_start(how) music:play('a', 'now') end
+function on_tick() if world.tick == 1 then music:bus('both', { 'A', 'B' }) end end
+function on_draw(frame)
+  frame:text(string.format('%.2f %.2f %.2f', music:level('A'), music:level('both'), music:level('C')), 0, 0)
+end
+"#;
+    let dir = desk_folder("music-level", main);
+    let mut g = game_in(&dir);
+    let mut mixer = crate::audio::Mixer::default();
+    played(&mut g, &mut mixer, 30);
+    g.look();
+    assert_eq!(halted(&g), "");
+    let text = first_text(&g);
+    let read: Vec<f32> = text.split(' ').map(|w| w.parse().unwrap()).collect();
+    assert!(read[0] > 0.1 && read[1] > read[0] && read[2] == 0.0, "{text}");
 }

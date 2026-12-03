@@ -156,6 +156,9 @@ mod loop_tests;
 #[cfg(test)]
 mod laid_tests;
 mod mix;
+mod echo;
+#[cfg(test)]
+mod echo_tests;
 mod parse;
 mod player;
 mod song;
@@ -179,7 +182,7 @@ mod sample_tests;
 
 pub(crate) use language::mml_language;
 pub use language::LANGUAGE;
-pub use mix::{GLIDING, Glide, LETTERS, Mix, NEXT_NOTE, NO_KNOB, SAMPLE_KNOBS, SHORTEST, Strip, letter_index, muffle_cutoff};
+pub use mix::{ECHO, Group, MOST_BUSES, MOST_BUS_NAME, bus_name, GLIDING, Glide, LETTERS, Mix, NEXT_NOTE, NO_KNOB, SAMPLE_KNOBS, SHORTEST, Strip, letter_index, muffle_cutoff};
 pub use parse::{Laid, has_channels, lay, note_hz, note_name, parse, read};
 pub use player::{Digests, Followed, Player, Swap};
 pub use sample::Samples;

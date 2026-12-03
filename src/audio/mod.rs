@@ -397,6 +397,11 @@ impl Mixer {
         }
     }
 
+    /// Each channel's and bus's level in the song that plays (`music:level`).
+    pub fn music_levels(&self) -> Vec<(String, f32)> {
+        self.music.as_ref().map(music::Player::levels).unwrap_or_default()
+    }
+
     /// The game's tension: the song's layers follow it.
     pub fn music_intensity(&mut self, intensity: f32) {
         if let Some(m) = &mut self.music {

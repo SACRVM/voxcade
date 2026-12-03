@@ -106,7 +106,7 @@
 ---@field from? string When: now (unless said), at the next beat or bar of the song that plays.
 ---@field fade? number Seconds it fades out over, 0 to 60 (0, unless said: at once, still without a click).
 
----@class MusicMix A channel's strip on the mixing desk (music:mix): its fader, mute and pan, and its instrument's words in their MML ranges over the instrument's own (false: the instrument's again). Of an instrument of layers, its first layer's, but drive, cutoff and resonance its sum's where its = line states them. Its LFO's words are the sum's where the = line states one. wave, filter, arp, curve, consonants, unison, lfo_wave and a sample's name, loop and reverse do not turn: another sound, not a knob.
+---@class MusicMix A channel's or a bus's strip on the mixing desk (music:mix): its fader, mute, pan and echo, and (a channel's) its instrument's words in their MML ranges over the instrument's own (false: the instrument's again). Of an instrument of layers, its first layer's, but drive, cutoff and resonance its sum's where its = line states them. Its LFO's words are the sum's where the = line states one. wave, filter, arp, curve, consonants, unison, lfo_wave and a sample's name, loop and reverse do not turn: another sound, not a knob.
 ---@field volume? number|false Its fader, 0 (silent) to 1 (as written); false: 1.
 ---@field mute? boolean true silences it, the fader kept.
 ---@field pan? number|false -1 (left) to 1 (right), 0 the middle; false: the middle.
@@ -147,6 +147,10 @@
 ---@field ["end"]? number|false From the next note: seconds into its recording a sample stops, cut at the recording's end (written ["end"] = 0.5: end is a word of Lua's own).
 ---@field lfo_speed? number|false From the next note: the LFO's turns a second, from each note's start (in place of its beats).
 ---@field lfo_beats? number|false From the next note: the song's beats one turn of the LFO lasts, on the song's beat.
+---@field echo? number|false Glides: how loud its echoes are, 0 (none) to 1 (as loud as the sound); false: the song's own (#echo), else none. A bus takes it too.
+---@field echo_time? number|false Glides: how far apart the echoes are, in the song's beats, 0.0625 to 4 (0.75 a dotted eighth); it follows the tempo.
+---@field echo_feedback? number|false Glides: how much of each echo comes back as the next, 0 (one echo) to 0.95 (a long trail).
+---@field echo_tone? number|false Glides: how bright the echoes stay, 0 (each one darker) to 1 (hardly darker).
 
 ---@class LevelChange How the level is left (world:go_to, world:restart, world:load, world:win, world:lose).
 ---@field fade? number Seconds the picture fades out through c.transition.color, and as many in, 0 to 10 (0: a cut); unless said, c.transition's.
@@ -891,17 +895,32 @@ function Music:pause() end
 ---Goes on with your game's song where music:pause held it, faded in over 5 ms; its clock goes on from where it held. Not paused, it does nothing.
 function Music:resume() end
 
----How a channel of your game's song sounds, as on a mixing desk: the channel is the song's letter ("K" for its K: line).
+---How a channel of your game's song sounds, as on a mixing desk: the channel is the song's letter ("K" for its K: line), or a bus's name (music:bus).
 ---- volume: its fader, from 0 (silent) to 1 (as written, the start).
 ---- mute: true silences it, the fader kept; false lets it sound again.
 ---- pan: from -1 (left) to 1 (right), 0 the middle: the other side turned down, never a side louder than written.
 ---- an instrument's word, over the instrument's own for every note of the channel, whatever instrument it plays: cutoff, resonance, duty, pwm, vibrato, sustain, duck, detune, lfo_cutoff and lfo_volume glide under a sounding note (a note's cutoff sweep goes as deep from the cutoff turned); attack, decay, release, freq, sweep, pitch_start, the other times and rates, lowpass, drive, the crusher, sidechain, lfo_speed and lfo_beats count from the channel's next note, and a sample's root (a note, "c4"), start and ["end"] (seconds into its recording) too. false gives one back to the instrument. A word a note's instrument lacks does nothing on it (a cutoff without a filter, freq on a pitched one, pitch_start, lowpass, cutoff_end or the crusher it has not). Of an instrument of layers (+ lines) a word turns its first layer, but drive, cutoff and resonance its sum where its = line states them, the LFO's words its sum's where the = line states one. wave, filter, arp, curve, consonants, unison, lfo_wave and a sample's name, loop and reverse do not turn.
+---- its echo, a channel's or a bus's: echo (how loud, 0 to 1), echo_time (beats apart, 0.0625 to 4: it follows the tempo), echo_feedback (0 to 0.95) and echo_tone (0 each repeat darker to 1 hardly darker), all gliding; false gives one back to the song's own (#echo K echo=0.3 echo_time=0.75 in the MML). A bus turns only volume, mute, pan and its echo.
 ---It gets there smoothly over seconds (0.3 unless you say; 0 at once, still without a click), a mute too: music:mix("K", { mute = true }, 0). A key you leave out stays as it was; false for volume or pan gives it back (1, the middle), and music:mix("K", false) the whole strip. Without settings it gives what you asked for last. It holds by letter, whichever song plays, through a stop and from level to level: give it back (music:mix("D", false)) when you change to a song whose letters mean something else. A letter your song file does not have is a mistake; over a file of instruments, or before any song of yours plays, any letter is taken and waits for its channel. Only heard: replays and the game itself do not change with it.
 ---@param channel string
 ---@param settings? MusicMix|false
 ---@param seconds? number
 ---@return MusicMix|nil
 function Music:mix(channel, settings, seconds) end
+
+---Sums channels of your game's song into one bus, as on a mixing desk: music:bus("drums", { "K", "S", "H" }). The bus is then a strip of its own for music:mix by its name: its volume, mute, pan and echo, music:mix("drums", { echo = 0.3 }), one echo for all of them together (one tape, one feedback). Each channel keeps its own strip before it.
+---- name: a word of 2 to 24 letters, digits and _, a letter first (a single letter is a channel).
+---- channels: the letters it sums; a channel goes into one bus. false takes the bus away, its channels straight to the song again.
+---Without channels it gives the bus's, or nil. At most 8 buses. It holds, as music:mix does, whichever song plays. Only heard: replays and the game itself do not change with it.
+---@param name string
+---@param channels? string[]|false
+---@return string[]|nil
+function Music:bus(name, channels) end
+
+---How loud a channel (its letter) or a bus (its name) of your game's song sounds right now: its peak, 0 (silent) to 1 (full scale), falling to a third in a quarter second after a hit, as a meter's light does. Only in on_draw: it is heard on this machine, so it is no part of the game (a replay, another machine and a picture without sound read 0). frame:box(10, 10, 4, 30 * music:level("K"), { 255, 200, 80 }) a meter.
+---@param channel string
+---@return number
+function Music:level(channel) end
 
 ---How loud your game's music sounds, as a part of the song's own loudness: from 0 (silent) to 1 (as loud as the song is, the start), reached smoothly over seconds (0.3 unless you say; 0 at once, still without a click). The player's music volume stays on top. It holds until you change it, from level to level too, whichever song plays: music:volume(0.25, 2) fades it to a quarter in two seconds. Without a level it gives the level you asked for last. Only heard: replays and the game itself do not change with it.
 ---@param level? number

@@ -758,6 +758,10 @@ impl<K: Kit> Game for LuaGame<K> {
         self.stage.local = local.clone();
     }
 
+    fn set_heard(&mut self, levels: Vec<(String, f32)>) {
+        self.stage.heard = levels;
+    }
+
     fn set_slots(&mut self, slots: Vec<Option<crate::saves::SlotInfo>>, texts: std::collections::BTreeMap<u32, Arc<str>>) {
         // A slot filled from outside the script (SAVE in the pause menu: not
         // one the script saved, which stands at `when` 0 until now) is the

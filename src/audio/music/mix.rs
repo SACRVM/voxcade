@@ -131,11 +131,11 @@ pub struct Knob {
 }
 
 impl Knob {
-    const OFF: Knob = Knob { set: None, value: Glide::still(0.0), on: Glide::still(0.0) };
+    pub const OFF: Knob = Knob { set: None, value: Glide::still(0.0), on: Glide::still(0.0) };
 
     /// Turned to `to` (as the voice reads it: log2 Hz for the cutoff) over
     /// `seconds`, or given back to the instrument (None).
-    fn turn(&mut self, asked: Option<f32>, to: f32, seconds: f32) {
+    pub fn turn(&mut self, asked: Option<f32>, to: f32, seconds: f32) {
         self.set = asked;
         match asked {
             None => self.on.ask(0.0, seconds),
@@ -155,6 +155,18 @@ impl Knob {
     }
 }
 
+/// The echo's words, a channel's or a bus's (`music:mix`, a song's
+/// `#echo`): each its range, its value where a song or a game names an
+/// echo without it, and what it does. The echo's time is in the song's
+/// beats (it follows the tempo); every repeat goes through a low-pass and a
+/// low cut, so it comes back darker and thinner.
+pub const ECHO: [(&str, (f32, f32), f32, &str); 4] = [
+    ("echo", (0.0, 1.0), 0.3, "how loud the echoes are: 0 none, 1 as loud as the sound"),
+    ("echo_time", (0.0625, 4.0), 0.75, "how far apart the echoes are, in the song's beats: 0.75 a dotted eighth, 0.5 an eighth"),
+    ("echo_feedback", (0.0, 0.95), 0.35, "how much of each echo comes back as the next: 0 one echo, 0.9 a long trail"),
+    ("echo_tone", (0.0, 1.0), 0.5, "how bright the echoes stay: 0 each one darker, 1 hardly darker"),
+];
+
 /// A channel's strip on the mixing desk as the game asked it (`music:mix`):
 /// its fader (0..1) and mute, one glide between them (the fader, or 0
 /// muted), its pan (-1 left to 1 right, a balance: the far side turned
@@ -169,11 +181,13 @@ pub struct Strip {
     pub pan: Glide,
     pub knobs: [Knob; GLIDING.len()],
     pub next: [Option<f32>; NEXT_NOTE.len()],
+    /// Its echo's words (`ECHO`), each over the song's own (`#echo`).
+    pub echo: [Knob; ECHO.len()],
 }
 
 impl Default for Strip {
     fn default() -> Self {
-        Self { volume: 1.0, mute: false, level: Glide::still(1.0), pan: Glide::still(0.0), knobs: [Knob::OFF; GLIDING.len()], next: [None; NEXT_NOTE.len()] }
+        Self { volume: 1.0, mute: false, level: Glide::still(1.0), pan: Glide::still(0.0), knobs: [Knob::OFF; GLIDING.len()], next: [None; NEXT_NOTE.len()], echo: [Knob::OFF; ECHO.len()] }
     }
 }
 
@@ -187,6 +201,8 @@ impl Strip {
             self.knobs[i].turn(value, to, seconds);
         } else if let Some(i) = NEXT_NOTE.iter().position(|w| *w == word) {
             self.next[i] = value;
+        } else if let Some(i) = ECHO.iter().position(|(w, ..)| *w == word) {
+            self.echo[i].turn(value, value.unwrap_or(0.0), seconds);
         } else {
             return false;
         }
@@ -196,27 +212,57 @@ impl Strip {
     /// The instrument's words it turns, as asked, in the tables' order.
     pub fn turned(&self) -> impl Iterator<Item = (&'static str, f32)> + '_ {
         let gliding = GLIDING.iter().zip(&self.knobs).filter_map(|(w, k)| Some((*w, k.set?)));
-        gliding.chain(NEXT_NOTE.iter().zip(&self.next).filter_map(|(w, v)| Some((*w, (*v)?))))
+        let echo = ECHO.iter().zip(&self.echo).filter_map(|((w, ..), k)| Some((*w, k.set?)));
+        gliding.chain(NEXT_NOTE.iter().zip(&self.next).filter_map(|(w, v)| Some((*w, (*v)?)))).chain(echo)
     }
 
     /// Whether any of its glides still goes somewhere.
     fn gliding(&self) -> bool {
-        self.level.gliding() || self.pan.gliding() || self.knobs.iter().any(|k| k.value.gliding() || k.on.gliding())
+        self.level.gliding() || self.pan.gliding() || self.knobs.iter().chain(&self.echo).any(|k| k.value.gliding() || k.on.gliding())
     }
 
     /// A tick of the game on.
     fn step(&mut self) {
         self.level.step();
         self.pan.step();
-        for k in &mut self.knobs {
+        for k in self.knobs.iter_mut().chain(&mut self.echo) {
             k.value.step();
             k.on.step();
         }
     }
+
+    /// Whether its echo is asked of the game.
+    pub fn echoes(&self) -> bool {
+        self.echo.iter().any(|k| k.set.is_some() || k.on.now() > 0.0 || k.on.gliding())
+    }
+}
+
+/// A bus the game made (`music:bus`): the channels summed into it, and its
+/// own strip (`music:mix` by its name: level, pan, mute, echo).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Group {
+    pub channels: Vec<char>,
+    pub strip: Strip,
+}
+
+/// The most buses a game makes, and the longest name of one.
+pub const MOST_BUSES: usize = 8;
+pub const MOST_BUS_NAME: usize = 24;
+
+/// Whether `name` may name a bus: two to `MOST_BUS_NAME` letters, digits
+/// and underscores, a letter first (a single letter is a channel).
+pub fn bus_name(name: &str) -> bool {
+    (2..=MOST_BUS_NAME).contains(&name.len()) && name.starts_with(|c: char| c.is_ascii_alphabetic()) && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
 /// The channels a song has, one a letter: A to Z, then a to z.
 pub const LETTERS: usize = 52;
+
+/// The letter of a strip's place among the `LETTERS` (`letter_index`'s
+/// other way).
+pub fn letter(i: usize) -> char {
+    if i < 26 { (b'A' + i as u8) as char } else { (b'a' + (i - 26) as u8) as char }
+}
 
 /// The place of channel `letter` among the `LETTERS`.
 pub fn letter_index(letter: char) -> Option<usize> {
@@ -236,11 +282,13 @@ pub struct Mix {
     pub volume: Glide,
     pub muffle: Glide,
     pub strips: std::sync::Arc<std::collections::BTreeMap<char, Strip>>,
+    /// The game's buses by name (`music:bus`).
+    pub buses: std::sync::Arc<std::collections::BTreeMap<String, Group>>,
 }
 
 impl Default for Mix {
     fn default() -> Self {
-        Self { volume: Glide::still(1.0), muffle: Glide::still(0.0), strips: Default::default() }
+        Self { volume: Glide::still(1.0), muffle: Glide::still(0.0), strips: Default::default(), buses: Default::default() }
     }
 }
 
@@ -253,6 +301,11 @@ impl Mix {
         if self.strips.values().any(Strip::gliding) {
             for s in std::sync::Arc::make_mut(&mut self.strips).values_mut() {
                 s.step();
+            }
+        }
+        if self.buses.values().any(|b| b.strip.gliding()) {
+            for b in std::sync::Arc::make_mut(&mut self.buses).values_mut() {
+                b.strip.step();
             }
         }
     }

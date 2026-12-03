@@ -86,6 +86,7 @@ impl<K: Kit> LuaGame<K> {
                     .map(|n| host::SeatState { taken: n == 1, been: n == 1, controls: crate::controls::Controls::nobody(&actions), ..Default::default() })
                     .collect(),
                 local: Default::default(),
+                heard: Vec::new(),
                 ticking: false,
                 actions: actions.clone(),
                 pointer: cfg.pointer.is_some(),

@@ -293,6 +293,8 @@ impl<G: Game> Session<G> {
         // the code asked (silent only where it stopped the song).
         mixer.hold_music((held && self.steers_music()) || self.game.music_paused());
         self.audio_laid = mixer.music_laid();
+        // What each channel and bus sounds like now, for the picture alone.
+        self.game.set_heard(mixer.music_levels());
         began
     }
 

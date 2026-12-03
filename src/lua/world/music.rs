@@ -1,7 +1,7 @@
 //! `music`: the game's song, its clock, its volume and muffle, its channels' strips.
 
 use super::*;
-use crate::audio::music::{GLIDING, NEXT_NOTE, NO_KNOB};
+use crate::audio::music::{ECHO, GLIDING, Group, MOST_BUS_NAME, MOST_BUSES, NEXT_NOTE, NO_KNOB, bus_name};
 
 /// `music`: the song the game plays of its own choice, and its beats and
 /// bars, so the game can go with it (waves on the beat). Its clock is the
@@ -206,23 +206,13 @@ impl UserData for MusicView {
             })
         });
         m.add_function("mix", |lua, (_, channel, GivenValue(settings), seconds): (AnyUserData, Value, GivenValue, Value)| {
-            let letter = match &channel {
-                Value::String(s) => {
-                    let s = s.to_string_lossy();
-                    let mut chars = s.chars();
-                    match (chars.next(), chars.next()) {
-                        (Some(c), None) if c.is_ascii_alphabetic() => c,
-                        _ => return Err(mlua::Error::runtime(format!("music:mix: a channel is a letter, A to Z or a to z, not \"{s}\""))),
-                    }
-                }
-                other => return Err(mlua::Error::runtime(format!("music:mix: a channel is a letter, A to Z or a to z, not {}", shown(other)))),
-            };
+            let target = target(lua, "music:mix", &channel)?;
             // Without settings: the strip as asked last.
             if settings.is_nil() {
                 if !seconds.is_nil() {
                     return Err(mlua::Error::runtime("music:mix: the settings first ({ volume, mute, pan } or false), then the seconds"));
                 }
-                let strip = look(lua, |h| Ok(h.music.mix.strip(letter)))?;
+                let strip = look(lua, |h| Ok(strip_of(&h.music.mix, &target)))?;
                 let t = lua.create_table()?;
                 t.raw_set("volume", strip.volume)?;
                 t.raw_set("mute", strip.mute)?;
@@ -250,11 +240,16 @@ impl UserData for MusicView {
             let mut words: Vec<(&'static str, Option<f32>)> = Vec::new();
             let (volume, mute, pan) = match &settings {
                 Value::Boolean(false) => {
-                    words.extend(GLIDING.iter().chain(&NEXT_NOTE).map(|w| (*w, None)));
+                    words.extend(GLIDING.iter().chain(&NEXT_NOTE).copied().chain(ECHO.iter().map(|(w, ..)| *w)).map(|w| (w, None)));
                     (Some(None), Some(false), Some(None))
                 }
                 Value::Table(t) => {
                     words = knob_words(t)?;
+                    if let Target::Bus(name) = &target
+                        && let Some((w, _)) = words.iter().find(|(w, _)| !w.starts_with("echo"))
+                    {
+                        return Err(mlua::Error::runtime(format!("music:mix: {name} is a bus: it turns volume, mute, pan and its echo (echo, echo_time, echo_feedback, echo_tone), not an instrument's {w}")));
+                    }
                     let volume = number("volume", t.raw_get("volume")?, 0.0, 1.0, "a number from 0 (silent) to 1 (as written)")?;
                     let pan = number("pan", t.raw_get("pan")?, -1.0, 1.0, "a number from -1 (left) to 1 (right)")?;
                     let mute = match t.raw_get::<Value>("mute")? {
@@ -267,16 +262,17 @@ impl UserData for MusicView {
                 other => return Err(mlua::Error::runtime(format!("music:mix: after the channel, {{ volume = 0..1, mute = true|false, pan = -1..1, cutoff = 900, ... }} or false (as written), not {}", shown(other)))),
             };
             change(lua, "music:mix", |h| {
-                // A song file's channels are its own; a studio's are laid
-                // by the game, and with none of its songs playing or asked
-                // any letter waits for the song to come.
-                let songs: Vec<&crate::audio::music::Timing> = [h.music.song, h.music.next.as_ref().filter(|a| !a.stop).and_then(|a| a.song)].into_iter().flatten().filter_map(|s| h.songs.get(s)).collect();
-                if !songs.is_empty() && songs.iter().all(|t| t.studio.is_none()) && !songs.iter().any(|t| t.letters.contains(&letter)) {
-                    let has: Vec<String> = songs.iter().map(|t| format!("{} has {}", t.name, t.letters.iter().map(char::to_string).collect::<Vec<_>>().join(", "))).collect();
-                    return Err(mlua::Error::runtime(format!("music:mix: no channel {letter} in your song ({})", has.join("; "))));
-                }
-                let strips = Arc::make_mut(&mut h.music.mix.strips);
-                let strip = strips.entry(letter).or_default();
+                let strip = match &target {
+                    Target::Channel(letter) => {
+                        let letter = *letter;
+                        has_channel(h, "music:mix", letter)?;
+                        Arc::make_mut(&mut h.music.mix.strips).entry(letter).or_default()
+                    }
+                    Target::Bus(name) => match Arc::make_mut(&mut h.music.mix.buses).get_mut(name) {
+                        Some(group) => &mut group.strip,
+                        None => return Err(mlua::Error::runtime(format!("music:mix: no bus {name}: music:bus(\"{name}\", {{ \"A\", \"B\" }}) makes one"))),
+                    },
+                };
                 if let Some(v) = volume {
                     strip.volume = v.unwrap_or(1.0);
                 }
@@ -296,6 +292,74 @@ impl UserData for MusicView {
                 Ok(Value::Nil)
             })
         });
+        m.add_function("bus", |lua, (_, name, channels): (AnyUserData, Value, Value)| {
+            let name = match target(lua, "music:bus", &name)? {
+                Target::Bus(name) => name,
+                Target::Channel(c) => return Err(mlua::Error::runtime(format!("music:bus: a bus is named by a word, not a channel's letter ({c})"))),
+            };
+            let letters: Option<Vec<char>> = match &channels {
+                Value::Nil => {
+                    let group = look(lua, |h| Ok(h.music.mix.buses.get(&name).cloned()))?;
+                    let Some(group) = group else { return Ok(Value::Nil) };
+                    let t = lua.create_table()?;
+                    for (i, c) in group.channels.iter().enumerate() {
+                        t.raw_set(i + 1, c.to_string())?;
+                    }
+                    return Ok(Value::Table(t));
+                }
+                Value::Boolean(false) => None,
+                Value::Table(t) => {
+                    let mut letters = Vec::new();
+                    for v in t.sequence_values::<Value>() {
+                        match v? {
+                            Value::String(s) if s.to_string_lossy().len() == 1 && s.to_string_lossy().chars().all(|c| c.is_ascii_alphabetic()) => {
+                                let c = s.to_string_lossy().chars().next().unwrap_or('A');
+                                if !letters.contains(&c) {
+                                    letters.push(c);
+                                }
+                            }
+                            other => return Err(mlua::Error::runtime(format!("music:bus: its channels are letters, like {{ \"A\", \"B\" }}, not {}", shown(&other)))),
+                        }
+                    }
+                    if letters.is_empty() {
+                        return Err(mlua::Error::runtime("music:bus: a bus sums channels: name at least one, like { \"A\", \"B\" } (false takes the bus away)"));
+                    }
+                    Some(letters)
+                }
+                other => return Err(mlua::Error::runtime(format!("music:bus: after its name, its channels {{ \"A\", \"B\" }} or false (taken away), not {}", shown(other)))),
+            };
+            change(lua, "music:bus", |h| {
+                for c in letters.iter().flatten() {
+                    has_channel(h, "music:bus", *c)?;
+                }
+                let buses = Arc::make_mut(&mut h.music.mix.buses);
+                match letters {
+                    None => {
+                        buses.remove(&name);
+                    }
+                    Some(letters) => {
+                        if !buses.contains_key(&name) && buses.len() >= MOST_BUSES {
+                            return Err(mlua::Error::runtime(format!("music:bus: a song has {MOST_BUSES} buses at most ({} now)", buses.keys().cloned().collect::<Vec<_>>().join(", "))));
+                        }
+                        if let Some((other, c)) = buses.iter().filter(|(n, _)| **n != name).find_map(|(n, g)| letters.iter().find(|c| g.channels.contains(c)).map(|c| (n.clone(), *c))) {
+                            return Err(mlua::Error::runtime(format!("music:bus: channel {c} is in the bus {other} already (a channel goes into one bus)")));
+                        }
+                        buses.entry(name.clone()).or_insert_with(|| Group { channels: Vec::new(), strip: Default::default() }).channels = letters;
+                    }
+                }
+                Ok(Value::Nil)
+            })
+        });
+        m.add_function("level", |lua, (_, name): (AnyUserData, Value)| {
+            let key = match target(lua, "music:level", &name)? {
+                Target::Channel(c) => c.to_string(),
+                Target::Bus(name) => name,
+            };
+            if !looking(lua) {
+                return Err(mlua::Error::runtime("music:level: a level is heard, not part of the game: read it in on_draw, for the picture"));
+            }
+            look(lua, |h| Ok(h.heard.iter().find(|(n, _)| *n == key).map_or(0.0, |(_, l)| f64::from(l.min(4.0)))))
+        });
         m.add_function("volume", |lua, (_, level, seconds): (AnyUserData, Value, Value)| {
             mix_ask(lua, "music:volume", "level", "0 (silent) to 1 (as loud as the song is)", level, seconds, |m| &mut m.volume)
         });
@@ -303,6 +367,46 @@ impl UserData for MusicView {
             mix_ask(lua, "music:muffle", "amount", "0 (clear) to 1 (very dull, as through a wall)", amount, seconds, |m| &mut m.muffle)
         });
     }
+}
+
+/// What `music:mix`, `music:bus` and `music:level` name: a channel by its
+/// letter, or a bus by its name.
+enum Target {
+    Channel(char),
+    Bus(String),
+}
+
+fn target(_lua: &Lua, what: &str, v: &Value) -> mlua::Result<Target> {
+    let Value::String(s) = v else {
+        return Err(mlua::Error::runtime(format!("{what}: a channel is a letter, A to Z or a to z, and a bus a word like \"drums\", not {}", shown(v))));
+    };
+    let s = s.to_string_lossy();
+    let mut chars = s.chars();
+    match (chars.next(), chars.next()) {
+        (Some(c), None) if c.is_ascii_alphabetic() => Ok(Target::Channel(c)),
+        _ if bus_name(&s) => Ok(Target::Bus(s.to_string())),
+        _ => Err(mlua::Error::runtime(format!("{what}: a channel is a letter, A to Z or a to z, and a bus a word of 2 to {MOST_BUS_NAME} letters, digits and _ (a letter first), not \"{s}\""))),
+    }
+}
+
+/// The strip `target` names as the game set it (as never set where none).
+fn strip_of(mix: &crate::audio::music::Mix, target: &Target) -> crate::audio::music::Strip {
+    match target {
+        Target::Channel(c) => mix.strip(*c),
+        Target::Bus(name) => mix.buses.get(name).map(|g| g.strip).unwrap_or_default(),
+    }
+}
+
+/// Whether the song (playing or asked) has channel `letter`: a song file's
+/// channels are its own; a studio's are laid by the game, and with none of
+/// its songs playing or asked any letter waits for the song to come.
+fn has_channel(h: &Stage, what: &str, letter: char) -> mlua::Result<()> {
+    let songs: Vec<&crate::audio::music::Timing> = [h.music.song, h.music.next.as_ref().filter(|a| !a.stop).and_then(|a| a.song)].into_iter().flatten().filter_map(|s| h.songs.get(s)).collect();
+    if !songs.is_empty() && songs.iter().all(|t| t.studio.is_none()) && !songs.iter().any(|t| t.letters.contains(&letter)) {
+        let has: Vec<String> = songs.iter().map(|t| format!("{} has {}", t.name, t.letters.iter().map(char::to_string).collect::<Vec<_>>().join(", "))).collect();
+        return Err(mlua::Error::runtime(format!("{what}: no channel {letter} in your song ({})", has.join("; "))));
+    }
+    Ok(())
 }
 
 /// The instrument's words a `music:mix` table turns, each a number in its
@@ -319,7 +423,7 @@ fn knob_words(t: &mlua::Table) -> mlua::Result<Vec<(&'static str, Option<f32>)>>
             other => return Err(mlua::Error::runtime(format!("music:mix: a key is a word, like volume or cutoff, not {}", shown(other)))),
         };
         let name = name.as_str();
-        if STRIP.contains(&name) || GLIDING.contains(&name) || NEXT_NOTE.contains(&name) {
+        if STRIP.contains(&name) || GLIDING.contains(&name) || NEXT_NOTE.contains(&name) || ECHO.iter().any(|(w, ..)| *w == name) {
             continue;
         }
         if let Some((_, why)) = NO_KNOB.iter().find(|(w, _)| *w == name) {
@@ -328,7 +432,7 @@ fn knob_words(t: &mlua::Table) -> mlua::Result<Vec<(&'static str, Option<f32>)>>
         if words::word(name).is_some_and(|w| w.mml.is_none()) {
             return Err(mlua::Error::runtime(format!("music:mix: {name} is a word of sound files, not of an instrument")));
         }
-        let all = || STRIP.iter().chain(&GLIDING).chain(&NEXT_NOTE).copied();
+        let all = || STRIP.iter().chain(&GLIDING).chain(&NEXT_NOTE).copied().chain(ECHO.iter().map(|(w, ..)| *w));
         let near = words::near(name, all()).map_or(String::new(), |w| format!(" (did you mean {w}?)"));
         return Err(mlua::Error::runtime(format!("music:mix: no word {name}{near}; it takes {}", all().collect::<Vec<_>>().join(", "))));
     }
@@ -359,6 +463,16 @@ fn knob_words(t: &mlua::Table) -> mlua::Result<Vec<(&'static str, Option<f32>)>>
             }
         };
         turned.push((*word, value));
+    }
+    for (word, (lo, hi), _, _) in ECHO {
+        let value = match t.raw_get::<Value>(word)? {
+            Value::Nil => continue,
+            Value::Boolean(false) => None,
+            Value::Integer(i) if (f64::from(lo)..=f64::from(hi)).contains(&(i as f64)) => Some(i as f32),
+            Value::Number(n) if (f64::from(lo)..=f64::from(hi)).contains(&n) => Some(n as f32),
+            other => return Err(mlua::Error::runtime(format!("music:mix: {word} is a number from {lo} to {hi}, or false for the song's own, not {}", shown(&other)))),
+        };
+        turned.push((word, value));
     }
     Ok(turned)
 }

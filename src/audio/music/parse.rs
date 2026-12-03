@@ -736,6 +736,7 @@ struct Head {
     round: Option<(u32, Option<u32>)>,
     loop_line: Option<usize>,
     layered: Vec<(char, f32)>,
+    echoes: Vec<(char, [f32; 4])>,
     instruments: Vec<Instrument>,
     names: HashMap<String, usize>,
     macros: HashMap<String, String>,
@@ -772,6 +773,7 @@ fn read_head(text: &str, may_be_empty: bool) -> Result<Head> {
         round: None,
         loop_line: None,
         layered: Vec::new(),
+        echoes: Vec::new(),
         instruments: Vec::new(),
         names: HashMap::new(),
         macros: HashMap::new(),
@@ -835,6 +837,35 @@ fn read_head(text: &str, may_be_empty: bool) -> Result<Head> {
                             (Some(c), None) => head.layered.push((c, from)),
                             _ => bail!("{}: #layer: '{l}' is no channel (a letter)", at()),
                         }
+                    }
+                }
+                "echo" => {
+                    // Channel letters, then the echo's words.
+                    let echo = super::mix::ECHO;
+                    let mut words = echo.map(|(_, _, default, _)| default);
+                    let mut letters = Vec::new();
+                    for w in value.split_whitespace() {
+                        match w.split_once('=') {
+                            Some((key, v)) => {
+                                let Some(i) = echo.iter().position(|(name, ..)| *name == key) else {
+                                    let near = crate::audio::words::near(key, echo.iter().map(|(n, ..)| *n)).map_or(String::new(), |n| format!(" (did you mean {n}?)"));
+                                    bail!("{}: #echo has no word {key}{near}; it takes {}", at(), echo.map(|(n, ..)| n).join(", "));
+                                };
+                                let (lo, hi) = echo[i].1;
+                                words[i] = v.parse::<f32>().ok().filter(|x| (lo..=hi).contains(x)).with_context(|| format!("{}: #echo: {key} is a number from {lo} to {hi}, not '{v}'", at()))?;
+                            }
+                            None if w.chars().count() != 1 => bail!("{}: #echo names its channels first, then its words: like #echo K S echo=0.3 echo_time=0.75", at()),
+                            None => letters.push(w.chars().next().unwrap_or('?')),
+                        }
+                    }
+                    if letters.is_empty() {
+                        bail!("{}: #echo names its channels first, then its words: like #echo K S echo=0.3 echo_time=0.75", at());
+                    }
+                    for c in letters {
+                        if !c.is_ascii_alphabetic() {
+                            bail!("{}: #echo: '{c}' is no channel (a letter)", at());
+                        }
+                        head.echoes.push((c, words));
                     }
                 }
                 "meter" => {
@@ -905,7 +936,7 @@ fn read_head(text: &str, may_be_empty: bool) -> Result<Head> {
 /// The song of `head` with `channels` (each letter's characters with the
 /// line of the file they are on): laid ones (`lay`) or the file's own.
 fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> Result<Song> {
-    let Head { title, tempo, meter, looping, round, loop_line, layered, instruments, names, macros, lines, plain } = head;
+    let Head { title, tempo, meter, looping, round, loop_line, layered, echoes, instruments, names, macros, lines, plain } = head;
     if let (true, Some(line)) = (laid || lines.is_empty(), loop_line) {
         bail!("line {line}: #loop: a file of instruments goes round whatever channels a game lays over it whole, so it takes no #loop");
     }
@@ -980,7 +1011,13 @@ fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> R
         let end = if to.is_some() || from > 1 { last - LOOP_SLACK } else { last };
         span = (end - (last - line(from)), end);
     }
-    Ok(Song { title, tempo, meter, layers, names: letters, instrument_names, instruments, channels, segments, clear, length, looping, round, span, bars, sources: Vec::new(), laid: None })
+    if !laid
+        && !lines.is_empty()
+        && let Some((c, _)) = echoes.iter().find(|(c, _)| !letters.contains(c))
+    {
+        bail!("#echo names channel {c}, which plays nothing");
+    }
+    Ok(Song { title, tempo, meter, layers, names: letters, instrument_names, instruments, channels, segments, clear, length, looping, round, span, bars, sources: Vec::new(), laid: None, echoes })
 }
 
 /// `n` bars in words.

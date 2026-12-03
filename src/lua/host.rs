@@ -607,6 +607,9 @@ pub struct Stage {
     /// What the machine drawing has of the game (`Game::set_local`): its
     /// players in `on_draw`, their keys and language.
     pub local: crate::game::Local,
+    /// What each channel and bus of the song sounds like now
+    /// (`Game::set_heard`, `music:level`): only `on_draw` reads it.
+    pub heard: Vec<(String, f32)>,
     /// Whether `on_tick` runs (a player's keys are only there then).
     pub ticking: bool,
     /// The game's actions (`p.input`).

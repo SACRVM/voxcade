@@ -292,6 +292,9 @@ pub struct Song {
     /// untouched), and their digest (`Laid`); none for a file's song.
     pub(super) sources: Vec<u64>,
     pub(super) laid: Option<[u8; 32]>,
+    /// The channels' echoes the song writes (`#echo`): each channel's
+    /// letter and its words (`mix::ECHO`), unset ones as the table has them.
+    pub(super) echoes: Vec<(char, [f32; 4])>,
 }
 
 /// When a song's beats fall, for a game that reads them (`music.beat`):

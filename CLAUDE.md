@@ -1957,7 +1957,10 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
 - Music is MML (`src/audio/music/`: `song.rs` `Song`, `Instrument`,
   `Timing`; `parse.rs` MML to `Song`, refusing an empty song, a channel
   with no notes and a non-letter channel; `player.rs` `Player`, voices,
-  sidechain, bus; `mix.rs` `Glide`, `Mix`, `muffle_cutoff`; `sample.rs`
+  sidechain, bus; `echo.rs` the echoes (`#echo`, `music:mix`'s `echo`,
+  `echo_time` in beats, `echo_feedback`, `echo_tone`; after DAWinci's
+  DELAY), the game's buses (`music:bus`) and each one's level
+  (`music:level`, in `on_draw` alone), `echo::Desk`; `mix.rs` `Glide`, `Mix`, `muffle_cutoff`; `sample.rs`
   `Samples`, `Recording`, the WAV reader and the converter; `tests.rs`,
   `loop_tests.rs`, `sample_tests.rs`), text so the user and agents can
   write it. Samples (stages 1 and 2 of `shots/reviews/samples-draft.md`;
