@@ -468,8 +468,9 @@ fn knob_words(t: &mlua::Table) -> mlua::Result<Vec<(&'static str, Option<f32>)>>
         let value = match t.raw_get::<Value>(word)? {
             Value::Nil => continue,
             Value::Boolean(false) => None,
-            Value::Integer(i) if (f64::from(lo)..=f64::from(hi)).contains(&(i as f64)) => Some(i as f32),
-            Value::Number(n) if (f64::from(lo)..=f64::from(hi)).contains(&n) => Some(n as f32),
+            // Compared as the table holds them (f32): 0.95 is its top as written.
+            Value::Integer(i) if (lo..=hi).contains(&(i as f32)) => Some(i as f32),
+            Value::Number(n) if (lo..=hi).contains(&(n as f32)) => Some(n as f32),
             other => return Err(mlua::Error::runtime(format!("music:mix: {word} is a number from {lo} to {hi}, or false for the song's own, not {}", shown(&other)))),
         };
         turned.push((word, value));

@@ -257,13 +257,17 @@ end
 /// A channel's echo and a bus from the script: `music:mix`'s echo words
 /// read back, a bus made, turned by its name and its echo heard (a beat
 /// after a note begins, the bus's channels come again), taken away; the
-/// mistakes a bus makes are said.
+/// mistakes a bus makes are said. Every word takes the ends of its range
+/// as written (0.95 was refused once: its bound held as f32 is below the
+/// double 0.95).
 #[test]
 fn echoes_and_buses_are_the_scripts() {
     let main = r#"
 function on_level_start(how) music:play('a', 'now') end
 function on_tick()
   if world.tick == 1 then
+    music:mix('A', { echo = 1, echo_time = 4, echo_feedback = 0.95, echo_tone = 1 }, 0)
+    music:mix('A', { echo = 0, echo_time = 0.0625, echo_feedback = 0, echo_tone = 0 }, 0)
     music:mix('A', { echo = 0.4, echo_time = 0.5, echo_feedback = 0.3, echo_tone = 0.6 }, 0)
     local m = music:mix('A')
     world.state.echo = m.echo .. ' ' .. m.echo_time .. ' ' .. m.echo_feedback .. ' ' .. m.echo_tone
