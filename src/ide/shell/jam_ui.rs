@@ -28,6 +28,8 @@ pub struct JamState {
     pub(super) problems: Vec<String>,
     /// Why the last JAM ended here.
     pub(super) over: Option<String>,
+    /// What COPY copied last, and when (COPIED shows a moment).
+    copied: Option<(&'static str, std::time::Instant)>,
     /// The guest's own changes the host's files would overwrite, asked.
     own: Option<Vec<String>>,
     /// The file this machine was last said to have open.
@@ -401,29 +403,38 @@ impl Shell {
             .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
             .align(egui::RectAlign::BOTTOM_START)
             .gap(6.0)
-            .width(400.0)
-            .frame(egui::Frame::popup(ui.style()).fill(PANEL).inner_margin(egui::Margin::same(14)))
-            .show(|ui| self.jam_popup(ui));
+            .width(POPUP_WIDTH)
+            .frame(egui::Frame::popup(ui.style()).fill(PANEL).inner_margin(egui::Margin::same(POPUP_MARGIN as i8)))
+            .show(|ui| {
+                ui.set_width(POPUP_WIDTH);
+                ui.spacing_mut().item_spacing.y = 6.0;
+                self.jam_popup(ui)
+            });
     }
 
     fn jam_popup(&mut self, ui: &mut egui::Ui) {
-        ui.spacing_mut().item_spacing.y = 8.0;
         let Some(jam) = &mut self.jam.jam else {
             self.jam_start(ui);
             return;
         };
-        let (mut let_in, mut away, mut removed, mut leave, mut go_to) = (None, None, None, false, None);
+        let now = std::time::Instant::now();
+        let (mut let_in, mut away, mut removed, mut leave, mut go_to, mut copied) = (None, None, None, false, None, None);
         if jam.hosting() {
             match (jam.code(), jam.ticket()) {
                 (Some(code), _) => {
+                    caption(ui, "CODE");
                     ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("CODE {code}")).heading().color(ACCENT));
-                        if ui.button("COPY").on_hover_text("Copies the code: say it or send it to those who join.").clicked() {
-                            ui.ctx().copy_text(code.to_string());
-                        }
+                        tiles(ui, code, ACCENT);
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if copy_button(ui, &self.jam.copied, "code", now, "COPY", TEXT).on_hover_text("Copies the code to say or send to those who join.").clicked() {
+                                ui.ctx().copy_text(code.to_string());
+                                copied = Some("code");
+                            }
+                        });
                     });
                 }
                 (None, Some(_)) if crate::net::quic::matchmaker_known() => {
+                    caption(ui, "CODE");
                     ui.label(RichText::new("ASKING FOR A CODE…").color(QUIET));
                 }
                 (None, Some(_)) => {}
@@ -431,84 +442,118 @@ impl Shell {
                     ui.label(RichText::new("STARTING…").color(QUIET));
                 }
             }
-            if let Some(ticket) = jam.ticket()
-                && ui.small_button("COPY THE TICKET").on_hover_text("A long line to send instead of the code, where the code does not work.").clicked()
-            {
-                ui.ctx().copy_text(ticket.to_string());
+            if let Some(ticket) = jam.ticket() {
+                let colour = if jam.code().is_some() { QUIET } else { TEXT };
+                let button = copy_button(ui, &self.jam.copied, "ticket", now, "COPY THE TICKET", colour);
+                if button.on_hover_text("A long line to send instead of the code, where the code does not work.").clicked() {
+                    ui.ctx().copy_text(ticket.to_string());
+                    copied = Some("ticket");
+                }
             }
-            for (knock, signs) in jam.knocking() {
-                let Some(name) = &knock.name else { continue };
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("{} SAYS {signs}", name.to_uppercase())).color(TEXT)).on_hover_text("Let in only if they say these four signs to you: then it is them.");
-                    if ui.button("LET IN").clicked() {
-                        let_in = Some(knock.peer);
-                    }
-                    if ui.small_button("TURN AWAY").on_hover_text("They cannot ask again in this JAM.").clicked() {
-                        away = Some(knock.peer);
-                    }
+            let knocks: Vec<_> = jam.knocking().into_iter().filter(|(k, _)| k.name.is_some()).collect();
+            if !knocks.is_empty() {
+                gap(ui);
+                caption(ui, "ASKING IN");
+            }
+            for (knock, signs) in knocks {
+                let name = knock.name.clone().unwrap_or_default();
+                card(ui, ACCENT, |ui| {
+                    ui.label(RichText::new(name.to_uppercase()).color(TEXT));
+                    ui.horizontal(|ui| {
+                        tiles(ui, &signs, TEXT).on_hover_text("Let in only if they say these four signs to you: then it is them.");
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.small_button("TURN AWAY").on_hover_text("They cannot ask again in this JAM.").clicked() {
+                                away = Some(knock.peer);
+                            }
+                            if ui.button(RichText::new("LET IN").color(ACCENT)).clicked() {
+                                let_in = Some(knock.peer);
+                            }
+                        });
+                    });
                 });
             }
         } else {
             match jam.standing() {
                 Some(Standing::Asking) => match jam.signs() {
                     Some(signs) => {
-                        ui.label(RichText::new(format!("SAY {signs}")).heading().color(ACCENT)).on_hover_text("The host sees the same four signs and lets you in.");
+                        caption(ui, "SAY");
+                        tiles(ui, signs, ACCENT).on_hover_text("The host sees the same four signs and lets you in.");
+                        ui.label(RichText::new("WAITING FOR THE HOST…").small().color(QUIET));
                     }
                     None => {
                         ui.label(RichText::new("CONNECTING…").color(QUIET));
                     }
                 },
-                Some(Standing::In { .. }) => {
+                Some(Standing::In { title, .. }) => {
+                    caption(ui, "GAME");
+                    ui.label(RichText::new(title.to_uppercase()).color(ACCENT));
                     let (files, bytes) = jam.to_come();
                     if files > 0 {
-                        ui.label(RichText::new(format!("{files} FILES TO COME ({:.1} MB)", bytes as f64 / 1e6)).color(QUIET));
+                        ui.label(RichText::new(format!("{files} FILES TO COME · {:.1} MB", bytes as f64 / 1e6)).small().color(QUIET));
+                    }
+                    if jam.reconnecting() {
+                        ui.label(RichText::new("CONNECTING AGAIN…").small().color(WARNING));
                     }
                 }
-                _ => {}
+                _ => {
+                    ui.label(RichText::new("CONNECTING…").color(QUIET));
+                }
             }
         }
         let me = jam.slot();
-        let (locks, hosting) = (jam.locks(), jam.hosting());
-        let mut take_back = None;
-        for p in jam.people() {
+        let (locks, hosting, people) = (jam.locks(), jam.hosting(), jam.people());
+        let mut take_back = Vec::new();
+        if !people.is_empty() {
+            gap(ui);
+            caption(ui, &format!("PEOPLE {}/{}", people.len(), COLOURS.len()));
+        }
+        for p in &people {
+            let colour = if p.away { QUIET } else { COLOURS[p.slot as usize % 4] };
             ui.horizontal(|ui| {
-                let colour = COLOURS[p.slot as usize % 4];
-                ui.label(RichText::new("●").color(if p.away { QUIET } else { colour }));
-                let mut name = p.name.to_uppercase();
+                dot(ui, colour);
+                let named = ui.add(egui::Label::new(RichText::new(p.name.to_uppercase()).color(TEXT)).sense(egui::Sense::click()));
                 if Some(p.slot) == me {
-                    name.push_str(" (YOU)");
-                }
-                let named = ui.add(egui::Label::new(RichText::new(name).color(TEXT)).sense(egui::Sense::click()));
-                let editing: Vec<&str> = locks.iter().filter(|(path, s)| *s == p.slot && !path.ends_with('/')).map(|(path, _)| path.as_str()).collect();
-                if !editing.is_empty() {
-                    ui.label(RichText::new(format!("EDITS {}", editing.join(", "))).small().color(COLOURS[p.slot as usize % 4]));
-                }
-                if let Some(open) = &p.open {
-                    let named = named.on_hover_text(format!("Has {open} open: a click opens it here."));
-                    if named.clicked() {
-                        go_to = Some(open.clone());
-                    }
-                    ui.add(egui::Label::new(RichText::new(open).small().color(QUIET)).truncate());
+                    ui.label(RichText::new("YOU").small().color(QUIET));
                 }
                 if p.away {
                     ui.label(RichText::new("AWAY").small().color(WARNING)).on_hover_text("Their connection is lost; their place is kept a few minutes.");
                 }
-                for (held, _) in locks.iter().filter(|(_, s)| *s == p.slot && p.slot != 0) {
-                    if hosting && ui.small_button("TAKE BACK").on_hover_text(format!("{held} is theirs while their editor is open: takes it back (what they change after it no longer counts).")).clicked() {
-                        take_back = Some(held.clone());
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if hosting && p.slot != 0 && ui.small_button("REMOVE").on_hover_text("Takes them out of the JAM; they cannot come back to it.").clicked() {
+                        removed = Some(p.slot);
                     }
-                }
-                if jam.hosting() && p.slot != 0 && ui.small_button("REMOVE").on_hover_text("Takes them out of the JAM; they cannot come back to it.").clicked() {
-                    removed = Some(p.slot);
-                }
+                    if let Some(open) = &p.open {
+                        let file = ui.add(egui::Label::new(RichText::new(open).small().color(QUIET)).truncate().sense(egui::Sense::click()));
+                        if file.on_hover_text(format!("{open}: a click opens it here.")).clicked() || named.clicked() {
+                            go_to = Some(open.clone());
+                        }
+                    }
+                });
             });
+            let held: Vec<&String> = locks.iter().filter(|(_, s)| *s == p.slot).map(|(path, _)| path).collect();
+            let editing: Vec<&str> = held.iter().filter(|path| !path.ends_with('/')).map(|path| path.as_str()).collect();
+            if !editing.is_empty() {
+                ui.horizontal(|ui| {
+                    ui.add_space(DOT_ROOM);
+                    ui.add(egui::Label::new(RichText::new(format!("EDITS {}", editing.join(", "))).small().color(colour)).truncate());
+                    if hosting && p.slot != 0 {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.small_button("TAKE BACK").on_hover_text("Theirs while their editor is open: takes it back (what they change after it no longer counts).").clicked() {
+                                take_back = held.iter().map(|p| p.to_string()).collect();
+                            }
+                        });
+                    }
+                });
+            }
         }
-        ui.add_space(4.0);
-        let (word, tip) = if jam.hosting() { ("END JAM", "Ends the JAM for everyone. Every copy stays where it is.") } else { ("LEAVE JAM", "Leaves the JAM. Your copy of the game stays.") };
-        if ui.button(word).on_hover_text(tip).clicked() {
-            leave = true;
-        }
-        if let Some(path) = take_back {
+        ui.separator();
+        let (word, tip) = if hosting { ("END JAM", "Ends the JAM for everyone. Every copy stays where it is.") } else { ("LEAVE JAM", "Leaves the JAM. Your copy of the game stays.") };
+        ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if ui.button(RichText::new(word).color(ERROR)).on_hover_text(tip).clicked() {
+                leave = true;
+            }
+        });
+        for path in take_back {
             jam.take_back(&path);
         }
         if let Some(peer) = let_in {
@@ -523,6 +568,10 @@ impl Shell {
         if leave {
             jam.leave();
         }
+        if let Some(what) = copied {
+            self.jam.copied = Some((what, now));
+            ui.ctx().request_repaint_after(COPIED_SHOWN);
+        }
         if let Some(path) = go_to
             && self.files.has(&path)
         {
@@ -532,31 +581,37 @@ impl Shell {
 
     /// The popup without a JAM: the name, HOST JAM, JOIN JAM.
     fn jam_start(&mut self, ui: &mut egui::Ui) {
-        ui.horizontal(|ui| {
-            ui.label(RichText::new("NAME").color(QUIET));
-            let mut name = self.forms.prefs.name.clone().unwrap_or_else(crate::net::machine::machine_name);
-            if ui.add(egui::TextEdit::singleline(&mut name).char_limit(crate::jam::wire::MOST_NAME).desired_width(200.0)).on_hover_text("What the others see of you.").changed() {
-                self.forms.prefs.name = Some(name);
-                let _ = self.keep_prefs();
-            }
-        });
-        if ui.button("HOST JAM").on_hover_text("Makes a JAM of this game: up to three others join by its code and make it with you. Your folder is the game.").clicked() {
+        caption(ui, "YOUR NAME");
+        let mut name = self.forms.prefs.name.clone().unwrap_or_else(crate::net::machine::machine_name);
+        if ui.add(egui::TextEdit::singleline(&mut name).char_limit(crate::jam::wire::MOST_NAME).desired_width(f32::INFINITY)).on_hover_text("What the others see of you.").changed() {
+            self.forms.prefs.name = Some(name);
+            let _ = self.keep_prefs();
+        }
+        gap(ui);
+        caption(ui, "HOST THIS GAME");
+        let wide = egui::vec2(ui.available_width(), 32.0);
+        if ui.add_sized(wide, egui::Button::new(RichText::new("HOST JAM").color(ACCENT))).on_hover_text("Makes a JAM of this game: up to three others join by its code and make it with you. Your folder is the game.").clicked() {
             self.host_jam();
         }
         if !self.jam.problems.is_empty() {
-            ui.label(RichText::new("THIS FOLDER CANNOT GO INTO A JAM:").color(ERROR));
-            for p in &self.jam.problems {
-                ui.add(egui::Label::new(RichText::new(p).small().color(TEXT)).wrap());
-            }
+            card(ui, ERROR, |ui| {
+                ui.label(RichText::new("NOT READY FOR A JAM").small().color(ERROR));
+                for p in &self.jam.problems {
+                    ui.add(egui::Label::new(RichText::new(p).small().color(TEXT)).wrap());
+                }
+            });
         }
-        ui.separator();
+        gap(ui);
+        caption(ui, "JOIN ONE");
         let mut join = false;
         ui.horizontal(|ui| {
-            let field = ui.add(egui::TextEdit::singleline(&mut self.jam.joining).hint_text("CODE OR TICKET").desired_width(220.0));
+            let button = egui::Button::new(RichText::new("JOIN JAM").color(if self.jam.joining.trim().is_empty() { QUIET } else { ACCENT }));
+            let room = ui.available_width() - ui.spacing().item_spacing.x - 110.0;
+            let field = ui.add(egui::TextEdit::singleline(&mut self.jam.joining).hint_text("CODE OR TICKET").desired_width(room).min_size(egui::vec2(0.0, 32.0)).align(egui::Align2::LEFT_CENTER));
             join = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            join |= ui.add_enabled(!self.jam.joining.trim().is_empty(), egui::Button::new("JOIN JAM")).on_hover_text("Joins the JAM of that code: a copy of the game comes into your projects folder.").clicked();
+            join |= ui.add_enabled(!self.jam.joining.trim().is_empty(), button.min_size(egui::vec2(110.0, 32.0))).on_hover_text("Joins the JAM of that code: a copy of the game comes into your projects folder.").clicked();
         });
-        if join {
+        if join && !self.jam.joining.trim().is_empty() {
             self.join_jam();
         }
         if let Some(why) = &self.jam.over {
@@ -568,20 +623,26 @@ impl Shell {
     pub(super) fn jam_question(&mut self, ui: &mut egui::Ui) {
         let Some(list) = &self.jam.own else { return };
         let mut answer = None;
-        egui::Modal::new(egui::Id::unique("jam own changes")).frame(egui::Frame::popup(ui.style()).fill(PANEL).inner_margin(egui::Margin::same(18))).show(ui.ctx(), |ui| {
-            ui.set_max_width(460.0);
+        let frame = egui::Frame::popup(ui.style()).fill(PANEL).inner_margin(egui::Margin::same(POPUP_MARGIN as i8));
+        egui::Modal::new(egui::Id::unique("jam own changes")).frame(frame).show(ui.ctx(), |ui| {
+            ui.set_width(POPUP_WIDTH + 80.0);
+            ui.spacing_mut().item_spacing.y = 6.0;
             ui.label(RichText::new("YOUR COPY CHANGED SINCE THE LAST JAM").color(ACCENT));
-            ui.label(RichText::new("The host's files take their place; files only you have go to the trash.").small().color(QUIET));
-            egui::ScrollArea::vertical().max_height(200.0).show(ui, |ui| {
-                for path in list {
-                    ui.label(RichText::new(path).small().color(TEXT));
-                }
+            gap(ui);
+            caption(ui, &format!("CHANGED HERE ({})", list.len()));
+            card(ui, QUIET, |ui| {
+                egui::ScrollArea::vertical().max_height(180.0).show(ui, |ui| {
+                    for path in list {
+                        ui.label(RichText::new(path).small().color(TEXT));
+                    }
+                });
             });
-            ui.horizontal(|ui| {
-                if ui.button("TAKE THE HOST'S").clicked() {
+            gap(ui);
+            ui.allocate_ui_with_layout(egui::vec2(ui.available_width(), ui.spacing().interact_size.y), egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if ui.button(RichText::new("TAKE THE HOST'S").color(ACCENT)).on_hover_text("The host's files take the place of these; files only you have go to the trash.").clicked() {
                     answer = Some(true);
                 }
-                if ui.button("LEAVE THE JAM").clicked() {
+                if ui.button("LEAVE THE JAM").on_hover_text("Your copy stays as it is.").clicked() {
                     answer = Some(false);
                 }
             });
@@ -593,4 +654,60 @@ impl Shell {
             }
         }
     }
+}
+
+/// The JAM's popup: as wide as a code's tiles and a name's row need, its
+/// margin the same on every side.
+const POPUP_WIDTH: f32 = 380.0;
+const POPUP_MARGIN: f32 = 18.0;
+/// The room a person's dot takes at a row's start.
+const DOT_ROOM: f32 = 18.0;
+/// How long COPY says COPIED.
+const COPIED_SHOWN: std::time::Duration = std::time::Duration::from_millis(1500);
+
+/// A caption over a part of the popup: small and quiet.
+fn caption(ui: &mut egui::Ui, text: &str) {
+    ui.label(RichText::new(text).small().color(QUIET));
+}
+
+/// The room between the popup's parts.
+fn gap(ui: &mut egui::Ui) {
+    ui.add_space(8.0);
+}
+
+/// A person's colour, a round dot.
+fn dot(ui: &mut egui::Ui, colour: egui::Color32) {
+    let size = egui::vec2(DOT_ROOM - ui.spacing().item_spacing.x, ui.spacing().interact_size.y);
+    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
+    ui.painter().circle_filled(rect.center(), 5.0, colour);
+}
+
+/// A code or the four signs, each sign on a tile of its own, so it reads
+/// sign by sign as it is said.
+fn tiles(ui: &mut egui::Ui, text: &str, colour: egui::Color32) -> egui::Response {
+    let (w, h, between) = (26.0, 34.0, 5.0);
+    let n = text.chars().count() as f32;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(n * w + (n - 1.0).max(0.0) * between, h), egui::Sense::hover());
+    let font = TextStyle::Body.resolve(ui.style());
+    let edge = ui.visuals().widgets.noninteractive.bg_stroke.color;
+    for (i, c) in text.chars().enumerate() {
+        let tile = egui::Rect::from_min_size(rect.min + egui::vec2(i as f32 * (w + between), 0.0), egui::vec2(w, h));
+        ui.painter().rect(tile, 4.0, GROUND, egui::Stroke::new(1.0, edge), egui::StrokeKind::Inside);
+        ui.painter().text(tile.center(), egui::Align2::CENTER_CENTER, c, font.clone(), colour);
+    }
+    response
+}
+
+/// A framed part of the popup, its edge in `colour`.
+fn card(ui: &mut egui::Ui, colour: egui::Color32, inside: impl FnOnce(&mut egui::Ui)) {
+    egui::Frame::new().fill(GROUND).stroke(egui::Stroke::new(1.0, colour.gamma_multiply(0.6))).corner_radius(6.0).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        inside(ui);
+    });
+}
+
+/// COPY, saying COPIED a moment after it copied `what`.
+fn copy_button(ui: &mut egui::Ui, copied: &Option<(&'static str, std::time::Instant)>, what: &str, now: std::time::Instant, word: &str, colour: egui::Color32) -> egui::Response {
+    let done = copied.is_some_and(|(w, when)| w == what && now.duration_since(when) < COPIED_SHOWN);
+    ui.small_button(if done { RichText::new("COPIED").color(ACCENT) } else { RichText::new(word).color(colour) })
 }
