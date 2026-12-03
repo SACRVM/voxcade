@@ -12,8 +12,10 @@
 //! machine let in by the four signs both screens show (`net::link::code`).
 
 pub mod ai;
+pub mod build;
 pub mod copies;
 pub mod guest;
+pub mod history;
 pub mod host;
 pub mod names;
 pub mod ot;

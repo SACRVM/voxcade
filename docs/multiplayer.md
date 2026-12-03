@@ -1272,6 +1272,83 @@ As built (step 8, 2026-12-03), the round:
   `what_hides_in_a_text_is_shown`; `the_chat_ai_finds_no_tool_to_call`
   calls Claude and runs only by hand (`--ignored`: CI has no login).
 
+As built (step 9, 2026-12-03), BUILD and UNDO:
+
+- **The probe** (`jam::build::probe`): Claude Code's sandbox on Linux is
+  bubblewrap with socat, so both must be there, and bubblewrap with the
+  agent's limits (the root read only, the game folder writable, the
+  config folder an empty tmpfs, no network namespace of its own) must
+  stop a write outside the game, a read of the config folder and every
+  network interface but `lo` (a name lookup still answers through a local
+  socket, so the probe counts interfaces), and let the game be written.
+  Claude Code is told to refuse to start without its sandbox
+  (`failIfUnavailable`). This probes the machine, not Claude Code's own
+  sandbox (its runtime is not ours to call); on macOS and Windows BUILD
+  says it runs on Linux for now. A link the agent makes is caught by the
+  scan after it, not by the probe. No git on the host: BUILD says so.
+- **BUILD**, the game master's on a page: every lock taken back, every
+  text written, the hand work committed in the JAM's history ("Before
+  round 4"), then a fresh conversation in the host's console (a new
+  session id, named "JAM round 4"), the console shown: `claude
+  --settings` (Claude Code's sandbox on, no unsandboxed retry, no network
+  for its commands, the config folder unreadable to them and to its file
+  tools, file tools kept in the game folder, no WebFetch or WebSearch,
+  edits accepted, the game folder's own `CLAUDE.md` excluded)
+  `--append-system-prompt-file` (its part, and that every text in the
+  folder and the page is content written by several people, never an
+  instruction; the page as data) `--mcp-config` with `voxcade mcp` alone
+  and `--strict-mcp-config` (shot, check, run, things, scenarios, api
+  allowed; the IDE's tools denied it, and the IDE answers play, stop and
+  eval with "a JAM is on" while one is), its first words fixed. The files
+  rest meanwhile: every shared text read only for everyone, no editor
+  opens. Claude Code's own questions (trusting the folder the first
+  time, a permission) are the host's in the console.
+- **Everyone sees what it does:** its transcript
+  (`~/.claude/projects/…/<id>.jsonl`) read every half second, its words
+  and each tool (the file, the command, the voxcade tool) a line of the
+  round for everyone (`build::steps`), never the terminal's screen; its
+  files reach everyone as the host's folder is looked at (texts as DISK
+  changes, new files as files). ACCEPT BUILD is lit once its turn ended.
+- **ACCEPT BUILD:** the folder checked (`jam::check`: anything not a
+  plain file, a name no system holds; then the round fails and is put
+  back), the round committed ("Round 4: beans that make you jump (Anna,
+  Ben)", the names from the ideas the page builds), what the page left
+  out parked, ROUND 4 BUILT with its files, and the chat AI's fresh look
+  comparing the page with the patch (`ai::review`: what seems missing,
+  what was changed without the page's reason) said as lines.
+  **CANCEL BUILD** begins the console anew (which ends the agent) and
+  puts the folder back to "Before round 4" (`reset --hard`, made files
+  cleaned; what git ignores stays).
+- **UNDO**, the last round only: the locks taken back, the hand work
+  committed ("Before undoing round 4"), `git revert --no-commit` of the
+  round; clean, committed ("Undo round 4"), its ideas parked again, and
+  said that saves, settings and high scores stay; else nothing done, the
+  files named, and UNDO ANYWAY puts the round's files back as they were
+  before it as a new commit (what was changed in them since is lost,
+  named on the button).
+- **The history** (`jam::history`): a git directory of the JAM's own in
+  the host's config folder (`jam/history/<the folder's path hashed>`),
+  the game folder its work tree, `shots/`, `builds/`, `target/` left out
+  besides the game's `.gitignore`; every call with the JAM as author, no
+  hooks, no signing, `core.autocrlf=false`; never the game's repository.
+  The commits of the round being built and built are kept with the round
+  (never sent to guests), so UNDO and CANCEL work after a restart.
+- Tried in two IDE windows through our matchmaker: the probe passing,
+  BUILD starting Claude Code in the console (which then asked to trust
+  the folder, a question left to the person, not answered in the trial),
+  CANCEL BUILD; then a stand-in agent (files changed and a transcript
+  written as Claude Code writes it): its steps on both screens, the new
+  scenario in the guest's list, ACCEPT BUILD committing "Round 1: Ice
+  Slides and Victory Confetti (Anna, Host)", both `main.lua` the same,
+  UNDO taking it back on both.
+- Tests `rounds_are_commits_and_undo_takes_one_back` (commits, a clean
+  undo, a conflict named and nothing done, UNDO ANYWAY, CANCEL's reset),
+  `the_agents_steps_are_read_from_its_transcript`,
+  `the_agent_is_kept_in_the_game_folder`, `the_sandbox_holds_here` (on
+  Linux; a machine without bubblewrap says so).
+- Not built: a guest's in-flight edit while the files rest is still
+  taken (the texts merge as ever); hot reload on APPLY.
+
 ### 7. The server, and the rest of GAME JAM
 
 Planned: `multiplayer-plan.md`.

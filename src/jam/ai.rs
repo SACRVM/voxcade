@@ -40,6 +40,31 @@ the friends voted up, leave out what they voted \"not\", and revise the page by 
 const IDEAS: &str = "Below is a round of ideas for the friends' game. Add up to three new ideas of your own that would fit and be fun, \
 each one or two sentences, different from theirs. Answer with this JSON: {\"ideas\": [\"...\"]}\n\nTHE ROUND:\n";
 
+const REVIEW: &str = "Below is the concept page a group agreed on, then the changes an agent made to their game to build it (the files and a patch, maybe cut). \
+Compare them. Answer with this JSON: {\"missing\": [\"what the page asks for that the changes do not seem to do, short\"], \"unasked\": [\"files changed that the page gives no reason for\"]}. \
+Empty lists where there is nothing.\n\n";
+
+/// What the fresh look at a build found.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq)]
+#[serde(default)]
+pub struct Review {
+    pub missing: Vec<String>,
+    pub unasked: Vec<String>,
+}
+
+/// The page compared with what the agent changed (the files, the patch).
+pub fn review(program: &Path, room: &Path, page: &str, files: &[String], patch: &str) -> Result<Review> {
+    let prompt = format!("{REVIEW}THE PAGE:\n{page}\n\nTHE FILES CHANGED:\n{}\n\nTHE PATCH:\n{}", files.join("\n"), crate::net::wire::cut(patch, MOST_ROUND));
+    let mut review: Review = object(&ask(program, room, &prompt)?)?;
+    for list in [&mut review.missing, &mut review.unasked] {
+        list.truncate(6);
+        for item in list.iter_mut() {
+            *item = line(item);
+        }
+    }
+    Ok(review)
+}
+
 /// The model's answer for a page, as it said it.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default)]

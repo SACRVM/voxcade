@@ -43,6 +43,7 @@ pub struct JamState {
     /// The round's part of the window; something new came in the round
     /// while its panel was not shown, and what was seen of it last.
     pub(super) round: super::round_ui::RoundUi,
+    pub(super) build: super::build_ui::BuildUi,
     pub(super) news: bool,
     round_seen: (u32, u8, usize, usize, usize, u32),
     /// Files to open in an editor once held (asked of the host), with
@@ -73,6 +74,10 @@ impl Shell {
     }
 
     /// Whether a JAM runs, this machine hosting it.
+    pub fn jam_on(&self) -> bool {
+        self.jam.jam.is_some()
+    }
+
     pub fn hosting_jam(&self) -> bool {
         self.jam.jam.as_ref().is_some_and(Jam::hosting)
     }
@@ -138,6 +143,8 @@ impl Shell {
         changed |= !happened.is_empty();
         changed |= self.jam_sync();
         self.jam_pending(now);
+        self.jam_watch_agent(now);
+        self.jam_review();
         if let Some(r) = self.jam.jam.as_ref().and_then(|j| j.rounds()) {
             let comments: usize = r.ideas.iter().map(|i| i.comments.len()).sum();
             let seen = (r.number, r.phase as u8, r.ideas.len() + comments, r.notes.len(), r.said.len(), r.page.as_ref().map_or(0, |p| p.rev));
@@ -217,7 +224,8 @@ impl Shell {
         let Some(Shown::Code(buffer)) = &mut self.shown else { return false };
         buffer.shared = true;
         let me = jam.slot();
-        let read_only = jam.holder(&path).is_some_and(|h| Some(h) != me);
+        let resting = jam.rounds().is_some_and(|r| r.phase == crate::jam::round::Phase::Building);
+        let read_only = resting || jam.holder(&path).is_some_and(|h| Some(h) != me);
         if buffer.code.read_only != read_only {
             buffer.code.read_only = read_only;
         }
@@ -333,6 +341,10 @@ impl Shell {
     /// another, it is said.
     pub fn jam_may_edit(&mut self, path: &str, held: &[String]) -> bool {
         let Some(jam) = &mut self.jam.jam else { return true };
+        if jam.rounds().is_some_and(|r| r.phase == crate::jam::round::Phase::Building) {
+            self.tell("THE FILES REST WHILE THE AGENT BUILDS: the editor opens once the round is built or cancelled.".into());
+            return false;
+        }
         match jam.lock(held) {
             crate::jam::Lock::Held => true,
             crate::jam::Lock::Asked => {

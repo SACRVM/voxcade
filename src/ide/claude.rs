@@ -332,7 +332,7 @@ pub fn add_mcp(dir: &Path) -> Result<()> {
 }
 
 /// A new session id: a random UUID (version 4), as Claude Code takes it.
-fn session_id() -> String {
+pub fn session_id() -> String {
     let mut b = super::bridge::random();
     b[6] = (b[6] & 0x0f) | 0x40;
     b[8] = (b[8] & 0x3f) | 0x80;

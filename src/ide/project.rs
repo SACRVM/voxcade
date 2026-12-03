@@ -857,6 +857,9 @@ fn answer<G: Game>(call: bridge::Call, shell: &mut Shell, ctx: &egui::Context, p
     if let Some(why) = refused(&call.tool, remote) {
         return call.fail(&why);
     }
+    if shell.jam_on() && ["play", "stop", "eval"].contains(&call.tool.as_str()) {
+        return call.fail("A JAM is on: the game everyone plays is the host's to start and stop. Use shot, run, things and check, which play in a process of their own.");
+    }
     // The windows' tools: the pointer, the keys, pictures of the windows.
     if remote::TOOLS.contains(&call.tool.as_str()) {
         return hands.0.submit(call, hands.1);

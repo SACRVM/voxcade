@@ -68,10 +68,12 @@ its messages (a guest's a written list), `ot` and `texts` the code
 together (the host orders, ot.js's client, each person's own undo),
 `host` and `guest` the sides without I/O, `round` the round (ideas, votes,
 the page; kept in the host's config folder), `ai` the chat AI without
-tools, `copies` the host's JAM ids and a guest's copy, `Jam` the
+tools, `build` BUILD's probe, settings and the agent's steps, `history`
+the JAM's own git (UNDO), `copies` the host's JAM ids and a guest's copy, `Jam` the
 glue over iroh's reliable messages (`Quic::message`); in the IDE
 `ide/shell/jam_ui.rs` (JAM beside OPEN and NEW), `ide/shell/round_ui.rs`
-(the panel JAM beside CONSOLE and OUTPUT: the round), the JAM kept in the
+(the panel JAM beside CONSOLE and OUTPUT: the round), `build_ui.rs`
+(BUILD, ACCEPT, CANCEL, UNDO), the JAM kept in the
 window (`Window::jam`) while it shows one game after another; PLAY in a
 JAM is stage 4's network game over the JAM's connections
 (`net::link::Link::through`, `Play::host_jam`, `Play::join_jam`), the

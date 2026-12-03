@@ -47,7 +47,7 @@ fn phase_words(phase: Phase, master: bool) -> (&'static str, &'static str) {
         Phase::Ideas => ("IDEAS", "TYPE IDEAS · THREE ▲ AND ONE ✕ EACH · COMMENT ON ANY"),
         Phase::Page => ("THE PAGE", "READ THE PAGE · NOTE WHAT TO CHANGE · OK WHEN IT IS GOOD"),
         Phase::Building => ("BUILDING", "THE AGENT BUILDS THE PAGE · THE FILES REST MEANWHILE"),
-        Phase::Built => ("BUILT", "PLAY IT"),
+        Phase::Built => ("BUILT", "PLAY IT · THE HOST MAY TAKE IT BACK"),
     }
 }
 
@@ -71,7 +71,7 @@ impl Shell {
             ui.spacing_mut().item_spacing.y = 6.0;
             let (phase, line) = phase_words(r.phase, master);
             ui.horizontal(|ui| {
-                if r.number > 0 {
+                if r.number > 0 && r.phase != Phase::Rest {
                     ui.label(RichText::new(format!("ROUND {}", r.number)).color(ACCENT));
                 }
                 ui.label(RichText::new(phase).color(TEXT));
@@ -147,11 +147,38 @@ impl Shell {
                 }
                 let word = if thinking { "AI THINKING…" } else if r.page.is_some() { "AI REVISES" } else { "AI ANALYSIS" };
                 let tip = if r.page.is_some() { "The AI writes the page again from the notes." } else { "The AI writes the concept page from the ideas and votes; the votes are shown." };
-                if ui.add_enabled(ai_ready && !r.ideas.is_empty(), egui::Button::new(RichText::new(word).color(ACCENT))).on_hover_text(ai_tip(tip)).clicked() {
+                let lit = if r.page.is_some() { TEXT } else { ACCENT };
+                if ui.add_enabled(ai_ready && !r.ideas.is_empty(), egui::Button::new(RichText::new(word).color(lit))).on_hover_text(ai_tip(tip)).clicked() {
                     act = Some("analysis");
                 }
             }
-            Phase::Building => {}
+            Phase::Building => {
+                let waiting = self.jam.build.waiting;
+                let word = RichText::new("ACCEPT BUILD").color(if waiting { ACCENT } else { TEXT });
+                if ui.button(word).on_hover_text("The agent's work becomes the round: the folder checked, committed, sent to everyone. (Lit once the agent waits.)").clicked() {
+                    act = Some("accept");
+                }
+                if ui.small_button("CANCEL BUILD").on_hover_text("Stops the agent and puts every file back as it was before BUILD.").clicked() {
+                    act = Some("cancel build");
+                }
+            }
+        }
+        if r.phase == Phase::Page && ui.button(RichText::new("BUILD").color(ACCENT)).on_hover_text("The agent builds the page in the host's console, in a sandbox; the files rest meanwhile.").clicked() {
+            act = Some("build");
+        }
+        if r.phase == Phase::Built && !r.commit.is_empty() {
+            match &self.jam.build.conflict {
+                Some(files) => {
+                    if ui.small_button("UNDO ANYWAY").on_hover_text(format!("Puts the round's files back as they were before it; what was changed in them since is lost: {}", files.join(", "))).clicked() {
+                        act = Some("undo anyway");
+                    }
+                }
+                None => {
+                    if ui.small_button("UNDO").on_hover_text("Takes the last round back (saves, settings and high scores stay).").clicked() {
+                        act = Some("undo");
+                    }
+                }
+            }
         }
         match act {
             Some("new") => {
@@ -162,6 +189,11 @@ impl Shell {
             }
             Some("edit") => self.jam.round.page = Some(r.page.as_ref().map(|p| p.text.clone()).unwrap_or_else(|| "TITLE: \n\n\nTHE PLAYER NOTICES\n- \n\nBUILT\n- \n\nSCENARIO\n\n\nDONE WHEN\n- \n".into())),
             Some(what @ ("ideas" | "analysis")) => self.ask_ai(what == "ideas", r.clone()),
+            Some("build") => self.jam_build(),
+            Some("accept") => self.jam_accept(),
+            Some("cancel build") => self.jam_cancel_build(),
+            Some("undo") => self.jam_undo(false),
+            Some("undo anyway") => self.jam_undo(true),
             _ => {}
         }
     }

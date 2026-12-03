@@ -113,6 +113,7 @@ impl Page {
 
 /// A round and what lasts across rounds.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Rounds {
     /// The round's number (0 before the first).
     pub number: u32,
@@ -133,6 +134,15 @@ pub struct Rounds {
     pub parked: Vec<Idea>,
     /// Rounds built: their number and the page's title.
     pub built: Vec<(u32, String)>,
+    /// The host's alone, never sent: the JAM's history's commit before the
+    /// round was built (CANCEL BUILD goes back to it), the round's own
+    /// (UNDO takes it back), the agent's conversation.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub before: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub commit: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub agent: String,
     next_id: u32,
 }
 
@@ -333,7 +343,7 @@ impl Rounds {
 
     /// What `slot` sees: everything but others' votes before they are shown.
     pub fn view_for(&self, slot: u8) -> Rounds {
-        let mut view = self.clone();
+        let mut view = Rounds { before: String::new(), commit: String::new(), agent: String::new(), ..self.clone() };
         if !self.shown {
             view.votes.retain(|s, _| *s == slot);
         }
@@ -519,7 +529,7 @@ impl Rounds {
         let said = (0..r.count(MOST_SAID)?).map(|_| r.str(MOST_LINE)).collect::<Result<_, _>>()?;
         let parked = read_ideas(r, MOST_PARKED)?;
         let built = (0..r.count(1000)?).map(|_| Ok((r.u32()?, r.str(80)?))).collect::<Result<_, _>>()?;
-        Ok(Self { number, phase, ideas, votes, ai_ups, shown, page, notes, oks, said, parked, built, next_id: 0 })
+        Ok(Self { number, phase, ideas, votes, ai_ups, shown, page, notes, oks, said, parked, built, ..Self::default() })
     }
 }
 
@@ -614,6 +624,8 @@ mod tests {
         let back = Rounds::read(&mut reader).unwrap();
         reader.done().unwrap();
         assert_eq!(back, Rounds { next_id: 0, ..r });
+        let kept: Rounds = toml::from_str(&toml::to_string(&back).unwrap()).unwrap();
+        assert_eq!(kept, back, "kept in the config folder as it is");
         assert!(Rounds::read(&mut Reader::bare(&w.buf[..w.buf.len() - 3])).is_err());
     }
 }

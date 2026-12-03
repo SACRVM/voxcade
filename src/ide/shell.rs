@@ -41,6 +41,7 @@ mod new_files;
 mod instrument_ui;
 mod jam_ui;
 mod round_ui;
+mod build_ui;
 mod channel_ui;
 mod sound_ui;
 mod view_state;
