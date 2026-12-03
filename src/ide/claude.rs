@@ -133,6 +133,18 @@ impl Finder {
         Self { dirs: Some(dirs) }
     }
 
+    /// Where `program` lies, as far as the folders tell (not the shell);
+    /// else its name, for the system to find.
+    pub fn locate(&self, program: &str) -> PathBuf {
+        let mut dirs: Vec<PathBuf> = self.dirs.clone().unwrap_or_else(|| std::env::var_os("PATH").map(|p| std::env::split_paths(&p).collect()).unwrap_or_default());
+        if self.dirs.is_none()
+            && let Some(home) = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(PathBuf::from)
+        {
+            dirs.extend([home.join(".local/bin"), home.join(".claude/local"), home.join(".npm-global/bin")]);
+        }
+        dirs.iter().map(|d| d.join(program)).find(|f| in_folders(&f.to_string_lossy(), &[])).unwrap_or_else(|| PathBuf::from(program))
+    }
+
     /// Whether `program` (a name, or a path) can be started.
     pub fn finds(&self, program: &str) -> bool {
         let Some(dirs) = &self.dirs else {

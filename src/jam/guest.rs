@@ -69,6 +69,8 @@ pub struct Guest {
     /// that changed since asked.
     play: Option<crate::files::Set>,
     play_news: bool,
+    /// The round as the host last sent it.
+    round: Option<Box<super::round::Rounds>>,
 }
 
 impl Guest {
@@ -104,11 +106,25 @@ impl Guest {
             gone: Vec::new(),
             play: None,
             play_news: false,
+            round: None,
         }
     }
 
     pub fn standing(&self) -> &Standing {
         &self.standing
+    }
+
+    /// The round as the host last sent it.
+    pub fn round(&self) -> Option<&super::round::Rounds> {
+        self.round.as_deref()
+    }
+
+    /// A word in the round (an idea, a comment, a vote, a note, an OK, a
+    /// parked idea brought in) for the host; anything else is not sent.
+    pub fn round_word(&mut self, word: ToHost) {
+        if matches!(word, ToHost::Idea(_) | ToHost::Comment { .. } | ToHost::Vote { .. } | ToHost::Note(_) | ToHost::Ok(_) | ToHost::BringIn(_)) && matches!(self.standing, Standing::In { .. }) {
+            self.out.push(word);
+        }
     }
 
     pub fn people(&self) -> &[Person] {
@@ -421,6 +437,7 @@ impl Guest {
                 self.play = Some(set.into_iter().collect());
                 self.play_news = true;
             }
+            ToGuest::Round(round) if let_in => self.round = Some(round),
             ToGuest::Stop if let_in => {
                 self.play = None;
                 self.play_news = true;

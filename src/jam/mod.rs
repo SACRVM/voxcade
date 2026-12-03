@@ -11,11 +11,13 @@
 //! by a code of our matchmaker (or its ticket) and joined by it, every
 //! machine let in by the four signs both screens show (`net::link::code`).
 
+pub mod ai;
 pub mod copies;
 pub mod guest;
 pub mod host;
 pub mod names;
 pub mod ot;
+pub mod round;
 pub mod texts;
 pub mod wire;
 #[cfg(test)]
@@ -358,7 +360,8 @@ impl Jam {
         let id = book.hosted(dir);
         book.save(&places.book)?;
         let game = dir.file_name().map(|n| names::nfc(&n.to_string_lossy())).unwrap_or_else(|| "game".into());
-        let host = Host::new(id, title, &game, name, shared);
+        let rounds = std::fs::read_to_string(rounds_file(&places, id)).ok().and_then(|t| toml::from_str(&t).ok()).unwrap_or_default();
+        let host = Host::new(id, title, &game, name, shared).with_rounds(rounds);
         let happened = said.into_iter().map(Happened::Said).collect();
         Ok(Self { net: Net::Starting(start(reach, wake)), role: Role::Host { host: Box::new(host), dir: dir.to_path_buf(), code: None, taken: 1, undo: BTreeMap::new(), shown: Vec::new() }, places, happened, joining: None, over: false, disk: Disk::default(), pipe: None, play: None })
     }
@@ -367,6 +370,46 @@ impl Jam {
     pub fn join(text: &str, name: &str, places: Places, reach: Reach, wake: Option<Wake>) -> Self {
         let joined = Joined { guest: Guest::new(name, places.store.clone()), looking: false, host_key: None, host_peer: None, last_peer: None, signs: None, copy: None, waiting: None, ticket: None, name: name.to_string(), lost: None, retry_at: None };
         Self { net: Net::Starting(start(reach, wake)), role: Role::Guest(Box::new(joined)), places, happened: Vec::new(), joining: Some(text.trim().to_string()), over: false, disk: Disk::default(), pipe: None, play: None }
+    }
+
+    /// The round as this machine sees it.
+    pub fn rounds(&self) -> Option<&round::Rounds> {
+        match &self.role {
+            Role::Host { host, .. } => Some(host.rounds()),
+            Role::Guest(j) => j.guest.round(),
+        }
+    }
+
+    /// A word of this machine's person in the round (`wire::ToHost`'s
+    /// IDEA, COMMENT, VOTE, NOTE, OK, BRING IN): the host's taken at once,
+    /// a guest's sent to the host.
+    pub fn round_word(&mut self, word: wire::ToHost) {
+        use wire::ToHost as W;
+        match &mut self.role {
+            Role::Host { host, .. } => {
+                let _ = match word {
+                    W::Idea(text) => host.round(|r, by| r.idea(by, &text).map(|_| ())),
+                    W::Comment { idea, text } => host.round(|r, by| r.comment(by, idea, &text)),
+                    W::Vote { idea, vote } => host.round(|r, _| r.vote(0, idea, vote)),
+                    W::Note(text) => host.round(|r, by| r.note(by, &text)),
+                    W::Ok(hash) => host.round(|r, _| r.ok(0, &hash)),
+                    W::BringIn(idea) => host.round(|r, _| r.bring_in(idea)),
+                    _ => Ok(()),
+                };
+            }
+            Role::Guest(j) => j.guest.round_word(word),
+        }
+        self.flush();
+    }
+
+    /// The game master's part in the round (NEW, CANCEL ROUND, the page,
+    /// BUILD's phases, UNDO, a line said): the host's alone, None on a
+    /// guest.
+    pub fn game_master<T>(&mut self, act: impl FnOnce(&mut round::Rounds, round::Author) -> Result<T, round::Refused>) -> Option<Result<T, round::Refused>> {
+        let Role::Host { host, .. } = &mut self.role else { return None };
+        let done = host.round(act);
+        self.flush();
+        Some(done)
     }
 
     /// Whether this machine hosts.
@@ -1156,6 +1199,16 @@ impl Jam {
                             self.disk.due.remove(&path);
                         }
                         host::Out::Said(line) => self.happened.push(Happened::Said(line)),
+                        host::Out::Round => {
+                            let kept = toml::to_string(host.rounds()).map_err(anyhow::Error::from).and_then(|text| {
+                                let file = rounds_file(&self.places, host.jam());
+                                std::fs::create_dir_all(file.parent().expect("a folder"))?;
+                                crate::blocks::save_at_once(&file, text.as_bytes())
+                            });
+                            if let Err(e) = kept {
+                                self.happened.push(Happened::Said(format!("keeping the round: {e:#}")));
+                            }
+                        }
                         host::Out::Changed(path, logged) => {
                             self.disk.changed(&path, Instant::now());
                             if logged.author != 0 {
@@ -1183,6 +1236,14 @@ impl Jam {
             }
         }
     }
+}
+
+/// Where the host keeps a JAM's rounds (its ideas, pages and parked ideas:
+/// never in the game folder, so the agent never reads them and UNDO never
+/// takes them back).
+fn rounds_file(places: &Places, jam: [u8; 16]) -> PathBuf {
+    let id: String = jam.iter().map(|b| format!("{b:02x}")).collect();
+    places.book.parent().unwrap_or(Path::new(".")).join("rounds").join(format!("{id}.toml"))
 }
 
 /// What a guest hears of a refusal.

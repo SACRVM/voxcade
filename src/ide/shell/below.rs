@@ -10,13 +10,20 @@ impl Shell {
         // high as dragged (and kept so); or none (CONSOLE). A game's first
         // time it is folded: the bar only, the room is the main area's.
         let folded = self.memory.console_folded;
-        if self.forms.prefs.console {
+        let jam_on = self.jam.jam.is_some();
+        if !jam_on {
+            self.below.jam_shown = false;
+        } else if !self.forms.prefs.console && !self.below.output_shown {
+            self.below.jam_shown = true;
+        }
+        if self.forms.prefs.console || jam_on {
             // At first almost half the window: room for Claude Code's
             // screens.
             let tall = self.memory.console_height.unwrap_or(0.45 * ui.available_height());
             let panel = if folded { egui::Panel::bottom("console folded") } else { egui::Panel::bottom("console").resizable(true).default_size(tall).min_size(120.0) };
             let shown = panel.frame(egui::Frame::new().fill(terminal::BACKGROUND)).show(ui, |ui| {
-                let pressed = self.console.heading(ui, &mut self.memory.console_folded, self.forms.prefs.agent, self.forms.prefs.claude.connect, &mut self.below.output_shown, self.below.output.unseen);
+                let tabs = crate::ide::console::Tabs { unseen: self.below.output.unseen, console: self.forms.prefs.console, jam: jam_on.then_some(&mut self.below.jam_shown), jam_news: self.jam.news };
+                let pressed = self.console.heading(ui, &mut self.memory.console_folded, self.forms.prefs.agent, self.forms.prefs.claude.connect, &mut self.below.output_shown, tabs);
                 if pressed.agent {
                     self.below.output_shown = false;
                     self.start_agent(false, true);
@@ -28,7 +35,10 @@ impl Shell {
                     ui.ctx().copy_text(self.below.output.text());
                 }
                 if !folded {
-                    if self.below.output_shown {
+                    if self.below.jam_shown {
+                        self.jam.news = false;
+                        self.jam_panel(ui);
+                    } else if self.below.output_shown {
                         if self.stage.is_some() {
                             self.lua_line(ui);
                         }

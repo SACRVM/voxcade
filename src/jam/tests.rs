@@ -57,7 +57,7 @@ impl Room {
                             *open = false;
                         }
                     }
-                    Out::Changed(..) | Out::Write(..) | Out::Remove(_) | Out::Said(_) => {}
+                    Out::Changed(..) | Out::Write(..) | Out::Remove(_) | Out::Said(_) | Out::Round => {}
                 }
             }
             if !moved {
@@ -457,4 +457,52 @@ fn a_cursor_stands_after_its_own_typing() {
     assert_eq!(room.host.texts().text("main.lua"), Some("abcXY"));
     assert_eq!(room.host.cursors().iter().map(|(s, c)| (*s, c.anchor, c.head)).collect::<Vec<_>>(), [(1, 5, 5)]);
     assert_eq!(room.guest(ben).cursors().get(&1), Some(&("main.lua".to_string(), 5, 5)));
+}
+
+/// The round between the host and a guest: NEW, the guest's idea and the
+/// host's, votes hidden from the other until the page, the page and an OK
+/// for its text, a word out of its phase dropped, a guest coming later
+/// told the round as it is.
+#[test]
+fn a_round_goes_round_the_room() {
+    use round::{Phase, Vote};
+    use wire::ToHost;
+    let root = crate::scratch::Scratch::new("jam-round");
+    let store = Store::at(&root.join("store"));
+    let mut room = Room::new(&[("main.lua", "print(1)\n")]);
+    let anna = room.connect(1, "Anna", &store);
+    room.settle();
+    room.host.let_in(anna);
+    room.settle();
+    room.guests[0].1.round_word(ToHost::Idea("too early".into()));
+    room.settle();
+    assert_eq!(room.host.dropped, 1, "no round yet");
+    room.host.round(|r, _| r.begin()).unwrap();
+    room.settle();
+    assert_eq!(room.guest(anna).round().unwrap().phase, Phase::Ideas);
+    room.guests[0].1.round_word(ToHost::Idea("a can of beans".into()));
+    room.settle();
+    let beans = room.host.rounds().ideas[0].id;
+    assert_eq!(room.host.rounds().ideas[0].by.name, "Anna");
+    let ghost = room.host.round(|r, by| r.idea(by, "a ghost")).unwrap();
+    room.host.round(|r, _| r.vote(0, beans, Vote::Up)).unwrap();
+    room.guests[0].1.round_word(ToHost::Vote { idea: ghost, vote: Vote::Not });
+    room.settle();
+    let seen = room.guest(anna).round().unwrap();
+    assert_eq!((seen.ideas.len(), seen.votes.len()), (2, 1), "Anna sees her own vote only");
+    assert_eq!(room.host.rounds().count(ghost), (0, 1));
+    room.host.round(|r, _| r.set_page("TITLE: Beans", vec![beans], vec![ghost], "AI")).unwrap();
+    room.settle();
+    let hash = room.guest(anna).round().unwrap().page.as_ref().unwrap().hash();
+    assert_eq!(room.guest(anna).round().unwrap().votes.len(), 2, "shown with the page");
+    room.guests[0].1.round_word(ToHost::Ok(hash));
+    room.guests[0].1.round_word(ToHost::Note("more beans".into()));
+    room.settle();
+    assert!(room.host.rounds().oks.contains(&1));
+    assert_eq!(room.guest(anna).round().unwrap().notes[0].text, "more beans");
+    let ben = room.connect(2, "Ben", &store);
+    room.settle();
+    room.host.let_in(ben);
+    room.settle();
+    assert_eq!(room.guest(ben).round().unwrap().page.as_ref().unwrap().text, "TITLE: Beans");
 }

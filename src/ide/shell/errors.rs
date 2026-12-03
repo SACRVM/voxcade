@@ -85,6 +85,7 @@ impl Shell {
     pub(super) fn show_output(&mut self) {
         self.forms.prefs.console = true;
         self.below.output_shown = true;
+        self.below.jam_shown = false;
         self.memory.console_folded = false;
         let _ = self.save();
     }

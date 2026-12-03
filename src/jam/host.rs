@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use super::names;
 use super::ot::Change;
+use super::round::{Author, Rounds};
 use super::texts::{self, Logged, Refused, Server};
 use super::wire::{Cursor, Entry, MOST_NAME, MOST_PEOPLE, PIECE, Person, Refusal, ToGuest, ToHost, VERSION};
 
@@ -29,6 +30,8 @@ pub enum Out {
     Write(String, Vec<u8>),
     Remove(String),
     Said(String),
+    /// The round changed (the host keeps it in its config folder).
+    Round,
 }
 
 /// Whether two locks meet: the same file, or a folder (a path ending in
@@ -95,6 +98,8 @@ pub struct Host {
     locks: BTreeMap<String, u8>,
     /// The files PLAY plays, while it plays.
     play: Option<Vec<(String, String)>>,
+    /// The round: ideas, votes, the page.
+    rounds: Rounds,
     out: Vec<Out>,
     /// Messages from guests dropped as broken or not theirs to send.
     pub dropped: u32,
@@ -134,6 +139,7 @@ impl Host {
             cursors: BTreeMap::new(),
             locks: BTreeMap::new(),
             play: None,
+            rounds: Rounds::default(),
             shared,
             out: Vec::new(),
             dropped: 0,
@@ -435,6 +441,45 @@ impl Host {
         }
     }
 
+    /// The round as it is, kept: carried on from an earlier sitting of
+    /// this JAM.
+    pub fn with_rounds(mut self, rounds: Rounds) -> Self {
+        self.rounds = rounds;
+        self
+    }
+
+    pub fn rounds(&self) -> &Rounds {
+        &self.rounds
+    }
+
+    /// The host's own part in the round (the game master's buttons, its
+    /// person's ideas and votes, the AI's page): done, everyone told; or
+    /// refused, nothing changed.
+    pub fn round<T>(&mut self, act: impl FnOnce(&mut Rounds, Author) -> Result<T, super::round::Refused>) -> Result<T, super::round::Refused> {
+        let by = Author { slot: 0, name: self.name_of(0) };
+        let done = act(&mut self.rounds, by)?;
+        self.tell_round();
+        Ok(done)
+    }
+
+    /// A guest's word in the round, checked there; else dropped.
+    fn guest_word(&mut self, slot: u8, act: impl FnOnce(&mut Rounds, Author) -> Result<(), super::round::Refused>) {
+        let by = Author { slot, name: self.name_of(slot) };
+        match act(&mut self.rounds, by) {
+            Ok(()) => self.tell_round(),
+            Err(_) => self.dropped += 1,
+        }
+    }
+
+    /// Everyone sent the round as they see it.
+    fn tell_round(&mut self) {
+        for (peer, slot) in self.peers.clone() {
+            let view = ToGuest::Round(Box::new(self.rounds.view_for(slot)));
+            self.send(peer, &view);
+        }
+        self.out.push(Out::Round);
+    }
+
     fn refuse(&mut self, peer: u32, why: Refusal) {
         self.send(peer, &ToGuest::Refused(why));
         self.out.push(Out::Close(peer));
@@ -518,6 +563,12 @@ impl Host {
                 self.out.push(Out::Remove(path.clone()));
                 self.went(&path);
             }
+            ToHost::Idea(text) => self.guest_word(slot, |r, by| r.idea(by, &text).map(|_| ())),
+            ToHost::Comment { idea, text } => self.guest_word(slot, |r, by| r.comment(by, idea, &text)),
+            ToHost::Vote { idea, vote } => self.guest_word(slot, |r, _| r.vote(slot, idea, vote)),
+            ToHost::Note(text) => self.guest_word(slot, |r, by| r.note(by, &text)),
+            ToHost::Ok(hash) => self.guest_word(slot, |r, _| r.ok(slot, &hash)),
+            ToHost::BringIn(idea) => self.guest_word(slot, |r, _| r.bring_in(idea)),
             ToHost::Since(revs) => {
                 for (path, rev) in revs {
                     let since: Vec<Logged> = self.texts.since(&path, rev).to_vec();
@@ -596,6 +647,7 @@ impl Host {
             }
         }
         self.send(peer, &ToGuest::Locks(self.locks()));
+        self.send(peer, &ToGuest::Round(Box::new(self.rounds.view_for(slot))));
         if let Some(play) = self.play.clone() {
             self.send(peer, &ToGuest::Play(play));
         }

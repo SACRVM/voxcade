@@ -39,7 +39,12 @@ pub struct JamState {
     synced: Option<(String, u64, String)>,
     cursor_said: Option<(Option<Chosen>, std::time::Instant)>,
     /// The window's egui, for the text's cursor between frames.
-    ctx: Option<egui::Context>,
+    pub(super) ctx: Option<egui::Context>,
+    /// The round's part of the window; something new came in the round
+    /// while its panel was not shown, and what was seen of it last.
+    pub(super) round: super::round_ui::RoundUi,
+    pub(super) news: bool,
+    round_seen: (u32, u8, usize, usize, usize, u32),
     /// Files to open in an editor once held (asked of the host), with
     /// what they hold and when asked.
     pending: Vec<(String, Vec<String>, std::time::Instant)>,
@@ -133,6 +138,15 @@ impl Shell {
         changed |= !happened.is_empty();
         changed |= self.jam_sync();
         self.jam_pending(now);
+        if let Some(r) = self.jam.jam.as_ref().and_then(|j| j.rounds()) {
+            let comments: usize = r.ideas.iter().map(|i| i.comments.len()).sum();
+            let seen = (r.number, r.phase as u8, r.ideas.len() + comments, r.notes.len(), r.said.len(), r.page.as_ref().map_or(0, |p| p.rev));
+            if seen != self.jam.round_seen {
+                self.jam.round_seen = seen;
+                self.jam.news |= !self.below.jam_shown;
+                changed = true;
+            }
+        }
         for h in happened {
             match h {
                 Happened::Said(line) => self.report(Kind::Note, format!("JAM: {line}"), None),

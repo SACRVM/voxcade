@@ -40,6 +40,7 @@ mod manage;
 mod new_files;
 mod instrument_ui;
 mod jam_ui;
+mod round_ui;
 mod channel_ui;
 mod sound_ui;
 mod view_state;
@@ -248,6 +249,8 @@ struct Below {
     /// The line under OUTPUT while the game plays: Lua run in it.
     lua: crate::prompt::Prompt,
     output_shown: bool,
+    /// The JAM's round shown in the console's place.
+    jam_shown: bool,
     /// The console's height as last drawn, and whether it changed since the
     /// mouse went down on it (to be kept when the mouse is let go).
     console_seen: Option<f32>,
@@ -443,7 +446,7 @@ impl Shell {
             forms: Forms::default(),
             help: false,
             help_topic: 0,
-            below: Below { output: Output::open(None), lua: crate::prompt::Prompt::default(), output_shown: false, console_seen: None, console_dragged: false, reported: None, output_saved: std::time::Instant::now() },
+            below: Below { output: Output::open(None), lua: crate::prompt::Prompt::default(), output_shown: false, jam_shown: false, console_seen: None, console_dragged: false, reported: None, output_saved: std::time::Instant::now() },
             sound: SoundPage::default(),
             agent: AgentState { finder: super::claude::Finder::system(), no_agent: false },
             find: Default::default(),

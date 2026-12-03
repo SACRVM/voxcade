@@ -24,6 +24,17 @@ pub enum Start {
     Nothing,
 }
 
+/// The tabs of the console's heading besides OUTPUT: CONSOLE (none where
+/// the settings show no console), JAM while one is on (whether it is shown,
+/// and whether something new came there).
+pub struct Tabs<'a> {
+    /// OUTPUT's lines not seen yet.
+    pub unseen: usize,
+    pub console: bool,
+    pub jam: Option<&'a mut bool>,
+    pub jam_news: bool,
+}
+
 /// What was pressed in the heading.
 #[derive(Default)]
 pub struct Heading {
@@ -221,14 +232,16 @@ impl Console {
     /// of the IDE (`told_of_ide`) and the game folder names no `voxcade
     /// mcp`, for the output CLEAR. A band of its own, a line under it: what
     /// scrolls below stays apart.
-    pub fn heading(&mut self, ui: &mut egui::Ui, folded: &mut bool, agent: Agent, told_of_ide: bool, output: &mut bool, unseen: usize) -> Heading {
+    pub fn heading(&mut self, ui: &mut egui::Ui, folded: &mut bool, agent: Agent, told_of_ide: bool, output: &mut bool, tabs: Tabs<'_>) -> Heading {
+        let Tabs { console, jam, jam_news, unseen } = tabs;
         // News: the program wrote since the console was last in view (the
         // CONSOLE tab says so quietly, in the accent colour, while it is
         // folded or under OUTPUT).
         let arrivals = self.terminal.as_ref().map_or(0, Terminal::arrivals);
-        if !*folded && !*output {
+        if !*folded && !*output && !jam.as_deref().copied().unwrap_or(false) {
             self.seen = arrivals;
         }
+        let jam_shown = jam.as_deref().copied().unwrap_or(false);
         let news = arrivals != self.seen;
         self.news = news;
         let height = ui.text_style_height(&TextStyle::Button) + 2.0 * ui.spacing().button_padding.y + 8.0;
@@ -271,17 +284,33 @@ impl Console {
             response.on_hover_cursor(egui::CursorIcon::PointingHand)
         };
         inner.add_space(-10.0);
-        let console_tab = if news { RichText::new("CONSOLE •").color(ACCENT) } else { RichText::new("CONSOLE").color(if *output { QUIET } else { TEXT }) };
-        if tab(&mut inner, console_tab, !*output).on_hover_text(if news { "The shell in the game folder, Claude's place. Something new was written in it." } else { "The shell in the game folder, Claude's place." }).clicked() {
-            (*output, *folded) = (false, false);
+        let mut jam = jam;
+        if console {
+            let console_tab = if news { RichText::new("CONSOLE •").color(ACCENT) } else { RichText::new("CONSOLE").color(if *output || jam_shown { QUIET } else { TEXT }) };
+            if tab(&mut inner, console_tab, !*output && !jam_shown).on_hover_text(if news { "The shell in the game folder, Claude's place. Something new was written in it." } else { "The shell in the game folder, Claude's place." }).clicked() {
+                (*output, *folded) = (false, false);
+                if let Some(j) = jam.as_deref_mut() {
+                    *j = false;
+                }
+            }
+            inner.add_space(4.0);
         }
-        inner.add_space(4.0);
         let label = if unseen > 0 { RichText::new(format!("OUTPUT {unseen}")).color(ERROR) } else { RichText::new("OUTPUT").color(if *output { TEXT } else { QUIET }) };
         if tab(&mut inner, label, *output).on_hover_text("What BUILD made, the game's errors, what the script printed.").clicked() {
             (*output, *folded) = (true, false);
+            if let Some(j) = jam.as_deref_mut() {
+                *j = false;
+            }
+        }
+        if let Some(j) = jam {
+            inner.add_space(4.0);
+            let label = if jam_news && !*j { RichText::new("JAM •").color(ACCENT) } else { RichText::new("JAM").color(if *j { TEXT } else { QUIET }) };
+            if tab(&mut inner, label, *j).on_hover_text("The round: ideas, votes, the page, BUILD.").clicked() {
+                (*j, *output, *folded) = (true, false, false);
+            }
         }
         inner.add_space(8.0);
-        if !*output {
+        if !*output && !jam_shown && console {
             inner.label(RichText::new(note).small().color(QUIET));
         }
         inner.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -293,6 +322,9 @@ impl Console {
                 if ui.button("COPY ALL").on_hover_text("Copies every line of the output.").clicked() {
                     pressed.copy_all = true;
                 }
+                return;
+            }
+            if jam_shown || !console {
                 return;
             }
             let tip = format!("Starts {} in the console, as the settings (top right) say.", agent.called());
@@ -721,7 +753,7 @@ mod tests {
             let raw = input(events, None);
             let _ = ctx.run_ui(raw, |ui| {
                 // (The shell types the agent's command.)
-                if console.heading(ui, &mut folded, Agent::Claude, true, &mut false, 0).agent {
+                if console.heading(ui, &mut folded, Agent::Claude, true, &mut false, Tabs { unseen: 0, console: true, jam: None, jam_news: false }).agent {
                     console.type_command("claude", false);
                 }
                 console.body(ui);
@@ -755,7 +787,7 @@ mod tests {
             for events in [vec![egui::Event::PointerMoved(at)], vec![true, false].into_iter().map(|pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: egui::Modifiers::NONE }).collect()] {
                 let raw = input(events, None);
                 let _ = ctx.run_ui(raw, |ui| {
-                    console.heading(ui, folded, Agent::Claude, true, &mut false, 0);
+                    console.heading(ui, folded, Agent::Claude, true, &mut false, Tabs { unseen: 0, console: true, jam: None, jam_news: false });
                 });
             }
         };

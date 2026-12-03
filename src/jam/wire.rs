@@ -9,6 +9,7 @@ use crate::net::wire::{Broken, Reader, Writer};
 
 use super::names::{MOST_FILE_BYTES, MOST_FILES, MOST_PATH};
 use super::ot::{Change, Step};
+use super::round::MOST_WORDS;
 use super::texts::{Logged, MOST_INSERT, MOST_TEXT};
 
 /// The JAM's protocol; a machine speaking another is told so.
@@ -52,7 +53,18 @@ pub enum ToHost {
     Make { path: String, bytes: Vec<u8> },
     /// A file deleted in its copy.
     Delete(String),
+    /// The round's words: an idea, a comment under one, a vote on one, a
+    /// note on the page, an OK for the page whose text hashes so, a parked
+    /// idea brought in (`round::Rounds` checks each against the phase).
+    Idea(String),
+    Comment { idea: u32, text: String },
+    Vote { idea: u32, vote: Vote },
+    Note(String),
+    Ok(String),
+    BringIn(u32),
 }
+
+pub use super::round::Vote;
 
 /// The biggest new file a guest makes (a file's bytes in one message).
 pub const MOST_MADE: usize = 900 << 10;
@@ -130,6 +142,8 @@ pub enum ToGuest {
     /// plays sealed), or no more (STOP).
     Play(Vec<(String, String)>),
     Stop,
+    /// The round as this guest sees it.
+    Round(Box<super::round::Rounds>),
 }
 
 fn write_str(w: &mut Writer, s: &str, max: usize) {
@@ -219,6 +233,27 @@ impl ToHost {
                 w.u8(11);
                 write_str(&mut w, path, MOST_PATH);
             }
+            Self::Idea(text) | Self::Note(text) => {
+                w.u8(if matches!(self, Self::Idea(_)) { 12 } else { 15 });
+                write_str(&mut w, text, MOST_WORDS);
+            }
+            Self::Comment { idea, text } => {
+                w.u8(13).varint(*idea as u64);
+                write_str(&mut w, text, MOST_WORDS);
+            }
+            Self::Vote { idea, vote } => {
+                w.u8(14).varint(*idea as u64).u8(match vote {
+                    Vote::None => 0,
+                    Vote::Up => 1,
+                    Vote::Not => 2,
+                });
+            }
+            Self::Ok(hash) => {
+                w.u8(16).str(hash);
+            }
+            Self::BringIn(idea) => {
+                w.u8(17).varint(*idea as u64);
+            }
         }
         w.buf
     }
@@ -243,6 +278,20 @@ impl ToHost {
             }
             10 => Self::Make { path: path(&mut r)?, bytes: r.bytes(MOST_MADE)?.to_vec() },
             11 => Self::Delete(path(&mut r)?),
+            12 => Self::Idea(r.str(MOST_WORDS)?),
+            13 => Self::Comment { idea: r.u32()?, text: r.str(MOST_WORDS)? },
+            14 => Self::Vote {
+                idea: r.u32()?,
+                vote: match r.u8()? {
+                    0 => Vote::None,
+                    1 => Vote::Up,
+                    2 => Vote::Not,
+                    _ => return Err(Broken),
+                },
+            },
+            15 => Self::Note(r.str(MOST_WORDS)?),
+            16 => Self::Ok(hash(&mut r)?),
+            17 => Self::BringIn(r.u32()?),
             _ => return Err(Broken),
         };
         r.done()?;
@@ -339,6 +388,10 @@ impl ToGuest {
             Self::Stop => {
                 w.u8(14);
             }
+            Self::Round(round) => {
+                w.u8(15);
+                round.write(&mut w);
+            }
         }
         w.buf
     }
@@ -429,6 +482,7 @@ impl ToGuest {
                 Self::Play((0..n).map(|_| Ok((path(&mut r)?, hash(&mut r)?))).collect::<Result<_, _>>()?)
             }
             14 => Self::Stop,
+            15 => Self::Round(Box::new(super::round::Rounds::read(&mut r)?)),
             _ => return Err(Broken),
         };
         r.done()?;

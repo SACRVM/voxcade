@@ -1218,6 +1218,60 @@ As built (step 7, 2026-12-02), PLAY together:
   the guest's keys on its seat; APPLY with a changed rule for both; STOP
   heard).
 
+As built (step 8, 2026-12-03), the round:
+
+- **Its state** (`jam::round::Rounds`, no I/O): NEW begins round N
+  (from no round or a built one), ideas typed at once (each with an id
+  that lasts while it is parked), three ▲ and one ✕ each (a ✕ taking an
+  ▲'s place), comments under any idea; the votes are each person's own
+  until the page is written, then shown with their names. The page is
+  plain text with its revision, the text before it (the new lines are
+  marked) and the ideas it builds and leaves out by id; a new revision
+  clears the OKs, an OK is for the hash of exactly that text. CANCEL
+  ROUND parks the ideas and touches no file; a round built parks what
+  the page left out, UNDO all of it. Every word is checked against the
+  phase and its bounds (600 bytes a word, 40 ideas, a page of 8 KB),
+  else dropped. The host keeps it in its config folder
+  (`jam/rounds/<jam>.toml`, never in the game folder), so a JAM hosted
+  again goes on with it; each guest gets its view (`ToGuest::Round`)
+  whenever it changes, a guest let in later too. A guest's words are
+  `ToHost::Idea`, `Comment`, `Vote`, `Note`, `Ok`, `BringIn`.
+- **The chat AI** (`jam::ai`): `claude -p --safe-mode --tools ""
+  --strict-mcp-config --permission-prompts none --output-format json
+  --model haiku` with a system prompt of ours, in the empty folder
+  `jam/ai-room` of the config folder, on the host's login; asked only by
+  the game master's AI ANALYSIS (AI REVISES once there is a page) and AI
+  IDEAS, at most once a minute, the round cut to 24 KB, on a thread. It
+  answers JSON; the code writes the page in its form (TITLE and a
+  sentence, THE PLAYER NOTICES, BUILT with the ideas' ids and who had
+  them, SCENARIO, at most three DONE WHEN, LEFT OUT), names from the ids,
+  ideas that do not exist left out, every line one line and cut, and a
+  line holding an address, a command or a path out of the game marked
+  `[!! …]` in red, not dropped. Its comments are its own, its votes shown
+  apart as AI ▲ and never counted. A call costs about $0.001 and takes
+  about 10 to 20 s here. Claude down stops nothing: WRITE PAGE / EDIT
+  PAGE is the page by hand (the ids it names taken as built, those after
+  LEFT OUT as left out).
+- **The panel JAM** beside CONSOLE and OUTPUT (shown while a JAM is on,
+  even where the settings show no console; `JAM •` when something new
+  came): the round's number, its phase and one line of what to do now,
+  the game master's buttons on the right (NEW ROUND, AI IDEAS, AI
+  ANALYSIS, WRITE/EDIT PAGE, CANCEL ROUND); the ideas with their names
+  in the people's colours, ▲ and ✕, comments and COMMENT; with a page two
+  columns, the page on the right with its OK, who said OK as dots, its
+  notes and NOTE; the line AN IDEA and ADD under the ideas, and the quiet
+  line that ideas and comments go to the host's Claude. Characters that
+  hide or turn text are written out as their code (`ai::shown`).
+- Tried in two IDE windows through our matchmaker: NEW ROUND, two ideas
+  of the guest's and one of the host's, votes hidden from each other,
+  AI ANALYSIS writing the page (its comments and AI ▲ beside the ideas),
+  the guest's OK and note on the host's screen.
+- Tests `a_round_goes_from_ideas_to_its_page_and_is_built`,
+  `undo_and_cancel_park_the_ideas`, `a_round_reads_as_written`,
+  `a_round_goes_round_the_room`, `the_page_is_written_by_the_code_in_its_form`,
+  `what_hides_in_a_text_is_shown`; `the_chat_ai_finds_no_tool_to_call`
+  calls Claude and runs only by hand (`--ignored`: CI has no login).
+
 ### 7. The server, and the rest of GAME JAM
 
 Planned: `multiplayer-plan.md`.
