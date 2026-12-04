@@ -145,6 +145,10 @@ pub enum Item {
     TypeCode,
     TypeAddress,
     PasteTicket,
+    /// The NETWORK page's server: its own pasted from the clipboard (a
+    /// matchmaker's server line), and ours again.
+    Server,
+    OurServer,
 }
 
 /// A seat as the PLAYERS page shows it: its part of the keyboard, its
@@ -180,7 +184,7 @@ impl Page {
             Page::Audio => vec![Item::Music, Item::Sound, Item::Back],
             Page::Video => vec![Item::Fullscreen, Item::Shadows, Item::Fog, Item::FrameRate, Item::Blur, Item::Shake, Item::Flashes, Item::ShowFps, Item::Back],
             Page::Controls => actions.iter().map(|&a| Item::Bind(a)).chain([Item::Rumble, Item::Reset, Item::Back]).collect(),
-            Page::Network => vec![Item::Host, Item::HostNet, Item::Join, Item::Back],
+            Page::Network => vec![Item::Host, Item::HostNet, Item::Join, Item::Server, Item::Back],
             Page::Initials | Page::HighScores | Page::Save | Page::Load | Page::Players | Page::PlayerControls(_) | Page::Find | Page::Join | Page::Code | Page::Joining => Vec::new(),
         }
     }
@@ -255,6 +259,8 @@ impl Item {
             Item::TypeCode => "TYPE A CODE",
             Item::TypeAddress => "TYPE AN ADDRESS",
             Item::PasteTicket => "PASTE A TICKET OR CODE",
+            Item::Server => "SERVER",
+            Item::OurServer => "USE OUR SERVER",
             Item::CopyCode => "COPY THE CODE",
             Item::CopyTicket => "COPY THE TICKET",
             Item::Reset => "RESET",
@@ -323,6 +329,9 @@ pub enum Command {
     JoinCode,
     JoinAny,
     PasteTicket,
+    /// This machine's server: the line on the clipboard, or ours again.
+    PasteServer,
+    OurServer,
     Disconnect,
     Drop(u8),
     LetIn(u32),
@@ -404,6 +413,9 @@ pub struct Menu {
     /// Our matchmaker is known here: JOIN offers ANY GAME ON THE INTERNET
     /// and TYPE A CODE, and lists the games on the internet.
     pub internet: bool,
+    /// The server of its own this machine plays through (its name), none
+    /// for ours (`net::quic::set_server`).
+    pub server: Option<String>,
     pub net: Option<NetView>,
     /// The games found on the LAN (the window searches while JOIN shows).
     pub found: Vec<FoundLine>,
@@ -491,6 +503,7 @@ impl Menu {
                 let first = self.continues.map(|_| Item::Continue).into_iter().chain([Item::Start]);
                 first.chain(self.network.then_some(Item::Network)).chain([Item::Settings, Item::Quit]).collect()
             }
+            Page::Network if self.server.is_some() => vec![Item::Host, Item::HostNet, Item::Join, Item::Server, Item::OurServer, Item::Back],
             Page::Save | Page::Load => (0..self.slots.len()).map(Item::Slot).chain([Item::Back]).collect(),
             Page::Find => {
                 let internet = self.internet.then_some([Item::AnyGame, Item::TypeCode]).into_iter().flatten();
@@ -670,6 +683,8 @@ impl Menu {
             Item::Host => self.closed(Command::Host),
             Item::HostNet => self.closed(Command::HostNet),
             Item::PasteTicket => Some(Command::PasteTicket),
+            Item::Server => Some(Command::PasteServer),
+            Item::OurServer => Some(Command::OurServer),
             Item::CopyCode => Some(Command::CopyCode),
             Item::CopyTicket => Some(Command::CopyTicket),
             Item::AnyGame => Some(self.joining(Command::JoinAny)),
@@ -1295,6 +1310,20 @@ mod tests {
         host.net = Some(NetView { hosting: true, ticket: true, code: true, ..NetView::default() });
         let items = host.items(Page::Pause, &s);
         assert!(items.contains(&Item::CopyCode) && !items.contains(&Item::CopyTicket));
+    }
+
+    /// NETWORK's SERVER takes a server line from the clipboard; with one of
+    /// its own kept, USE OUR SERVER goes back to ours.
+    #[test]
+    fn the_network_page_sets_the_server() {
+        let mut s = Settings::default();
+        let mut m = Menu { stack: vec![(Page::Title, 1), (Page::Network, 3)], network: true, ..Menu::default() };
+        assert_eq!(m.items(Page::Network, &s), [Item::Host, Item::HostNet, Item::Join, Item::Server, Item::Back]);
+        assert_eq!(m.nav(Nav::Confirm, &mut s), Some(Command::PasteServer));
+        m.server = Some("relay.example.com".into());
+        assert_eq!(m.items(Page::Network, &s), [Item::Host, Item::HostNet, Item::Join, Item::Server, Item::OurServer, Item::Back]);
+        m.nav(Nav::Down, &mut s);
+        assert_eq!(m.nav(Nav::Confirm, &mut s), Some(Command::OurServer));
     }
 
     /// A game of several offers NETWORK on its title: HOST hosts at once,

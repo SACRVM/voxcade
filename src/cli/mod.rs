@@ -220,7 +220,8 @@ fn scenarios<G: Game>(dir: &Path) -> Result<()> {
 fn rooms<G: Game>(dir: &Path) -> Result<()> {
     let session = crate::session::Session::<G>::load(dir)?;
     let (app, version) = crate::network::app_of(&session)?;
-    anyhow::ensure!(crate::net::quic::matchmaker_known(), "no matchmaker known (VOXCADE_MATCHMAKER and VOXCADE_RELAY, or ours in src/net/quic.rs)");
+    // A server line that does not read says why.
+    crate::net::quic::server()?;
     let quic = crate::net::quic::Quic::start(crate::net::quic::reach())?;
     quic.list(matchmaker_protocol::Search { app: app.clone(), version: version.clone(), ..Default::default() });
     let start = std::time::Instant::now();

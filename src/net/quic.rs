@@ -28,43 +28,128 @@ pub const MAX_MESSAGE: usize = 1 << 20;
 /// window's events, not on the network).
 pub type Wake = std::sync::Arc<dyn Fn() + Send + Sync>;
 
-/// Our own relay (`docs/multiplayer.md` stage 6, step 3): its address and
-/// the token every Voxcade shows it (our matchmaker's, `../matchmaker`: its
-/// log says it), an access gate rather than a secret. `VOXCADE_RELAY` and
-/// `VOXCADE_RELAY_TOKEN` say another.
-const OUR_RELAY: Option<(&str, &str)> =
-    Some(("https://voxcade.duckdns.org", "cdb4caeceefdf4f912ade3f145ab92081d93202c43991e51"));
+/// Our matchmaker and its relay (`docs/multiplayer.md` stage 6, step 3;
+/// `../matchmaker`) as its server line: the relay's address, its token (an
+/// access gate rather than a secret) and the codes' public key, as the
+/// matchmaker's start prints them.
+const OUR_SERVER: &str = "https://voxcade.duckdns.org#token=cdb4caeceefdf4f912ade3f145ab92081d93202c43991e51&codes=81ed743c77a4936626dc4e911e219d370984c03924111c6e61fb4265e83c5fff";
 
-/// Our matchmaker on our relay (`../matchmaker`: the public half of its
-/// key in hex, its log says it); `VOXCADE_MATCHMAKER` says another.
-/// Without it, and without our relay, a game across the internet goes by
-/// its ticket only: no codes, no list.
-const MATCHMAKER: Option<&str> = Some("81ed743c77a4936626dc4e911e219d370984c03924111c6e61fb4265e83c5fff");
+/// A matchmaker and the relay it is reached through, as its server line
+/// names them (`https://relay.example.com#token=TOKEN&codes=KEY`, the
+/// matchmaker's README, "The server line"): whoever runs one shares the
+/// line, and the players take it on the NETWORK page or in a JAM.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Server {
+    pub relay: RelayUrl,
+    pub token: String,
+    pub codes: iroh::PublicKey,
+}
+
+impl Server {
+    /// The server a line names; a mistake says what of it is wrong.
+    pub fn parse(line: &str) -> Result<Server> {
+        let line = line.trim();
+        let (address, rest) = line.split_once('#').context("a server line is an address, then # and its token and codes")?;
+        anyhow::ensure!(address.starts_with("https://") || address.starts_with("http://"), "a server line begins with https://");
+        let relay: RelayUrl = address.parse().with_context(|| format!("{address} is no address"))?;
+        let (mut token, mut codes) = (None, None);
+        for pair in rest.split('&') {
+            match pair.split_once('=') {
+                Some(("token", t)) if !t.is_empty() => token = Some(t.to_string()),
+                Some(("codes", k)) => codes = Some(k.parse::<iroh::PublicKey>().ok().context("codes is the matchmaker's public key, 64 hex signs")?),
+                _ => bail!("{pair} is neither token= nor codes="),
+            }
+        }
+        Ok(Server { relay, token: token.context("the server line lacks its token=")?, codes: codes.context("the server line lacks its codes=")? })
+    }
+
+    /// Ours.
+    pub fn ours() -> Server {
+        Server::parse(OUR_SERVER).expect("our server line reads")
+    }
+
+    /// Its line, as `parse` reads it.
+    pub fn line(&self) -> String {
+        format!("{}#token={}&codes={}", self.relay.as_str().trim_end_matches('/'), self.token, self.codes)
+    }
+
+    /// What a person reads of it: the relay's host name (and port).
+    pub fn name(&self) -> String {
+        match (self.relay.host_str(), self.relay.port()) {
+            (Some(host), Some(port)) => format!("{host}:{port}"),
+            (Some(host), None) => host.to_string(),
+            _ => self.relay.to_string(),
+        }
+    }
+}
+
+/// The server line this machine keeps (`set_server`), read once.
+static KEPT: std::sync::Mutex<Option<Option<String>>> = std::sync::Mutex::new(None);
+
+/// Where this machine keeps the server it uses, for every game and the
+/// IDE alike.
+fn kept_path() -> std::path::PathBuf {
+    crate::kept::config_dir().join("network.toml")
+}
+
+/// The server line this machine keeps, if it keeps one.
+fn kept() -> Option<String> {
+    let mut kept = KEPT.lock().unwrap_or_else(|e| e.into_inner());
+    kept.get_or_insert_with(|| {
+        let text = std::fs::read_to_string(kept_path()).ok()?;
+        let table: toml::Table = text.parse().ok()?;
+        table.get("server")?.as_str().map(str::to_string)
+    })
+    .clone()
+}
+
+/// Keeps `line` as this machine's server, or ours again with None; a line
+/// that does not read is a mistake and nothing is kept. Network play
+/// begun from now on goes through it.
+pub fn set_server(line: Option<&str>) -> Result<()> {
+    let line = line.map(Server::parse).transpose()?.map(|s| s.line()).filter(|l| *l != Server::ours().line());
+    let path = kept_path();
+    match &line {
+        Some(line) => {
+            let mut table = toml::Table::new();
+            table.insert("server".into(), line.clone().into());
+            crate::blocks::save_at_once(&path, toml::to_string(&table)?.as_bytes())?;
+        }
+        None if path.exists() => std::fs::remove_file(&path).with_context(|| format!("removing {}", path.display()))?,
+        None => {}
+    }
+    *KEPT.lock().unwrap_or_else(|e| e.into_inner()) = Some(line);
+    Ok(())
+}
+
+/// The server network play goes through: the one `VOXCADE_SERVER` names
+/// (a line as the matchmaker prints it), else the one this machine keeps,
+/// else ours. A line that does not read is the mistake.
+pub fn server() -> Result<Server> {
+    match std::env::var("VOXCADE_SERVER") {
+        Ok(line) => Server::parse(&line).context("VOXCADE_SERVER"),
+        Err(_) => match kept() {
+            Some(line) => Server::parse(&line).with_context(|| format!("the server kept in {}", kept_path().display())),
+            None => Ok(Server::ours()),
+        },
+    }
+}
+
+/// Whether this machine keeps a server of its own (not ours).
+pub fn own_server() -> Option<Server> {
+    kept().and_then(|l| Server::parse(&l).ok())
+}
 
 /// The matchmaker: its key, and the relay it is reached through.
 fn matchmaker_at() -> Option<EndpointAddr> {
-    let key = std::env::var("VOXCADE_MATCHMAKER").ok().or_else(|| MATCHMAKER.map(str::to_string))?;
-    let (relay, _) = our_relay().ok()??;
-    Some(EndpointAddr::from_parts(key.parse().ok()?, [TransportAddr::Relay(relay)]))
+    let server = server().ok()?;
+    Some(EndpointAddr::from_parts(server.codes, [TransportAddr::Relay(server.relay)]))
 }
 
-/// Whether games meet through a matchmaker here (our relay and our
-/// matchmaker are known): by codes, in the list, any game.
+/// Whether games meet through a matchmaker here: by codes, in the list,
+/// any game.
 pub fn matchmaker_known() -> bool {
     matchmaker_at().is_some()
-}
-/// The relay to use: ours (or the one `VOXCADE_RELAY` names) with its
-/// token, or None for n0's.
-fn our_relay() -> Result<Option<(RelayUrl, Option<String>)>> {
-    let (url, token) = match std::env::var("VOXCADE_RELAY") {
-        Ok(url) => (url, std::env::var("VOXCADE_RELAY_TOKEN").ok()),
-        Err(_) => match OUR_RELAY {
-            Some((url, token)) => (url.to_string(), Some(token.to_string())),
-            None => return Ok(None),
-        },
-    };
-    let url: RelayUrl = url.parse().with_context(|| format!("the relay {url}"))?;
-    Ok(Some((url, token)))
 }
 
 /// How an endpoint reaches the others.
@@ -515,17 +600,10 @@ fn tell_answer(tell: &Tell, ask: &mm::Ask, answer: Result<mm::Answer>) {
 /// The endpoint `reach` asks for: silent connections end after `SILENT`.
 async fn bind(reach: Reach) -> Result<Endpoint> {
     let transport = QuicTransportConfig::builder().max_idle_timeout(Some(VarInt::from_u32(SILENT.as_millis() as u32).into())).build();
-    // Through our relay (tickets name it, no lookup needed) or n0's.
-    let base = match our_relay()? {
-        Some((url, token)) => {
-            let mut map = RelayMap::from_iter([url]);
-            if let Some(token) = token {
-                map = map.with_auth_token(token);
-            }
-            Endpoint::builder(presets::Minimal).relay_mode(RelayMode::Custom(map))
-        }
-        None => Endpoint::builder(presets::N0),
-    };
+    // Through the server's relay (tickets name it, no lookup needed).
+    let server = server()?;
+    let map = RelayMap::from_iter([server.relay]).with_auth_token(server.token);
+    let base = Endpoint::builder(presets::Minimal).relay_mode(RelayMode::Custom(map));
     let builder = match reach {
         Reach::Internet => base,
         Reach::Relayed => base.clear_ip_transports(),
@@ -675,6 +753,31 @@ mod tests {
     /// Two endpoints on this machine, without a relay or the internet,
     /// find each other by a ticket and carry datagrams both ways; a ticket
     /// broken in copying is said to be so.
+    /// A server line reads back as written, ours among them; what is
+    /// wrong with one is said, never taken.
+    #[test]
+    fn a_server_line_reads_and_says_what_is_wrong() {
+        let ours = Server::ours();
+        assert_eq!(ours.line(), OUR_SERVER);
+        assert_eq!(ours.name(), "voxcade.duckdns.org");
+        let key = ours.codes;
+        let line = format!("  http://127.0.0.1:7340/#token=ab12&codes={key}\n");
+        let local = Server::parse(&line).unwrap();
+        assert_eq!((local.name().as_str(), local.token.as_str(), local.codes), ("127.0.0.1:7340", "ab12", key));
+        assert_eq!(Server::parse(&local.line()).unwrap(), local);
+        for (bad, said) in [
+            ("https://relay.example.com", "an address, then #"),
+            (&format!("ftp://relay.example.com#token=a&codes={key}"), "begins with https://"),
+            (&format!("https://relay.example.com#codes={key}"), "lacks its token="),
+            ("https://relay.example.com#token=a", "lacks its codes="),
+            ("https://relay.example.com#token=a&codes=beef", "64 hex signs"),
+            (&format!("https://relay.example.com#token=a&codes={key}&more=1"), "neither token= nor codes="),
+        ] {
+            let e = format!("{:#}", Server::parse(bad).unwrap_err());
+            assert!(e.contains(said), "{bad}: {e}");
+        }
+    }
+
     #[test]
     fn two_endpoints_carry_datagrams_directly() {
         let host = Quic::start(Reach::Direct).unwrap();

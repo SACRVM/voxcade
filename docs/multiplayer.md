@@ -920,15 +920,17 @@ As built (step 3, 2026-10-31), stage 4 over iroh:
   through n0's relays; the guest caught up in 0.4 to 1.7 s, the two
   recordings the same byte for byte each time. The Builds workflow does
   the same on the three systems (not started yet).
-- **Our relay:** `OUR_RELAY` in `src/net/quic.rs` (its address and the
-  token every Voxcade shows it), set since 2026-11-03 (below);
-  `VOXCADE_RELAY` and `VOXCADE_RELAY_TOKEN` name another. Tried locally
+- **Our relay:** `OUR_SERVER` in `src/net/quic.rs` (its address, the
+  token every Voxcade shows it and our matchmaker's key, as one server
+  line), set since 2026-11-03 (below); another's server line, pasted at
+  NETWORK's SERVER or in the JAM popup (kept for the machine), or
+  `VOXCADE_SERVER`, names another (2026-12-04). Tried locally
   with `iroh-relay --dev`: with the token `nettest relayed` passed,
   without it or with a wrong one the relay refused ("the relay would
   not have us: not authorized", iroh's reason said). The relay became
   part of our matchmaker (below).
-- **Our server running** (2026-11-03; a TLS proxy in front, `OUR_RELAY`
-  and `MATCHMAKER` set): `rooms` lists the open rooms, `inspect --host
+- **Our server running** (2026-11-03; a TLS proxy in front, `OUR_SERVER`
+  set, then two constants): `rooms` lists the open rooms, `inspect --host
   internet` gets its code, `--join CODE` finds it there and plays
   (through the relay, then directly within a second; with
   `VOXCADE_REACH=relayed` only through it, 35 ms round trip), the two

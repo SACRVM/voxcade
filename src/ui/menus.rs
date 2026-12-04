@@ -191,6 +191,10 @@ fn pause_page(out: &mut Vec<Instance>, pen: &Pen, page: Page) {
                 let line = menu.net.iter().flat_map(|n| &n.knocks).find(|(k, _)| k == p).map_or(String::new(), |(_, l)| l.clone());
                 crate::lang::say_with(lang, "LET IN {}", &[&line])
             }
+            Item::Server => {
+                let name = menu.server.as_ref().map_or_else(|| crate::lang::say(lang, "OURS").to_string(), |n| n.to_uppercase());
+                crate::lang::say_with(lang, "SERVER: {}", &[&name])
+            }
             other => other.label_in(lang),
         };
         let scale = if text_width(&label, 2) > layout.width - 8.0 { 1 } else { 2 };

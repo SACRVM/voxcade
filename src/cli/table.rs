@@ -336,7 +336,7 @@ pub(super) const COMMANDS: &[Command] = &[
         args: &["<game-dir>"],
         line: "play a game without a window and print how it stands (JSON)",
         making: false,
-        text: "plays N ticks without a window and prints how the game stands as JSON: tick, outcome, score, the report, the sounds, the error that stopped it, the things and the script's state. Over the network VOXCADE_REACH=relayed (only through a relay) or direct (no relay: a LAN without the internet) tries the other ways, VOXCADE_RELAY=URL another relay, VOXCADE_MATCHMAKER=KEY another matchmaker.",
+        text: "plays N ticks without a window and prints how the game stands as JSON: tick, outcome, score, the report, the sounds, the error that stopped it, the things and the script's state. Over the network VOXCADE_REACH=relayed (only through a relay) or direct (no relay: a LAN without the internet) tries the other ways, VOXCADE_SERVER=LINE another matchmaker and relay (the server line it prints).",
         opts: &[
             opt("--frames", "N", "ticks to play (default 60)"),
             opt("--input", "SCRIPT", "the player's keys (INPUT SCRIPT below)"),
@@ -436,7 +436,7 @@ pub(super) const COMMANDS: &[Command] = &[
         args: &["<game-dir>"],
         line: "list a game's open rooms across the internet",
         making: false,
-        text: "lists the game's open rooms across the internet at our matchmaker (../matchmaker): each one's code, title, host, seats taken, age. VOXCADE_RELAY, VOXCADE_RELAY_TOKEN and VOXCADE_MATCHMAKER name another.",
+        text: "lists the game's open rooms across the internet at our matchmaker (../matchmaker): each one's code, title, host, seats taken, age. VOXCADE_SERVER (a matchmaker's server line) or the server kept on the NETWORK page names another.",
         opts: &[],
     },
     Command {

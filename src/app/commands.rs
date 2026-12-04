@@ -80,6 +80,26 @@ impl<G: Game> App<G> {
                 }
                 _ => self.parting = say_now(crate::lang::say(self.settings.language(), "NO TICKET OR CODE ON THE CLIPBOARD").into()),
             },
+            Command::PasteServer => {
+                let line = self.video.clipboard().clipboard_text().unwrap_or_default();
+                match crate::net::quic::set_server(Some(&line)) {
+                    Ok(()) => {
+                        self.front.menu.server = crate::net::quic::own_server().map(|s| s.name());
+                        self.front.menu.internet = crate::net::quic::matchmaker_known();
+                    }
+                    Err(_) => self.parting = say_now(crate::lang::say(self.settings.language(), "NO SERVER LINE ON THE CLIPBOARD").into()),
+                }
+            }
+            Command::OurServer => match crate::net::quic::set_server(None) {
+                Ok(()) => {
+                    self.front.menu.server = None;
+                    self.front.menu.internet = crate::net::quic::matchmaker_known();
+                    if let Some((_, cursor)) = self.front.menu.stack.last_mut() {
+                        *cursor = 3;
+                    }
+                }
+                Err(e) => self.parting = say_now(failure(&e)),
+            },
             Command::CopyCode => {
                 if let Some(n) = &mut self.net
                     && let Some(code) = n.game_code().map(str::to_string)

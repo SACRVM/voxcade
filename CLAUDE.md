@@ -1198,9 +1198,16 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   `voxcade/<folder>` and its fingerprint (`network::app_of`: only the
   same meet). `run --host internet`, `--join CODE|TICKET`, `inspect` the
   same (letting everyone in; `--join any`), `voxcade rooms <game>` the
-  list; `VOXCADE_REACH=relayed | direct` for tests, `VOXCADE_RELAY` (and
-  `_TOKEN`) another relay than ours (`OUR_RELAY`),
-  `VOXCADE_MATCHMAKER` another matchmaker's key (`MATCHMAKER`); a local
+  list; `VOXCADE_REACH=relayed | direct` for tests. Another's server
+  (the user's: whoever wants runs a matchmaker of their own and shares
+  its line): the server line the matchmaker prints at its start,
+  `https://HOST#token=T&codes=KEY` (`net::quic::Server`, ours
+  `OUR_SERVER`), pasted with the NETWORK page's SERVER (USE OUR SERVER
+  back) or into the JAM popup's SERVER, kept for the machine in
+  `config_dir()/network.toml` (`quic::set_server`), every game and the
+  IDE alike; `VOXCADE_SERVER=LINE` over both (test
+  `a_server_line_reads_and_says_what_is_wrong`,
+  `the_network_page_sets_the_server`); a local
   `matchmaker --config FILE` (`--new` makes one; `../matchmaker`, whose
   `matchmaker-protocol` the game takes in by git at a fixed `rev`: a
   change there is pushed first, then the `rev` here) serves both on

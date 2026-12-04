@@ -996,6 +996,7 @@ fn title_menu<G: Game>(game: &Session<G>) -> Menu {
     let mut menu = Menu::title().continuing(game.slots.newest());
     menu.network = game.cfg.players > 1;
     menu.internet = crate::net::quic::matchmaker_known();
+    menu.server = crate::net::quic::own_server().map(|s| s.name());
     menu
 }
 

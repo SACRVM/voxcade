@@ -28,6 +28,10 @@ pub struct JamState {
     pub(super) problems: Vec<String>,
     /// Why the last JAM ended here.
     pub(super) over: Option<String>,
+    /// SERVER's field as typed (None: not read yet; empty: ours), and why
+    /// the line in it was not taken.
+    pub(super) server: Option<String>,
+    server_trouble: Option<String>,
     /// What COPY copied last, and when (COPIED shows a moment).
     copied: Option<(&'static str, std::time::Instant)>,
     /// The guest's own changes the host's files would overwrite, asked.
@@ -642,6 +646,30 @@ impl Shell {
         }
         if let Some(why) = &self.jam.over {
             ui.add(egui::Label::new(RichText::new(why.to_uppercase()).small().color(QUIET)).wrap());
+        }
+        gap(ui);
+        self.jam_server(ui);
+    }
+
+    /// SERVER: the matchmaker and relay a JAM goes through, ours unless a
+    /// server line is pasted (`net::quic::set_server`, kept for this
+    /// machine, games' NETWORK pages too).
+    fn jam_server(&mut self, ui: &mut egui::Ui) {
+        caption(ui, "SERVER");
+        let line = self.jam.server.get_or_insert_with(|| crate::net::quic::own_server().map(|s| s.line()).unwrap_or_default());
+        let field = ui.add(egui::TextEdit::singleline(line).hint_text("OURS").desired_width(f32::INFINITY)).on_hover_text("The server a JAM goes through: ours, or another's server line pasted here. Empty is ours.");
+        if field.lost_focus() {
+            let typed = line.trim().to_string();
+            match crate::net::quic::set_server((!typed.is_empty()).then_some(typed.as_str())) {
+                Ok(()) => {
+                    self.jam.server = Some(crate::net::quic::own_server().map(|s| s.line()).unwrap_or_default());
+                    self.jam.server_trouble = None;
+                }
+                Err(e) => self.jam.server_trouble = Some(format!("{e:#}")),
+            }
+        }
+        if let Some(why) = &self.jam.server_trouble {
+            ui.add(egui::Label::new(RichText::new(why.to_uppercase()).small().color(ERROR)).wrap());
         }
     }
 
