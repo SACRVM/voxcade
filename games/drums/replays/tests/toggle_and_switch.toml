@@ -1,7 +1,7 @@
 # Voxcade replay: Drums, 531 ticks, quit, score 0
 version = 1
 game = "Drums"
-fingerprint = "9cd0d53d63e1aaba"
+fingerprint = "de30e50a81438371"
 ticks = 531
 outcome = "quit"
 score = 0
@@ -13,7 +13,7 @@ final_state = "79f2732cc05870cd"
 "conf.lua" = "7486209eac8e7608"
 "main.lua" = "0ee0f0c71073005e"
 music = "750a12ec4c28eaba"
-"music/kit.mml" = "4db8a481bbdf9cab"
+"music/kit.mml" = "c23500a30796a7a7"
 
 [[controls]]
 at = 0
