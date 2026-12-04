@@ -776,12 +776,14 @@ impl EditorWindow {
             Err(e) => ed.message = Some(format!("{e:#}")),
         }
         // A surface set up anew draws next time (`Screen::texture`).
-        let texture = match screen.texture()? {
-            crate::window::Got::Picture(texture) => texture,
-            crate::window::Got::Wait => return Ok(()),
-            crate::window::Got::Again => {
-                self.dirty = true;
-                return Ok(());
+        // Not drawn (a lost device, or no picture this time), but its new
+        // textures (the fonts' first) kept.
+        let texture = match screen.texture() {
+            Ok(crate::window::Got::Picture(texture)) => texture,
+            other => {
+                painter.skip(&screen.device, &screen.queue, out);
+                self.dirty |= matches!(other, Ok(crate::window::Got::Again));
+                return other.map(|_| ());
             }
         };
         let target = texture.texture.create_view(&wgpu::TextureViewDescriptor::default());

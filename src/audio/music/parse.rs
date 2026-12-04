@@ -581,7 +581,7 @@ impl Parser<'_> {
                         }
                         beats += self.duration(state)?;
                     }
-                    let slid = (self.slides.len() > first_slide).then(|| (first_slide as u32, self.slides.len() as u32));
+                    let slid = (self.slides.len() > first_slide).then_some((first_slide as u32, self.slides.len() as u32));
                     let seconds = beats as f64 * 60.0 / state.tempo as f64;
                     let text = self.text.take();
                     if let Some(voicing) = self.voices[state.instrument] {
@@ -809,10 +809,8 @@ thread_local! {
 fn in_beats(value: &str) -> Option<Result<f32>> {
     let (number, bars) = if let Some(n) = value.strip_suffix("bars").or_else(|| value.strip_suffix("bar")) {
         (n, true)
-    } else if let Some(n) = value.strip_suffix("beats").or_else(|| value.strip_suffix("beat")) {
-        (n, false)
     } else {
-        return None;
+        (value.strip_suffix("beats").or_else(|| value.strip_suffix("beat"))?, false)
     };
     let Some((tempo, meter)) = BEAT.with(std::cell::Cell::get) else {
         return Some(Err(anyhow::anyhow!("{value}: a time in beats or bars is a song's instrument's (its #tempo), not a sound's")));

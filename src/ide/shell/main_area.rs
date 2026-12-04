@@ -507,12 +507,26 @@ pub(super) fn song_facts(file: &Path) -> String {
 
 /// The file at `file` (`path` in the game folder) as the main area shows
 /// it.
+/// A picture longer than the GPU's largest texture side `most`, shrunk to
+/// fit it (each pixel the nearest of the picture's): shown, never refused.
+fn fit_side(w: usize, h: usize, pixels: Vec<[u8; 4]>, most: usize) -> (usize, usize, Vec<[u8; 4]>) {
+    let long = w.max(h);
+    if long <= most || most == 0 {
+        return (w, h, pixels);
+    }
+    let (fw, fh) = ((w * most / long).max(1), (h * most / long).max(1));
+    let shrunk = (0..fh).flat_map(|y| (0..fw).map(move |x| (x, y))).map(|(x, y)| pixels[(y * h / fh) * w + x * w / fw]).collect();
+    (fw, fh, shrunk)
+}
+
 pub(super) fn load(file: &Path, path: &str, ctx: &egui::Context) -> Shown {
     let ext = path.rsplit_once('.').map_or("", |(_, e)| e);
     match ext {
         "png" => match crate::map::read_png_rgba(file) {
             Ok((w, h, pixels)) => {
-                let image = egui::ColorImage::from_rgba_unmultiplied([w as usize, h as usize], pixels.as_flattened());
+                let most = ctx.input(|i| i.max_texture_side);
+                let (w, h, pixels) = fit_side(w as usize, h as usize, pixels, most);
+                let image = egui::ColorImage::from_rgba_unmultiplied([w, h], pixels.as_flattened());
                 Shown::Image(ctx.load_texture(path, image, egui::TextureOptions::NEAREST))
             }
             Err(e) => Shown::Note(format!("{e:#}")),
@@ -526,5 +540,21 @@ pub(super) fn load(file: &Path, path: &str, ctx: &egui::Context) -> Shown {
             },
             Err(e) => Shown::Note(format!("{}: {e}", file.display())),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// A picture past the GPU's largest side is shrunk to fit it, its
+    /// shape kept; one that fits is left as it is.
+    #[test]
+    fn a_picture_too_long_for_the_gpu_is_shrunk_to_fit() {
+        let pixels: Vec<[u8; 4]> = (0..480 * 8000).map(|i| [(i % 251) as u8, 0, 0, 255]).collect();
+        let (w, h, shrunk) = super::fit_side(480, 8000, pixels.clone(), 2048);
+        assert_eq!((w, h, shrunk.len()), (122, 2048, 122 * 2048));
+        assert_eq!(shrunk[0], pixels[0]);
+        let (w, h, same) = super::fit_side(480, 8000, pixels.clone(), 8192);
+        assert_eq!((w, h), (480, 8000));
+        assert!(same == pixels);
     }
 }

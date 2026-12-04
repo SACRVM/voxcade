@@ -170,10 +170,14 @@ impl Window {
     /// window was not drawn). A lost GPU device ends the window
     /// (`Screen::texture`).
     pub fn present(&mut self, frame: Frame, capture: bool) -> Result<(bool, Option<Picture>)> {
-        let texture = match self.screen.texture()? {
-            crate::window::Got::Picture(texture) => texture,
-            crate::window::Got::Wait => return Ok((true, None)),
-            crate::window::Got::Again => return Ok((false, None)),
+        // Not drawn (a lost device, or no picture this time), but its new
+        // textures (the fonts' first) kept.
+        let texture = match self.screen.texture() {
+            Ok(crate::window::Got::Picture(texture)) => texture,
+            other => {
+                self.painter.skip(&self.screen.device, &self.screen.queue, frame.out);
+                return other.map(|got| (matches!(got, crate::window::Got::Wait), None));
+            }
         };
         let view = texture.texture.create_view(&wgpu::TextureViewDescriptor::default());
         self.painter.paint(&self.screen.device, &self.screen.queue, &view, &self.ctx, frame.out, frame.size);

@@ -91,3 +91,10 @@ opt-level = 1
 
 [profile.dev.package."*"]
 opt-level = 3
+
+# egui checks in debug builds that a frame's texture changes are handled
+# before they are dropped. The painter handles them (`gui::Painter`); the
+# tests lay frames out and drop them on purpose, so the check is off for
+# them alone and stays on in a debug window.
+[profile.test.package.epaint]
+debug-assertions = false

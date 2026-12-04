@@ -105,7 +105,7 @@ impl Painter {
 
     /// Takes a frame's new and freed textures without drawing it (a shot
     /// lays its first frames out unseen).
-    pub fn skip(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, out: egui::FullOutput) {
+    pub fn skip(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, mut out: egui::FullOutput) {
         for (id, deltas) in &out.textures_delta.set {
             for delta in deltas {
                 self.renderer.update_texture(device, queue, *id, delta);
@@ -114,10 +114,12 @@ impl Painter {
         for id in &out.textures_delta.free {
             self.renderer.free_texture(id);
         }
+        // Handled: egui checks in debug builds that none is dropped unseen.
+        out.textures_delta.clear();
     }
 
     /// Draws a frame's output into `view` (`size` pixels big).
-    pub fn paint(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, view: &wgpu::TextureView, ctx: &egui::Context, out: egui::FullOutput, size: [u32; 2]) {
+    pub fn paint(&mut self, device: &wgpu::Device, queue: &wgpu::Queue, view: &wgpu::TextureView, ctx: &egui::Context, mut out: egui::FullOutput, size: [u32; 2]) {
         for (id, deltas) in &out.textures_delta.set {
             for delta in deltas {
                 self.renderer.update_texture(device, queue, *id, delta);
@@ -148,6 +150,8 @@ impl Painter {
         for id in &out.textures_delta.free {
             self.renderer.free_texture(id);
         }
+        // Handled: egui checks in debug builds that none is dropped unseen.
+        out.textures_delta.clear();
     }
 }
 
