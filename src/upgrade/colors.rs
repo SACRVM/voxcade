@@ -215,14 +215,14 @@ mod tests {
         std::fs::create_dir_all(dir.join("levels")).unwrap();
         std::fs::write(dir.join("levels/hall.toml"), "format = \"voxcade level 1\"\nsize = [32, 32, 16]\n\n[light]\nsky = [0.125, 0.1875, 0.29]   # dusk\nsun_color = [0, 0, 0]\n").unwrap();
         let e = opens(&dir).unwrap_err().to_string();
-        assert!(e.contains("made for Voxcade 0.7.0") && e.contains("voxcade upgrade"), "{e}");
+        assert!(e.contains("colors from 0 to 255") && e.contains("voxcade upgrade"), "{e}");
         let dry = upgrade(&dir, true).unwrap().join("\n");
         assert!(dry.contains("conf.lua:3 becomes: c.light.sky = \"#0f121a\"   -- night"), "{dry}");
         assert!(dry.contains("conf.lua:5 is left as it is: c.effects.outline_color is set from code"), "{dry}");
         upgrade(&dir, false).unwrap();
         assert_eq!(
             std::fs::read_to_string(dir.join("conf.lua")).unwrap(),
-            "function conf(c)\n  c.voxcade = \"0.8.0\"\n  c.light.sky = \"#0f121a\"   -- night\n  c.light = { sun_color = \"#ffffff\", fog_color = { 0, 0, 0 } }\n  c.effects.outline_color = DARK\n  c.title_screen.logo_colors = { \"#f0e8d0\", \"#c8181a\" }\n  c.icons.heart = { rows = { \"R\" }, colors = { R = { 214, 36, 44 } } }\nend\n"
+            "function conf(c)\n  c.voxcade = \"0.7.0\"\n  c.light.sky = \"#0f121a\"   -- night\n  c.light = { sun_color = \"#ffffff\", fog_color = { 0, 0, 0 } }\n  c.effects.outline_color = DARK\n  c.title_screen.logo_colors = { \"#f0e8d0\", \"#c8181a\" }\n  c.icons.heart = { rows = { \"R\" }, colors = { R = { 214, 36, 44 } } }\nend\n"
         );
         assert_eq!(std::fs::read_to_string(dir.join("levels/hall.toml")).unwrap(), "format = \"voxcade level 1\"\nsize = [32, 32, 16]\n\n[light]\nsky = \"#20304a\"   # dusk\nsun_color = [0, 0, 0]\n");
         // What is left is only said: the game opens once nothing else is.

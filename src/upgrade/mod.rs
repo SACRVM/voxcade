@@ -60,7 +60,6 @@ const STEPS: &[Step] = &[
     Step { since: "0.7.0", name: "the title's song named", plan: title_song::plan, apply: title_song::apply, left: None, joins: None },
     Step { since: "0.7.0", name: "see-through colors on the HUD", plan: see_through::plan, apply: see_through::plan, left: None, joins: None },
     Step { since: "0.7.0", name: "key and button names checked", plan: bindings::plan, apply: bindings::plan, left: None, joins: None },
-    Step { since: "0.8.0", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
 ];
 
 /// The steps that only say what the author should change and write nothing.
@@ -504,9 +503,6 @@ mod see_through;
 /// loads now: the step names each by its line and the name meant where
 /// that is clear; it changes nothing.
 mod bindings;
-/// Step 0.8.0: an instrument ducks under a sidechain only where it says
-/// `duck=` (unset 0, was 1): `duck=1` written where one ducked unasked.
-mod duck;
 
 /// The texts between quotes on a line of Lua.
 fn quoted_texts(line: &str) -> Vec<String> {
