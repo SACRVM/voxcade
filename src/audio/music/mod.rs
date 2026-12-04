@@ -140,10 +140,11 @@
 //! mistake naming the line and the nearest), and until then it plays
 //! nothing. `@break sample name=amen root=c4 start=0 end=1.92 loop=yes`.
 //!
-//! Sidechain: an instrument with `sidechain=0.6` ducks the other channels
-//! by that much whenever one of its notes starts (a kick pumping the bass
-//! and pads), and they come back over `sidechain_release` seconds. `duck`
-//! (0..1, default 1) is how far an instrument follows; 0 leaves it alone.
+//! Sidechain: an instrument with `sidechain=0.6` ducks the instruments
+//! that say `duck=` by that much whenever one of its notes starts (a kick
+//! pumping the bass and pads), and they come back over `sidechain_release`
+//! seconds. `duck` (0..1, default 0) is how far an instrument follows: 1
+//! ducks it fully, 0 (or not written) leaves it alone.
 //!
 //! A game's own say over its song as heard (`music:volume`,
 //! `music:muffle`): a part of its loudness and a low-pass over the whole

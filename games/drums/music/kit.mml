@@ -11,4 +11,4 @@
 ; layered bass drum (a sub, a body and a click, by voxcade music), trimmed
 ; to 0.9 s, 16-bit mono.
 ; No row plays it yet.
-@thump  sample name=thump root=c4 attack=0.001 decay=0 sustain=1 release=0.05 volume=0.8
+@thump  sample name=thump root=c4 attack=0.001 decay=0 sustain=1 release=0.05 volume=0.8 duck=1

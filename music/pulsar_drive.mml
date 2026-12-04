@@ -15,11 +15,11 @@
 #layer C 0.55
 #layer A E 0.8
 
-@lead   square duty=0.5 attack=0.01 decay=0.3 sustain=0.55 release=0.25 lowpass=2600 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.25 volume=0.27
-@echo   square duty=0.5 attack=0.01 decay=0.3 sustain=0.5 release=0.3 lowpass=1500 volume=0.27
-@pad    saw attack=0.5 decay=0.8 sustain=0.7 release=0.9 lowpass=700 volume=0.12
-@harp   square duty=0.5 attack=0.002 decay=0.16 sustain=0.1 release=0.1 lowpass=2100 volume=0.12
-@bass   saw attack=0.002 decay=0.18 sustain=0.45 release=0.06 cutoff=900 cutoff_end=280 cutoff_time=0.15 resonance=0.35 volume=0.4
+@lead   square duty=0.5 attack=0.01 decay=0.3 sustain=0.55 release=0.25 lowpass=2600 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.25 volume=0.27 duck=1
+@echo   square duty=0.5 attack=0.01 decay=0.3 sustain=0.5 release=0.3 lowpass=1500 volume=0.27 duck=1
+@pad    saw attack=0.5 decay=0.8 sustain=0.7 release=0.9 lowpass=700 volume=0.12 duck=1
+@harp   square duty=0.5 attack=0.002 decay=0.16 sustain=0.1 release=0.1 lowpass=2100 volume=0.12 duck=1
+@bass   saw attack=0.002 decay=0.18 sustain=0.45 release=0.06 cutoff=900 cutoff_end=280 cutoff_time=0.15 resonance=0.35 volume=0.4 duck=1
 @kick   triangle freq=120 sweep=-30 sweep_time=0.08 attack=0.001 decay=0.13 sustain=0 release=0.01 volume=0.8 sidechain=0.2
 @snare  noise freq=5000 attack=0.001 decay=0.15 sustain=0 release=0.02 lowpass=4500 volume=0.28 duck=0
 @roll   noise freq=5000 attack=0.001 decay=0.05 sustain=0 release=0.01 lowpass=4500 volume=0.18 duck=0

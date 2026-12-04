@@ -221,7 +221,7 @@ impl Default for Instrument {
             resonance: 0.0,
             sidechain: 0.0,
             sidechain_release: 0.2,
-            duck: 1.0,
+            duck: 0.0,
             volume: 0.5,
             drive: 0.0,
             drive_end: None,

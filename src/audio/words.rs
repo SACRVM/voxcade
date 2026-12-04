@@ -191,7 +191,7 @@ pub const WORDS: &[Word] = &[
     Word { name: "resonance", sound: None, mml: mml(Share, Some((0.0, 1.0)), "0", "how much the filter rings at its cutoff") },
     Word { name: "sidechain", sound: None, mml: mml(Share, Some((0.0, 1.0)), "0", "how far this instrument's notes duck the other channels") },
     Word { name: "sidechain_release", sound: None, mml: mml(Seconds, SONG_TIMES, "0.2", "how long the others take to come back") },
-    Word { name: "duck", sound: None, mml: mml(Share, Some((0.0, 1.0)), "1", "how far this instrument follows the ducking") },
+    Word { name: "duck", sound: None, mml: mml(Share, Some((0.0, 1.0)), "0", "how far this instrument follows the ducking (0: not at all; 1 to duck fully under a sidechain)") },
     Word { name: "consonants", sound: None, mml: mml(Decibels, Some((-24.0, 12.0)), "0", "a voice's consonants against its vowels: their hiss, bursts and breath louder or softer; only a voice takes it") },
     Word { name: "drive", sound: None, mml: mml(Decibels, Some((0.0, 36.0)), "0", "how hard the sound is pushed into a soft clipper before the filters: 0 leaves it clean, 12 rough, 20 a megaphone's shout") },
     Word { name: "drive_end", sound: None, mml: mml(Decibels, Some((0.0, 36.0)), "none", "where drive slides to on every note, evenly in dB: 18 to 3 a kick that strikes hard and dies away clean; with it the clipper works the whole note, 0 dB a gentle rounding, not clean") },

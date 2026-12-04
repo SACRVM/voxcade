@@ -198,17 +198,20 @@ fn the_filter_cuts_resonates_and_sweeps() {
 }
 
 /// A sidechain note ducks the other channels at once and lets them come
-/// back over its release; a channel with duck=0 is left alone.
+/// back over its release; a channel with duck=0, or none written, is
+/// left alone.
 #[test]
 fn the_kick_ducks_the_rest() {
     // A silent kick on the second beat (0.5 s at 120) under a held tone.
     let song = "@pad sine sustain=1 {duck}\n@kick triangle freq=60 decay=0.05 sustain=0 sidechain=0.8 sidechain_release=0.3 volume=0\n#tempo 120\nA: @pad o4 a1\nD: @kick r4 c4 r2";
-    let pumped = play(&song.replace("{duck}", ""), 1.0);
+    let pumped = play(&song.replace("{duck}", "duck=1"), 1.0);
     let before = rms(&pumped, 0.3, 0.45);
     assert!(rms(&pumped, 0.51, 0.53) < before * 0.35, "the kick does not duck the pad");
     assert!(rms(&pumped, 0.85, 0.95) > before * 0.95, "the pad does not come back");
     let steady = play(&song.replace("{duck}", "duck=0"), 1.0);
     assert!(rms(&steady, 0.51, 0.53) > before * 0.95, "duck=0 still ducks");
+    let unsaid = play(&song.replace("{duck}", ""), 1.0);
+    assert!(rms(&unsaid, 0.51, 0.53) > before * 0.95, "ducked without duck= written");
 }
 
 /// Every voice of More Blood's theme sounds, and the song loops.
@@ -263,18 +266,18 @@ const PINNED: (usize, u64) = (320_726, 0x03b1_a914_d1af_a88c);
 #[test]
 fn the_instruments_play_as_pinned() {
     let song = "#tempo 132\n#layer C 0.4\n\
-        @lead square duty=0.25 pwm=0.2 pwm_speed=3 attack=0.01 decay=0.1 sustain=0.6 release=0.1 vibrato=0.01 vibrato_delay=0.1\n\
-        @chord saw arp=0,4,7 arp_speed=40 lowpass=3000 volume=0.3\n\
-        @acid square cutoff=3000 cutoff_end=400 cutoff_time=0.1 resonance=0.8 volume=0.3\n\
+        @lead square duty=0.25 pwm=0.2 pwm_speed=3 attack=0.01 decay=0.1 sustain=0.6 release=0.1 vibrato=0.01 vibrato_delay=0.1 duck=1\n\
+        @chord saw arp=0,4,7 arp_speed=40 lowpass=3000 volume=0.3 duck=1\n\
+        @acid square cutoff=3000 cutoff_end=400 cutoff_time=0.1 resonance=0.8 volume=0.3 duck=1\n\
         @kick triangle freq=150 sweep=-24 sweep_time=0.06 decay=0.15 sustain=0 sidechain=0.6 sidechain_release=0.2\n\
         @hat noise freq=12000 decay=0.03 sustain=0 filter=highpass cutoff=5000 duck=0\n\
-        @pad sine filter=bandpass cutoff=900 resonance=0.3 attack=0.2 release=0.4\n\
+        @pad sine filter=bandpass cutoff=900 resonance=0.3 attack=0.2 release=0.4 duck=1\n\
         A: @lead o5 l8 c d e g a g e d | c4 e4 g4 >c4<\nB: @chord o4 l2 c a- f g\nC: @acid o2 l16 [c c >c< c d+ c >c< c]4\n\
         D: @kick l4 [c c c c]2\nE: @hat l8 [r c]8\nF: @pad o3 p-50 l1 c e\n";
     let samples = Player::new(parse(song).unwrap(), 1.0).render(None);
     assert_eq!((samples.len(), digest(&samples)), PINNED, "the instruments no longer play as they did");
     // Written out at its default, drive changes nothing.
-    let quiet = song.replace("volume=0.3\n", "volume=0.3 drive=0\n");
+    let quiet = song.replace("volume=0.3 duck=1\n", "volume=0.3 duck=1 drive=0\n");
     assert_eq!(digest(&Player::new(parse(&quiet).unwrap(), 1.0).render(None)), PINNED.1);
 }
 

@@ -11,16 +11,16 @@
 #title Hot Pursuit
 #tempo 144
 
-@lead   square duty=0.5 attack=0.005 decay=0.2 sustain=0.6 release=0.15 lowpass=2200 vibrato=0.01 vibrato_speed=6 vibrato_delay=0.15 volume=0.3
-@echo   square duty=0.5 attack=0.005 decay=0.2 sustain=0.55 release=0.2 lowpass=1300 volume=0.3
-@pad    saw attack=0.3 decay=0.6 sustain=0.6 release=0.6 lowpass=900 volume=0.1
-@bass   saw attack=0.002 decay=0.15 sustain=0.5 release=0.05 cutoff=700 cutoff_end=260 cutoff_time=0.12 resonance=0.3 volume=0.42
+@lead   square duty=0.5 attack=0.005 decay=0.2 sustain=0.6 release=0.15 lowpass=2200 vibrato=0.01 vibrato_speed=6 vibrato_delay=0.15 volume=0.3 duck=1
+@echo   square duty=0.5 attack=0.005 decay=0.2 sustain=0.55 release=0.2 lowpass=1300 volume=0.3 duck=1
+@pad    saw attack=0.3 decay=0.6 sustain=0.6 release=0.6 lowpass=900 volume=0.1 duck=1
+@bass   saw attack=0.002 decay=0.15 sustain=0.5 release=0.05 cutoff=700 cutoff_end=260 cutoff_time=0.12 resonance=0.3 volume=0.42 duck=1
 @kick   triangle freq=130 sweep=-34 sweep_time=0.08 attack=0.001 decay=0.11 sustain=0 release=0.01 volume=0.85 sidechain=0.25
 @snare  noise freq=6000 attack=0.001 decay=0.12 sustain=0 release=0.02 lowpass=5000 volume=0.34 duck=0
 @roll   noise freq=5500 attack=0.001 decay=0.05 sustain=0 release=0.01 lowpass=5000 volume=0.22 duck=0
 @hat    noise freq=14000 attack=0.001 decay=0.025 sustain=0 release=0.01 lowpass=6500 volume=0.09 duck=0
-@arp1   square duty=0.5 arp=0,3,7 attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13
-@arp2   square duty=0.5 arp=0,4,7 attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13
+@arp1   square duty=0.5 arp=0,3,7 attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13 duck=1
+@arp2   square duty=0.5 arp=0,4,7 attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13 duck=1
 
 ; The melody, in some sections only, and its echo a little later.
 A: @lead v12 q7 l16 p-15 r1 | r1 | r1 | r1

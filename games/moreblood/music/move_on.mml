@@ -5,9 +5,9 @@
 #title Move On
 #tempo 120
 
-@lead    square duty=0.5 pwm=0.18 pwm_speed=0.4 attack=0.005 decay=0.2 sustain=0.55 release=0.12 cutoff=3200 cutoff_end=1600 cutoff_time=0.3 resonance=0.25 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.3
-@echo    square duty=0.5 pwm=0.18 pwm_speed=0.4 attack=0.005 decay=0.2 sustain=0.55 release=0.12 cutoff=2133 cutoff_end=1600 cutoff_time=0.3 resonance=0.25 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.3
-@bass    saw attack=0.002 decay=0.12 sustain=0.45 release=0.05 cutoff=1400 cutoff_end=380 cutoff_time=0.15 resonance=0.35 volume=0.7
+@lead    square duty=0.5 pwm=0.18 pwm_speed=0.4 attack=0.005 decay=0.2 sustain=0.55 release=0.12 cutoff=3200 cutoff_end=1600 cutoff_time=0.3 resonance=0.25 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.3 duck=1
+@echo    square duty=0.5 pwm=0.18 pwm_speed=0.4 attack=0.005 decay=0.2 sustain=0.55 release=0.12 cutoff=2133 cutoff_end=1600 cutoff_time=0.3 resonance=0.25 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.3 duck=1
+@bass    saw attack=0.002 decay=0.12 sustain=0.45 release=0.05 cutoff=1400 cutoff_end=380 cutoff_time=0.15 resonance=0.35 volume=0.7 duck=1
 @kick    triangle freq=180 sweep=-22 sweep_time=0.05 attack=0.001 decay=0.17 sustain=0 release=0.02 sidechain=0.35 sidechain_release=0.25 volume=1
 @snare   noise freq=3500 attack=0.001 decay=0.16 sustain=0 release=0.03 lowpass=6000 duck=0 volume=0.42
 @hat     noise freq=15000 attack=0.001 decay=0.025 sustain=0 release=0.01 duck=0 volume=0.18

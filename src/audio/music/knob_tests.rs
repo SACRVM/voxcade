@@ -81,7 +81,7 @@ fn a_gliding_knob_turned_at_once_does_not_click() {
 /// in place of a sweep for the start's words), exponential falls too.
 #[test]
 fn a_word_from_the_next_note_leaves_the_sounding_note_alone() {
-    let swept = "#tempo 120\n@k square pwm=0.1 freq=110 sweep=-12 sweep_time=0.2 filter=lowpass cutoff=800 cutoff_end=200 cutoff_time=0.2 vibrato=0.01 vibrato_speed=5 vibrato_delay=0.05 pwm_speed=2 arp=0,12 arp_speed=20 lowpass=5000 drive=6 drive_end=2 lfo_cutoff=12 crush_rate=20000 crush_bits=12 sidechain=0.3 sidechain_release=0.1 attack=0.01 decay=0.2 sustain=0.5 release=0.05\n@s sine volume=0.5\nA: @k c4 c4 c4 c4\nB: @s o4 a1\n";
+    let swept = "#tempo 120\n@k square pwm=0.1 freq=110 sweep=-12 sweep_time=0.2 filter=lowpass cutoff=800 cutoff_end=200 cutoff_time=0.2 vibrato=0.01 vibrato_speed=5 vibrato_delay=0.05 pwm_speed=2 arp=0,12 arp_speed=20 lowpass=5000 drive=6 drive_end=2 lfo_cutoff=12 crush_rate=20000 crush_bits=12 sidechain=0.3 sidechain_release=0.1 attack=0.01 decay=0.2 sustain=0.5 release=0.05\n@s sine volume=0.5 duck=1\nA: @k c4 c4 c4 c4\nB: @s o4 a1\n";
     let falling = swept.replace("sweep=-12 sweep_time=0.2", "pitch_start=900 pitch_decay=0.05 curve=exp");
     let next = SR / 2;
     // (A sample's own words: `sample_tests`.)

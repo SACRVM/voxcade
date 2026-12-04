@@ -5,9 +5,9 @@
 #title Blood Rush
 #tempo 120
 
-@lead    saw attack=0.004 decay=0.2 sustain=0.5 release=0.12 cutoff=2800 cutoff_end=1200 cutoff_time=0.25 resonance=0.35 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.26
-@echo    saw attack=0.004 decay=0.2 sustain=0.5 release=0.12 cutoff=1866 cutoff_end=1200 cutoff_time=0.25 resonance=0.35 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.26
-@bass    square duty=0.5 pwm=0.15 pwm_speed=0.25 attack=0.002 decay=0.12 sustain=0.45 release=0.05 cutoff=1200 cutoff_end=320 cutoff_time=0.15 resonance=0.4 volume=0.6
+@lead    saw attack=0.004 decay=0.2 sustain=0.5 release=0.12 cutoff=2800 cutoff_end=1200 cutoff_time=0.25 resonance=0.35 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.26 duck=1
+@echo    saw attack=0.004 decay=0.2 sustain=0.5 release=0.12 cutoff=1866 cutoff_end=1200 cutoff_time=0.25 resonance=0.35 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.15 volume=0.26 duck=1
+@bass    square duty=0.5 pwm=0.15 pwm_speed=0.25 attack=0.002 decay=0.12 sustain=0.45 release=0.05 cutoff=1200 cutoff_end=320 cutoff_time=0.15 resonance=0.4 volume=0.6 duck=1
 @kick    triangle freq=180 sweep=-22 sweep_time=0.05 attack=0.001 decay=0.17 sustain=0 release=0.02 sidechain=0.4 sidechain_release=0.25 volume=1
 @snare   noise freq=3500 attack=0.001 decay=0.16 sustain=0 release=0.03 lowpass=6000 duck=0 volume=0.42
 @hat     noise freq=15000 attack=0.001 decay=0.025 sustain=0 release=0.01 duck=0 volume=0.18

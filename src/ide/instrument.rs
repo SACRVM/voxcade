@@ -334,7 +334,7 @@ fn default(key: &str, part: Part) -> f64 {
         "arp_speed" => 50.0,
         "pwm_speed" => 1.0,
         "sidechain_release" => 0.2,
-        "duck" => 1.0,
+        "duck" => 0.0,
         _ => 0.0,
     }
 }

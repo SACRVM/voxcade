@@ -5,9 +5,9 @@
 #title End Boss
 #tempo 149
 
-@riff    square duty=0.25 pwm=0.15 pwm_speed=0.3 attack=0.002 decay=0.12 sustain=0.3 release=0.05 cutoff=3200 cutoff_end=700 cutoff_time=0.14 resonance=0.4 volume=0.26
-@echo    square duty=0.25 pwm=0.15 pwm_speed=0.3 attack=0.002 decay=0.12 sustain=0.3 release=0.05 cutoff=2200 cutoff_end=500 cutoff_time=0.14 resonance=0.3 volume=0.26
-@bass    saw attack=0.002 decay=0.1 sustain=0.35 release=0.04 cutoff=1600 cutoff_end=260 cutoff_time=0.12 resonance=0.55 volume=0.7
+@riff    square duty=0.25 pwm=0.15 pwm_speed=0.3 attack=0.002 decay=0.12 sustain=0.3 release=0.05 cutoff=3200 cutoff_end=700 cutoff_time=0.14 resonance=0.4 volume=0.26 duck=1
+@echo    square duty=0.25 pwm=0.15 pwm_speed=0.3 attack=0.002 decay=0.12 sustain=0.3 release=0.05 cutoff=2200 cutoff_end=500 cutoff_time=0.14 resonance=0.3 volume=0.26 duck=1
+@bass    saw attack=0.002 decay=0.1 sustain=0.35 release=0.04 cutoff=1600 cutoff_end=260 cutoff_time=0.12 resonance=0.55 volume=0.7 duck=1
 @kick    triangle freq=180 sweep=-22 sweep_time=0.05 attack=0.001 decay=0.17 sustain=0 release=0.02 sidechain=0.55 sidechain_release=0.22 volume=1
 @snare   noise freq=5500 attack=0.001 decay=0.12 sustain=0 release=0.02 duck=0 volume=0.4
 @clap    noise freq=3500 attack=0.001 decay=0.16 sustain=0 release=0.03 lowpass=6000 duck=0 volume=0.42

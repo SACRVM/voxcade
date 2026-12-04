@@ -235,15 +235,15 @@ STYLES = {
     # Fast and driving: octave bass, offbeat chord stabs, a pumping kick.
     "action": {
         "instruments": """\
-@lead   square duty=0.5 attack=0.005 decay=0.2 sustain=0.6 release=0.15 lowpass=2200 vibrato=0.01 vibrato_speed=6 vibrato_delay=0.15 volume=0.3
-@echo   square duty=0.5 attack=0.005 decay=0.2 sustain=0.55 release=0.2 lowpass=1300 volume=0.3
-@pad    saw attack=0.3 decay=0.6 sustain=0.6 release=0.6 lowpass=900 volume=0.1
-@bass   saw attack=0.002 decay=0.15 sustain=0.5 release=0.05 cutoff=700 cutoff_end=260 cutoff_time=0.12 resonance=0.3 volume=0.42
+@lead   square duty=0.5 attack=0.005 decay=0.2 sustain=0.6 release=0.15 lowpass=2200 vibrato=0.01 vibrato_speed=6 vibrato_delay=0.15 volume=0.3 duck=1
+@echo   square duty=0.5 attack=0.005 decay=0.2 sustain=0.55 release=0.2 lowpass=1300 volume=0.3 duck=1
+@pad    saw attack=0.3 decay=0.6 sustain=0.6 release=0.6 lowpass=900 volume=0.1 duck=1
+@bass   saw attack=0.002 decay=0.15 sustain=0.5 release=0.05 cutoff=700 cutoff_end=260 cutoff_time=0.12 resonance=0.3 volume=0.42 duck=1
 @kick   triangle freq=130 sweep=-34 sweep_time=0.08 attack=0.001 decay=0.11 sustain=0 release=0.01 volume=0.85 sidechain=0.25
 @snare  noise freq=6000 attack=0.001 decay=0.12 sustain=0 release=0.02 lowpass=5000 volume=0.34 duck=0
 @roll   noise freq=5500 attack=0.001 decay=0.05 sustain=0 release=0.01 lowpass=5000 volume=0.22 duck=0
 @hat    noise freq=14000 attack=0.001 decay=0.025 sustain=0 release=0.01 lowpass=6500 volume=0.09 duck=0""",
-        "accomp": "arp", "arp": "attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13",
+        "accomp": "arp", "arp": "attack=0.002 decay=0.15 sustain=0.3 release=0.1 lowpass=2400 arp_speed=60 volume=0.13 duck=1",
         "arp_rhythm": "stabs",
         "bass": {"sparse": [(2 * k, 2, 0) for k in range(8)],
                  "normal": [(2 * k, 2, n) for k, n in enumerate([0, 12, 0, 12, 0, 12, 7, 12])]},
@@ -258,11 +258,11 @@ STYLES = {
     # sixteenths, a soft saw pad, four on the floor with a pumping kick.
     "space": {
         "instruments": """\
-@lead   square duty=0.5 attack=0.01 decay=0.3 sustain=0.55 release=0.25 lowpass=2600 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.25 volume=0.27
-@echo   square duty=0.5 attack=0.01 decay=0.3 sustain=0.5 release=0.3 lowpass=1500 volume=0.27
-@pad    saw attack=0.5 decay=0.8 sustain=0.7 release=0.9 lowpass=700 volume=0.12
-@harp   square duty=0.5 attack=0.002 decay=0.16 sustain=0.1 release=0.1 lowpass=2100 volume=0.12
-@bass   saw attack=0.002 decay=0.18 sustain=0.45 release=0.06 cutoff=900 cutoff_end=280 cutoff_time=0.15 resonance=0.35 volume=0.4
+@lead   square duty=0.5 attack=0.01 decay=0.3 sustain=0.55 release=0.25 lowpass=2600 vibrato=0.01 vibrato_speed=5.5 vibrato_delay=0.25 volume=0.27 duck=1
+@echo   square duty=0.5 attack=0.01 decay=0.3 sustain=0.5 release=0.3 lowpass=1500 volume=0.27 duck=1
+@pad    saw attack=0.5 decay=0.8 sustain=0.7 release=0.9 lowpass=700 volume=0.12 duck=1
+@harp   square duty=0.5 attack=0.002 decay=0.16 sustain=0.1 release=0.1 lowpass=2100 volume=0.12 duck=1
+@bass   saw attack=0.002 decay=0.18 sustain=0.45 release=0.06 cutoff=900 cutoff_end=280 cutoff_time=0.15 resonance=0.35 volume=0.4 duck=1
 @kick   triangle freq=120 sweep=-30 sweep_time=0.08 attack=0.001 decay=0.13 sustain=0 release=0.01 volume=0.8 sidechain=0.2
 @snare  noise freq=5000 attack=0.001 decay=0.15 sustain=0 release=0.02 lowpass=4500 volume=0.28 duck=0
 @roll   noise freq=5000 attack=0.001 decay=0.05 sustain=0 release=0.01 lowpass=4500 volume=0.18 duck=0
