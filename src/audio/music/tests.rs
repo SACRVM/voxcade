@@ -93,7 +93,9 @@ fn capitals_double_signs_and_ties_to_another_pitch() {
     assert!(format!("{:#}", parse("A: c+++").unwrap_err()).contains("two sharps or two flats at most"));
     let song = parse("#tempo 60\nA: c4&C8 e").unwrap();
     assert_eq!(song.channels[0][1].start, (1.5 * SR) as u64, "a tie in capitals holds the same note");
-    for text in ["A: c4&d4", "A: c4&c+4", "A: c4& >c4"] {
+    // A tie to another pitch is a slide: one note, held on, sliding there
+    // (`slides_glide_to_their_pitch`); nothing else may stand after `&`.
+    for text in ["A: c4&r4", "A: c4& v3 c4", "A: c4&>8"] {
         let e = format!("{:#}", parse(text).unwrap_err());
         assert!(e.contains("& ties a note to one of the same pitch"), "{text}: {e}");
     }
@@ -797,4 +799,47 @@ fn a_mix_brought_back_elsewhere_is_followed() {
     assert_eq!((p.bus.level.to, p.lanes[0].level.to), (0.5, 0.5));
     p.follow_mix(&b);
     assert_eq!((p.bus.level.to, p.lanes[0].level.to), (0.2, 0.2));
+}
+
+/// A tie to another pitch is a slide (`c8&e8`, `c8&>c8` an octave up):
+/// one note, struck once, held over all of it; its pitch stays until the
+/// slide, then glides there in `glide` seconds, evenly in octaves; the
+/// octave after it is the slide's. A note without a slide is as before.
+#[test]
+fn slides_glide_to_their_pitch() {
+    let song = parse("#tempo 60\n@b saw glide=0.1\nA: @b o3 c4&e4&>c4 d4\n").unwrap();
+    let notes: Vec<_> = song.channels[0].iter().filter(|n| n.freq.is_some()).collect();
+    assert_eq!(notes.len(), 2, "one held note and the d after it");
+    let (a, b) = notes[0].slid.unwrap();
+    let slides = &song.slides[a as usize..b as usize];
+    assert_eq!(slides.iter().map(|s| s.0).collect::<Vec<_>>(), [SR as u64, 2 * SR as u64]);
+    let hz = |o, s| super::parse::note_freq(o, s);
+    assert!((slides[0].1 - hz(3, 4)).abs() < 0.01 && (slides[1].1 - hz(4, 0)).abs() < 0.01);
+    assert!((notes[1].freq.unwrap() - hz(4, 2)).abs() < 0.01, "the d an octave up, as the slide left it");
+    assert_eq!(notes[1].start, 3 * SR as u64);
+    let at = |into: f32| super::player::slid_for_tests(notes[0], &song.slides, (into * SR) as u64, 0.1);
+    assert_eq!(at(0.5), 1.0);
+    // Half way through its glide: half way in octaves to e (4 semitones).
+    assert!((at(1.05) - 2f32.powf(2.0 / 12.0)).abs() < 1e-3, "{}", at(1.05));
+    assert!((at(1.5) - 2f32.powf(4.0 / 12.0)).abs() < 1e-4);
+    assert!((at(2.5) - 2.0).abs() < 1e-4, "{}", at(2.5));
+    assert!(parse("A: c8&e8&g8&b8&>d8").is_ok() && parse("#tempo 60\nA: c4&8 d").unwrap().slides.is_empty());
+}
+
+/// A song's instrument's times go past a sound's ten seconds (a riser
+/// over eight bars), and may be written in the song's beats or bars, by
+/// its #tempo and #meter wherever they stand: 8bars at 150 in 4/4 is
+/// 12.8 s, 2beats 0.8 s; ten minutes at most.
+#[test]
+fn times_in_bars_and_past_ten_seconds() {
+    let song = parse("@r noise filter=lowpass cutoff=200 cutoff_end=8000 cutoff_time=8bars attack=2beats release=30\n#tempo 150\nA: @r c1\n").unwrap();
+    let r = &song.instruments[*song.instrument_names.iter().position(|n| n == "r").as_ref().unwrap()];
+    assert!((r.cutoff_time.unwrap() - 12.8).abs() < 1e-4, "{:?}", r.cutoff_time);
+    assert!((r.attack - 0.8).abs() < 1e-5 && (r.release - 30.0).abs() < 1e-5);
+    let three = parse("#tempo 120\n#meter 3/4\n@r noise attack=2bars\nA: @r c1\n").unwrap();
+    assert!((three.instruments[*three.instrument_names.iter().position(|n| n == "r").as_ref().unwrap()].attack - 3.0).abs() < 1e-5);
+    for (text, said) in [("@r noise release=700\nA: @r c1", "out of range"), ("@r noise attack=eightbars\nA: @r c1", "a number of beats or bars"), ("@r noise volume=2bars\nA: @r c1", "volume=2bars")] {
+        let e = format!("{:#}", parse(text).unwrap_err());
+        assert!(e.contains(said), "{text}: {e}");
+    }
 }

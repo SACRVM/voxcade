@@ -242,6 +242,27 @@ pub fn slashed(path: &Path) -> String {
     path.components().map(|c| c.as_os_str().to_string_lossy()).collect::<Vec<_>>().join("/")
 }
 
+/// `path` with its links resolved, as other programs write it: Windows'
+/// `\\?\C:\...` that `canonicalize` gives (which git, PowerShell and
+/// Claude Code's folder names do not take) as `C:\...`, `\\?\UNC\...` as
+/// `\\...`; a path that is not there as it is, made absolute.
+pub fn canonical(path: &Path) -> PathBuf {
+    let full = path.canonicalize().or_else(|_| std::path::absolute(path)).unwrap_or_else(|_| path.to_path_buf());
+    plain(full)
+}
+
+/// A verbatim Windows path written plainly (`canonical`); others as they are.
+fn plain(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{rest}"))
+    } else if let Some(rest) = text.strip_prefix(r"\\?\").filter(|r| r.as_bytes().get(1) == Some(&b':')) {
+        PathBuf::from(rest)
+    } else {
+        path
+    }
+}
+
 /// Every file of the game under `folder`, by its name in `dir`.
 fn gather(dir: &Path, folder: &Path, files: &mut BTreeMap<String, File>) -> Result<()> {
     let mut entries: Vec<_> = std::fs::read_dir(folder).with_context(|| format!("reading {}", folder.display()))?.collect::<io::Result<_>>()?;
@@ -325,6 +346,14 @@ impl Store {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Windows' verbatim paths are written plainly, every other as it is.
+    #[test]
+    fn a_verbatim_windows_path_is_written_plainly() {
+        for (verbatim, plainly) in [(r"\\?\C:\Users\Anna\game", r"C:\Users\Anna\game"), (r"\\?\UNC\server\share\game", r"\\server\share\game"), (r"\\?\Volume{x}\game", r"\\?\Volume{x}\game"), ("/home/anna/game", "/home/anna/game")] {
+            assert_eq!(plain(PathBuf::from(verbatim)), PathBuf::from(plainly));
+        }
+    }
 
     fn scratch(name: &str) -> crate::scratch::Scratch {
         crate::scratch::Scratch::new(&format!("files-{name}"))

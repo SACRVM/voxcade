@@ -88,7 +88,8 @@ impl Claude {
     /// digits a dash).
     fn newest(&self, dir: &Path) -> Option<String> {
         let root = self.root.as_ref()?;
-        let path = dir.canonicalize().ok()?;
+        dir.canonicalize().ok()?;
+        let path = crate::files::canonical(dir);
         let name: String = path.to_string_lossy().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
         let files = std::fs::read_dir(root.join("projects").join(name)).ok()?.flatten();
         let conversations = files.filter(|f| f.path().extension().is_some_and(|e| e == "jsonl")).filter_map(|f| Some((f.metadata().ok()?.modified().ok()?, f.path())));
@@ -232,7 +233,7 @@ pub fn brief(files: &Path, dir: &Path, title: &str) -> Result<Briefing> {
 
 /// `brief`, with Claude Code's own folder `claude` (a test's).
 fn brief_with(files: &Path, dir: &Path, title: &str, claude: Option<&Path>) -> Result<Briefing> {
-    let dir = dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf());
+    let dir = crate::files::canonical(dir);
     let name: String = dir.to_string_lossy().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
     std::fs::create_dir_all(files)?;
     let exe = crate::cli::program().map_or_else(|_| "voxcade".to_string(), |p| p.display().to_string());
@@ -295,7 +296,7 @@ fn engine_source(dir: &Path) -> Option<PathBuf> {
 
 /// A game's place among the conversations: its folder's whole path.
 fn key(dir: &Path) -> String {
-    dir.canonicalize().unwrap_or_else(|_| dir.to_path_buf()).to_string_lossy().into_owned()
+    crate::files::canonical(dir).to_string_lossy().into_owned()
 }
 
 /// The IDE's MCP server as an MCP configuration names it: this program's
@@ -341,7 +342,7 @@ pub fn session_id() -> String {
 }
 
 /// Claude Code's own folder: `CLAUDE_CONFIG_DIR`, else `.claude` at home.
-fn claude_dir() -> Option<PathBuf> {
+pub(crate) fn claude_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("CLAUDE_CONFIG_DIR") {
         return Some(PathBuf::from(dir));
     }
@@ -351,7 +352,9 @@ fn claude_dir() -> Option<PathBuf> {
 /// `word` as one word to the console's shell.
 fn quote(word: &str) -> String {
     if cfg!(windows) {
-        format!("\"{}\"", word.replace('"', ""))
+        // PowerShell's, the console's shell there: within single quotes
+        // nothing is read, a quote doubled is one.
+        format!("'{}'", word.replace('\'', "''"))
     } else {
         format!("'{}'", word.replace('\'', "'\\''"))
     }

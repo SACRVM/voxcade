@@ -4519,6 +4519,7 @@ dependencies = [
  "toml_edit",
  "trash",
  "wgpu",
+ "windows-sys 0.61.2",
  "winresource",
  "zip",
 ]

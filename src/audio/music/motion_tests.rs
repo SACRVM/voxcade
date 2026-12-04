@@ -117,7 +117,7 @@ fn the_drives_mistakes_say_their_line() {
     let wrong = |text: &str| format!("{:#}", parse(text).unwrap_err());
     for (text, says) in [
         ("@k sine drive_end=40\nA: @k c\n", "line 1: @k: drive_end=40 is out of range, from 0 to 36 dB"),
-        ("@k sine\n+ sine drive_time=-1\nA: @k c\n", "line 2: @k's layer 2: drive_time=-1 is out of range, from 0 to 10 seconds"),
+        ("@k sine\n+ sine drive_time=-1\nA: @k c\n", "line 2: @k's layer 2: drive_time=-1 is out of range, from 0 to 600 seconds"),
         ("@k sine\n+ sine\n= drive_end=37\nA: @k c\n", "line 3: @k's sum (=): drive_end=37 is out of range"),
         ("@k sine drive_ned=3\nA: @k c\n", "did you mean 'drive_end'?"),
     ] {

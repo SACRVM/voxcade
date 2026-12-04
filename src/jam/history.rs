@@ -30,7 +30,7 @@ pub enum Undone {
 
 /// Where the host keeps the history of the game in `work`.
 pub fn place(jam_folder: &Path, work: &Path) -> PathBuf {
-    let work = work.canonicalize().unwrap_or_else(|_| work.to_path_buf());
+    let work = crate::files::canonical(work);
     let key = crate::files::hash(work.to_string_lossy().as_bytes());
     jam_folder.join("history").join(&key[..24])
 }
@@ -38,7 +38,8 @@ pub fn place(jam_folder: &Path, work: &Path) -> PathBuf {
 impl History {
     /// The history at `git` of the game in `work`, made if new.
     pub fn open(git: &Path, work: &Path) -> Result<Self> {
-        let work = work.canonicalize().with_context(|| format!("the game folder {}", work.display()))?;
+        work.canonicalize().with_context(|| format!("the game folder {}", work.display()))?;
+        let work = crate::files::canonical(work);
         let history = Self { git: std::path::absolute(git)?, work };
         if !git.join("HEAD").is_file() {
             std::fs::create_dir_all(git).with_context(|| format!("making {}", git.display()))?;

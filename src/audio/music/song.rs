@@ -59,6 +59,9 @@ pub struct Instrument {
     /// when None.
     pub pitch_start: Option<f32>,
     pub pitch_decay: f32,
+    /// How long a slide (`c8&e8`, a tie to another pitch) takes to reach
+    /// its pitch, in seconds, evenly in octaves.
+    pub glide: f32,
     /// How many oscillators play each note together (`UNISON` at most),
     /// spread evenly from `detune` semitones below the note to as far
     /// above it; one plays as ever.
@@ -227,6 +230,7 @@ impl Default for Instrument {
             crush_bits: None,
             pitch_start: None,
             pitch_decay: 0.02,
+            glide: 0.06,
             unison: 1,
             detune: 0.1,
             lfo: Lfo::default(),
@@ -251,6 +255,9 @@ pub(super) struct Note {
     pub(super) pan: f32,
     /// A voice's: the range of the song's `segments` it sings.
     pub(super) sung: Option<(u32, u32)>,
+    /// The range of the song's `slides` it goes through: held on, not
+    /// struck again, its pitch gliding to each (`c8&e8`).
+    pub(super) slid: Option<(u32, u32)>,
 }
 
 #[derive(Debug)]
@@ -272,6 +279,9 @@ pub struct Song {
     /// and the clear voice's.
     pub(super) segments: Vec<Segment>,
     pub(super) clear: Vec<Seg>,
+    /// Every note's slides (`Note::slid`): samples after the note's start
+    /// at which it slides, and to which pitch (Hz).
+    pub(super) slides: Vec<(u64, f32)>,
     /// Samples until it starts over.
     pub length: u64,
     pub looping: bool,

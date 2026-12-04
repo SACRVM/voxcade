@@ -129,8 +129,9 @@ pub const START: &str = "Build the round on the page in your instructions now.";
 
 /// Where Claude Code keeps the conversation `id` begun in `game`.
 pub fn transcript(game: &Path, id: &str) -> Option<PathBuf> {
-    let root = std::env::var_os("CLAUDE_CONFIG_DIR").map(PathBuf::from).or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".claude")))?;
-    let game = game.canonicalize().ok()?;
+    let root = crate::ide::claude::claude_dir()?;
+    game.canonicalize().ok()?;
+    let game = crate::files::canonical(game);
     let name: String = game.to_string_lossy().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
     Some(root.join("projects").join(name).join(format!("{id}.jsonl")))
 }
@@ -140,7 +141,7 @@ pub fn transcript(game: &Path, id: &str) -> Option<PathBuf> {
 /// everyone; and whether its turn ended there (waiting for the host),
 /// None where the lines say nothing of it.
 pub fn steps(lines: &str, game: &Path) -> (Vec<String>, Option<bool>) {
-    let game = game.canonicalize().unwrap_or_else(|_| game.to_path_buf());
+    let game = crate::files::canonical(game);
     let short = |path: &str| Path::new(path).strip_prefix(&game).map_or_else(|_| path.to_string(), |p| p.to_string_lossy().into_owned());
     let one_line = |t: &str, most: usize| crate::net::wire::cut(&t.split_whitespace().collect::<Vec<_>>().join(" "), most).to_string();
     let (mut said, mut ended) = (Vec::new(), None);

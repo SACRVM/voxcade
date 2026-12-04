@@ -6,7 +6,7 @@
 
 pub mod bridge;
 mod buffer;
-mod claude;
+pub(crate) mod claude;
 mod code;
 mod console;
 mod export;

@@ -126,20 +126,25 @@ impl Terminal {
     /// draw.
     pub fn start(dir: &Path, command: Option<&str>, size: Size, cell: [u16; 2], wake: impl Fn() + Send + Sync + 'static) -> Result<Self> {
         let env = HashMap::from([("TERM".to_string(), "xterm-256color".to_string()), ("COLORTERM".to_string(), "truecolor".to_string())]);
-        let shell = command.map(|c| {
-            if cfg!(windows) {
+        // Windows: PowerShell, as Claude Code's own words to type are
+        // quoted for it (`claude::quote`).
+        let shell = command.map_or_else(
+            || cfg!(windows).then(|| tty::Shell::new("powershell".into(), vec!["-NoLogo".into()])),
+            |c| Some(if cfg!(windows) {
                 tty::Shell::new("cmd.exe".into(), vec!["/C".into(), c.into()])
             } else {
                 tty::Shell::new("/bin/sh".into(), vec!["-c".into(), c.into()])
-            }
-        });
+            }),
+        );
         // (The rest: Windows has a field more.)
         #[allow(clippy::needless_update)]
         let options = tty::Options { shell, working_directory: Some(dir.to_path_buf()), drain_on_exit: true, env, ..Default::default() };
         let pty = tty::new(&options, window_size(size, cell), 0).context("starting the console's shell")?;
         #[cfg(unix)]
         let shell = Some(pty.child().id());
-        #[cfg(not(unix))]
+        #[cfg(windows)]
+        let shell = pty.child_watcher().pid().map(|p| p.get());
+        #[cfg(not(any(unix, windows)))]
         let shell = None;
         let shared = Arc::new(Shared { sender: OnceLock::new(), ended: AtomicBool::new(false), copies: Mutex::default(), arrivals: AtomicU64::new(0), wake: Box::new(wake) });
         let term = Arc::new(FairMutex::new(Term::new(Config::default(), &size, Listener(shared.clone()))));
@@ -185,7 +190,8 @@ impl Terminal {
 
     /// Whether a program other than the shell runs in the foreground (one
     /// it started: Claude, a build); None where the system cannot tell
-    /// (only Linux says, through `/proc`).
+    /// (Linux says through `/proc`, Windows by the shell's children; not
+    /// macOS yet).
     pub fn busy(&self) -> Option<bool> {
         if self.ended() {
             return Some(false);
@@ -225,11 +231,39 @@ fn window_size(size: Size, cell: [u16; 2]) -> WindowSize {
 /// `/proc/<pid>/stat`: after the name in brackets come the state, the
 /// parent, the process group, the session, the terminal and the
 /// terminal's foreground group.
+#[cfg(not(windows))]
 fn foreground_job(pid: u32) -> Option<bool> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let fields: Vec<&str> = stat.get(stat.rfind(')')? + 1..)?.split_whitespace().collect();
     let (group, foreground): (i64, i64) = (fields.get(2)?.parse().ok()?, fields.get(5)?.parse().ok()?);
     Some(foreground > 0 && foreground != group)
+}
+
+/// Whether the shell `pid` has started a program that still runs (Windows
+/// has no foreground group: a child of the shell's is one, the console
+/// host aside), from a snapshot of the system's processes.
+#[cfg(windows)]
+fn foreground_job(pid: u32) -> Option<bool> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS};
+    // SAFETY: the snapshot is a handle of ours, closed below; the entry is
+    // ours, its size set as the calls ask.
+    unsafe {
+        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snapshot == INVALID_HANDLE_VALUE {
+            return None;
+        }
+        let mut entry = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        let mut found = false;
+        let mut more = Process32FirstW(snapshot, &mut entry) != 0;
+        while more && !found {
+            let name = String::from_utf16_lossy(&entry.szExeFile[..entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(entry.szExeFile.len())]);
+            found = entry.th32ParentProcessID == pid && !name.eq_ignore_ascii_case("conhost.exe");
+            more = Process32NextW(snapshot, &mut entry) != 0;
+        }
+        CloseHandle(snapshot);
+        Some(found)
+    }
 }
 
 /// Pasted text as a terminal sends it.

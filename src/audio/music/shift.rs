@@ -335,9 +335,14 @@ fn tokens(s: &[Ch]) -> Result<Vec<Tok>, String> {
                         Some(n) if ('a'..='g').contains(&n.to_ascii_lowercase()) => {
                             let tie = i;
                             i += 1;
-                            signs(&mut i);
+                            // (A slide, `c8&e8`: each of its pitches would have
+                            // to be written anew; not yet.)
+                            if base(n) + signs(&mut i) != semi {
+                                return Err("a slide (c8&e8) is not moved yet: move its notes by hand".into());
+                            }
                             letters.push((tie, i));
                         }
+                        Some('<' | '>') => return Err("a slide (c8&>c8) is not moved yet: move its notes by hand".into()),
                         Some(n) if n.is_ascii_digit() || n == '.' => {}
                         _ => return Err("& ties a note to one of the same pitch or to a length".into()),
                     }

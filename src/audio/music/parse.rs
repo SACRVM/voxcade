@@ -14,6 +14,8 @@ use super::{SAMPLE_RATE, Wave, words};
 /// macros are expanded, repeats of one `[ ]`, beats a minute, note lengths
 /// and octaves.
 const MOST_NOTES: usize = 200_000;
+/// Slides in one held note at most (`c8&e8&g8 ...`).
+const MOST_SLIDES: usize = 64;
 const MOST_STEPS: usize = 20_000_000;
 const MOST_TEXT: usize = 1 << 20;
 const MOST_REPEATS: f32 = 999.0;
@@ -92,7 +94,13 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
             None => (word, None),
         };
         let num = || -> Result<f32> {
-            let v = value.with_context(|| format!("{key} needs a value"))?.parse::<f32>().with_context(|| format!("{key}={}", value.unwrap_or("")))?;
+            let written = value.with_context(|| format!("{key} needs a value"))?;
+            // (A time in the song's beats or bars: `cutoff_time=8bars`.)
+            let timed = words::word(key).and_then(|w| w.mml.as_ref()).is_some_and(|u| u.unit == words::Unit::Seconds);
+            let v = match in_beats(written).filter(|_| timed) {
+                Some(seconds) => seconds.with_context(|| format!("{key}={written}"))?,
+                None => written.parse::<f32>().with_context(|| format!("{key}={written}"))?,
+            };
             if !v.is_finite() {
                 bail!("{key}={} is no number", value.unwrap_or(""));
             }
@@ -154,6 +162,7 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
             "sweep_time" => ins.sweep_time = Some(num()?),
             "pitch_start" => ins.pitch_start = Some(num()?),
             "pitch_decay" => ins.pitch_decay = num()?,
+            "glide" => ins.glide = num()?,
             "curve" => {
                 ins.curve = match value.context("curve needs linear or exp")? {
                     "linear" => Curve::Linear,
@@ -417,6 +426,8 @@ struct Parser<'a> {
     plain: bool,
     /// A channel a game laid (`lay`): no `t`, no singing.
     laid: bool,
+    /// The song's slides so far (`Song::slides`), this channel's added.
+    slides: Vec<(u64, f32)>,
 }
 
 impl Parser<'_> {
@@ -533,25 +544,44 @@ impl Parser<'_> {
                     let semitone = self.pitch(c)?;
                     let mut beats = self.duration(state)?;
                     // `&` ties the following note's length on: the same
-                    // pitch held, or a length alone (`c4&8`).
+                    // pitch held, or a length alone (`c4&8`); another pitch
+                    // (`c8&e8`, `c8&>c8` an octave up) is a slide: the note
+                    // held on, not struck again, gliding there.
+                    let (mut held_octave, mut held_semitone) = (note_octave, semitone);
+                    let first_slide = self.slides.len();
                     while self.peek() == Some('&') {
                         self.at += 1;
                         // A tie may run over a bar line.
                         while self.peek().is_some_and(|c| c.is_whitespace() || c == '|') {
                             self.at += 1;
                         }
+                        // (An octave up or down before a slide's note.)
+                        let mut octave = held_octave;
+                        while let Some(o @ ('<' | '>')) = self.peek() {
+                            self.at += 1;
+                            octave += if o == '>' { 1 } else { -1 };
+                        }
                         match self.peek() {
                             Some(n) if ('a'..='g').contains(&n.to_ascii_lowercase()) => {
                                 self.at += 1;
-                                if self.pitch(n)? != semitone {
-                                    bail!("& ties a note to one of the same pitch (c4&c8, or c4&8); to go on to another pitch, write it without & (c4 d4)");
+                                let to = self.pitch(n)?;
+                                if (octave, to) != (held_octave, held_semitone) {
+                                    if self.slides.len() - first_slide >= MOST_SLIDES {
+                                        bail!("more than {MOST_SLIDES} slides in one held note");
+                                    }
+                                    let after = beats as f64 * 60.0 / state.tempo as f64;
+                                    self.slides.push(((after * rate) as u64, note_freq(self.octave(octave)?, to)));
+                                    // (`<` and `>` as they are written: the octave from here on.)
+                                    state.octave = octave;
+                                    (held_octave, held_semitone) = (octave, to);
                                 }
                             }
-                            Some(n) if n.is_ascii_digit() || n == '.' => {}
-                            _ => bail!("& ties a note to one of the same pitch (c4&c8) or to a length (c4&8); nothing else may stand between"),
+                            Some(n) if (n.is_ascii_digit() || n == '.') && octave == held_octave => {}
+                            _ => bail!("& ties a note to one of the same pitch (c4&c8), to a length (c4&8), or slides it to another (c8&e8, c8&>c8); nothing else may stand between"),
                         }
                         beats += self.duration(state)?;
                     }
+                    let slid = (self.slides.len() > first_slide).then(|| (first_slide as u32, self.slides.len() as u32));
                     let seconds = beats as f64 * 60.0 / state.tempo as f64;
                     let text = self.text.take();
                     if let Some(voicing) = self.voices[state.instrument] {
@@ -575,6 +605,7 @@ impl Parser<'_> {
                         volume: state.volume,
                         pan: state.pan,
                         sung: None,
+                        slid,
                     });
                     state.time += seconds;
                 }
@@ -764,7 +795,43 @@ pub(super) fn parse_song(text: &str, may_be_empty: bool) -> Result<Song> {
     build(head, channels, false)
 }
 
+thread_local! {
+    /// The song's beat while its head is read (`#tempo`, `#meter`): a time
+    /// word of an instrument may then be written in beats or bars
+    /// (`cutoff_time=8bars`). (Held here so the layers' and the sum's
+    /// readers need not pass it on.)
+    static BEAT: std::cell::Cell<Option<(f32, u32)>> = const { std::cell::Cell::new(None) };
+}
+
+/// A time word's value written in the song's beats or bars (`8bars`,
+/// `2beats`, `0.5beat`) as seconds, where the song's beat is known; None
+/// where it is a plain number.
+fn in_beats(value: &str) -> Option<Result<f32>> {
+    let (number, bars) = if let Some(n) = value.strip_suffix("bars").or_else(|| value.strip_suffix("bar")) {
+        (n, true)
+    } else if let Some(n) = value.strip_suffix("beats").or_else(|| value.strip_suffix("beat")) {
+        (n, false)
+    } else {
+        return None;
+    };
+    let Some((tempo, meter)) = BEAT.with(std::cell::Cell::get) else {
+        return Some(Err(anyhow::anyhow!("{value}: a time in beats or bars is a song's instrument's (its #tempo), not a sound's")));
+    };
+    Some(number.trim().parse::<f32>().ok().filter(|n| n.is_finite() && *n >= 0.0).map(|n| n * if bars { meter as f32 } else { 1.0 } * 60.0 / tempo).with_context(|| format!("{value}: a number of beats or bars, like 8bars or 2beats")))
+}
+
 fn read_head(text: &str, may_be_empty: bool) -> Result<Head> {
+    // (The song's beat before its instruments are read: `in_beats`.)
+    let said = |key: &str| text.lines().find_map(|l| l.trim().strip_prefix(key).filter(|r| r.starts_with(char::is_whitespace)).map(|r| r.trim().to_string()));
+    let tempo = said("#tempo").and_then(|t| t.parse::<f32>().ok()).filter(|t| (TEMPOS.0..=TEMPOS.1).contains(t)).unwrap_or(120.0);
+    let meter = said("#meter").and_then(|m| m.split('/').next().and_then(|b| b.trim().parse::<u32>().ok())).filter(|m| *m > 0).unwrap_or(4);
+    BEAT.with(|b| b.set(Some((tempo, meter))));
+    let head = read_head_beat(text, may_be_empty);
+    BEAT.with(|b| b.set(None));
+    head
+}
+
+fn read_head_beat(text: &str, may_be_empty: bool) -> Result<Head> {
     let mut head = Head {
         title: String::new(),
         tempo: 120.0,
@@ -942,6 +1009,7 @@ fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> R
     }
     let mut notes_of = Vec::new();
     let (mut segments, mut clear) = (Vec::new(), Vec::new());
+    let mut slides = Vec::new();
     // Where the song ends exactly, a fraction of a sample too.
     let mut ends = 1.0f64;
     let voices: Vec<Option<Voicing>> = instruments.iter().map(|i: &Instrument| i.voice).collect();
@@ -956,7 +1024,7 @@ fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> R
         let (text, lines) = expand_lines(&text, &macros).with_context(|| format!("channel {channel}"))?;
         let mut state = State { octave: 4, length: 4.0, volume: 0.8, gate: 0.875, pan: 0.0, tempo, instrument: 0, time: 0.0, beats: laid.then_some(Beats::ZERO) };
         let mut notes = Vec::new();
-        let mut parser = Parser { chars: text, lines, at: 0, steps: 0, instruments: &names, voices: &voices, text: None, sings: Vec::new(), sung: false, plain, laid };
+        let mut parser = Parser { chars: text, lines, at: 0, steps: 0, instruments: &names, voices: &voices, text: None, sings: Vec::new(), sung: false, plain, laid, slides: std::mem::take(&mut slides) };
         parser.sequence(&mut state, &mut notes, None).with_context(|| {
             let around: String = parser.chars[parser.at.saturating_sub(12)..(parser.at + 4).min(parser.chars.len())].iter().collect();
             let line = parser.lines.get(parser.at.saturating_sub(1)).or(parser.lines.last()).copied().unwrap_or(0);
@@ -972,10 +1040,11 @@ fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> R
             }
         }
         voice::lay_out(&mut notes, &parser.sings, &mut segments, &mut clear);
+        slides = std::mem::take(&mut parser.slides);
         // The channel's end is where its last note or rest ends.
         let end = (state.time * SAMPLE_RATE as f64) as u64;
         ends = ends.max(state.time * SAMPLE_RATE as f64);
-        notes.push(Note { start: end, held: 0, freq: None, instrument: 0, volume: 0.0, pan: 0.0, sung: None });
+        notes.push(Note { start: end, held: 0, freq: None, instrument: 0, volume: 0.0, pan: 0.0, sung: None, slid: None });
         notes_of.push(notes);
     }
     let channels = notes_of;
@@ -1017,7 +1086,7 @@ fn build(head: Head, channels: Vec<(char, Vec<(char, usize)>)>, laid: bool) -> R
     {
         bail!("#echo names channel {c}, which plays nothing");
     }
-    Ok(Song { title, tempo, meter, layers, names: letters, instrument_names, instruments, channels, segments, clear, length, looping, round, span, bars, sources: Vec::new(), laid: None, echoes })
+    Ok(Song { title, tempo, meter, layers, names: letters, instrument_names, instruments, channels, segments, clear, slides, length, looping, round, span, bars, sources: Vec::new(), laid: None, echoes })
 }
 
 /// `n` bars in words.

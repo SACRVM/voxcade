@@ -57,6 +57,10 @@ tar = "0.4"
 trash = "5.3.0"
 
 # The program carries the library's name; its own docs would collide.
+[target.'cfg(windows)'.dependencies]
+# The console asks which programs its shell started (`ide::terminal`).
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Diagnostics_ToolHelp"] }
+
 [[bin]]
 name = "voxcade"
 path = "src/main.rs"

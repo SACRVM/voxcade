@@ -85,8 +85,11 @@ pub const PITCHES: (f64, f64) = (20.0, 20_000.0);
 /// Times within a sound: up to the longest sound (`synth::LONGEST`).
 const TIMES: Option<(f64, f64)> = Some((0.0, super::synth::LONGEST as f64));
 
-/// Times within a song's instrument, the same ceiling.
-const SONG_TIMES: Option<(f64, f64)> = TIMES;
+/// Times within a song's instrument: up to ten minutes (a riser over
+/// sixteen bars, a sweep over a whole break; a sound file keeps
+/// `synth::LONGEST`). In a song they may be written in its beats or bars,
+/// `cutoff_time=8bars`.
+const SONG_TIMES: Option<(f64, f64)> = Some((0.0, 600.0));
 
 use Unit::*;
 
@@ -197,10 +200,11 @@ pub const WORDS: &[Word] = &[
     Word { name: "crush_bits", sound: None, mml: mml(Bits, Some((1.0, 16.0)), "none", "a bit crusher: the sound rounded to this many bits, after the envelope; 4 a grainy 8-bit voice") },
     Word { name: "pitch_start", sound: None, mml: mml(Hz, Some(PITCHES), "none", "the pitch each note begins at, falling fast to the note's own, evenly in Hz: a drum's thump; not with sweep") },
     Word { name: "pitch_decay", sound: None, mml: mml(Seconds, Some((0.001, 2.0)), "0.02", "how fast the pitch falls from pitch_start: in this time it has gone about two thirds of the way") },
+    Word { name: "glide", sound: None, mml: mml(Seconds, Some((0.0, 2.0)), "0.06", "how long a slide takes to reach its pitch (c8&e8, a tie to another pitch: held on, not struck again), evenly in octaves; 0 a jump without striking") },
     Word { name: "name", sound: None, mml: mml(Name, None, "none", "the recording the wave sample plays: its file in samples/ without the ending, name=thump for samples/thump.wav; the wave sample needs one") },
     Word { name: "root", sound: None, mml: mml(Note, None, "c4", "the note at which a sample plays at its own speed: a higher note plays it faster and shorter, a lower one slower and longer") },
-    Word { name: "start", sound: None, mml: mml(Seconds, SONG_TIMES, "0", "where in its recording a sample begins, seconds from the recording's start") },
-    Word { name: "end", sound: None, mml: mml(Seconds, SONG_TIMES, "the recording's end", "where in its recording a sample stops, seconds from the recording's start, after start") },
+    Word { name: "start", sound: None, mml: mml(Seconds, TIMES, "0", "where in its recording a sample begins, seconds from the recording's start") },
+    Word { name: "end", sound: None, mml: mml(Seconds, TIMES, "the recording's end", "where in its recording a sample stops, seconds from the recording's start, after start") },
     Word { name: "loop", sound: None, mml: mml(YesNo, None, "no", "yes: a sample's stretch, start to end, goes round while the note sounds, a few milliseconds faded across the seam") },
     Word { name: "reverse", sound: None, mml: mml(YesNo, None, "no", "yes: a sample plays backwards, from its end to its start") },
     Word { name: "curve", sound: None, mml: mml(Choice, None, "linear", "how decay and release fall: linear, a straight line, or exp, as a drum dies away, their time then the fall to -60 dB") },

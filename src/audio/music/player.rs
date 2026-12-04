@@ -586,9 +586,9 @@ impl Tone {
     /// The next sample of a further layer `ins` of note `n` (`t`, `gate`
     /// as `envelope`'s, `beat` the song's), before its volume; None once
     /// it has rung out.
-    fn next(&mut self, ins: &Instrument, n: &Note, t: f32, gate: Option<f32>, beat: f64) -> Option<f32> {
+    fn next(&mut self, ins: &Instrument, n: &Note, t: f32, gate: Option<f32>, beat: f64, slide: f32) -> Option<f32> {
         let level = self.envelope(t, gate, ins.sustain, None)?;
-        let freq = self.pitch(ins, n, t, ins.vibrato);
+        let freq = self.pitch(ins, n, t, ins.vibrato) * slide;
         let duty = self.duty(t, ins.duty, ins.pwm);
         let s = self.source(ins, freq, duty, ins.detune)?;
         let moved = self.shape.lfo.moves((ins.lfo.cutoff, ins.lfo.volume), t, beat);
@@ -804,6 +804,8 @@ impl Voice {
         // The key is held for a length of the song; the sound's shape goes
         // by the samples heard (the same at the song's own tempo).
         let into = time.wrapping_sub(self.started);
+        // (A held note sliding to its next pitches, `c8&e8`: every layer.)
+        let slide = slid(&n, &song.slides, into, ins.glide);
         let (age, t) = (self.age, self.age as f32 / sr);
         self.age += 1;
         let held = n.held as f32 / sr;
@@ -815,7 +817,7 @@ impl Voice {
             None => None,
             Some(level) => {
                 let tone = &mut self.tone;
-                let freq = tone.pitch(ins, &n, t, knob(at::VIBRATO, ins.vibrato));
+                let freq = tone.pitch(ins, &n, t, knob(at::VIBRATO, ins.vibrato)) * slide;
                 let duty = tone.duty(t, knob(at::DUTY, ins.duty), knob(at::PWM, ins.pwm));
                 let sourced = match ins.voice {
                     Some(Voicing::Formants) => Some(self.singer.next(sung(&n, &song.segments), time.wrapping_sub(self.started), freq)),
@@ -851,7 +853,7 @@ impl Voice {
             let mut sounding = first.is_some();
             let mut s = first.map_or(0.0, |s| s * ins.volume);
             for (tone, layer) in self.more.iter_mut().zip(&ins.layers) {
-                if let Some(l) = tone.next(layer, &n, t, gate, beat) {
+                if let Some(l) = tone.next(layer, &n, t, gate, beat, slide) {
                     s += l * layer.volume;
                     sounding = true;
                 }
@@ -1109,6 +1111,30 @@ impl Bus {
         let wet = (amount * 4.0).min(1.0);
         (l + (wl - l) * wet, r + (wr - r) * wet)
     }
+}
+
+/// How far note `n`'s pitch has slid `into` samples after its start
+/// (`c8&e8`): 1 before its first slide; at each, from where it is, evenly
+/// in octaves to the slide's pitch over `glide` seconds.
+#[cfg(test)]
+pub(super) fn slid_for_tests(n: &Note, slides: &[(u64, f32)], into: u64, glide: f32) -> f32 {
+    slid(n, slides, into, glide)
+}
+
+fn slid(n: &Note, slides: &[(u64, f32)], into: u64, glide: f32) -> f32 {
+    let (Some((a, b)), Some(base)) = (n.slid, n.freq) else { return 1.0 };
+    let span = (glide * SAMPLE_RATE as f32).max(1.0);
+    let base = libm::log2f(base);
+    let along = |(from, to, at): (f32, f32, u64), now: u64| from + (to - from) * (now.saturating_sub(at) as f32 / span).min(1.0);
+    let mut leg: Option<(f32, f32, u64)> = None;
+    for &(at, hz) in slides.get(a as usize..b as usize).unwrap_or(&[]) {
+        if into < at {
+            break;
+        }
+        let from = leg.map_or(base, |l| along(l, at));
+        leg = Some((from, libm::log2f(hz), at));
+    }
+    leg.map_or(1.0, |l| libm::exp2f(along(l, into) - base))
 }
 
 /// One of a strip's gliding knobs as the player applies it: its value (log2
