@@ -24,6 +24,8 @@ struct Visitor {
     next_frame: u64,
     /// Bundles taken but waiting for a fade, as a window keeps them.
     held: std::collections::VecDeque<Bundle>,
+    /// Where the files a sealed game's run names lie (a JAM's store).
+    store: Option<crate::files::Store>,
 }
 
 struct Game {
@@ -64,13 +66,18 @@ impl Drop for Game {
 
 impl Game {
     fn new(dir: &Path, seed: u64, link: Link, host_keys: &str) -> Self {
-        let mut session = crate::session::Session::<Lua>::load(dir).unwrap();
+        Self::of(crate::session::Session::<Lua>::load(dir).unwrap(), seed, link, host_keys)
+    }
+
+    /// A network game of `session` (its files sealed, or its folder's).
+    fn of(mut session: crate::session::Session<Lua>, seed: u64, link: Link, host_keys: &str) -> Self {
+        let dir = session.dir.clone();
         session.set_clock(1_761_000_000);
         let keys = Script::new(parse_script(host_keys, session.actions()).unwrap());
         let mut host = Hosting::new(&session, mix(seed) | 1, "host").unwrap();
         let reports = crate::scratch::Scratch::new(&format!("net-reports-{seed}"));
         host.reports_to = Some(reports.to_path_buf());
-        Self { net: SimNet::new(seed, link), now: 0, dir: dir.to_path_buf(), game: session, host, keys, owed: 0, last: None, next_frame: 0, held: false, guests: Vec::new(), aparts: Vec::new(), reports }
+        Self { net: SimNet::new(seed, link), now: 0, dir, game: session, host, keys, owed: 0, last: None, next_frame: 0, held: false, guests: Vec::new(), aparts: Vec::new(), reports }
     }
 
     /// A guest joining after `join_at` µs, its player holding `keys` (a
@@ -78,7 +85,7 @@ impl Game {
     fn guest(&mut self, join_at: u64, keys: &str) {
         let actions = self.game.actions().to_vec();
         let keys = parse_seat_script(keys, &actions).unwrap().into_iter().flat_map(|(i, n)| std::iter::repeat_n(i.unwrap_or_default(), n as usize)).collect();
-        self.guests.push(Visitor { join: None, dir: None, game: None, locals: Locals::new(1, false), keys, frames: 0, next_frame: join_at + 7_000 * self.guests.len() as u64, held: Default::default() });
+        self.guests.push(Visitor { join: None, dir: None, game: None, locals: Locals::new(1, false), keys, frames: 0, next_frame: join_at + 7_000 * self.guests.len() as u64, held: Default::default(), store: None });
     }
 
     fn to(&mut self, until: u64) {
@@ -128,6 +135,7 @@ impl Game {
                 let join = v.join.get_or_insert_with(|| {
                     let mut j = Joining::new(&dir, Guest::new(0, [n as u8 + 1; 16], mix(n as u64), "guest", "test", now));
                     j.reports_to = Some(reports);
+                    j.store = v.store.clone();
                     j
                 });
                 if v.game.is_none() && !matches!(join.state(), Joined::Gone(_)) {
@@ -163,7 +171,12 @@ impl Game {
                     while !game.fading()
                         && let Some(b) = v.held.pop_front()
                     {
-                        join.play(game, &b).unwrap();
+                        // A script's error halts every machine alike.
+                        if let Err(e) = join.play(game, &b)
+                            && game.trouble().is_none()
+                        {
+                            panic!("guest {}: {e:#}", n + 1);
+                        }
                     }
                 }
                 for (to, bytes) in join.guest.outgoing(now) {
@@ -492,7 +505,7 @@ impl Game {
     /// A guest joining after `join_at` µs whose player holds `keys`, a
     /// frame each.
     fn guest_holding(&mut self, join_at: u64, keys: Vec<crate::input::Input>) {
-        self.guests.push(Visitor { join: None, dir: None, game: None, locals: Locals::new(1, false), keys, frames: 0, next_frame: join_at + 7_000 * self.guests.len() as u64, held: Default::default() });
+        self.guests.push(Visitor { join: None, dir: None, game: None, locals: Locals::new(1, false), keys, frames: 0, next_frame: join_at + 7_000 * self.guests.len() as u64, held: Default::default(), store: None });
     }
 }
 
@@ -570,3 +583,68 @@ fn a_pad_pointers_click_carries_its_answer_over_a_bad_network() {
         assert_eq!(play_through::<Lua>(&dir, &recorded).unwrap(), Verdict::Same, "seed {seed}: plays back");
     }
 }
+
+/// APPLY in a network game of sealed files (a JAM's PLAY): the files go to
+/// every guest first, then come in on every machine before one tick, the
+/// game played on with its state. A guest coming after it gets them in the
+/// run so far (its store has only the files the game began on); F5 after
+/// it begins on the files as applied; a script's error halts every machine
+/// alike and the APPLY that mends it lifts the halt everywhere.
+#[test]
+fn an_apply_comes_in_on_every_machine_at_one_tick() {
+    let dir = crate::scratch::Scratch::new("net-apply");
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.size = { 32, 32, 8 }\n  c.players = 3\nend\n").unwrap();
+    let main = |step: &str| format!("function on_tick()\n  world.state.n = (world.state.n or 0) + {step}\nend\n");
+    std::fs::write(dir.join("main.lua"), main("1")).unwrap();
+    let stores = crate::scratch::Scratch::new("net-apply-stores");
+    let store = |name: &str| crate::files::Store::at(&stores.join(name));
+    let (host_store, guest_store, late_store) = (store("host"), store("guest"), store("late"));
+    // The guests have the files PLAY began on, as a JAM's guests fetch them.
+    crate::files::Files::seal(&dir, &guest_store).unwrap();
+    crate::files::Files::seal(&dir, &late_store).unwrap();
+    let (_, files) = crate::files::Files::seal(&dir, &host_store).unwrap();
+    let session = crate::session::Session::<Lua>::load_from(files, crate::saves::Slots::default()).unwrap();
+    let mut game = Game::of(session, 11, Link::lan(), "none:100000");
+    game.guest(0, "none:100000");
+    game.guests[0].store = Some(guest_store.clone());
+    game.to(2_000_000);
+    let n = |g: &crate::session::Session<Lua>| g.game.inspect()["state"]["n"].as_i64().unwrap();
+    let apply = |game: &mut Game, text: &str| {
+        std::fs::write(dir.join("main.lua"), text).unwrap();
+        let changes = game.game.files.changes_since(&host_store).unwrap();
+        assert_eq!(changes.len(), 1);
+        game.host.apply(&game.game, changes).unwrap();
+    };
+    apply(&mut game, &main("2"));
+    game.to(4_000_000);
+    let ticks = game.game.game.sim().tick as i64;
+    assert!(n(&game.game) > ticks, "played on at two a tick: {} after {ticks} ticks", n(&game.game));
+    // One coming late plays the run through, the APPLY's file carried.
+    game.guest(4_000_000, "none:100000");
+    game.guests[1].store = Some(late_store.clone());
+    game.to(6_000_000);
+    let applied = game.agree();
+    assert_eq!(applied.applies.len(), 1, "the APPLY is in the run");
+    assert!(!late_store.has(&applied.applies[0].files["main.lua"]), "carried in the run so far, not fetched");
+    // F5 begins on the files as applied.
+    game.held = false;
+    game.host.restart(&game.game).unwrap();
+    game.to(8_000_000);
+    let restarted = game.agree();
+    let ticks = game.game.game.sim().tick as i64;
+    assert!(restarted.ticks < 200 && n(&game.game) == 2 * ticks, "a new run on the files applied: {} after {ticks}", n(&game.game));
+    // A mistake halts all, the APPLY that mends it lifts it.
+    game.held = false;
+    apply(&mut game, "function on_tick()\n  world.state.n = world.state.n + nil\nend\n");
+    game.to(10_000_000);
+    assert!(game.game.trouble().is_some(), "the host halted");
+    for v in &game.guests {
+        assert!(v.game.as_ref().unwrap().trouble().is_some(), "every guest halted");
+    }
+    let halted = game.game.game.sim().tick;
+    apply(&mut game, &main("3"));
+    game.to(12_000_000);
+    assert!(game.game.trouble().is_none() && game.game.game.sim().tick > halted, "played on");
+    game.agree();
+}
+

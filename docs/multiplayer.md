@@ -721,8 +721,8 @@ Agreed by the user 2026-10-31; "What is decided" above says so now.
 - **Each BUILD is a fresh conversation in Claude Code's sandbox,** and
   only where a probe shows the sandbox holds.
 - **A change reaches the running game when the host presses APPLY,** at
-  the first tick after every machine has its files (LOAD's way), at
-  first as a restart for everyone, hot reload once it is proven.
+  the first tick after every machine has its files (LOAD's way), the
+  game played on (hot reload; built 2026-12-04, below).
 - **The round's history is a git of the JAM's own,** never the user's
   repository.
 - **The first evening is without the round:** the base (connecting,
@@ -1198,27 +1198,45 @@ As built (step 7, 2026-12-02), PLAY together:
   file is shown or the window is elsewhere (the others play on). PLAY's
   saves are the host's slots.
 - **APPLY** (the host's AGAIN in a JAM, and its F5; a guest's F5 does
-  nothing there, begun anew alone it would run apart): the texts written, the folder
-  sealed anew, the network game begun again for everyone on it (the
-  plan's first form: a restart for all, the fingerprint the new set's);
-  each guest joins anew once it has the new files. Hot reload of a
-  running network game is not built yet (the plan: once an APPLY across
-  three machines comes out as its recording).
+  nothing there, begun anew alone it would run apart): the texts
+  written, what changed in the folder since the files the game plays
+  (`Files::changes_since`) goes to every guest in pieces, as LOAD's save
+  (`Hosting::apply`); once every guest has it, the next bundle carries
+  its number and every machine takes the files in before that tick
+  (`Session::apply` as the tick's last event: the code reloaded with the
+  states kept, models and songs swapped, a level built anew), the game
+  played on, "APPLIED" in OUTPUT. A setting that waits for a restart
+  (`GameConfig::restart_only`) begins the run anew on the new files for
+  everyone instead (the bundle's restart beside it). The fingerprint
+  moves with each APPLY, so F5 and LOAD begin on the files as applied.
+  The host keeps every file APPLYs brought and carries them in the run
+  so far (`Replay::carry_these`), so a guest coming later needs only the
+  files PLAY began on. An APPLY still on its way takes the next in with
+  it. The APPLY waits for every guest's files as a LOAD does, the game
+  playing on meanwhile. PLAY on a game not playing, or a network game
+  that ended, seals and begins anew for everyone as before.
 - **STOP**, the host's, ends it for everyone (`Stop`); a guest's STOP
   leaves it alone. A guest whose network game ended (the host left, it
   ran apart, its connection lost) is said and stops; let in again, it is
   told PLAY's set and joins again.
 - **A script's error** halts every machine at the same tick (the same
   code on the same bundles): a guest's halted game takes the bundles on,
-  no longer leaving the game; the next APPLY that mends it begins anew.
+  recording and comparing them as the host does, no longer leaving the
+  game; the next APPLY that mends it lifts the halt everywhere at one
+  tick.
 - Tried in two IDE windows on this machine through our matchmaker (a
   code, the four signs, the copy opened, typing together, PLAY joined,
   the keeper's move on both screens, a colour changed on the host's disk
   and APPLY, STOP, END JAM; both `main.lua` byte for byte the same).
-- Test `a_jams_play_is_one_game_for_everyone` (over iroh: sealed and
+- Tests `a_jams_play_is_one_game_for_everyone` (over iroh: sealed and
   hosted, the guest told, fetching, joining, both alike tick for tick,
-  the guest's keys on its seat; APPLY with a changed rule for both; STOP
-  heard).
+  the guest's keys on its seat; APPLY with a changed rule coming in on
+  both at one tick, played on, one recording; a setting that waits for a
+  restart begun anew on both; STOP heard) and
+  `an_apply_comes_in_on_every_machine_at_one_tick` (the simulated
+  network: a guest coming after an APPLY gets its file carried, F5
+  after it, a mistake applied halting every machine and the mending
+  APPLY lifting it).
 
 As built (step 8, 2026-12-03), the round:
 
@@ -1349,7 +1367,7 @@ As built (step 9, 2026-12-03), BUILD and UNDO:
   `the_agent_is_kept_in_the_game_folder`, `the_sandbox_holds_here` (on
   Linux; a machine without bubblewrap says so).
 - Not built: a guest's in-flight edit while the files rest is still
-  taken (the texts merge as ever); hot reload on APPLY.
+  taken (the texts merge as ever).
 
 ### 7. The server, and the rest of GAME JAM
 

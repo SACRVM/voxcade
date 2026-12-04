@@ -559,11 +559,24 @@ impl<G: Game> Project<'_, G> {
         None
     }
 
-    /// A JAM's PLAY (and APPLY), the host's: the game folder sealed as it
-    /// is now (its texts written first), a network game for everyone on
-    /// it; the game played before ended. Every guest is told and joins
-    /// once it has the files.
+    /// A JAM's PLAY and APPLY, the host's. While its network game plays,
+    /// APPLY brings what changed into it for everyone, the game played on
+    /// (`Play::apply`). Else the game folder sealed as it is now (its texts
+    /// written first), a network game for everyone on it; the game played
+    /// before ended. Every guest is told and joins once it has the files.
     fn jam_play(&mut self) {
+        let store = self.shell.jam_mut().map(|j| j.store().clone());
+        if let (Some(p), Some(store)) = (self.play.as_mut(), store)
+            && p.networked()
+            && p.net_over().is_none()
+        {
+            match p.apply(&store) {
+                Ok(0) => self.shell.tell("APPLY: nothing changed since the files the game plays.".into()),
+                Ok(_) => {}
+                Err(e) => self.shell.tell(format!("APPLY: {e:#}")),
+            }
+            return;
+        }
         if let Some(p) = self.play.take() {
             p.end(&mut self.window.painter.renderer);
         }

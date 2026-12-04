@@ -77,7 +77,9 @@ glue over iroh's reliable messages (`Quic::message`); in the IDE
 window (`Window::jam`) while it shows one game after another; PLAY in a
 JAM is stage 4's network game over the JAM's connections
 (`net::link::Link::through`, `Play::host_jam`, `Play::join_jam`), the
-host's AGAIN its APPLY.
+host's AGAIN its APPLY: the files changed sent first, then taken in on
+every machine at one tick, the game played on (`Play::apply`,
+`Hosting::apply`; a setting that waits for a restart begins it anew).
 `src/files.rs` is a game's files as the engine reads them (`Files`: the
 folder, or bytes laid over it; `Store` by BLAKE3; `docs/multiplayer.md`
 stage 6): every loader reads through the session's `files`, never the

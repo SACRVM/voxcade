@@ -217,6 +217,15 @@ impl Replay {
         Ok(())
     }
 
+    /// Puts in the bytes of the files it names that `known` holds (by
+    /// hash): a network game's APPLYs, for a guest coming late.
+    pub fn carry_these(&mut self, known: &BTreeMap<String, File>) {
+        use base64::Engine;
+        let hashes: Vec<&String> = self.files.values().chain(self.applies.iter().flat_map(|a| a.files.values())).collect();
+        let carried: Vec<(String, String)> = hashes.into_iter().filter(|h| !self.carried.contains_key(*h)).filter_map(|h| Some((h.clone(), base64::engine::general_purpose::STANDARD.encode(&known.get(h)?.bytes)))).collect();
+        self.carried.extend(carried);
+    }
+
     pub fn save(&self, path: &Path) -> Result<()> {
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
@@ -824,9 +833,11 @@ impl Recorder {
             None => "quit",
         };
         // A run on sealed files began on them, whatever was applied since.
-        let (version, fingerprint, parts, files) = match &self.files {
-            Some((set, fingerprint, parts)) => (2, *fingerprint, parts.clone(), set.clone()),
-            None => (1, game.fingerprint()?, game.fingerprint_files()?, Set::new()),
+        // Nothing recorded yet, it begins on the files as they are.
+        let (version, fingerprint, parts, files) = match (&self.files, self.began) {
+            (Some((set, fingerprint, parts)), _) => (2, *fingerprint, parts.clone(), set.clone()),
+            (None, false) if let Some(set) = game.files.set() => (2, game.fingerprint()?, game.fingerprint_files()?, set),
+            (None, _) => (1, game.fingerprint()?, game.fingerprint_files()?, Set::new()),
         };
         // The state as the run ends: a check due while a level change was
         // shown is taken once it is done, as `record` would; while one is

@@ -17,6 +17,7 @@ use anyhow::{Context, Result, bail};
 use super::wire::{self, Ask, Broken, Bundle, Reader, Writer};
 use super::{Gone, Guest, Host, Notice};
 use crate::controls::{Controls, Device};
+use crate::files::{Changes, File};
 use crate::game::{Game, Seat};
 use crate::input::Input;
 use crate::replay::{Playback, Recorder, Replay, replay_session};
@@ -41,6 +42,9 @@ struct Extra {
     /// sent in pieces under this number (LOAD).
     restart: bool,
     load: Option<u32>,
+    /// Files sent in pieces under this number come in before the tick
+    /// (APPLY; with `restart`, the run starts anew on them).
+    apply: Option<u32>,
 }
 
 impl Extra {
@@ -54,8 +58,8 @@ impl Extra {
                 Event::Save { slot, when } => w.u8(2).varint(*slot as u64).u64(*when),
                 // Whole, never cut (the host checks its length first).
                 Event::Eval(code) => w.u8(3).str(code),
-                // Files go first and only their hash in a bundle, as LOAD
-                // goes (docs/multiplayer.md, stage 6, step 7): not yet.
+                // Files go first in pieces and only their number in a
+                // bundle, as LOAD's save goes (`apply`).
                 Event::Apply(_) => &mut w,
             };
         }
@@ -64,6 +68,9 @@ impl Extra {
         }
         if let Some(id) = self.load {
             w.u8(5).varint(id as u64);
+        }
+        if let Some(id) = self.apply {
+            w.u8(6).varint(id as u64);
         }
         w.buf
     }
@@ -78,6 +85,7 @@ impl Extra {
                 3 => e.events.push(Event::Eval(r.str(MAX_LINE)?)),
                 4 => e.restart = true,
                 5 => e.load = Some(r.u32()?),
+                6 => e.apply = Some(r.u32()?),
                 _ => return Err(Broken),
             }
         }
@@ -119,6 +127,40 @@ pub fn read_controls(bytes: &[u8]) -> Result<Controls, Broken> {
     }
     r.done()?;
     Ok(Controls { device, keys, language })
+}
+
+/// The most files an APPLY carries.
+const MOST_APPLIED: usize = 4096;
+
+/// Files changed at once (an APPLY) as they go to every guest in pieces:
+/// each name, and its bytes or that it went.
+fn write_changes(changes: &Changes) -> Vec<u8> {
+    let mut w = Writer::bare();
+    w.varint(changes.len() as u64);
+    for (name, file) in changes {
+        w.str(name);
+        match file {
+            Some(f) => w.u8(1).bytes(&f.bytes),
+            None => w.u8(0),
+        };
+    }
+    w.buf
+}
+
+fn read_changes(bytes: &[u8]) -> Result<Changes, Broken> {
+    let mut r = Reader::bare(bytes);
+    let mut changes = Changes::new();
+    for _ in 0..r.count(MOST_APPLIED)? {
+        let name = r.str(1024)?;
+        let file = match r.u8()? {
+            0 => None,
+            1 => Some(File::of(r.bytes(wire::MAX_BLOB)?.to_vec())),
+            _ => return Err(Broken),
+        };
+        changes.insert(name, file);
+    }
+    r.done()?;
+    Ok(changes)
 }
 
 /// The run so far, as a guest coming late gets it in pieces: the host's
@@ -212,10 +254,11 @@ fn nobody<G: Game>(game: &Session<G>) -> Vec<Controls> {
 
 /// The run starts anew on the game's files (`files`: its folder, or the
 /// set it plays sealed), with these slots, from a save if given; they must
-/// be those the network game began with.
-fn fresh<G: Game>(files: &crate::files::Files, slots: crate::saves::Slots, from: Option<&str>, fingerprint: u64) -> Result<Session<G>> {
+/// be those the network game plays (its fingerprint, moved by each APPLY).
+/// None takes any files (an APPLY that begins the run anew on its own).
+fn fresh<G: Game>(files: &crate::files::Files, slots: crate::saves::Slots, from: Option<&str>, fingerprint: Option<u64>) -> Result<Session<G>> {
     let mut game = Session::<G>::load_from(files.clone(), slots)?;
-    if game.fingerprint()? != fingerprint {
+    if fingerprint.is_some_and(|f| game.fingerprint().ok() != Some(f)) {
         bail!("the game's files changed since the network game began");
     }
     if let Some(text) = from {
@@ -278,12 +321,19 @@ pub fn report<G: Game>(base: &Path, dir: &Path, recording: &Replay, apart: &wire
 
 /// What the host and a guest alike keep of the run: the game's folder,
 /// the run's recording, the fingerprint of the files the network game
-/// began with, every seat's controls as the bundles have them, the bundle
-/// the run began with (F5 and LOAD begin anew) and its own checks.
+/// plays (each APPLY moves it), every seat's controls as the bundles have
+/// them, the bundle the run began with (F5 and LOAD begin anew), its own
+/// checks, and the files APPLYs brought (by hash: a guest coming late
+/// gets them carried in the run so far).
 struct Run {
     dir: PathBuf,
     recorder: Recorder,
     fingerprint: u64,
+    applied: BTreeMap<String, File>,
+    /// An APPLY was taken in since the caller last asked (`took_files`),
+    /// and the fingerprint is to be taken anew after this tick.
+    took: bool,
+    refingerprint: bool,
     known: Vec<Controls>,
     start: u64,
     checks: std::collections::VecDeque<Check>,
@@ -293,7 +343,46 @@ struct Run {
 
 impl Run {
     fn new(dir: &Path, fingerprint: u64, known: Vec<Controls>) -> Self {
-        Self { dir: dir.to_path_buf(), recorder: Recorder::default(), fingerprint, known, start: 0, checks: Default::default(), tick: Tick::default() }
+        Self { dir: dir.to_path_buf(), recorder: Recorder::default(), fingerprint, applied: BTreeMap::new(), took: false, refingerprint: false, known, start: 0, checks: Default::default(), tick: Tick::default() }
+    }
+
+    /// The files of an APPLY about to be taken in at the bundle of `tick`:
+    /// kept for those coming late. With `anew` the run begins anew on the
+    /// game's files with them laid over (a setting that waits for a
+    /// restart changed; the tick's events go with the old run, as a
+    /// LOAD's); else they come in as the tick's last event, the game's
+    /// state kept (`Session::apply`). Either way the fingerprint moves
+    /// with them (`after_tick`).
+    fn take_files<G: Game>(&mut self, game: &mut Session<G>, changes: &Arc<Changes>, anew: bool, tick: u64, events: &mut Vec<Event>) -> Result<()> {
+        for file in changes.values().flatten() {
+            self.applied.insert(file.hash.clone(), file.clone());
+        }
+        (self.took, self.refingerprint) = (true, true);
+        if anew {
+            game.files = game.files.changed(changes);
+            self.renew_on(game, slots_of(game), None, tick, None)?;
+            events.clear();
+        } else {
+            events.push(Event::Apply(changes.clone()));
+        }
+        Ok(())
+    }
+
+    /// After a tick is played: a fingerprint that moved with an APPLY
+    /// taken anew.
+    fn after_tick<G: Game>(&mut self, game: &Session<G>) -> Result<()> {
+        if std::mem::take(&mut self.refingerprint) {
+            self.fingerprint = game.fingerprint()?;
+        }
+        Ok(())
+    }
+
+    /// The run so far as a guest coming late gets it: the files APPLYs
+    /// brought carried in it (the JAM's set has those PLAY began on).
+    fn so_far<G: Game>(&self, game: &Session<G>) -> Result<Replay> {
+        let mut replay = self.recorder.replay(game)?;
+        replay.carry_these(&self.applied);
+        Ok(replay)
     }
 
     /// The run begun anew at the bundle of `tick` (F5, LOAD): `game` made
@@ -301,7 +390,12 @@ impl Run {
     /// player's options and fades; nobody's controls known, nothing
     /// recorded or checked yet.
     fn renew<G: Game>(&mut self, game: &mut Session<G>, slots: crate::saves::Slots, text: Option<&str>, tick: u64) -> Result<()> {
-        let mut fresh = fresh::<G>(&game.files, slots, text, self.fingerprint)?;
+        self.renew_on(game, slots, text, tick, Some(self.fingerprint))
+    }
+
+    /// `renew`, the files checked against `fingerprint` (None: any).
+    fn renew_on<G: Game>(&mut self, game: &mut Session<G>, slots: crate::saves::Slots, text: Option<&str>, tick: u64, fingerprint: Option<u64>) -> Result<()> {
+        let mut fresh = fresh::<G>(&game.files, slots, text, fingerprint)?;
         (fresh.options, fresh.fades) = (game.options, game.fades);
         *game = fresh;
         self.recorder = Recorder::default();
@@ -419,6 +513,15 @@ impl Locals {
     }
 }
 
+/// An APPLY on its way: its number among the pieces sent, its bytes, the
+/// files, and whether the run begins anew on them.
+struct Applying {
+    id: u32,
+    data: Arc<[u8]>,
+    changes: Arc<Changes>,
+    anew: bool,
+}
+
 /// The host's side of a network game of a session (the session the
 /// caller keeps, as a window does).
 pub struct Hosting<G: Game, A> {
@@ -431,6 +534,8 @@ pub struct Hosting<G: Game, A> {
     /// A LOAD waiting for every guest to have its save: its number, bytes
     /// and text.
     loading: Option<(u32, Arc<[u8]>, String)>,
+    /// An APPLY waiting for every guest to have its files.
+    applying: Option<Applying>,
     blobs: u32,
     answers: Vec<(u32, Option<u8>)>,
     /// The last tick each guest agreed at, and the reports written of
@@ -456,6 +561,7 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
             when: None,
             restart: false,
             loading: None,
+            applying: None,
             blobs: 1,
             answers: Vec::new(),
             agreed: BTreeMap::new(),
@@ -481,7 +587,7 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
     /// F5: the run starts anew for everyone at the next tick, on the files
     /// the network game began with (a file changed since: refused).
     pub fn restart(&mut self, game: &Session<G>) -> Result<()> {
-        fresh::<G>(&game.files, slots_of(game), None, self.run.fingerprint)?;
+        fresh::<G>(&game.files, slots_of(game), None, Some(self.run.fingerprint))?;
         self.restart = true;
         Ok(())
     }
@@ -497,6 +603,40 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
         }
         self.loading = Some((self.blobs, data, text));
         Ok(())
+    }
+
+    /// APPLY: `changes` go to every guest in pieces, then come in on
+    /// every machine before the same tick, the game's state kept
+    /// (`Session::apply`: the code reloaded, models and songs swapped, a
+    /// level built anew); a setting that waits for a restart changed, the
+    /// run begins anew on them for everyone. Only a game of sealed files
+    /// takes them. An APPLY still on its way takes these in with it.
+    pub fn apply(&mut self, game: &Session<G>, changes: Changes) -> Result<()> {
+        anyhow::ensure!(game.files.is_sealed(), "files are applied to a network game of sealed files only");
+        let mut all = self.applying.take().map(|a| (*a.changes).clone()).unwrap_or_default();
+        all.extend(changes);
+        let anew = crate::session::config_in::<G>(&game.files.changed(&all)).is_ok_and(|cfg| !game.cfg.restart_only(&cfg).is_empty());
+        let data: Arc<[u8]> = write_changes(&all).into();
+        if data.len() > wire::MAX_BLOB {
+            bail!("the files changed take {} bytes, more than a network game carries ({})", data.len(), wire::MAX_BLOB);
+        }
+        self.blobs += 1;
+        for guest in self.host.guests() {
+            self.host.send(guest, self.blobs, data.clone());
+        }
+        self.applying = Some(Applying { id: self.blobs, data, changes: Arc::new(all), anew });
+        Ok(())
+    }
+
+    /// Whether an APPLY waits for its files to reach every guest.
+    pub fn applying(&self) -> bool {
+        self.applying.is_some()
+    }
+
+    /// Whether files came in since this was last asked (an APPLY: the
+    /// picture is built anew).
+    pub fn took_files(&mut self) -> bool {
+        std::mem::take(&mut self.run.took)
     }
 
     /// Whether a LOAD waits for its save to reach every guest.
@@ -555,6 +695,9 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
                 if let Some((id, data, _)) = &self.loading {
                     self.host.send(*index, *id, data.clone());
                 }
+                if let Some(a) = &self.applying {
+                    self.host.send(*index, a.id, a.data.clone());
+                }
             }
             out.push(notice);
         }
@@ -562,7 +705,7 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
     }
 
     fn run_so_far(&self, game: &Session<G>) -> Result<Vec<u8>> {
-        let replay = toml::to_string(&self.run.recorder.replay(game)?)?;
+        let replay = toml::to_string(&self.run.so_far(game)?)?;
         let slots = game.slots.texts().into_iter().map(|(n, t)| (n, t.to_string())).collect();
         let files = game.fingerprint_files()?;
         Ok(RunSoFar { replay, when: self.when.unwrap_or(0), known: self.run.known.clone(), slots, files, commit: super::machine::COMMIT.to_string() }.write())
@@ -590,10 +733,18 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
             extra.when = Some(when);
         }
         let load = self.loading.as_ref().filter(|(id, _, _)| self.host.guests().iter().all(|&g| self.host.delivered(g, *id))).map(|(id, _, _)| *id);
+        let apply = self.applying.as_ref().filter(|a| self.host.guests().iter().all(|&g| self.host.delivered(g, a.id))).map(|a| (a.id, a.anew));
         if self.restart {
             extra.restart = true;
         } else if load.is_some() {
             extra.load = load;
+        } else if let Some((id, anew)) = apply {
+            // Begun anew on the files, the tick's events go with the old
+            // run, as a LOAD's.
+            (extra.apply, extra.restart) = (Some(id), anew);
+            if !anew {
+                extra.events = game.pending().to_vec();
+            }
         } else {
             extra.events = game.pending().to_vec();
         }
@@ -617,18 +768,25 @@ impl<G: Game, A: Copy + Ord + std::fmt::Debug> Hosting<G, A> {
             }
         }
         let renewed = extra.restart || extra.load.is_some();
-        if renewed {
+        // The host has made its saves and run its lines already: of the
+        // tick's events it plays only an APPLY's files.
+        let mut events = Vec::new();
+        if let Some(a) = self.applying.take_if(|a| extra.apply == Some(a.id)) {
+            self.run.take_files(game, &a.changes, a.anew, bundle.tick, &mut events)?;
+        } else if renewed {
             let text = self.loading.take().filter(|_| extra.load.is_some()).map(|(_, _, text)| text);
             let slots = game.slots.clone();
             self.run.renew(game, slots, text.as_deref(), bundle.tick)?;
+        }
+        if renewed {
             for (_, asked) in self.own.values_mut() {
                 *asked = false;
             }
             self.restart = false;
         }
         take_controls(&mut self.run.known, &bundle)?;
-        // The host has made its saves and run its lines already.
-        game.play(tick_of(&mut self.run.tick, &bundle, &self.run.known, when, Vec::new()));
+        game.play(tick_of(&mut self.run.tick, &bundle, &self.run.known, when, events));
+        self.run.after_tick(game)?;
         self.run.recorder.record(game);
         if bundle.tick.is_multiple_of(CHECK_EVERY) {
             self.run.keep_check(bundle.tick, game.sections());
@@ -812,6 +970,8 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
         }
         let (Some((mut game, _)), Some(run)) = (self.catching.take(), self.so_far.take()) else { bail!("catching up lost the run so far") };
         game.adopt_slots(run.slots);
+        // The files it plays now, APPLYs and all.
+        self.run.fingerprint = game.fingerprint()?;
         (self.run.known, self.when) = (run.known, run.when);
         if self.run.known.len() != game.cfg.players.max(1) as usize {
             bail!("the host's game has other seats");
@@ -848,15 +1008,27 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
         self.run.recorder.record(game);
     }
 
-    /// Plays a bundle on `game`; whether the run started anew (F5, LOAD:
-    /// `game` is another).
+    /// Plays a bundle on `game`; whether the run started anew (F5, LOAD,
+    /// an APPLY of a setting that waits for a restart: `game` is
+    /// another). A game halted by its script's error is played, recorded
+    /// and compared on, then said as the mistake.
     pub fn play(&mut self, game: &mut Session<G>, b: &Bundle) -> Result<bool> {
         let extra = Extra::read(&b.extra).map_err(|_| anyhow::anyhow!("tick {}: the host's bundle does not read", b.tick))?;
         if let Some(when) = extra.when {
             self.when = when;
         }
         let renewed = extra.restart || extra.load.is_some();
-        if renewed {
+        let mut events = extra.events;
+        if let Some(id) = extra.apply {
+            let bytes = self.guest.take(id).with_context(|| format!("tick {}: the files to apply have not come", b.tick))?;
+            let changes = read_changes(&bytes).map_err(|_| anyhow::anyhow!("tick {}: the files to apply do not read", b.tick))?;
+            if let Some(store) = &self.store {
+                for file in changes.values().flatten() {
+                    store.put_file(file)?;
+                }
+            }
+            self.run.take_files(game, &Arc::new(changes), extra.restart, b.tick, &mut events)?;
+        } else if renewed {
             let text = match extra.load {
                 Some(id) => Some(String::from_utf8(self.guest.take(id).with_context(|| format!("tick {}: the save to load has not come", b.tick))?).context("the save to load")?),
                 None => None,
@@ -864,19 +1036,22 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
             self.run.renew(game, slots_of(game), text.as_deref(), b.tick)?;
         }
         take_controls(&mut self.run.known, b)?;
-        tick_of(&mut self.run.tick, b, &self.run.known, self.when, extra.events);
+        tick_of(&mut self.run.tick, b, &self.run.known, self.when, events);
         #[cfg(test)]
         if std::mem::take(&mut self.break_next) {
             self.run.tick.input.up = !self.run.tick.input.up;
         }
         game.play(&self.run.tick);
-        game.stopped()?;
+        self.run.after_tick(game)?;
+        // A script's error is a state of the game: halted, it records and
+        // compares on as the host does, and an APPLY can mend it.
         self.run.recorder.record(game);
         if b.tick.is_multiple_of(CHECK_EVERY) {
             let sections = game.sections();
             self.guest.check(b.tick, sections.iter().map(|(_, h)| *h).collect());
             self.run.keep_check(b.tick, sections);
         }
+        game.stopped()?;
         Ok(renewed)
     }
 
@@ -891,6 +1066,12 @@ impl<G: Game, A: Copy + PartialEq + std::fmt::Debug> Joining<G, A> {
     /// The run so far as a replay (equal to the host's, byte for byte).
     pub fn recording(&self, game: &Session<G>) -> Result<Replay> {
         self.run.recorder.replay(game)
+    }
+
+    /// Whether files came in since this was last asked (an APPLY: the
+    /// picture is built anew).
+    pub fn took_files(&mut self) -> bool {
+        std::mem::take(&mut self.run.took)
     }
 }
 

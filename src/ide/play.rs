@@ -1053,7 +1053,11 @@ impl<G: Game> Play<G> {
         match &mut n.side {
             crate::network::Side::Host(h) => {
                 for _ in 0..due {
-                    match h.tick(&mut self.game) {
+                    let played = h.tick(&mut self.game);
+                    if h.took_files() {
+                        self.took_files();
+                    }
+                    match played {
                         Ok(renewed) => self.remesh |= renewed,
                         Err(e) => {
                             stopped = Some(format!("{e:#}"));
@@ -1068,7 +1072,11 @@ impl<G: Game> Play<G> {
                 if !self.game.fading() {
                     let bundles: Vec<_> = n.held.drain(..).chain(j.ticks(now, 30)).collect();
                     for b in bundles {
-                        match j.play(&mut self.game, &b) {
+                        let played = j.play(&mut self.game, &b);
+                        if j.took_files() {
+                            self.took_files();
+                        }
+                        match played {
                             Ok(renewed) => self.remesh |= renewed,
                             // A script's error is a state of the game: it
                             // halts here as on every machine.
@@ -1092,6 +1100,28 @@ impl<G: Game> Play<G> {
             self.net_over = Some(why);
         }
         self.net = Some(n);
+    }
+
+    /// APPLY in a JAM's network game, the host's: what changed in the
+    /// folder since the files it plays (kept in `store`) goes to every
+    /// guest and comes in on every machine at the same tick, the game
+    /// played on (`Hosting::apply`). How many files changed.
+    pub fn apply(&mut self, store: &crate::files::Store) -> Result<usize> {
+        let Some(crate::network::Side::Host(h)) = self.net.as_mut().map(|n| &mut n.side) else { anyhow::bail!("APPLY is the host's") };
+        let changes = self.game.files.changes_since(store)?;
+        let n = changes.len();
+        if n > 0 {
+            h.apply(&self.game, changes)?;
+        }
+        Ok(n)
+    }
+
+    /// Files an APPLY brought came in: the picture built anew, the code's
+    /// locals looked at again, OUTPUT told.
+    fn took_files(&mut self) {
+        self.remesh = true;
+        self.guard.reloaded(self.game.game.hidden());
+        self.notes.push("APPLIED: the game plays on with the files as they are now.".into());
     }
 
     /// A network tick's sounds.
@@ -1234,11 +1264,12 @@ impl<G: Game> Play<G> {
         self.net_ticks(input, ticks);
     }
 
-    /// Leaves its network game (a test's; `end` does it as PLAY stops).
+    /// Its network game's recording (a test's).
     #[cfg(test)]
-    pub fn end_net(&mut self) {
-        if let Some(mut n) = self.net.take() {
-            n.leave();
+    pub fn net_recording(&self) -> crate::replay::Replay {
+        match &self.net.as_ref().expect("a network game").side {
+            crate::network::Side::Host(h) => h.recording(&self.game).unwrap(),
+            crate::network::Side::Guest(j) => j.recording(&self.game).unwrap(),
         }
     }
 }
@@ -1979,8 +2010,9 @@ end
     /// A JAM's PLAY over iroh on this machine: the host's game sealed and
     /// hosted, a guest told, its files fetched, joined; both play tick for
     /// tick alike, each on its seat. APPLY: a rule changed on the host
-    /// reaches both, begun anew on the new files. STOP ends it for the
-    /// guest too.
+    /// comes in on both at the same tick, the game played on with its
+    /// state; a setting that waits for a restart begins it anew on both.
+    /// STOP ends it for the guest too.
     #[test]
     fn a_jams_play_is_one_game_for_everyone() {
         use crate::jam::{Happened, Jam, Places};
@@ -2066,15 +2098,35 @@ end
         assert_eq!(hosted.state_hash(), joined.state_hash(), "one game");
         let state = |p: &Play<crate::Voxcade>| p.game.game.inspect().to_string();
         assert!(state(&joined).contains("\"r\""), "the guest's keys played: {}", state(&joined));
-        // APPLY: twice as fast now, for both.
+        // APPLY: twice as fast now, for both, played on.
         std::fs::write(game.join("main.lua"), main(2)).unwrap();
-        hosted.end_net();
-        let mut hosted = start(&mut host);
-        joined.end_net();
-        let mut joined = join(&mut host, &mut guest);
-        run(&mut hosted, &mut joined, &mut host, &mut guest, 60);
+        assert_eq!(hosted.apply(host.store()).unwrap(), 1, "main.lua changed");
+        run(&mut hosted, &mut joined, &mut host, &mut guest, 180);
         assert_eq!(hosted.state_hash(), joined.state_hash(), "one game after APPLY");
-        assert!(state(&hosted).contains("\"n\":120") || state(&hosted).contains("\"n\": 120"), "the new rule: {}", state(&hosted));
+        let n = |p: &Play<crate::Voxcade>| p.game.game.inspect()["state"]["n"].as_i64().unwrap_or_else(|| panic!("no n: {}", p.game.game.inspect()));
+        // At 1 a tick until the files came in, at 2 from then on.
+        let at = 360 - n(&hosted);
+        assert!(at > 120 && at < 180, "the files came in at tick {at}: {}", state(&hosted));
+        let recording = hosted.net_recording();
+        // Whether a level change fades is each window's own.
+        assert_eq!(recording, crate::replay::Replay { fades: recording.fades, ..joined.net_recording() }, "one recording");
+        assert_eq!(recording.applies.len(), 1, "the APPLY in it");
+        let applied = |p: &mut Play<crate::Voxcade>| p.said().iter().any(|(_, t)| t.starts_with("APPLIED"));
+        assert!(applied(&mut hosted) && applied(&mut joined), "both said it");
+        // A setting that waits for a restart: begun anew on both.
+        std::fs::write(game.join("conf.lua"), "function conf(c)\n  c.world.size = { 32, 32, 8 }\n  c.players = 3\nend\n").unwrap();
+        assert_eq!(hosted.apply(host.store()).unwrap(), 1);
+        let until = limit();
+        while joined.game.cfg.players != 3 && Instant::now() < until {
+            pump(&mut host, &mut guest);
+            hosted.net_step(1, &crate::input::Input::default());
+            joined.net_step(0, &right);
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        run(&mut hosted, &mut joined, &mut host, &mut guest, 40);
+        assert_eq!(hosted.state_hash(), joined.state_hash(), "one game begun anew");
+        let ticks = hosted.game.game.sim().tick as i64;
+        assert!(hosted.game.cfg.players == 3 && n(&hosted) == 2 * ticks, "begun anew with three seats, the new rule from its start: {}", state(&hosted));
         // STOP: the guest hears it.
         host.play(None);
         let until = limit();
