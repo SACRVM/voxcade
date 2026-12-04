@@ -1,6 +1,6 @@
 [package]
 name = "voxcade"
-version = "0.7.0"
+version = "0.8.0"
 license = "Zlib"
 edition = "2024"
 # The oldest Rust it builds with: the dependencies ask 1.95 (egui 0.37),

@@ -4,7 +4,7 @@
 -- are tests (tests/pictures.rs), its scenarios each subject alone.
 
 function conf(c)
-  c.voxcade = "0.7.0"
+  c.voxcade = "0.8.0"
   c.title = "Lights"
 
   -- The hall: a level of blocks 4 voxels each way (levels/hall.toml), its

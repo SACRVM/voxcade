@@ -5,7 +5,7 @@
 -- packages leave it out.
 
 function conf(c)
-  c.voxcade = "0.7.0"
+  c.voxcade = "0.8.0"
   c.title = "Drums"
 
   -- No level to speak of: the machine is the HUD (main.lua's on_draw).
