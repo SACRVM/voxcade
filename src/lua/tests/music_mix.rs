@@ -191,7 +191,7 @@ fn strips_are_heard_only_and_their_letters_are_checked() {
         ("music:mix('C', { volume = 0.5 })", "music:mix: no channel C in your song (a has A, B)"),
         ("music:mix('A', { wave = 'saw' })", "music:mix: wave does not turn: the wave is another sound"),
         ("music:mix('A', { cutof = 900 })", "music:mix: no word cutof (did you mean cutoff?)"),
-        ("music:mix('A', { hold = 1 })", "music:mix: hold is a word of sound files"),
+        ("music:mix('A', { jump = 1 })", "music:mix: jump is a word of sound files"),
         ("music:mix('A', { cutoff = 10 })", "music:mix: cutoff is a number from 20 to 20000 Hz, or false"),
         ("music:mix('A', { crush_bits = 4.5 })", "music:mix: crush_bits is a whole number from 1 to 16 bits"),
         ("music:mix('A B', { volume = 1 })", "music:mix: a channel is a letter"),

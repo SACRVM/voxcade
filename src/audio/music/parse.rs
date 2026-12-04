@@ -162,6 +162,25 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
             "sweep_time" => ins.sweep_time = Some(num()?),
             "pitch_start" => ins.pitch_start = Some(num()?),
             "pitch_decay" => ins.pitch_decay = num()?,
+            "pitch_mid" => ins.pitch_mid = Some(num()?),
+            "pitch_mid_decay" => ins.pitch_mid_decay = num()?,
+            "hold" => ins.hold = num()?,
+            "oneshot" => ins.oneshot = yes(key, value)?,
+            "pitched" => ins.pitched = yes(key, value)?,
+            "aliased" => ins.aliased = yes(key, value)?,
+            "wait" => ins.wait = num()?,
+            "repeat" => {
+                let n = num()?;
+                if n.fract() != 0.0 {
+                    bail!("repeat={} is no whole number of times", value.unwrap_or(""));
+                }
+                ins.repeat = n as u32;
+            }
+            "repeat_gap" => ins.repeat_gap = num()?,
+            "low_shelf" => ins.low_shelf = num()?,
+            "low_shelf_freq" => ins.low_shelf_freq = num()?,
+            "high_shelf" => ins.high_shelf = num()?,
+            "high_shelf_freq" => ins.high_shelf_freq = num()?,
             "glide" => ins.glide = num()?,
             "curve" => {
                 ins.curve = match value.context("curve needs linear or exp")? {
@@ -255,6 +274,12 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
     }
     if lfo_cut && ins.filter.is_none() {
         bail!("lfo_cutoff moves the filter's cutoff, and this line has no filter: write filter=lowpass (or bandpass, highpass) or a cutoff with it");
+    }
+    if ins.pitch_mid.is_some() && ins.pitch_start.is_none() {
+        bail!("pitch_mid is the second stage of a pitch that falls from pitch_start: write pitch_start too");
+    }
+    if ins.pitched && ins.wave != Wave::Noise {
+        bail!("pitched means something on noise alone: noise held at the note's pitch");
     }
     if swept && ins.pitch_start.is_some() {
         bail!("pitch_start and sweep both bend the pitch: take one (pitch_start falls in Hz to the note's pitch, sweep slides in semitones)");

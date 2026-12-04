@@ -107,7 +107,7 @@
 //!
 //! Layers: lines beginning with `+` right under an instrument's line (a
 //! comment or a blank line may stand between) are further layers of it,
-//! four with its own line at most, each a wave and any instrument word
+//! eight with its own line at most, each a wave and any instrument word
 //! but `sidechain`, `sidechain_release` and `duck` (the note's as a
 //! whole, on its own line). Every note sounds all of them, each with its
 //! own envelope, added at their volumes; it is over when the last has
@@ -172,6 +172,8 @@ mod knob_tests;
 #[cfg(test)]
 mod layer_tests;
 #[cfg(test)]
+mod drum_tests;
+#[cfg(test)]
 mod motion_tests;
 mod voice;
 pub mod shift;
@@ -187,7 +189,7 @@ pub use mix::{ECHO, Group, MOST_BUSES, MOST_BUS_NAME, bus_name, GLIDING, Glide, 
 pub use parse::{Laid, has_channels, lay, note_hz, note_name, parse, read};
 pub use player::{Digests, Followed, Player, Swap};
 pub use sample::Samples;
-pub use song::{FilterMode, Instrument, SUM_WORDS, Sampled, Song, Timing};
+pub use song::{FilterMode, Instrument, LAYERS, SUM_WORDS, Sampled, Song, Timing};
 pub use voice::phonemes;
 
 use super::synth::{SAMPLE_RATE, Wave};

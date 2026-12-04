@@ -175,6 +175,42 @@ pub(super) struct Tone {
     unison: [Oscillator; UNISON - 1],
     ratios: [f32; UNISON],
     detuned: f32,
+    /// Its shelving EQ (low, high), where it has one.
+    shelves: Option<[Biquad; 2]>,
+    /// The repeat its envelope is in (a new one starts from silence).
+    burst: u32,
+}
+
+/// A biquad of the Audio EQ Cookbook (a shelf), one state.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Biquad {
+    b: [f32; 3],
+    a: [f32; 2],
+    z: [f32; 2],
+}
+
+impl Biquad {
+    /// A low (or high) shelf at `hz`, `db` up or down, its slope 1.
+    fn shelf(high: bool, hz: f32, db: f32) -> Biquad {
+        let w = std::f32::consts::TAU * (hz / SAMPLE_RATE as f32).clamp(1e-5, 0.49);
+        let (sin, cos) = (libm::sinf(w), libm::cosf(w));
+        let a = libm::powf(10.0, db / 40.0);
+        let alpha = sin / 2.0 * std::f32::consts::SQRT_2;
+        let s = 2.0 * libm::sqrtf(a) * alpha;
+        let (b0, b1, b2, a0, a1, a2) = if high {
+            (a * ((a + 1.0) + (a - 1.0) * cos + s), -2.0 * a * ((a - 1.0) + (a + 1.0) * cos), a * ((a + 1.0) + (a - 1.0) * cos - s), (a + 1.0) - (a - 1.0) * cos + s, 2.0 * ((a - 1.0) - (a + 1.0) * cos), (a + 1.0) - (a - 1.0) * cos - s)
+        } else {
+            (a * ((a + 1.0) - (a - 1.0) * cos + s), 2.0 * a * ((a - 1.0) - (a + 1.0) * cos), a * ((a + 1.0) - (a - 1.0) * cos - s), (a + 1.0) + (a - 1.0) * cos + s, -2.0 * ((a - 1.0) + (a + 1.0) * cos), (a + 1.0) + (a - 1.0) * cos - s)
+        };
+        Biquad { b: [b0 / a0, b1 / a0, b2 / a0], a: [a1 / a0, a2 / a0], z: [0.0; 2] }
+    }
+
+    fn next(&mut self, x: f32) -> f32 {
+        let y = self.b[0] * x + self.z[0];
+        self.z[0] = self.b[1] * x - self.a[0] * y + self.z[1];
+        self.z[1] = self.b[2] * x - self.a[1] * y;
+        y
+    }
 }
 
 /// What a layered note's layers go through once added (`Sum`): the soft
@@ -205,6 +241,16 @@ struct Shape {
     sweep_span: f32,
     pitch_start: Option<f32>,
     pitch_decay: f32,
+    pitch_mid: Option<f32>,
+    pitch_mid_decay: f32,
+    /// Held full after the attack (s); the envelope through its decay
+    /// whatever the note's length; the line's start after the note's,
+    /// and its envelope's repeats (how many, how far apart).
+    hold: f32,
+    oneshot: bool,
+    wait: f32,
+    repeat: u32,
+    repeat_gap: f32,
     cutoff_sweep: Option<(f32, f32)>,
     drive_sweep: Option<(f32, f32)>,
     lfo: Turn,
@@ -442,6 +488,13 @@ impl Tone {
             sweep_span: next[at::SWEEP_TIME].or(ins.sweep_time).unwrap_or(attack + decay).max(1e-3),
             pitch_start: part(at::PITCH_START, ins.pitch_start),
             pitch_decay: word(at::PITCH_DECAY, ins.pitch_decay),
+            pitch_mid: ins.pitch_mid,
+            pitch_mid_decay: ins.pitch_mid_decay,
+            hold: ins.hold,
+            oneshot: ins.oneshot,
+            wait: ins.wait,
+            repeat: ins.repeat.max(1),
+            repeat_gap: ins.repeat_gap.max(1e-3),
             cutoff_sweep,
             drive_sweep,
             lfo: Turn::of(&ins.lfo, next),
@@ -464,6 +517,8 @@ impl Tone {
             (self.shape.root, self.shape.stretch, self.head) = (word(at::ROOT, s.root).max(1.0), (first, end - first), 0.0);
         }
         self.alpha = part(at::LOWPASS, ins.lowpass).map_or(0.0, OnePole::alpha);
+        self.shelves = (ins.low_shelf != 0.0 || ins.high_shelf != 0.0).then(|| [Biquad::shelf(false, ins.low_shelf_freq, ins.low_shelf), Biquad::shelf(true, ins.high_shelf_freq, ins.high_shelf)]);
+        self.burst = 0;
         let bits = ins.crush_bits.map(|b| next[at::CRUSH_BITS].map_or(b, |v| v as u32));
         self.crush.set(part(at::CRUSH_RATE, ins.crush_rate), bits);
     }
@@ -481,8 +536,10 @@ impl Tone {
                         Some(from) => from + (1.0 - from) * (t / shape.attack.max(1e-4)),
                         None => t / shape.attack.max(1e-4),
                     }
+                } else if t < shape.attack + shape.hold {
+                    1.0
                 } else {
-                    let d = (t - shape.attack) / shape.decay.max(1e-4);
+                    let d = (t - shape.attack - shape.hold) / shape.decay.max(1e-4);
                     match shape.curve {
                         Curve::Linear => {
                             if d < 1.0 { 1.0 + (sustain - 1.0) * d } else { sustain }
@@ -517,7 +574,12 @@ impl Tone {
         let shape = &self.shape;
         let mut freq = shape.freq.unwrap_or(n.freq.unwrap_or(0.0));
         if let Some(start) = shape.pitch_start {
-            freq += (start - freq) * libm::expf(-t / shape.pitch_decay);
+            match shape.pitch_mid {
+                // Two stages at once: fast from the start to the middle,
+                // slowly from the middle to the note's own.
+                Some(mid) => freq += (mid - freq) * libm::expf(-t / shape.pitch_mid_decay) + (start - mid) * libm::expf(-t / shape.pitch_decay),
+                None => freq += (start - freq) * libm::expf(-t / shape.pitch_decay),
+            }
         }
         if shape.sweep != 0.0 {
             freq *= libm::powf(2.0, shape.sweep * (t / shape.sweep_span).min(1.0) / 12.0);
@@ -570,7 +632,35 @@ impl Tone {
             }
             s = self.filter.process(s, cutoff, resonance, mode);
         }
+        if let Some([low, high]) = &mut self.shelves {
+            s = high.next(low.next(s));
+        }
         s
+    }
+
+    /// Where the line is in its own time, `t` seconds into the note, its
+    /// key let go `gate` in: after its wait, in its last repeat's (a new
+    /// repeat starts its envelope from silence), the release after the
+    /// whole envelope where it plays one shot. None while it waits.
+    fn timed(&mut self, t: f32, gate: Option<f32>) -> Option<(f32, Option<f32>)> {
+        let shape = self.shape;
+        let mut t = t - shape.wait;
+        if t < 0.0 {
+            return None;
+        }
+        let mut gate = gate.map(|g| g - shape.wait);
+        if shape.repeat > 1 {
+            let k = ((t / shape.repeat_gap) as u32).min(shape.repeat - 1);
+            if k != self.burst {
+                (self.burst, self.released_at) = (k, 0.0);
+            }
+            t -= k as f32 * shape.repeat_gap;
+            gate = gate.map(|g| g - k as f32 * shape.repeat_gap);
+        }
+        if shape.oneshot {
+            gate = gate.map(|g| g.max(shape.attack + shape.hold + shape.decay));
+        }
+        Some((t, gate.map(|g| g.max(0.0))))
     }
 
     /// `s` at its envelope's `level`, crushed after the envelope, before
@@ -587,6 +677,8 @@ impl Tone {
     /// as `envelope`'s, `beat` the song's), before its volume; None once
     /// it has rung out.
     fn next(&mut self, ins: &Instrument, n: &Note, t: f32, gate: Option<f32>, beat: f64, slide: f32) -> Option<f32> {
+        // (Waiting to begin: silent, not rung out.)
+        let Some((t, gate)) = self.timed(t, gate) else { return Some(0.0) };
         let level = self.envelope(t, gate, ins.sustain, None)?;
         let freq = self.pitch(ins, n, t, ins.vibrato) * slide;
         let duty = self.duty(t, ins.duty, ins.pwm);
@@ -603,7 +695,10 @@ impl Tone {
     fn source(&mut self, ins: &Instrument, freq: f32, duty: f32, detune: f32) -> Option<f32> {
         match &ins.sample {
             None if ins.unison > 1 => Some(self.unison(ins, freq / SAMPLE_RATE as f32, duty, detune)),
-            None => Some(self.osc.next(ins.wave, freq / SAMPLE_RATE as f32, duty, false)),
+            // Noise white (a new value each sample) unless held at a pitch.
+            None if ins.wave == Wave::Noise && !ins.pitched && self.shape.freq.is_none() => Some(self.osc.next(ins.wave, 1.0, duty, true)),
+            None if ins.aliased => Some(self.osc.next(ins.wave, freq / SAMPLE_RATE as f32, duty, false)),
+            None => Some(self.osc.smooth(ins.wave, freq / SAMPLE_RATE as f32, duty)),
             Some(s) => self.play(s, freq),
         }
     }
@@ -620,9 +715,10 @@ impl Tone {
             }
             self.detuned = detune;
         }
-        let mut s = self.osc.next(ins.wave, step * self.ratios[0], duty, false);
+        let one = |o: &mut Oscillator, step: f32| if ins.aliased { o.next(ins.wave, step, duty, false) } else { o.smooth(ins.wave, step, duty) };
+        let mut s = one(&mut self.osc, step * self.ratios[0]);
         for (o, r) in self.unison[..n - 1].iter_mut().zip(&self.ratios[1..n]) {
-            s += o.next(ins.wave, step * r, duty, false);
+            s += one(o, step * r);
         }
         s / libm::sqrtf(n as f32)
     }
@@ -813,8 +909,14 @@ impl Voice {
 
         // The instrument's own line (a voice's attack from where it was).
         let from = ins.voice.is_some().then_some(self.from);
-        let first = match self.tone.envelope(t, gate, knob(at::SUSTAIN, ins.sustain), from) {
+        let (whole, whole_gate) = (t, gate);
+        let (t, gate, waiting) = match self.tone.timed(t, gate) {
+            Some((t, gate)) => (t, gate, false),
+            None => (0.0, None, true),
+        };
+        let first = match if waiting { Some(0.0) } else { self.tone.envelope(t, gate, knob(at::SUSTAIN, ins.sustain), from) } {
             None => None,
+            Some(_) if waiting => Some(0.0),
             Some(level) => {
                 let tone = &mut self.tone;
                 let freq = tone.pitch(ins, &n, t, knob(at::VIBRATO, ins.vibrato)) * slide;
@@ -853,7 +955,7 @@ impl Voice {
             let mut sounding = first.is_some();
             let mut s = first.map_or(0.0, |s| s * ins.volume);
             for (tone, layer) in self.more.iter_mut().zip(&ins.layers) {
-                if let Some(l) = tone.next(layer, &n, t, gate, beat, slide) {
+                if let Some(l) = tone.next(layer, &n, whole, whole_gate, beat, slide) {
                     s += l * layer.volume;
                     sounding = true;
                 }
@@ -865,8 +967,8 @@ impl Voice {
             if let Some(sum) = sum {
                 let cutoff = if sum_cutoff { knob(CUTOFF, sum.cutoff) } else { sum.cutoff };
                 let resonance = if sum_resonance { knob(at::RESONANCE, sum.resonance) } else { sum.resonance };
-                let moved = self.sum.lfo.moves(lfo_knob(&sum.lfo, sum_lfo), t, beat);
-                s = self.sum.next(s, sum, moved.map_or(cutoff, |(c, _)| cutoff * c), resonance, t);
+                let moved = self.sum.lfo.moves(lfo_knob(&sum.lfo, sum_lfo), whole, beat);
+                s = self.sum.next(s, sum, moved.map_or(cutoff, |(c, _)| cutoff * c), resonance, whole);
                 if let Some((_, g)) = moved {
                     s *= g;
                 }

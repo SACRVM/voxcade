@@ -59,6 +59,39 @@ pub struct Instrument {
     /// when None.
     pub pitch_start: Option<f32>,
     pub pitch_decay: f32,
+    /// A second, slower stage of the pitch's fall (`pitch_mid`): the
+    /// pitch falls fast from `pitch_start` towards this (over
+    /// `pitch_decay`), and from it slowly to the note's own (over
+    /// `pitch_mid_decay`), both at once, as a drum machine's kick; none
+    /// when None.
+    pub pitch_mid: Option<f32>,
+    pub pitch_mid_decay: f32,
+    /// How long the envelope holds full level after its attack, before
+    /// its decay (seconds).
+    pub hold: f32,
+    /// The envelope plays through attack, hold and decay however short
+    /// the note is written, its release only after that: a drum's length
+    /// its own, not the note's.
+    pub oneshot: bool,
+    /// Noise held at the note's pitch (`pitched=yes`, as all noise was):
+    /// a comb of the note's harmonics; else white (a new value each
+    /// sample) unless `freq` says how fast it changes.
+    pub pitched: bool,
+    /// A square, pulse or saw as drawn, its edges folding back past
+    /// Nyquist (`aliased=yes`); else band-limited (PolyBLEP).
+    pub aliased: bool,
+    /// How long after the note's start this line begins (`wait`), and how
+    /// often its envelope starts again (`repeat`, `repeat_gap` apart): a
+    /// clap's bursts, a flam within one instrument.
+    pub wait: f32,
+    pub repeat: u32,
+    pub repeat_gap: f32,
+    /// Shelving EQ on this line after its filters (dB, Hz): a click's
+    /// highs raised without the body's.
+    pub low_shelf: f32,
+    pub low_shelf_freq: f32,
+    pub high_shelf: f32,
+    pub high_shelf_freq: f32,
     /// How long a slide (`c8&e8`, a tie to another pitch) takes to reach
     /// its pitch, in seconds, evenly in octaves.
     pub glide: f32,
@@ -105,7 +138,7 @@ pub struct Sampled {
 /// The most layers an instrument has, its own line one of them: the voice
 /// holds the rest in a fixed array (`player::Voice`), so the audio thread
 /// makes none.
-pub const LAYERS: usize = 4;
+pub const LAYERS: usize = 8;
 
 /// The most oscillators an instrument's line plays together (`unison`):
 /// each layer holds them in a fixed array (`player::Tone`).
@@ -230,6 +263,19 @@ impl Default for Instrument {
             crush_bits: None,
             pitch_start: None,
             pitch_decay: 0.02,
+            pitch_mid: None,
+            pitch_mid_decay: 0.05,
+            hold: 0.0,
+            oneshot: false,
+            pitched: false,
+            aliased: false,
+            wait: 0.0,
+            repeat: 1,
+            repeat_gap: 0.01,
+            low_shelf: 0.0,
+            low_shelf_freq: 200.0,
+            high_shelf: 0.0,
+            high_shelf_freq: 3000.0,
             glide: 0.06,
             unison: 1,
             detune: 0.1,

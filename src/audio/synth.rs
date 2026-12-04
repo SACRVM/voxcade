@@ -77,6 +77,39 @@ impl Oscillator {
     }
 }
 
+impl Oscillator {
+    /// `next`, band-limited: a square's (pulse's) and a saw's edges
+    /// rounded by PolyBLEP, so their highs do not fold back past Nyquist
+    /// (the other waves as `next`).
+    pub(crate) fn smooth(&mut self, wave: Wave, step: f32, duty: f32) -> f32 {
+        let s = self.next(wave, step, duty, false);
+        let dt = step.abs().min(0.5);
+        if dt <= 0.0 {
+            return s;
+        }
+        let p = self.phase;
+        match wave {
+            Wave::Saw => s - blep(p, dt),
+            Wave::Square => s + blep(p, dt) - blep((p - duty).rem_euclid(1.0), dt),
+            _ => s,
+        }
+    }
+}
+
+/// The PolyBLEP residual at `t` of a turn, `dt` a sample's share of it:
+/// what rounds a step of 2 at the turn's start.
+fn blep(t: f32, dt: f32) -> f32 {
+    if t < dt {
+        let x = t / dt;
+        2.0 * x - x * x - 1.0
+    } else if t > 1.0 - dt {
+        let x = (t - 1.0) / dt;
+        x * x + 2.0 * x + 1.0
+    } else {
+        0.0
+    }
+}
+
 /// A wave's value at `phase` of its turn (0 to 1), a pulse high for `duty`
 /// of it and swinging round zero; noise has no shape of its own (0).
 pub(crate) fn shape(wave: Wave, phase: f32, duty: f32) -> f32 {

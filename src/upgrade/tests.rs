@@ -376,7 +376,7 @@ fn levels_maps_and_worlds_become_text() {
     std::fs::write(dir.join("conf.lua"), conf).unwrap();
     std::fs::write(dir.join("main.lua"), "function on_world_start() end\n").unwrap();
     let Standing::Older { made: Some(_), steps } = standing(&dir).unwrap() else { panic!("not older") };
-    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["maps as text", "worlds and prefabs as text", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked"]);
+    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["maps as text", "worlds and prefabs as text", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for"]);
     let e = opens(&dir).unwrap_err().to_string();
     assert!(e.contains("made for Voxcade 0.6.0") && !e.contains("earlier"), "{e}");
     let done = upgrade(&dir, false).unwrap().join("\n");
@@ -418,15 +418,20 @@ fn levels_maps_and_worlds_become_text() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
+/// A song whose lead ducked under its kick unasked (the step "ducking
+/// asked for", which comes to a game stating this version too).
+const DUCKING: &str = "#tempo 120\n@kick triangle sidechain=0.5\n@lead square\nA: @kick c4\nB: @lead c4\n";
+
 /// The refusal of a game says what it no longer reads in a short clause and
 /// the command, never the step's words of what the upgrade writes.
 #[test]
 fn the_refusal_is_short() {
     let dir = crate::scratch::Scratch::new("upgrade-refusal");
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\n  c.light.sky = {{ 0.06, 0.07, 0.1 }}\nend\n", engine())).unwrap();
+    std::fs::create_dir_all(dir.join("music")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\nend\n", engine())).unwrap();
+    std::fs::write(dir.join("music/beat.mml"), DUCKING).unwrap();
     let e = opens(&dir).unwrap_err().to_string();
-    assert_eq!(e, format!("{0}: Voxcade {1} reads this no more (colors from 0 to 255); `voxcade upgrade {0}` brings it over", dir.display(), engine()));
+    assert_eq!(e, format!("{0}: Voxcade {1} reads this no more (ducking asked for); `voxcade upgrade {0}` brings it over", dir.display(), engine()));
 }
 
 /// A game on the old color scale that states this very version: the report
@@ -434,11 +439,12 @@ fn the_refusal_is_short() {
 #[test]
 fn the_report_says_the_version_line_only_when_it_changes() {
     let dir = crate::scratch::Scratch::new("upgrade-sameline");
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\n  c.light.sky = {{ 0.06, 0.07, 0.1 }}\nend\n", engine())).unwrap();
+    std::fs::create_dir_all(dir.join("music")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\nend\n", engine())).unwrap();
     for dry in [true, false] {
+        std::fs::write(dir.join("music/beat.mml"), DUCKING).unwrap();
         let said = upgrade(&dir, dry).unwrap();
-        assert!(said.iter().any(|l| l.contains("colors from 0 to 255")), "{said:?}");
+        assert!(said.iter().any(|l| l.contains("ducking asked for")), "{said:?}");
         assert!(!said.iter().any(|l| l.contains("c.voxcade")), "dry {dry}: {said:?}");
     }
     // From an older version the line does change, and is said.

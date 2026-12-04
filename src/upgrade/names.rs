@@ -301,7 +301,7 @@ end
         std::fs::write(dir.join("conf.lua"), CONF).unwrap();
         std::fs::write(dir.join("main.lua"), MAIN).unwrap();
         let e = opens(&dir).unwrap_err().to_string();
-        assert!(e.contains("names of 0.7") && e.contains("voxcade upgrade"), "{e}");
+        assert!(e.contains("made for Voxcade 0.7.0") && e.contains("voxcade upgrade"), "{e}");
         let dry = upgrade(&dir, true).unwrap().join("\n");
         assert!(dry.contains("conf.lua:8 becomes: wake = 440,           -- further away he waits"), "{dry}");
         assert!(dry.contains("conf.lua:25 is left as it is: c.things.odd's behavior is not written here: if it is a spawner, its range is wake now"), "{dry}");
@@ -311,7 +311,7 @@ end
         assert_eq!(
             std::fs::read_to_string(dir.join("conf.lua")).unwrap(),
             "function conf(c)
-  c.voxcade = \"0.7.0\"
+  c.voxcade = \"0.8.0\"
   c.kit = \"shooter\"
   c.player.landing_height = 3          -- dust from this high
   c.title_screen.logo_drip = 1       -- BLOOD bleeds

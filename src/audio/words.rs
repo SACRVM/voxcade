@@ -123,7 +123,7 @@ pub const WORDS: &[Word] = &[
     Word {
         name: "hold",
         sound: sound(Seconds, TIMES, "0.1", "time at full volume after the attack"),
-        mml: None,
+        mml: mml(Seconds, SONG_TIMES, "0", "how long the level holds full after the attack, before the decay: a hat's or clap's plateau"),
     },
     Word {
         name: "decay",
@@ -168,7 +168,7 @@ pub const WORDS: &[Word] = &[
     Word {
         name: "volume",
         sound: sound(Share, Some((0.0, 1.0)), "0.5", "how loud, 1 full scale"),
-        mml: mml(Share, Some((0.0, 1.0)), "0.5", "how loud the instrument plays"),
+        mml: mml(Share, Some((0.0, 4.0)), "0.5", "how loud the instrument (or this layer) plays; above 1 louder than full scale, for a layer that must stand out (a kick's click)"),
     },
     Word {
         name: "silent",
@@ -200,6 +200,18 @@ pub const WORDS: &[Word] = &[
     Word { name: "crush_bits", sound: None, mml: mml(Bits, Some((1.0, 16.0)), "none", "a bit crusher: the sound rounded to this many bits, after the envelope; 4 a grainy 8-bit voice") },
     Word { name: "pitch_start", sound: None, mml: mml(Hz, Some(PITCHES), "none", "the pitch each note begins at, falling fast to the note's own, evenly in Hz: a drum's thump; not with sweep") },
     Word { name: "pitch_decay", sound: None, mml: mml(Seconds, Some((0.001, 2.0)), "0.02", "how fast the pitch falls from pitch_start: in this time it has gone about two thirds of the way") },
+    Word { name: "pitch_mid", sound: None, mml: mml(Hz, Some(PITCHES), "none", "a second stage of the fall from pitch_start: fast towards this pitch (over pitch_decay), slowly from it to the note's own (over pitch_mid_decay), as a drum machine's kick; with pitch_start") },
+    Word { name: "pitch_mid_decay", sound: None, mml: mml(Seconds, Some((0.001, 2.0)), "0.05", "how fast the slow stage falls from pitch_mid to the note's pitch: in this time about two thirds of the way") },
+    Word { name: "oneshot", sound: None, mml: mml(YesNo, None, "no", "yes: attack, hold and decay play through however short the note is written, the release after them: a drum as long as itself, at any tempo") },
+    Word { name: "pitched", sound: None, mml: mml(YesNo, None, "no", "yes: noise held at the note's pitch, a comb of its harmonics (as noise was before); no: white noise, or as fast as freq says") },
+    Word { name: "aliased", sound: None, mml: mml(YesNo, None, "no", "yes: a square, pulse or saw as drawn, its highs folding back into metal (an old chip's); no: band-limited, clean") },
+    Word { name: "wait", sound: None, mml: mml(Seconds, Some((0.0, 2.0)), "0", "how long after the note's start this line (or layer) begins: a flam inside one instrument") },
+    Word { name: "repeat", sound: None, mml: mml(Count, Some((1.0, 16.0)), "1", "how many times the envelope starts, repeat_gap apart, the last one ringing out: a clap's bursts") },
+    Word { name: "repeat_gap", sound: None, mml: mml(Seconds, Some((0.001, 1.0)), "0.01", "how far apart the repeats start: 0.008 to 0.012 a clap") },
+    Word { name: "low_shelf", sound: None, mml: mml(Decibels, Some((-24.0, 24.0)), "0", "the lows of this line (or layer) raised or lowered, below low_shelf_freq") },
+    Word { name: "low_shelf_freq", sound: None, mml: mml(Hz, Some(PITCHES), "200", "where low_shelf begins") },
+    Word { name: "high_shelf", sound: None, mml: mml(Decibels, Some((-24.0, 24.0)), "0", "the highs of this line (or layer) raised or lowered, above high_shelf_freq: a click lifted without the body") },
+    Word { name: "high_shelf_freq", sound: None, mml: mml(Hz, Some(PITCHES), "3000", "where high_shelf begins") },
     Word { name: "glide", sound: None, mml: mml(Seconds, Some((0.0, 2.0)), "0.06", "how long a slide takes to reach its pitch (c8&e8, a tie to another pitch: held on, not struck again), evenly in octaves; 0 a jump without striking") },
     Word { name: "name", sound: None, mml: mml(Name, None, "none", "the recording the wave sample plays: its file in samples/ without the ending, name=thump for samples/thump.wav; the wave sample needs one") },
     Word { name: "root", sound: None, mml: mml(Note, None, "c4", "the note at which a sample plays at its own speed: a higher note plays it faster and shorter, a lower one slower and longer") },
@@ -318,7 +330,7 @@ mod tests {
                 "lfo_wave" => "triangle".to_string(),
                 "name" => "thump".to_string(),
                 "root" => "f#3".to_string(),
-                "loop" | "reverse" => "yes".to_string(),
+                "loop" | "reverse" | "oneshot" | "pitched" | "aliased" => "yes".to_string(),
                 // A value inside the word's range (MML refuses the rest).
                 _ => match w.mml.as_ref().and_then(|u| u.range) {
                     Some((lo, hi)) if lo > 1.0 || hi < 1.0 => ((lo + hi) / 2.0).to_string(),
@@ -332,6 +344,9 @@ mod tests {
                 "root" | "start" | "end" | "loop" | "reverse" => ("sample name=thump ", "c"),
                 // The LFO's cutoff moves a filter, which the line needs.
                 "lfo_cutoff" => ("filter=lowpass ", "c"),
+                // The pitch's second stage after its start; noise's pitch on noise.
+                "pitch_mid" => ("pitch_start=900 ", "c"),
+                "pitched" => ("noise ", "c"),
                 _ => ("", "c"),
             };
             crate::audio::music::parse(&format!("@x {wave}{}={value}\nA: {note}", w.name)).unwrap_or_else(|e| panic!("{}: {e:#}", w.name));

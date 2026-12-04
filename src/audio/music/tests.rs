@@ -258,8 +258,11 @@ fn digest(samples: &[f32]) -> u64 {
 /// earlier in two. Renewed again when a note giving way to the next came to
 /// fade out under it (`GIVE_WAY`) instead of stopping dead: 31 places differ,
 /// each within the 219 samples after a note was taken over, the rest the
-/// same to the bit.
-const PINNED: (usize, u64) = (320_726, 0x03b1_a914_d1af_a88c);
+/// same to the bit. Renewed again when squares, pulses and saws came
+/// band-limited (PolyBLEP): `ALIASED` is the song as drawn, the pin of
+/// before to the bit (the test plays it so too).
+const PINNED: (usize, u64) = (320_726, 0x6555_467b_5553_beb6);
+const ALIASED: (usize, u64) = (320_726, 0x03b1_a914_d1af_a88c);
 
 /// Every instrument word but the voice's, drive and the crusher plays as
 /// before they came: the song pinned by the samples it made then.
@@ -274,6 +277,10 @@ fn the_instruments_play_as_pinned() {
         @pad sine filter=bandpass cutoff=900 resonance=0.3 attack=0.2 release=0.4 duck=1\n\
         A: @lead o5 l8 c d e g a g e d | c4 e4 g4 >c4<\nB: @chord o4 l2 c a- f g\nC: @acid o2 l16 [c c >c< c d+ c >c< c]4\n\
         D: @kick l4 [c c c c]2\nE: @hat l8 [r c]8\nF: @pad o3 p-50 l1 c e\n";
+    // As drawn (aliased), as before band-limiting came: the same to the bit.
+    let drawn = song.replace("@lead square", "@lead square aliased=yes").replace("@chord saw", "@chord saw aliased=yes").replace("@acid square", "@acid square aliased=yes");
+    let old = Player::new(parse(&drawn).unwrap(), 1.0).render(None);
+    assert_eq!((old.len(), digest(&old)), ALIASED, "aliased, the instruments no longer play as they did");
     let samples = Player::new(parse(song).unwrap(), 1.0).render(None);
     assert_eq!((samples.len(), digest(&samples)), PINNED, "the instruments no longer play as they did");
     // Written out at its default, drive changes nothing.

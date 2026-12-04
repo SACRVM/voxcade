@@ -164,7 +164,7 @@ fn the_mistakes_of_layers_say_their_line() {
         ("@k sine\nA: @k c\n+ sine\n", "line 3: a layer (+) goes right under an instrument's line"),
         ("@k sine\n#tempo 90\n+ sine\nA: @k c\n", "line 3: a layer (+)"),
         ("= drive=2\nA: c\n", "line 1: a sum (=) goes right under an instrument's line"),
-        ("@k sine\n+ sine\n+ sine\n+ sine\n+ sine\nA: @k c\n", "line 5: @k has 4 layers already"),
+        ("@k sine\n+ sine\n+ sine\n+ sine\n+ sine\n+ sine\n+ sine\n+ sine\n+ sine\nA: @k c\n", "line 9: @k has 8 layers already"),
         ("@k sine\n+ sine\n= drive=3\n= volume=0.5\nA: @k c\n", "line 4: @k has its sum (=) on line 3 already: an instrument takes one"),
         ("@k sine\n= drive=3\n+ sine\nA: @k c\n", "line 3: @k has its sum (=) on line 2 already, and its layers come before it"),
         ("@k sine\n+ sine\n= decay=0.3\nA: @k c\n", "line 3: @k's sum (=): the sum takes drive, drive_end, drive_time, volume, filter, cutoff, resonance, crush_rate, crush_bits, lfo_speed, lfo_beats, lfo_wave, lfo_cutoff, lfo_volume, not decay"),
