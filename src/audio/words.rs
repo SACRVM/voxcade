@@ -214,6 +214,7 @@ pub const WORDS: &[Word] = &[
     Word { name: "high_shelf_freq", sound: None, mml: mml(Hz, Some(PITCHES), "3000", "where high_shelf begins") },
     Word { name: "glide", sound: None, mml: mml(Seconds, Some((0.0, 2.0)), "0.06", "how long a slide takes to reach its pitch (c8&e8, a tie to another pitch: held on, not struck again), evenly in octaves; 0 a jump without striking") },
     Word { name: "name", sound: None, mml: mml(Name, None, "none", "the recording the wave sample plays: its file in samples/ without the ending, name=thump for samples/thump.wav; the wave sample needs one") },
+    Word { name: "map", sound: None, mml: mml(Name, None, "none", "a set of recordings the wave sample plays by note, in place of name: map=bass_ plays samples/bass_e1.wav, bass_a1.wav and the like, each note the nearest one's, faster or slower to its pitch; _v1, _v2 in a name are velocity layers (v softest to loudest), _1, _2 takes played in turn") },
     Word { name: "root", sound: None, mml: mml(Note, None, "c4", "the note at which a sample plays at its own speed: a higher note plays it faster and shorter, a lower one slower and longer") },
     Word { name: "start", sound: None, mml: mml(Seconds, TIMES, "0", "where in its recording a sample begins, seconds from the recording's start") },
     Word { name: "end", sound: None, mml: mml(Seconds, TIMES, "the recording's end", "where in its recording a sample stops, seconds from the recording's start, after start") },
@@ -331,6 +332,7 @@ mod tests {
                 "curve" => "exp".to_string(),
                 "lfo_wave" => "triangle".to_string(),
                 "name" => "thump".to_string(),
+                "map" => "thump".to_string(),
                 "root" => "f#3".to_string(),
                 "loop" | "reverse" | "oneshot" | "pitched" | "aliased" => "yes".to_string(),
                 // A value inside the word's range (MML refuses the rest).
@@ -342,7 +344,7 @@ mod tests {
             // A voice's own word on a voice, singing; a sample's on a sample.
             let (wave, note) = match w.name {
                 "consonants" => ("voice ", "\"l a\" c"),
-                "name" => ("sample ", "c"),
+                "name" | "map" => ("sample ", "c"),
                 "root" | "start" | "end" | "loop" | "reverse" => ("sample name=thump ", "c"),
                 // The LFO's cutoff moves a filter, which the line needs.
                 "lfo_cutoff" => ("filter=lowpass ", "c"),

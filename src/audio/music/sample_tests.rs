@@ -439,3 +439,48 @@ fn a_game_refuses_a_long_sample_the_daw_reads_it_whole() {
     std::fs::write(dir.join("samples/junk.wav"), b"no wav").unwrap();
     assert!(Samples::read_dir_unbounded(&dir).is_err(), "what is no WAV is still refused");
 }
+
+/// `map=b_`: each note plays the recording at the root nearest it, sped
+/// to its pitch; a velocity layer by its volume (`_v1` the softest); the
+/// takes of one note (`_1`, `_2`) in turn. Each recording a sine of its
+/// own, so the pitch heard says which played.
+#[test]
+fn a_map_plays_the_nearest_recording_by_note_and_volume_in_turn() {
+    let samples = Samples::of(vec![
+        recording("b_e2", sine(300.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("b_a2", sine(300.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("b_c3_v1", sine(200.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("b_c3_v2", sine(400.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("b_g3_1", sine(250.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("b_g3_2", sine(350.0, 3.0, SAMPLE_RATE, 0.5)),
+        recording("other", sine(500.0, 3.0, SAMPLE_RATE, 0.5)),
+    ]);
+    let song = "#tempo 60\n@b sample map=b_ attack=0 decay=0 sustain=1\nA: @b o2 f4 g+4 o3 v4 c4 v15 c4 g4 g4 g4\n";
+    let s = left(song, &samples, 7.0);
+    let heard = |n: f32| hz(&s, n + 0.2, n + 0.8);
+    let near = |a: f32, b: f32| (a / b - 1.0).abs() < 0.01;
+    // f2 lies a semitone over e2, four under a2; g#2 one under a2.
+    assert!(near(heard(0.0), 300.0 * note_hz("f2").unwrap() / note_hz("e2").unwrap()), "f2 {}", heard(0.0));
+    assert!(near(heard(1.0), 300.0 * note_hz("g#2").unwrap() / note_hz("a2").unwrap()), "g#2 {}", heard(1.0));
+    assert!(near(heard(2.0), 200.0) && near(heard(3.0), 400.0), "soft {} loud {}", heard(2.0), heard(3.0));
+    assert!(near(heard(4.0), 250.0) && near(heard(5.0), 350.0) && near(heard(6.0), 250.0), "takes {} {} {}", heard(4.0), heard(5.0), heard(6.0));
+    assert_eq!(song::mapped_name("fs1_v2_3").map(|(r, l, t)| (note_name(r), l, t)), Some(("f#1".to_string(), 2, 3)));
+    assert_eq!(song::mapped_name("x1"), None);
+}
+
+/// A map's mistakes say their line.
+#[test]
+fn a_maps_mistakes_say_their_line() {
+    let samples = Samples::of(vec![recording("b_e2", sine(300.0, 1.0, SAMPLE_RATE, 0.5))]);
+    let bound = |text: &str| -> String {
+        match parse(text) {
+            Err(e) => format!("{e:#}"),
+            Ok(mut song) => song.bind(&samples).map_or_else(|e| format!("{e:#}"), |_| "fine".into()),
+        }
+    };
+    assert!(bound("@b sample map=c_\nA: @b c\n").contains("line 1: sample map=c_: no sample in samples/ is named c_ and a note"), "{}", bound("@b sample map=c_\nA: @b c\n"));
+    assert!(bound("@b sample map=b_ name=b_e2\nA: @b c\n").contains("name and map both say"));
+    assert!(bound("@b sample map=b_ root=c4\nA: @b c\n").contains("root means nothing with map"));
+    assert!(bound("@b sample map=b_ start=2\nA: @b c\n").contains("past the end of its shortest recording"));
+    assert_eq!(bound("@b sample map=b_\nA: @b c\n"), "fine");
+}

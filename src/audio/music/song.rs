@@ -126,10 +126,16 @@ pub struct Instrument {
 /// in seconds; None: to its end), whether that goes round while a note
 /// sounds (`loop`) and whether backwards (`reverse`); the line of the song
 /// that named it, and the recording once found (`Song::bind`; until then,
-/// and where none was found, it plays nothing).
+/// and where none was found, it plays nothing). With `map` (`map=bass_`)
+/// it plays a set of recordings instead: every sample whose name is the
+/// prefix, a note and maybe a velocity layer and a take
+/// (`bass_e1`, `bass_e1_v2`, `bass_e1_v2_3`), each note the nearest
+/// recording's, `recording` the first of them.
 #[derive(Clone, Debug)]
 pub struct Sampled {
     pub name: String,
+    pub map: Option<String>,
+    pub mapped: Vec<Mapped>,
     pub root: f32,
     pub start: f32,
     pub end: Option<f32>,
@@ -137,6 +143,36 @@ pub struct Sampled {
     pub reverse: bool,
     pub line: usize,
     pub recording: Option<std::sync::Arc<super::sample::Recording>>,
+}
+
+/// A recording of a `map` (`Sampled::map`): the note it was played at
+/// (Hz), its velocity layer (1 the softest; 1 where the name says none),
+/// its take (1 where none: takes of one note and layer play in turn).
+#[derive(Clone, Debug)]
+pub struct Mapped {
+    pub root: f32,
+    pub layer: u32,
+    pub take: u32,
+    pub recording: std::sync::Arc<super::sample::Recording>,
+}
+
+/// What a sample's name says after a map's prefix: its note (`e1`, `f#1`,
+/// `fs1`), then `_vN` a velocity layer and `_N` a take, either or both.
+pub fn mapped_name(rest: &str) -> Option<(f32, u32, u32)> {
+    let mut parts = rest.split('_');
+    let note = parts.next()?;
+    let root = super::parse::note_hz(note).or_else(|| {
+        let (head, tail) = note.split_at(note.find(|c: char| c.is_ascii_digit() || c == '-')?);
+        if head.len() == 2 && head.ends_with('s') { super::parse::note_hz(&format!("{}#{tail}", &head[..1])) } else { None }
+    })?;
+    let (mut layer, mut take) = (1, 1);
+    for p in parts {
+        match p.strip_prefix('v') {
+            Some(n) => layer = n.parse::<u32>().ok().filter(|n| *n >= 1)?,
+            None => take = p.parse::<u32>().ok().filter(|n| *n >= 1)?,
+        }
+    }
+    Some((root, layer, take))
 }
 
 /// The most layers an instrument has, its own line one of them: the voice
@@ -443,6 +479,20 @@ impl Song {
         for ins in &mut self.instruments {
             for s in std::iter::once(&mut ins.sample).chain(ins.layers.iter_mut().map(|l| &mut l.sample)) {
                 let Some(s) = s else { continue };
+                if let Some(prefix) = &s.map {
+                    let mut mapped: Vec<Mapped> = samples.names().filter_map(|n| n.strip_prefix(prefix.as_str()).and_then(mapped_name).map(|(root, layer, take)| (n, root, layer, take))).filter_map(|(n, root, layer, take)| Some(Mapped { root, layer, take, recording: samples.get(n)?.clone() })).collect();
+                    if mapped.is_empty() {
+                        anyhow::bail!("line {}: sample map={prefix}: no sample in {}/ is named {prefix} and a note (like {prefix}e1.wav, {prefix}e1_v2.wav, {prefix}e1_2.wav)", s.line, super::sample::FOLDER);
+                    }
+                    mapped.sort_by(|a, b| a.root.total_cmp(&b.root).then(a.layer.cmp(&b.layer)).then(a.take.cmp(&b.take)));
+                    let shortest = mapped.iter().map(|m| m.recording.seconds()).fold(f32::INFINITY, f32::min);
+                    if s.start >= shortest || s.end.is_some_and(|end| end > shortest + 0.5 / SAMPLE_RATE as f32) {
+                        anyhow::bail!("line {}: sample map={prefix}: its start and end lie past the end of its shortest recording, which lasts {shortest:.3} seconds", s.line);
+                    }
+                    s.recording = Some(mapped[0].recording.clone());
+                    s.mapped = mapped;
+                    continue;
+                }
                 let Some(rec) = samples.get(&s.name) else {
                     let names: Vec<&str> = samples.names().collect();
                     let hint = match super::words::nearest(&s.name, names.iter().copied()) {

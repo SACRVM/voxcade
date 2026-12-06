@@ -80,8 +80,9 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
     // The wave `sample`, and the words of a sample read (the first one
     // written, for a mistake on another wave).
     let mut sampled = false;
-    let mut sample = Sampled { name: String::new(), root: note_freq(4, 0), start: 0.0, end: None, looping: false, reverse: false, line: 0, recording: None };
+    let mut sample = Sampled { name: String::new(), map: None, mapped: Vec::new(), root: note_freq(4, 0), start: 0.0, end: None, looping: false, reverse: false, line: 0, recording: None };
     let mut sample_word = None;
+    let mut raw_root = false;
     let yes = |key: &str, value: Option<&str>| -> Result<bool> {
         match value {
             Some("yes" | "true") => Ok(true),
@@ -132,8 +133,16 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
                 }
                 (sample.name, sample_word) = (name.to_string(), sample_word.or(Some(key)));
             }
+            "map" => {
+                let prefix = value.filter(|v| !v.is_empty()).context("map needs the samples' common beginning: map=bass_ plays samples/bass_e1.wav, bass_a1.wav and the like")?;
+                if prefix.contains(['/', '\\']) {
+                    bail!("map={prefix}: the beginning of samples' names in samples/, without a folder");
+                }
+                (sample.map, sample_word) = (Some(prefix.to_string()), sample_word.or(Some(key)));
+            }
             "root" => {
                 let v = value.unwrap_or("");
+                raw_root = true;
                 sample.root = note_hz(v).with_context(|| format!("root={v}: a note, a letter and an octave, like c4, f#3 or b-2"))?;
                 sample_word = sample_word.or(Some(key));
             }
@@ -311,8 +320,14 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
         if let Some(word) = pulse {
             bail!("{word} means nothing on a sample: it shapes the pulse of a square wave, and a sample plays a recording");
         }
-        if sample.name.is_empty() {
-            bail!("the wave sample needs the recording's name: name=thump plays samples/thump.wav");
+        if sample.name.is_empty() && sample.map.is_none() {
+            bail!("the wave sample needs the recording's name: name=thump plays samples/thump.wav (or map=bass_ a set of them by note)");
+        }
+        if !sample.name.is_empty() && sample.map.is_some() {
+            bail!("name and map both say what the sample plays: take one (name one recording, map a set of them by note)");
+        }
+        if sample.map.is_some() && raw_root {
+            bail!("root means nothing with map: each recording's note is in its name (bass_e1.wav plays at e1)");
         }
         if let Some(end) = sample.end.filter(|&end| end <= sample.start) {
             bail!("start={} and end={end}: a sample's stretch ends after it begins", sample.start);

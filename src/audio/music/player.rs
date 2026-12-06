@@ -179,6 +179,10 @@ pub(super) struct Tone {
     shelves: Option<[Biquad; 2]>,
     /// The repeat its envelope is in (a new one starts from silence).
     burst: u32,
+    /// The recording of a `map` this note plays (None: the sample's own),
+    /// and how many notes of the map it has played (its takes in turn).
+    mapped: Option<std::sync::Arc<super::sample::Recording>>,
+    takes: u32,
 }
 
 /// A biquad of the Audio EQ Cookbook (a shelf), one state.
@@ -725,6 +729,50 @@ impl Tone {
         s / libm::sqrtf(n as f32)
     }
 
+    /// The recording of a `map` a note of `n` plays: of the recordings
+    /// at the root nearest its pitch (in semitones), the velocity layer its
+    /// volume falls in (the layers there spread evenly over 0 to 1), the
+    /// next of that layer's takes in turn; its root and stretch taken from
+    /// it (the map's `start` and `end`, not turned by a strip).
+    fn pick(&mut self, s: &super::song::Sampled, n: &Note) {
+        self.mapped = None;
+        let (Some(freq), Some(first)) = (n.freq, s.mapped.first()) else { return };
+        let distance = |root: f32| libm::fabsf(libm::log2f(root / freq));
+        let root = s.mapped.iter().fold(first.root, |best, m| if distance(m.root) < distance(best) { m.root } else { best });
+        // (The map is in order of root, layer and take: the layers at a
+        // root come softest first, each one's takes together.)
+        let here = || s.mapped.iter().filter(|m| m.root == root);
+        let mut layers = 0u32;
+        let mut last = None;
+        for m in here() {
+            if last != Some(m.layer) {
+                (layers, last) = (layers + 1, Some(m.layer));
+            }
+        }
+        let wanted = ((n.volume.clamp(0.0, 1.0) * layers as f32) as u32).min(layers.saturating_sub(1));
+        let (mut layer, mut seen) = (first.layer, 0u32);
+        last = None;
+        for m in here() {
+            if last != Some(m.layer) {
+                (layer, last) = (m.layer, Some(m.layer));
+                if seen == wanted {
+                    break;
+                }
+                seen += 1;
+            }
+        }
+        let takes = s.mapped.iter().filter(|m| m.root == root && m.layer == layer).count() as u32;
+        let take = self.takes % takes.max(1);
+        self.takes = self.takes.wrapping_add(1);
+        let Some(m) = s.mapped.iter().filter(|m| m.root == root && m.layer == layer).nth(take as usize) else { return };
+        let frames = m.recording.frames.len();
+        let frame_of = |seconds: f32| ((f64::from(seconds) * SAMPLE_RATE as f64).round().max(0.0) as usize).min(frames);
+        let first = frame_of(s.start);
+        let end = s.end.map_or(frames, frame_of).max(first);
+        (self.shape.root, self.shape.stretch, self.head) = (m.root.max(1.0), (first, end - first), 0.0);
+        self.mapped = Some(m.recording.clone());
+    }
+
     /// The next frame of sample `s` at `freq`: its recording read at `freq`
     /// over its root's speed (higher faster, no time stretched), between
     /// frames by a cubic. A stretch that goes round fades its last
@@ -732,7 +780,7 @@ impl Tone {
     /// it begins that far in), so the seam does not click; one that does
     /// not fades out over its last `END_FADE` of playing and is silent.
     fn play(&mut self, s: &super::song::Sampled, freq: f32) -> Option<f32> {
-        let frames = &s.recording.as_deref()?.frames;
+        let frames = &self.mapped.as_deref().or(s.recording.as_deref())?.frames;
         let (first, length) = self.shape.stretch;
         if length < 2 {
             return None;
@@ -853,6 +901,15 @@ impl Voice {
         self.tone.take_up(ins, &first, cutoff);
         for (tone, layer) in self.more.iter_mut().zip(&ins.layers) {
             tone.take_up(layer, &[None; NEXT_NOTE.len()], layer.cutoff);
+        }
+        // (A map's recording by the note's pitch and volume.)
+        if let Some(s) = ins.sample.as_ref().filter(|s| !s.mapped.is_empty()) {
+            self.tone.pick(s, n);
+        }
+        for (tone, layer) in self.more.iter_mut().zip(&ins.layers) {
+            if let Some(s) = layer.sample.as_ref().filter(|s| !s.mapped.is_empty()) {
+                tone.pick(s, n);
+            }
         }
         // A note taken up after its start (a jump into the song): its
         // samples read from as far in.

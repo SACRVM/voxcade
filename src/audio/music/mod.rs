@@ -142,6 +142,10 @@
 //! its samples as it is read; `Song::bind` finds them (a name not there a
 //! mistake naming the line and the nearest), and until then it plays
 //! nothing. `@break sample name=amen root=c4 start=0 end=1.92 loop=yes`.
+//! `map=PREFIX` in place of `name` plays a set of them by note
+//! (`song::Sampled::map`, `song::mapped_name`): the recording at the root
+//! nearest each note, its velocity layer (`_v1` softest) by the note's
+//! volume, its takes (`_1`, `_2`) in turn (`player::Tone::pick`).
 //!
 //! Sidechain: an instrument with `sidechain=0.6` ducks the instruments
 //! that say `duck=` by that much whenever one of its notes starts (a kick
