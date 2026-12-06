@@ -21,7 +21,7 @@ fn digest(samples: &[f32]) -> (usize, u64) {
 
 fn table() -> String {
     let mut out = String::from("voxcade sounds 1\n# Each built-in sound: its samples and a hash of them quantised to 12 bits.\n# Made by `VOXCADE_SOUNDS=renew cargo test --release built_in_sounds`; see src/audio/digest_tests.rs.\n");
-    for (kit, list) in [("engine", super::CORE_FILES), ("shooter", crate::shooter::SOUND_FILES), ("platformer", crate::platformer::SOUND_FILES)] {
+    for (kit, list) in [("engine", super::CORE_FILES), ("shooter", crate::shooter::SOUND_FILES), ("platformer", crate::platformer::SOUND_FILES), ("rpg", crate::rpg::SOUND_FILES)] {
         for (name, def) in super::sound::builtin(list) {
             let samples = match &def {
                 super::SoundDef::Silent => Vec::new(),

@@ -59,6 +59,21 @@ impl UserData for ThingRef {
                 None => Ok(Value::Nil),
             }
         });
+        // What it does by its ready-made rules' phases (the RPG kit's: a
+        // wind-up, a strike, a dodge), nil where it does nothing of them.
+        let doing = |lua: &Lua, raw: u32| -> mlua::Result<Option<crate::lua::host::Doing>> {
+            look(lua, |h| {
+                let id = match handle_seat(raw) {
+                    Some(1) => h.host.player_id(),
+                    Some(seat) => h.host.seat_figure(seat),
+                    None => Some(crate::sim::things::Id::from_raw(raw)),
+                };
+                Ok(id.and_then(|id| h.host.doing(id)))
+            })
+        };
+        f.add_field_method_get("attacking", move |lua, t| Ok(doing(lua, t.0)?.and_then(|d| d.weapon)));
+        f.add_field_method_get("phase", move |lua, t| Ok(doing(lua, t.0)?.map(|d| d.phase)));
+        f.add_field_method_get("phase_left", move |lua, t| Ok(doing(lua, t.0)?.map(|d| d.left)));
         f.add_field_method_get("facing", |lua, t| {
             let way = look(lua, |h| Ok(h.thing(t.0)?.body.look))?;
             let w = lua.create_table()?;

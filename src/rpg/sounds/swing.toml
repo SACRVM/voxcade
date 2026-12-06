@@ -1,0 +1,9 @@
+# A blade through the air: a soft rush rising.
+wave = "noise"
+freq = 3000
+sweep = 12
+attack = 0.02
+hold = 0.03
+decay = 0.08
+lowpass = 7000
+volume = 0.26

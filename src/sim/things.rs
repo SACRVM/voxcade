@@ -216,7 +216,7 @@ pub const COMMON: [&str; 14] = ["props", "names", "family", "effect", "sound", "
 pub const PLAYER_TEAM: &str = "player";
 
 /// What can hurt a thing, for `immune`.
-pub const HARMS: [&str; 3] = ["round", "melee", "blast"];
+pub const HARMS: [&str; 4] = ["round", "melee", "blast", "stagger"];
 
 /// A kind's keys under the names they had before Voxcade took other
 /// tools' words, and their names now.

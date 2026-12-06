@@ -1,0 +1,7 @@
+# A hero down: a long fall.
+wave = "square"
+freq = 330
+sweep = -24
+hold = 0.25
+decay = 0.4
+volume = 0.25

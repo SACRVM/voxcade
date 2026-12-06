@@ -53,7 +53,7 @@ pub struct GameConfig {
     /// (`like = "other"`) and says what differs; a level places them by
     /// name (`sim::things::defs`).
     pub things: BTreeMap<String, toml::Table>,
-    /// The ready-made rules the game plays with: `"shooter"` or `"platformer"`. Without one your script moves everything; each kit brings behaviors for kinds of things (`c.things.NAME.behavior`) and its own settings. Takes effect after a restart (F5).
+    /// The ready-made rules the game plays with: `"shooter"`, `"platformer"` or `"rpg"`. Without one your script moves everything; each kit brings behaviors for kinds of things (`c.things.NAME.behavior`) and its own settings. Takes effect after a restart (F5).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kit: Option<String>,
     /// A Lua game's actions besides the four directions (a kit brings its

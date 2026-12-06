@@ -288,17 +288,12 @@ impl<K: Kit> LuaGame<K> {
         h.focus.and_then(|id| h.things.get(id)).map(|t| &t.body)
     }
 
-    /// The players' figures playing and alive, in seat order: those the
-    /// camera keeps together and the hold holds (`c.camera.hold`).
+    /// The players' figures in play, in seat order, standing or down: those
+    /// the camera keeps together and the hold holds (`c.camera.hold`). A
+    /// player down stays on the screen for a friend to raise until the game
+    /// takes it out of play (`p.state.out`; the owner, 2026-12-06).
     pub(super) fn group_figures(&self) -> Vec<Id> {
-        let host = &self.stage.host;
-        let alive = |n: usize, id: Id| match (n, self.kit().is_some()) {
-            // Seat 1's hearts are the ready-made rules' run.
-            (1, true) => host.player_number("hp").is_none_or(|hp| hp > 0),
-            (_, true) => host.get(id).is_some_and(|t| t.hp > 0),
-            _ => host.get(id).is_some_and(|t| !self.stage.kinds[t.kind].has_hp || t.hp > 0),
-        };
-        (1..=self.stage.seats.len()).filter(|&n| self.stage.in_play(n)).filter_map(|n| self.stage.figure(n).map(|id| (n, id))).filter(|&(n, id)| alive(n, id)).map(|(_, id)| id).collect()
+        (1..=self.stage.seats.len()).filter(|&n| self.stage.in_play(n)).filter_map(|n| self.stage.figure(n)).collect()
     }
 
     /// Whether the camera follows the players (not a thing of the level

@@ -323,6 +323,36 @@ c.things.crate = { model = "crate.vvx" }           -- no behavior: main.lua move
   or a crate).
   A body's `width` is also its depth: in a 16-voxel lane it must stay
   under 16, or the kit lifts it out of the world into the sky.
+- The RPG kit (`c.kit = "rpg"`, action RPGs seen from above; Voxdeep and
+  the RPG template are built on it; its library `src/rpg/kit.toml`):
+  hero (walks any way at the stick's lean, `attacks = { attack = "sword",
+  shoot = "bow" }`, a list taking the first that can; the action `dodge`
+  in `c.actions` dodges, `dodge_speed`, `dodge_time`,
+  `dodge_invulnerable`, `dodge_cooldown`), fighter (wakes on a foe in
+  sight, `sight`, `lose_sight`; finds its way round walls; keeps
+  `distance`, 0 closes in; attacks with its `weapon` or the first of a
+  list that reaches), spawner (`spawns`, `count`, `every`, `wake`,
+  `at_once`), pickup (bobs, glides to the nearest standing player within
+  `magnet` after `magnet_after` ticks), projectile (what a weapon fires:
+  `c.weapons.bow = { projectile = "arrow", speed, life, damage }`, a kind
+  with its model, so `frame:light{ at = t }` lights a fireball). Weapons
+  are `c.weapons` as the shooter's words where they mean the same
+  (`reach`, `cone`, `damage`, `cooldown`, `jitter`, `ammo`, `blast`), and
+  `windup`, `strike`, `recovery` (ticks: seen coming, hitting, standing
+  after), `combo` (the next blow, the same action pressed in time),
+  `knockback` (`{ back, up }`, over the one hit's `mass`), `stagger`,
+  `aim_assist` (degrees), `lunge`, `pierce`, `digs = false` (a blast
+  without a crater). A hero or fighter's `armor` (whole percent off,
+  `thing.state.armor`), `mass`, `invulnerable`, `blink`,
+  `rotation_speed`; `immune = { "stagger" }` for a boss.
+  `thing.attacking`, `thing.phase` (`"windup"`, `"strike"`,
+  `"recovery"`, `"dodge"`, `"stagger"`) and `thing.phase_left` to draw a
+  warning that fills; `p.state.attacks = { attack = "axe" }` equips;
+  `thing:attack(weapon)` starts a blow with its phases (a boss in Lua: a
+  fighter switched off, `thing:enable("fighter", false)`). A target is
+  the nearest standing thing of another team: a fighter of team
+  `"player"` is a companion. Drops, chests, potions, gold and raising a
+  friend are the game's code (Voxdeep's `main.lua`, the template's).
 - Making the models themselves (sizes, faces, shading, frames or parts,
   judging them with `voxcade sheet`): the voxcade-models skill.
 - Models face +y as made; figures turn to where they go, everything else

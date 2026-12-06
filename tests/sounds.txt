@@ -27,3 +27,11 @@ platformer/pickup 8379 2966dc536f711cb7
 platformer/door 30870 8c442e82ab94e22d
 platformer/checkpoint 11466 ccd30385db71a5d6
 platformer/lose 30871 526fc446b1c15291
+rpg/swing 5733 e359ed1611f6f0b9
+rpg/hit 5292 1047d9a5a6bb2672
+rpg/hurt 8820 7eb7c1c812c8c060
+rpg/dodge 6616 f4789f0feb8d8367
+rpg/shoot 4410 02e18fc9b648f450
+rpg/pickup 6615 3773e803bac55b01
+rpg/spawn 15436 0ba72703e4bfa5a5
+rpg/downed 28665 983b9055a01ce3e1

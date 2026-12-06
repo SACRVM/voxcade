@@ -1,0 +1,9 @@
+# A quick roll: a low rush.
+wave = "noise"
+freq = 1200
+sweep = -7
+attack = 0.01
+hold = 0.04
+decay = 0.1
+lowpass = 3000
+volume = 0.22

@@ -45,6 +45,7 @@ pub mod platformer;
 pub mod render;
 pub mod replay;
 pub mod rng;
+pub mod rpg;
 pub mod saves;
 pub(crate) mod scratch;
 pub mod scene;
@@ -63,7 +64,7 @@ pub mod watch;
 pub mod window;
 pub mod world;
 
-/// The `voxcade` program's game: a Lua game, with the shooter or the
-/// platformer kit when its `conf.lua` asks for one (`c.kit = "shooter"`,
-/// `"platformer"`).
-pub type Voxcade = lua::LuaGame<lua::host::Either<shooter::Shooter, platformer::Platformer>>;
+/// The `voxcade` program's game: a Lua game, with the shooter, the
+/// platformer or the RPG kit when its `conf.lua` asks for one (`c.kit =
+/// "shooter"`, `"platformer"`, `"rpg"`).
+pub type Voxcade = lua::LuaGame<lua::host::Either<shooter::Shooter, lua::host::Either<platformer::Platformer, rpg::Rpg>>>;

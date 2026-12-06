@@ -1,0 +1,7 @@
+# A hero hit: a short falling cry.
+wave = "saw"
+freq = 320
+sweep = -14
+hold = 0.06
+decay = 0.14
+volume = 0.28

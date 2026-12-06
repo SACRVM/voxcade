@@ -1,0 +1,9 @@
+# Something rises: a low growl climbing.
+wave = "saw"
+freq = 110
+sweep = 12
+attack = 0.05
+hold = 0.1
+decay = 0.2
+lowpass = 1500
+volume = 0.24

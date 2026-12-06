@@ -1289,7 +1289,7 @@ The engine calls a handler if the script has it:
 | `on_touch_end(a, b)` | they stop touching (not when one is removed or the level is left) |
 | `on_interact(thing, by)` | `by` acts on it on purpose (the game's action called `interact`, pressed while the player touches it; the nearest of several): talk, open, read, apart from bumping into it |
 | `on_hit(thing, by, damage, weapon)` | something hurt it (its `state.hp` already lowered), with what if known; a hit is refused before, by `thing.state.invulnerable` |
-| `on_death(thing, by, weapon)` | its `state.hp` reached 0; once; never because its level was left. For the player the ready-made rules only show the fall: a life less, a restart, the end are the game's |
+| `on_death(thing, by, weapon)` | its `state.hp` reached 0; once each time (raised again, a hero can fall again); never because its level was left. For the player the ready-made rules only show the fall: a life less, a restart, the end are the game's |
 | `on_fall_out(thing)` | it fell out of the level (`c.physics.lost_below` voxels under it, 48 unless set); once until it is back; other things are taken away after it, the player waits for the game |
 | `on_pickup(thing, item)` | it took an item (its `state.inventory` already raised) |
 | `on_save_loaded(version)` | a save was loaded, before its level is built: `version` is the game's `c.saves.version` that made it; bring an older one's states up to date |
@@ -1641,6 +1641,17 @@ yet: areas' events, setting a light's colour or radius in code.
   an adventure's); `c.kit` goes. Each behavior's numbers are the kind's,
   overridden per placed thing by its props. `thing:enable(name, on)`
   switches one off for one thing.
+- **The kits today** (`c.kit`, one a game): the shooter's (soldier,
+  spawner, captive, gunship, pickup), the jump & run's (hero, walker,
+  hopper, flyer, pickup, platform, prop, crate) and the action RPG's
+  (hero, fighter, spawner, pickup, projectile; `src/rpg/`,
+  `shots/reviews/rpg-kit-draft.md`): blows in three phases, `windup`,
+  `strike`, `recovery`, that `thing.phase` and `thing.phase_left` tell,
+  combos, knockback over `mass`, a stagger that cannot lock, armor in
+  whole percent (`thing.state.armor`), a dodge by the action `dodge`,
+  fighters that wake on a foe in sight and find their way round walls,
+  projectiles as things of a kind. A target is the nearest standing
+  thing of another team: a fighter of team `"player"` is a companion.
 - **Families** group kinds: `c.things.thug = { family = { "enemies" } }`.
   `level:things("enemies")` and `level:count("enemies")` take a family;
   later a family has handlers and state defaults its kinds share and may
@@ -1996,7 +2007,9 @@ newcomer resets its state in `on_player_join` when `how` is `"back"`.
 ### The camera and the hold
 
 - **`c.camera.hold = { 240, 150 }`:** how far apart the players in play
-  and alive may be, across and deep (voxels; `{ 240 }` across only, a
+  may be, standing or down (the owner, 2026-12-06: a body stays on the
+  screen for a friend to raise until the game takes it out of play with
+  `p.state.out`), across and deep (voxels; `{ 240 }` across only, a
   side view, whose camera never follows up). The rule is the
   simulation's, over every player in play, the same on every machine:
   each player's move is cut short as it moves (the ready-made rules and
@@ -2012,7 +2025,7 @@ newcomer resets its state in `on_player_join` when `how` is `"back"`.
   first player's drawn voxel, the way to the middle in whole voxels: a
   game of one draws as today, byte for byte), its height never changing
   (no zoom). With a hold, every machine looks at the middle of all the
-  players in play and alive; without one, each machine at its own (over
+  players in play, standing or down; without one, each machine at its own (over
   the network players may then roam apart). What it follows is the
   game's: `level.camera:follow(thing)` turns every screen to that thing
   (the boss coming in, a door opening), `level.camera:follow()` gives it

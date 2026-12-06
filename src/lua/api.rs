@@ -602,6 +602,9 @@ pub const API: &[Item] = &[
             something turns it: its own way (a level file's facing, level:spawn's), else its kind's (c.things.NAME.facing); with neither, \
             in a level seen from behind, the camera.\n- west: the first row left, the first column near.\nNear, far, left and right as a camera not turned \
             sees them, from above or from the side; a level seen from behind (camera yaw 180) swaps them.\nA thing turned freely (a kind with rotates = \"free\", a piece at rotation = 30) reads the nearest of the four here; thing.rotation has its exact bearing." },
+    Item { of: "thing", name: "attacking", what: Field { ty: "string|nil", set: false }, doc: "The weapon it attacks with while it winds up, strikes or recovers (a name of c.weapons), else nil. The RPG kit's heroes and fighters." },
+    Item { of: "thing", name: "phase", what: Field { ty: "string|nil", set: false }, doc: "What it is doing by its ready-made rules: \"windup\" (an attack seen coming), \"strike\" (it hits), \"recovery\" (it stands after), \"dodge\" or \"stagger\" (a hit stopped it); nil for none of them.\nThe RPG kit's heroes and fighters: draw a warning under a boss's wind-up, answer a dodge." },
+    Item { of: "thing", name: "phase_left", what: Field { ty: "integer|nil", set: false }, doc: "Ticks left of its phase (thing.phase), nil without one: a warning circle that fills as a wind-up runs out." },
     Item { of: "thing", name: "rotation", what: Field { ty: "number", set: false }, doc: "The bearing it faces, exactly, in degrees.\nClockwise seen from above, north 0, from 0 up to 360 (not including it): the measure of a level file's rotation and frame:model's.\nOn the four ways exactly 0, 90, 180 or 270; a thing turned freely reads its own, 30 for a piece at rotation = 30.\nthing.facing has the nearest of the four ways." },
     Item { of: "thing", name: "seat", what: Field { ty: "integer|nil", set: false }, doc: "A player's seat (1 for player, 2 and on for the \
             others); nil for a level's thing, so if thing.seat then asks whether a thing is a player, in any handler (a ~= player leaves out \
@@ -1489,7 +1492,7 @@ impl KindKey {
 /// besides (`sim::things`): name, LuaLS type, words.
 pub const KIND_KEYS: &[(&str, &str, &str)] = &[
     ("like", "string", "Another kind this one builds on: its keys first, then this one's (like = \"rifleman\")."),
-    ("behavior", "string", "Its ready-made behavior, with a kit (c.kit): the platformer kit's hero, walker, hopper, flyer, pickup, platform, prop, crate; the shooter kit's soldier, spawner, captive, gunship, pickup. Without one your script moves it.\nA behavior's own keys are listed below, each with its default. A length or speed left unset is that default scaled by the kind's height over the height of the figure the default was made for (half as tall: half as fast and high); counts, times and weapons' numbers are not scaled. voxcade kinds GAME prints every number in effect."),
+    ("behavior", "string", "Its ready-made behavior, with a kit (c.kit): the platformer kit's hero, walker, hopper, flyer, pickup, platform, prop, crate; the shooter kit's soldier, spawner, captive, gunship, pickup; the RPG kit's hero, fighter, spawner, pickup, projectile. Without one your script moves it.\nA behavior's own keys are listed below, each with its default. A length or speed left unset is that default scaled by the kind's height over the height of the figure the default was made for (half as tall: half as fast and high); counts, times and weapons' numbers are not scaled. voxcade kinds GAME prints every number in effect."),
     ("model", "string", "Its model, a .vvx of the game."),
     ("hp", "integer", "The hits it takes: thing.state.hp at the start, on_death at 0. Without it, it takes none."),
     ("fixed", "boolean", "It stays exactly where it is put, in the air too (a kind without a behavior)."),
@@ -1505,7 +1508,7 @@ pub const KIND_KEYS: &[(&str, &str, &str)] = &[
     ("sound", "string", "Heard where one of its things goes: a sound's name (sounds/NAME.toml)."),
     ("reach", "number", "Touched within this many voxels on the ground, not by its box: a pickup, a helipad."),
     ("team", "string", "Its team: the rounds, blows and blasts of a team hurt the other teams, not its own."),
-    ("immune", "string[]", "What does not hurt it: \"round\", \"melee\", \"blast\"."),
+    ("immune", "string[]", "What does not hurt it: \"round\" (what flies), \"melee\" (a blow), \"blast\"; and \"stagger\": a hit does not stop what it does (the RPG kit's, a boss)."),
     ("rotates", "string", "\"free\": it faces exactly its way, a diagonal too; \"quarter\" (unless set): the nearest quarter turn."),
     ("spin", "number", "Its model turns round as it is drawn, degrees a second (a gem)."),
     ("frames", "table", "Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }."),
@@ -1599,14 +1602,55 @@ const KIT_WORDS: &[(&str, &str, &str, &str, &str, &str)] = &[
     ("shooter", "pickup", "frame", "integer", "", "Which frame of its model it shows, from 0."),
     ("shooter", "pickup", "bob_ticks", "integer", "", "How many ticks it takes to bob up, and as many to bob down again."),
     ("shooter", "pickup", "bob", "integer", "", "How many voxels it bobs up and down. 0: it lies still. Unset: a fifth of its model's height."),
+    ("rpg", "hero", "speed", "number", "", "Its walking speed at full lean of the stick or with a key held, in voxels a second."),
+    ("rpg", "hero", "accel", "number", "", "How quickly it gets up to walking speed and stops again, in voxels a second per second."),
+    ("rpg", "hero", "attacks", "table", "", "The weapons of each of its actions, by the action's name: { attack = \"sword\", shoot = \"bow\" }. A list takes the first that can: { attack = { \"sword\", \"bow\" } } strikes with the sword when a foe is in reach, else shoots. An action named here attacks; one not named is your code's. The player's own choice, player.state.attacks, comes first."),
+    ("rpg", "hero", "buffer", "integer", "", "Ticks a press of an attack or of dodge waits to be taken: pressed a moment before the hero is free, it still happens."),
+    ("rpg", "hero", "dodge_speed", "number", "", "How fast a dodge goes, in voxels a second, the way it walks (or the way it faces, standing). The action dodge (in c.actions) dodges."),
+    ("rpg", "hero", "dodge_time", "integer", "", "How many ticks a dodge lasts."),
+    ("rpg", "hero", "dodge_invulnerable", "integer", "", "How many ticks of a dodge, from its start, nothing hurts it. Unset: the whole dodge. 0: none."),
+    ("rpg", "hero", "dodge_cooldown", "integer", "", "Ticks after a dodge before the next one."),
+    ("rpg", "hero", "armor", "integer", "", "Percent of every hit's damage taken off, 0 to 90; whole hits, at least 1. Its own: player.state.armor."),
+    ("rpg", "hero", "mass", "number", "", "How hard it is to throw: a hit's knockback is divided by it."),
+    ("rpg", "hero", "invulnerable", "integer", "", "Ticks after a hit during which nothing hurts it."),
+    ("rpg", "hero", "blink", "integer", "", "While nothing hurts it, it blinks: it is shown this many ticks, then hidden as many ticks. 0: it does not blink."),
+    ("rpg", "hero", "rotation_speed", "number", "", "How fast it turns to its new way, in degrees a second. How it is drawn is its rotates."),
+    ("rpg", "fighter", "weapon", "string|string[]", "", "Its weapon, a name of c.weapons, or a list: the first that reaches (a club close by, a bow further off). Its own: thing.state.weapon."),
+    ("rpg", "fighter", "speed", "number", "", "Its speed while it goes for a foe, in voxels a second."),
+    ("rpg", "fighter", "accel", "number", "", "How quickly it gets up to speed and stops again, in voxels a second per second."),
+    ("rpg", "fighter", "idle_speed", "number", "", "Its speed wandering about before it wakes, in voxels a second. 0: it stands where it stood."),
+    ("rpg", "fighter", "wander", "number", "", "How far it wanders from where it stood, in voxels."),
+    ("rpg", "fighter", "sight", "number", "", "It wakes when a foe (a thing of another team with hit points, standing) is this near, in voxels, and nothing solid lies between them."),
+    ("rpg", "fighter", "lose_sight", "number", "", "Further from its foe than this, in voxels, it gives up and walks back to where it stood."),
+    ("rpg", "fighter", "distance", "number", "", "The distance it keeps from its foe, in voxels: nearer it backs off, further it comes on. 0: it closes in."),
+    ("rpg", "fighter", "range", "number", "", "It attacks only this near, in voxels. Unset: its blow's reach, or 90 for what it fires."),
+    ("rpg", "fighter", "ledges", "boolean", "", "true: it walks down off a step. false: it stops at one."),
+    ("rpg", "fighter", "armor", "integer", "", "Percent of every hit's damage taken off, 0 to 90; whole hits, at least 1. Its own: thing.state.armor."),
+    ("rpg", "fighter", "mass", "number", "", "How hard it is to throw: a hit's knockback is divided by it (a boss of 4 hardly moves)."),
+    ("rpg", "fighter", "invulnerable", "integer", "", "Ticks after a hit during which nothing hurts it."),
+    ("rpg", "fighter", "blink", "integer", "", "While nothing hurts it, it blinks: it is shown this many ticks, then hidden as many ticks. 0: it does not blink."),
+    ("rpg", "fighter", "rotation_speed", "number", "", "How fast it turns to its new way, in degrees a second. How it is drawn is its rotates."),
+    ("rpg", "spawner", "spawns", "string", "", "The kind of thing it sends: a name of c.things."),
+    ("rpg", "spawner", "count", "integer", "", "How many it sends in all."),
+    ("rpg", "spawner", "first", "integer", "", "Ticks after a foe comes within wake before the first one comes."),
+    ("rpg", "spawner", "every", "integer", "", "Ticks between one coming and the next."),
+    ("rpg", "spawner", "wake", "number", "", "It sends them only once a foe has come this near, in voxels."),
+    ("rpg", "spawner", "not_near", "number", "", "Nobody comes while a foe is nearer than this, in voxels."),
+    ("rpg", "spawner", "at_once", "integer", "", "At most this many of the ones it sent alive at a time. 0: no limit."),
+    ("rpg", "pickup", "frame", "integer", "", "Which frame of its model it shows, from 0."),
+    ("rpg", "pickup", "bob", "number", "", "How many voxels it bobs up and down. 0: it lies still. Unset: a fifth of its model's height."),
+    ("rpg", "pickup", "bob_ticks", "integer", "", "How many ticks it takes to bob up, and as many to bob down again."),
+    ("rpg", "pickup", "magnet", "number", "", "Within this many voxels it glides to the nearest standing player. 0: it lies still."),
+    ("rpg", "pickup", "magnet_speed", "number", "", "How fast it glides to the player, in voxels a second."),
+    ("rpg", "pickup", "magnet_after", "integer", "", "Ticks it lies after it came before it glides (drops spread first)."),
 ];
 
 /// The kits whose behaviors' keys the reference lists: their name as
 /// `c.kit` writes it, and their library of kinds (`kit.toml`), whose
 /// numbers are the behaviors' defaults (test
 /// `the_kits_kinds_are_the_behaviors_defaults`).
-fn kits() -> [(&'static str, &'static str); 2] {
-    [("platformer", crate::platformer::kinds::KIT), ("shooter", crate::shooter::kinds::KIT)]
+fn kits() -> [(&'static str, &'static str); 3] {
+    [("platformer", crate::platformer::kinds::KIT), ("rpg", crate::rpg::kinds::KIT), ("shooter", crate::shooter::kinds::KIT)]
 }
 
 /// Every key of a kind: the engine's (`KIND_KEYS`), then each kit's
@@ -2185,6 +2229,7 @@ mod tests {
             let cfg = kit_cfg(kit, behavior);
             let e = match kit {
                 "platformer" => crate::platformer::kinds::Rules::from_game(&cfg, |_| None).err(),
+                "rpg" => crate::rpg::kinds::Rules::from_game(&cfg, |_| None).err(),
                 _ => crate::shooter::config::ShooterConfig::from_game(&cfg).and_then(|own| crate::shooter::kinds::Rules::from_game(&cfg, &own, &|_| None)).err(),
             };
             let e = format!("{:#}", e.unwrap_or_else(|| panic!("{kit} {behavior}: a key it does not know is taken")));

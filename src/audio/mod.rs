@@ -785,7 +785,7 @@ mod tests {
     /// Every event has a sound of its own, and none is silent or too loud.
     #[test]
     fn every_event_has_a_sound() {
-        for brought in [crate::shooter::sounds(), <crate::platformer::Platformer as crate::game::Game>::sounds(&Default::default()), core_sounds()] {
+        for brought in [crate::shooter::sounds(), <crate::platformer::Platformer as crate::game::Game>::sounds(&Default::default()), <crate::rpg::Rpg as crate::game::Game>::sounds(&Default::default()), core_sounds()] {
             let bank = SoundBank::load(&crate::files::Files::folder(Path::new(".")), &Default::default(), &brought).unwrap();
             for (name, _) in &brought {
                 let samples = bank.get(name).unwrap_or_else(|| panic!("{name} has no sound"));
@@ -807,8 +807,11 @@ mod tests {
         let platformer: Vec<&str> = crate::platformer::SOUND_FILES.iter().map(|(n, _)| *n).collect();
         let named: Vec<&str> = <crate::platformer::Platformer as crate::game::Game>::sounds(&Default::default()).into_iter().map(|(n, _)| n).collect();
         assert_eq!(platformer, named, "the platformer's files and its sounds");
+        let rpg: Vec<&str> = crate::rpg::SOUND_FILES.iter().map(|(n, _)| *n).collect();
+        let named: Vec<&str> = <crate::rpg::Rpg as crate::game::Game>::sounds(&Default::default()).into_iter().map(|(n, _)| n).collect();
+        assert_eq!(rpg, named, "the RPG kit's files and its sounds");
         // Each a file of its own folder, as `include_str!` names it.
-        for (dir, list) in [("src/shooter/sounds", crate::shooter::SOUND_FILES), ("src/platformer/sounds", crate::platformer::SOUND_FILES), ("src/audio/sounds", CORE_FILES)] {
+        for (dir, list) in [("src/shooter/sounds", crate::shooter::SOUND_FILES), ("src/platformer/sounds", crate::platformer::SOUND_FILES), ("src/rpg/sounds", crate::rpg::SOUND_FILES), ("src/audio/sounds", CORE_FILES)] {
             let mut on_disk: Vec<String> = std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(dir)).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
             on_disk.sort();
             let mut listed: Vec<String> = list.iter().map(|(n, _)| format!("{n}.toml")).collect();

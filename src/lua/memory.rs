@@ -326,6 +326,8 @@ impl<K: Kit> LuaGame<K> {
                 match host.thing_value(Id::from_raw(*id), k) {
                     Some(host::Kept::Text(s)) => engine.push((key(k), Value::Str(s.into_bytes()))),
                     Some(host::Kept::Bool(on)) => engine.push((key(k), Value::Bool(on))),
+                    Some(host::Kept::Number(n)) => engine.push((key(k), Value::Int(n))),
+                    Some(host::Kept::Names(map)) => engine.push((key(k), table(map.into_iter().map(|(a, b)| (key(&a), Value::Str(b.into_bytes()))).collect()))),
                     None => {}
                 }
             }
@@ -505,9 +507,19 @@ impl<K: Kit> LuaGame<K> {
                     },
                     // (Set only where it differs: a key the rules keep only
                     // to read, a gunship's flying, is as it was.)
-                    (n, Value::Str(_) | Value::Bool(_)) => {
+                    (n, Value::Str(_) | Value::Bool(_) | Value::Int(_) | Value::Table(_)) if !matches!(v, Value::Int(_)) || self.stage.host.thing_keys(raw).contains(&n) => {
                         let kept = match v {
                             Value::Str(s) => host::Kept::Text(String::from_utf8_lossy(s).to_string()),
+                            Value::Int(i) => host::Kept::Number(*i),
+                            Value::Table(entries) => host::Kept::Names(
+                                entries
+                                    .iter()
+                                    .filter_map(|(k, v)| match (k, v) {
+                                        (Key::Str(a), Value::Str(b)) => Some((String::from_utf8_lossy(a).to_string(), String::from_utf8_lossy(b).to_string())),
+                                        _ => None,
+                                    })
+                                    .collect(),
+                            ),
                             _ => host::Kept::Bool(matches!(v, Value::Bool(true))),
                         };
                         match self.stage.host.thing_value(raw, n) == Some(kept.clone()) {

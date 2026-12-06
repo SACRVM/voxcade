@@ -9,6 +9,7 @@
 
 pub mod math;
 pub mod rig;
+pub mod sight;
 pub mod things;
 
 use std::sync::Arc;

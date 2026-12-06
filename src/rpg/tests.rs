@@ -1,0 +1,293 @@
+//! The RPG kit's rules, each tried in a small world built in code.
+
+use glam::IVec3;
+
+use super::*;
+use crate::sim::tests::flat_world;
+
+/// The kit's weapons and kinds, at its scale, a hero 16 voxels tall and
+/// `things` besides.
+fn config(things: &[(&str, &str)]) -> GameConfig {
+    let table: toml::Table = toml::from_str(kinds::KIT).unwrap();
+    let mut cfg = GameConfig { kit: Some("rpg".into()), ..GameConfig::default() };
+    cfg.physics.body_width = 6.0;
+    cfg.state.player = toml::from_str("hp = 100").unwrap();
+    cfg.actions = vec!["dodge".into()];
+    for (name, t) in table["things"].as_table().unwrap() {
+        let mut t = t.as_table().unwrap().clone();
+        t.insert("height".into(), toml::Value::Float(16.0));
+        cfg.things.insert(name.clone(), t);
+    }
+    cfg.game.insert("weapons".into(), table["weapons"].clone());
+    for (name, text) in things {
+        cfg.things.insert(name.to_string(), toml::from_str(text).unwrap());
+    }
+    cfg
+}
+
+/// A game in `world` with things of these kinds at these cells.
+fn game(world: World, cfg: &GameConfig, things: &[(&str, IVec3)]) -> Rpg {
+    let rules = Rules::from_game(cfg, |_| None).unwrap();
+    let markers: Vec<Marker> = things.iter().map(|&(kind, cell)| Marker { kind: rules.find(kind).unwrap(), cell }).collect();
+    Rpg::new(world, cfg, rules, &markers)
+}
+
+fn floor() -> World {
+    flat_world(IVec3::new(160, 160, 24))
+}
+
+fn body(g: &Rpg, id: Id) -> &Body {
+    &g.things.get(id).unwrap().body
+}
+
+/// The first thing of `kind`.
+fn first(g: &Rpg, kind: &str) -> Id {
+    let k = g.rules.find(kind).unwrap();
+    g.things.iter().find(|t| t.kind == k).unwrap().id
+}
+
+/// The keys with `action` held (and a direction).
+fn press(g: &Rpg, action: &str) -> Input {
+    let mut input = Input::default();
+    input.hold(g.rules.action(action).unwrap(), true);
+    input
+}
+
+fn run(g: &mut Rpg, input: &Input, ticks: usize) {
+    for _ in 0..ticks {
+        g.run(input);
+    }
+}
+
+/// Keys and the stick walk the hero, the keys turning with the camera;
+/// it turns to its way at its rotation speed, not at once.
+#[test]
+fn the_hero_walks_and_turns_at_its_speed() {
+    let cfg = config(&[]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let start = body(&g, hero).pos;
+    run(&mut g, &Input { right: true, ..Input::default() }, 60);
+    let moved = body(&g, hero).pos - start;
+    assert!((moved.x - 60.0).abs() < 6.0 && moved.y.abs() < 0.5, "a second east at 60: {moved}");
+    // The stick at half lean walks at half speed.
+    let start = body(&g, hero).pos;
+    run(&mut g, &Input { moves: [0, 63], ..Input::default() }, 60);
+    let moved = body(&g, hero).pos - start;
+    assert!((moved.y - 30.0).abs() < 4.0, "half lean north: {moved}");
+    // From facing north it turns south at 720 degrees a second: 180 in 15 ticks.
+    run(&mut g, &Input { down: true, ..Input::default() }, 7);
+    assert!(body(&g, hero).facing.y > -0.9, "not round yet: {}", body(&g, hero).facing);
+    run(&mut g, &Input { down: true, ..Input::default() }, 10);
+    assert!(body(&g, hero).facing.y < -0.99, "round: {}", body(&g, hero).facing);
+}
+
+/// A sword's blow: a wind-up, then the strike hits the fighter in front
+/// once, armor off its damage, thrown back, white, staggered; the phases
+/// are what `thing.phase` says.
+#[test]
+fn a_blow_winds_up_strikes_once_and_recovers() {
+    let cfg = config(&[("dummy", "behavior = \"fighter\"\nhp = 100\nteam = \"enemies\"\narmor = 20\nsight = 0\nheight = 16")]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1)), ("dummy", IVec3::new(80, 88, 1))]);
+    let (hero, dummy) = (g.hero.unwrap(), first(&g, "dummy"));
+    // Facing north (the dummy) first.
+    run(&mut g, &Input { up: true, ..Input::default() }, 2);
+    run(&mut g, &Input::default(), 20);
+    g.run(&press(&g, "attack"));
+    assert_eq!(doing(&g, hero).map(|d| d.1), Some("windup"));
+    run(&mut g, &Input::default(), 4);
+    assert_eq!(doing(&g, hero).map(|d| (d.0.unwrap(), d.1)), Some(("sword".to_string(), "strike")));
+    let hp = g.things.get(dummy).unwrap().hp;
+    assert_eq!(hp, 100 - taken(10, 20), "10 less a fifth: {hp}");
+    assert!(g.things.get(dummy).unwrap().flash > 0 && doing(&g, dummy).map(|d| d.1) == Some("stagger"));
+    run(&mut g, &Input::default(), 3);
+    assert_eq!(g.things.get(dummy).unwrap().hp, hp, "once a blow");
+    assert!(body(&g, dummy).pos.y > 88.5, "thrown back: {}", body(&g, dummy).pos);
+    run(&mut g, &Input::default(), 2);
+    assert_eq!(doing(&g, hero).map(|d| d.1), Some("recovery"));
+    run(&mut g, &Input::default(), 12);
+    assert_eq!(doing(&g, hero), None, "over");
+}
+
+/// The same action pressed during a blow gives the next of its chain,
+/// waiting for no cooldown; the chain ends at its last.
+#[test]
+fn a_combo_chains_by_the_same_action() {
+    let cfg = config(&[]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let (attack, none) = (press(&g, "attack"), Input::default());
+    let mut seen = Vec::new();
+    for i in 0..120 {
+        // Pressed again and again, a tick down and a tick up.
+        g.run(if i % 2 == 0 { &attack } else { &none });
+        if let Some((Some(w), _, _)) = doing(&g, hero)
+            && seen.last() != Some(&w)
+        {
+            seen.push(w);
+        }
+    }
+    assert_eq!(&seen[..3], ["sword", "sword_2", "sword_3"], "{seen:?}");
+}
+
+/// A dodge goes fast its way and nothing hurts the hero meanwhile; after
+/// it, a hit counts again.
+#[test]
+fn nothing_hurts_a_dodge() {
+    let cfg = config(&[]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let start = body(&g, hero).pos;
+    let mut dodge = press(&g, "dodge");
+    dodge.right = true;
+    g.run(&dodge);
+    assert_eq!(doing(&g, hero).map(|d| d.1), Some("dodge"));
+    g.hit_by(hero, 50, [0.0, 0.0], 0, None, None, start);
+    assert_eq!(g.status.hp, 100, "nothing hurts a dodge");
+    run(&mut g, &Input::default(), 30);
+    assert!(body(&g, hero).pos.x - start.x > 30.0, "it went its way: {}", body(&g, hero).pos);
+    g.hit_by(hero, 50, [0.0, 0.0], 0, None, None, start);
+    assert_eq!(g.status.hp, 50);
+}
+
+/// A fighter wakes on a foe in sight, never through a wall; awake, it
+/// finds its way round the wall to the hero and strikes.
+#[test]
+fn a_fighter_sees_no_one_through_a_wall_and_goes_round_it() {
+    let mut world = floor();
+    // A wall from the west edge to x 110, the hero north of it.
+    for x in 0..110 {
+        for y in 76..80 {
+            for z in 1..20 {
+                world.set_raw(IVec3::new(x, y, z), 1);
+            }
+        }
+    }
+    let cfg = config(&[("brute", "like = \"fighter\"\nsight = 60\nlose_sight = 300")]);
+    let mut g = game(world, &cfg, &[("hero", IVec3::new(60, 100, 1)), ("brute", IVec3::new(60, 50, 1))]);
+    let brute = first(&g, "brute");
+    run(&mut g, &Input::default(), 60);
+    assert!((body(&g, brute).pos - Vec3::new(60.5, 50.5, 1.0)).truncate().length() < 1.0, "it saw nobody through the wall");
+    // Woken by the hero coming round the wall's end and back again.
+    let hero = g.hero.unwrap();
+    g.things.get_mut(hero).unwrap().body.pos = Vec3::new(100.0, 55.0, 1.0);
+    run(&mut g, &Input::default(), 10);
+    g.things.get_mut(hero).unwrap().body.pos = Vec3::new(60.0, 100.0, 1.0);
+    let mut hit = false;
+    for _ in 0..900 {
+        g.run(&Input::default());
+        hit |= g.status.hp < 100;
+    }
+    assert!(hit, "it came round the wall and struck: it stands at {}", body(&g, brute).pos);
+}
+
+/// A foe staggered by a hit is not staggered again until it has acted
+/// itself: blows as fast as one may never hold it for ever.
+#[test]
+fn no_stun_lock() {
+    let cfg = config(&[("dummy", "behavior = \"fighter\"\nhp = 1000\nteam = \"enemies\"\nweapon = \"club\"\nsight = 100\nheight = 16")]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1)), ("dummy", IVec3::new(80, 88, 1))]);
+    let dummy = first(&g, "dummy");
+    let mut struck = false;
+    for _ in 0..300 {
+        let hero = g.hero.unwrap();
+        // The hero strikes it again the moment the last stagger ends.
+        g.hit_by(dummy, 1, [0.0, 0.0], 12, None, Some(hero), body(&g, hero).pos);
+        g.run(&Input::default());
+        struck |= g.status.hp < 100;
+    }
+    assert!(struck, "it struck back for all the blows");
+}
+
+/// Ten fighters on one hero stand apart, never in each other.
+#[test]
+fn fighters_stand_apart() {
+    let cfg = config(&[]);
+    let mut things = vec![("hero", IVec3::new(80, 80, 1))];
+    for i in 0..10 {
+        things.push(("fighter", IVec3::new(60 + i * 4, 40, 1)));
+    }
+    let mut g = game(floor(), &cfg, &things);
+    run(&mut g, &Input::default(), 240);
+    let k = g.rules.find("fighter").unwrap();
+    let at: Vec<Vec3> = g.things.iter().filter(|t| t.kind == k).map(|t| t.body.pos).collect();
+    for (i, a) in at.iter().enumerate() {
+        for b in &at[i + 1..] {
+            assert!((*a - *b).truncate().length() > 3.0, "{a} and {b} stand in each other");
+        }
+    }
+}
+
+/// An arrow flies its way, hits the first foe in it and is gone; one that
+/// meets a wall stops there.
+#[test]
+fn an_arrow_hits_the_first_foe_and_stops_at_a_wall() {
+    let mut world = floor();
+    for y in 0..160 {
+        for z in 1..20 {
+            world.set_raw(IVec3::new(150, y, z), 1);
+        }
+    }
+    let cfg = config(&[("dummy", "behavior = \"fighter\"\nhp = 100\nteam = \"enemies\"\nsight = 0\nheight = 16")]);
+    let mut g = game(world, &cfg, &[("hero", IVec3::new(40, 80, 1)), ("dummy", IVec3::new(100, 80, 1))]);
+    let dummy = first(&g, "dummy");
+    g.status.stock[0].insert("bow".into(), 30);
+    run(&mut g, &Input { right: true, ..Input::default() }, 2);
+    run(&mut g, &Input::default(), 20);
+    g.run(&press(&g, "shoot"));
+    run(&mut g, &Input::default(), 60);
+    assert_eq!(g.things.get(dummy).unwrap().hp, 92, "one arrow, 8");
+    assert_eq!(g.status.stock[0]["bow"], 29, "one arrow spent");
+    let arrow = g.rules.find("arrow").unwrap();
+    assert!(g.things.iter().all(|t| t.kind != arrow), "the arrow is gone");
+    // Without the dummy, the next one stops at the wall.
+    g.things.remove(dummy);
+    run(&mut g, &Input::default(), 30);
+    g.run(&press(&g, "shoot"));
+    run(&mut g, &Input::default(), 8);
+    let flying: Vec<Vec3> = g.things.iter().filter(|t| t.kind == arrow).map(|t| t.body.pos).collect();
+    assert_eq!(flying.len(), 1);
+    run(&mut g, &Input::default(), 40);
+    assert!(g.things.iter().all(|t| t.kind != arrow), "stopped at the wall");
+}
+
+/// A hero down is left alone: the fighters go home.
+#[test]
+fn fighters_leave_the_downed_alone() {
+    let cfg = config(&[]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1)), ("fighter", IVec3::new(80, 120, 1))]);
+    let fighter = first(&g, "fighter");
+    run(&mut g, &Input::default(), 120);
+    assert!(body(&g, fighter).pos.y < 110.0, "it came for the hero");
+    g.status.hp = 0;
+    run(&mut g, &Input::default(), 600);
+    assert!(body(&g, fighter).pos.y > 115.0, "home again: {}", body(&g, fighter).pos);
+}
+
+/// Armor takes whole percent off a hit's damage, at least 1 left.
+#[test]
+fn armor_takes_whole_percent_off() {
+    assert_eq!((taken(10, 0), taken(10, 25), taken(5, 30), taken(1, 90), taken(2, 25)), (10, 8, 4, 1, 2));
+}
+
+/// The same run twice is the same to the bit: no clock, no order of a
+/// hash, every random draw from the game's own.
+#[test]
+fn a_fight_plays_the_same_twice() {
+    let cfg = config(&[]);
+    let things = [("hero", IVec3::new(80, 80, 1)), ("fighter", IVec3::new(80, 110, 1)), ("archer", IVec3::new(120, 90, 1)), ("grave", IVec3::new(40, 120, 1))];
+    let play = || {
+        let mut g = game(floor(), &cfg, &things);
+        let mut hashes = Vec::new();
+        for i in 0..600 {
+            let mut input = press(&g, if i % 40 < 3 { "attack" } else { "dodge" });
+            if i % 40 >= 3 && i % 40 != 20 {
+                input = Input { moves: [(i % 127) as i8, 40], ..Input::default() };
+            }
+            g.run(&input);
+            hashes.push(g.state_hash());
+        }
+        hashes
+    };
+    assert_eq!(play(), play());
+}

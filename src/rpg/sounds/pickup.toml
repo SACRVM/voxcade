@@ -1,0 +1,8 @@
+# Something taken: two bright notes.
+wave = "triangle"
+freq = 990
+hold = 0.03
+decay = 0.12
+jump = 5
+jump_at = 0.04
+volume = 0.26

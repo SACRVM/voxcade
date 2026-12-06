@@ -100,7 +100,7 @@ fn the_kits_keep_no_game_in_them() {
         }) || (code.contains("const ") && ["HP", "LIVES", "GRENADE", "GRACE", "DOWN"].iter().any(|w| code.split("const ").nth(1).is_some_and(|c| c.split(':').next().unwrap_or("").contains(w))))
     };
     let mut found = Vec::new();
-    for dir in ["src/shooter", "src/platformer"] {
+    for dir in ["src/shooter", "src/platformer", "src/rpg"] {
         for path in std::fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(dir)).unwrap().map(|e| e.unwrap().path()) {
             let name = path.file_name().unwrap().to_string_lossy().into_owned();
             if ["draw.rs", "hud.rs", "tests.rs", "pins.rs"].contains(&name.as_str()) || path.extension().is_none_or(|e| e != "rs") {
@@ -266,7 +266,7 @@ fn the_kits_things_move_by_its_rules() {
 fn an_unknown_kit_and_a_behavior_without_one_are_named() {
     let dir = kit_folder("no-kit", "  c.kit = \"racer\"", "");
     let e = start_error(&dir);
-    assert!(e.contains("c.kit = \"racer\": there is no such kit (this program's: \"shooter\", \"platformer\")"), "{e}");
+    assert!(e.contains("c.kit = \"racer\": there is no such kit (this program's: \"shooter\", \"platformer\", \"rpg\")"), "{e}");
     let dir = folder("behavior", "function on_world_start() end\n");
     let conf = std::fs::read_to_string(dir.join("conf.lua")).unwrap();
     std::fs::write(dir.join("conf.lua"), conf.replace("c.things.gem = { hp = 2 }", "c.things.gem = { behavior = \"soldier\" }")).unwrap();

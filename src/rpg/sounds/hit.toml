@@ -1,0 +1,8 @@
+# A blow landing: a dull knock.
+wave = "square"
+freq = 180
+sweep = -12
+hold = 0.02
+decay = 0.1
+punch = 0.6
+volume = 0.3

@@ -557,12 +557,46 @@ fn whole(v: Value, what: &str) -> mlua::Result<i64> {
     }
 }
 
-/// A value the ready-made rules keep, as the script reads it.
+/// A value the ready-made rules keep, as the script reads it (names by
+/// name as a table only to read: it is set whole).
 fn kept_value(lua: &Lua, kept: Option<Kept>) -> mlua::Result<Value> {
     Ok(match kept {
         Some(Kept::Text(t)) => Value::String(lua.create_string(t)?),
         Some(Kept::Bool(b)) => Value::Boolean(b),
+        Some(Kept::Number(n)) => Value::Integer(n),
+        Some(Kept::Names(map)) => {
+            let t = lua.create_table()?;
+            for (k, v) in map {
+                t.raw_set(k, v)?;
+            }
+            lua.named_registry_value::<Function>("voxcade.readonly")?.call(t)?
+        }
         None => Value::Nil,
+    })
+}
+
+/// A value set for the rules to keep: a name, true or false, nil for
+/// none, a whole number, or names by name (`{ attack = "axe" }`); None
+/// for anything else.
+fn to_kept(v: &Value) -> mlua::Result<Option<Kept>> {
+    Ok(match v {
+        Value::String(_) | Value::Nil => named_or_none(v)?,
+        Value::Boolean(b) => Some(Kept::Bool(*b)),
+        Value::Integer(i) => Some(Kept::Number(*i)),
+        Value::Number(n) if n.fract() == 0.0 => Some(Kept::Number(*n as i64)),
+        Value::Table(t) => {
+            let mut map = std::collections::BTreeMap::new();
+            for pair in t.clone().pairs::<Value, Value>() {
+                match pair? {
+                    (Value::String(k), Value::String(w)) => {
+                        map.insert(k.to_str()?.to_string(), w.to_str()?.to_string());
+                    }
+                    _ => return Ok(None),
+                }
+            }
+            Some(Kept::Names(map))
+        }
+        _ => None,
     })
 }
 
@@ -618,7 +652,7 @@ fn player_state(lua: &Lua) -> mlua::Result<Value> {
         // A key that is no number (the shooter's weapon, the hero's pose):
         // by its name, or nil for none.
         let number = look(lua, |h| Ok(h.host.player_number(&key).is_some()))?;
-        let kept = if number || key == "invulnerable" { None } else { named_or_none(&v)? };
+        let kept = if number || key == "invulnerable" { None } else { to_kept(&v)? };
         if let Some(kept) = kept {
             return change(lua, &what, |h| h.host.set_player_kept(&key, kept).map_err(|e| mlua::Error::runtime(format!("{what}: {e}"))));
         }
@@ -744,12 +778,11 @@ fn seat_state(lua: &Lua, seat: usize) -> mlua::Result<Value> {
         if let Some(Kept::Text(p)) = pose {
             return Ok(Value::String(lua.create_string(p)?));
         }
-        // The gun in hand where the rules keep one (the shooter's).
-        if key == "weapon" {
-            return look(lua, |h| match h.host.seat_kept(seat, "weapon") {
-                Some(Kept::Text(gun)) => Ok(Value::String(lua.create_string(gun)?)),
-                _ => Ok(Value::Nil),
-            });
+        // The gun in hand where the rules keep one (the shooter's), a
+        // hero's armor and own weapons (the RPG kit's).
+        if matches!(key.as_str(), "weapon" | "armor" | "attacks") {
+            let kept = look(lua, |h| Ok(h.host.seat_kept(seat, &key)))?;
+            return kept_value(lua, kept);
         }
         look(lua, |h| {
             let s = &h.seats[seat - 1];
@@ -776,6 +809,12 @@ fn seat_state(lua: &Lua, seat: usize) -> mlua::Result<Value> {
                 return Err(mlua::Error::runtime(format!("{what}: the name of a weapon (c.weapons), not a {}", v.type_name())));
             };
             return change(lua, &what, |h| h.host.set_seat_kept(seat, "weapon", gun).map_err(|e| mlua::Error::runtime(format!("{what}: {e}"))));
+        }
+        if matches!(key.as_str(), "armor" | "attacks") && look(lua, |h| Ok(h.host.player_keys().contains(&key.as_str())))? {
+            let Some(kept) = to_kept(&v)? else {
+                return Err(mlua::Error::runtime(format!("{what}: not a {}", v.type_name())));
+            };
+            return change(lua, &what, |h| h.host.set_seat_kept(seat, &key, kept).map_err(|e| mlua::Error::runtime(format!("{what}: {e}"))));
         }
         if key == "pose" {
             let Some(pose) = named_or_none(&v)? else {
@@ -812,11 +851,12 @@ fn seat_state(lua: &Lua, seat: usize) -> mlua::Result<Value> {
     // A figure of the ready-made rules: its safe ticks, its pose (the jump
     // & run's) or its gun in hand (the shooter's) too.
     let (hero, own) = look(lua, |h| Ok((h.host.hero_kind().is_some(), h.host.player_keys())))?;
-    let figure_keys: Vec<&str> = match (hero, own.contains(&"weapon")) {
+    let mut figure_keys: Vec<&str> = match (hero, own.contains(&"weapon")) {
         (true, _) => vec!["invulnerable", "pose"],
         (false, true) => vec!["invulnerable", "weapon"],
         _ => Vec::new(),
     };
+    figure_keys.extend(["armor", "attacks"].into_iter().filter(|k| own.contains(k)));
     let keys: Vec<&str> = keys.into_iter().chain(SEAT_KEYS).chain(figure_keys).collect();
     engine_state(lua, Value::String(lua.create_string(&key)?), backing, &keys, get, set)
 }
@@ -908,10 +948,9 @@ fn thing_state(lua: &Lua, id: u32) -> mlua::Result<Value> {
             look(lua, |h| piece_pose(&v, h.here.pieces.get(&id).and_then(|p| p.model.as_deref()), &h.parts, &piece_name(h, id)).map(|_| ()))?;
             return own_state(lua, id)?.raw_set(PARTS, v);
         }
-        let value = match (named_or_none(&v)?, v) {
-            (Some(kept), _) => kept,
-            (None, Value::Boolean(b)) => Kept::Bool(b),
-            (None, other) => return Err(mlua::Error::runtime(format!("{what}: true, false or a name, not a {}", other.type_name()))),
+        let value = match to_kept(&v)? {
+            Some(kept) => kept,
+            None => return Err(mlua::Error::runtime(format!("{what}: true, false, a whole number or a name, not a {}", v.type_name()))),
         };
         change(lua, &what, |h| h.host.set_thing_value(Id::from_raw(id), &key, value).map_err(|e| mlua::Error::runtime(format!("{what}: {e}"))))
     })?;

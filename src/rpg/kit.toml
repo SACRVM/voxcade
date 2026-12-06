@@ -1,0 +1,182 @@
+# The RPG kit: weapons and kinds of things for action RPGs seen from above,
+# at the scale of figures 16 voxels tall (the behaviors' defaults: a hero's
+# or a fighter's lengths and speeds left unset follow its model's height;
+# voxcade kinds GAME prints what is in effect), a library to copy into a
+# game's conf.lua (as c.weapons.NAME = { ... }, c.things.NAME = { ... }),
+# nothing more: a game has exactly the weapons and things it writes.
+#
+# They say how things move and fight; what a kill, a pickup, a drop, a
+# chest, a potion, experience, a level up or a revive mean is the game's
+# code (main.lua: on_death, on_touch, on_hit): props say what the code reads
+# of a kind, family which kinds go together.
+#
+# A blow has three phases, each a number of ticks: windup (it is seen
+# coming), strike (it hits whoever comes into it, each once), recovery (the
+# attacker stands). The frames a hero or fighter shows are named so too:
+#   frames = { idle = { 0, 0 }, walk = { first = 1, last = 4, stride = 6 },
+#              windup = { 5, 5 }, strike = { 6, 6 }, recovery = { 7, 7 },
+#              dodge = { 8, 8 }, stagger = { 9, 9 }, downed = { 10, 10 } }
+# A set a kind lacks shows idle. A pickup plays spin.
+#
+# Every hero and fighter may set, besides its behavior's numbers:
+#   armor = 25              # percent of every hit's damage taken off (0 to 90;
+#                           # whole hits, at least 1: count hit points in tens)
+#   mass = 4                # a hit's knockback is divided by it
+#   invulnerable = 30       # ticks after a hit nothing hurts it (a fighter's: 0) ...
+#   blink = 4               # ... and it blinks, ticks shown, as many not
+#   rotation_speed = 720    # degrees a second it turns to its new way; how it
+#                           # is drawn is its rotates (rotates = "free": any way)
+
+[weapons.sword]
+label = "Sword"
+reach = 9               # a blow: this far along the ground ...
+cone = 120              # ... within this many degrees of the way it faces
+damage = 10
+windup = 4              # ticks it is seen coming
+strike = 4              # ticks it hits
+recovery = 10           # ticks it stands after
+combo = "sword_2"       # pressed again during the strike or recovery: the next blow
+knockback = 70          # voxels a second, away from the attacker (or { back, up })
+stagger = 12            # ticks the one hit stops; not again until it acted itself
+aim_assist = 30         # degrees: it turns to the nearest foe this near its way
+lunge = 30              # voxels a second forward while it strikes
+sound = "swing"
+
+[weapons.sword_2]
+like = "sword"
+damage = 12
+recovery = 14
+combo = "sword_3"
+
+[weapons.sword_3]
+like = "sword"
+damage = 18
+cone = 200
+windup = 6
+recovery = 20
+knockback = 140
+combo = ""              # the last of the chain
+
+[weapons.bow]
+label = "Bow"
+projectile = "arrow"    # what it fires, a kind of behavior "projectile"
+speed = 220             # voxels a second
+life = 0.8              # seconds it flies
+damage = 8
+windup = 6
+strike = 1
+recovery = 6
+cooldown = 10
+ammo = 30               # arrows from the inventory (the item bow)
+aim_assist = 20
+knockback = 40
+sound = "shoot"
+
+[weapons.club]
+label = "Club"
+reach = 8
+cone = 100
+damage = 6
+windup = 18             # an enemy's blow: seen well before it lands
+strike = 4
+recovery = 24
+cooldown = 30
+knockback = 90
+sound = "swing"
+
+[weapons.enemy_bow]
+label = "Bow"
+projectile = "arrow"
+speed = 140
+life = 1.2
+damage = 6
+windup = 24
+strike = 1
+recovery = 20
+cooldown = 60
+jitter = 40             # and a random number of ticks below this on top
+sound = "shoot"
+
+[weapons.fire_bolt]
+label = "Fire bolt"
+projectile = "fireball"
+speed = 110
+life = 1.5
+damage = 12
+blast = 8               # where it ends everyone this near is hurt ...
+falloff = true          # ... less towards the edge ...
+friendly_fire = false   # ... but not its caster's team
+digs = false            # and the walls stay whole (true: a crater)
+windup = 30
+recovery = 20
+cooldown = 90
+sound = "shoot"
+
+[things.hero]
+behavior = "hero"       # who plays: walks any way, attacks by its actions, dodges
+hp = 100
+team = "player"
+attacks = { attack = "sword", shoot = "bow" }   # each action's weapon, or a list:
+                        # the first that can (a sword when one is in reach, else the bow);
+                        # the player's own choice: player.state.attacks = { attack = "axe" }
+speed = 60              # voxels a second at full lean
+accel = 600
+buffer = 8              # ticks a press waits to be taken
+dodge_speed = 150       # the action dodge (in c.actions) dodges this fast ...
+dodge_time = 18         # ... for this many ticks, nothing hurting it meanwhile
+                        # (dodge_invulnerable = 10: only its first 10) ...
+dodge_cooldown = 30     # ... and dodges again after this many
+rotates = "free"
+
+[things.fighter]
+behavior = "fighter"    # wakes on a foe in sight, finds its way to it, attacks within reach
+hp = 30
+team = "enemies"        # its foes: things of another team with hit points, standing
+weapon = "club"         # or a list: the first that can ({ "club", "enemy_bow" })
+speed = 40
+accel = 400
+idle_speed = 0          # wandering before it wakes ...
+wander = 24             # ... this far from where it stood
+sight = 80              # it wakes on a foe this near, in a clear line
+lose_sight = 160        # further than this it gives up and walks home
+distance = 0            # it keeps this far from its foe (0: it closes in)
+                        # range = 90: it attacks only this near (unset: its blow's reach, else 90)
+ledges = false          # true: it walks down off a step
+rotates = "free"
+family = "enemies"
+
+[things.archer]
+like = "fighter"
+hp = 20
+weapon = "enemy_bow"
+distance = 50
+range = 90
+
+[things.grave]
+behavior = "spawner"    # sends its kind while a foe is near
+spawns = "fighter"
+count = 4               # in all
+first = 60              # ticks
+every = 240
+wake = 120
+not_near = 0            # nobody comes out while a foe is nearer than this
+at_once = 0             # at most this many of its own alive at a time (0: no limit)
+hp = 40                 # it can be broken
+
+[things.coin]
+behavior = "pickup"     # lies there and bobs; the code gives (on_touch)
+reach = 5
+frame = 0
+bob_ticks = 30          # it bobs up and down, this many ticks each way (bob: voxels)
+magnet = 24             # within this it glides to the nearest standing player ...
+magnet_speed = 120      # ... this fast ...
+magnet_after = 20       # ... once it has lain this many ticks
+family = "pickups"
+props = { worth = 1 }
+
+[things.arrow]
+behavior = "projectile" # what a weapon fires: its speed, life and damage are the weapon's
+rotates = "free"
+
+[things.fireball]
+behavior = "projectile"

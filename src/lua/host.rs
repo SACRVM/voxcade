@@ -97,6 +97,20 @@ pub struct Touched<'a> {
 pub enum Kept {
     Bool(bool),
     Text(String),
+    /// A whole number (a fighter's `armor`).
+    Number(i64),
+    /// Names by name (a hero's `attacks`: the weapon of each action).
+    Names(std::collections::BTreeMap<String, String>),
+}
+
+/// What a thing of the ready-made rules is doing (`thing.attacking`,
+/// `thing.phase`, `thing.phase_left`): the weapon of its attack, if one,
+/// the phase by name and the ticks left of it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Doing {
+    pub weapon: Option<String>,
+    pub phase: &'static str,
+    pub left: u32,
 }
 
 /// The player's handle (`player`): no thing's id. The figure behind it is
@@ -397,6 +411,12 @@ pub trait Host: Any {
 
     /// The attacks the code asked for this tick start (the tick's end).
     fn start_attacks(&mut self) {}
+
+    /// What a thing does by its rules' phases (a wind-up, a strike, a
+    /// dodge): None where it does nothing of them, or has no such rules.
+    fn doing(&self, _id: Id) -> Option<Doing> {
+        None
+    }
 
     /// Keys of `player.state` its rules kept before and keep elsewhere now,
     /// with the new place (the shooter's `grenades`: the inventory's).
@@ -1963,6 +1983,10 @@ impl<A: Kit, B: Kit> Host for Either<A, B> {
 
     fn start_attacks(&mut self) {
         each!(self, k => k.start_attacks())
+    }
+
+    fn doing(&self, id: Id) -> Option<Doing> {
+        each!(self, k => k.doing(id))
     }
 
     fn set_stock(&mut self, item: &str, count: u32) {

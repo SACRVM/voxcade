@@ -106,7 +106,7 @@ kinds and weapons to copy, merged into no game); drawing; `script.rs`
 the kit as Lua games use it. What a kill, a pickup, a checkpoint, a
 life, the HUD and the helipad mean is each game's `main.lua` (the kits'
 rule: test `the_kits_keep_no_game_in_them`). `src/main.rs` is the `voxcade` program, `cli::main::<Voxcade>`
-(`lib.rs`: `Voxcade = LuaGame<Either<Shooter, Platformer>>`, the kit
+(`lib.rs`: `Voxcade = LuaGame<Either<Shooter, Either<Platformer, Rpg>>>`, the kit
 `c.kit` names): every game folder is a Lua game,
 More Blood, the Arena and the Bench with `c.kit = "shooter"`,
 `games/sokovox` (Sokoban in voxels) and `games/pulsar` (a space shooter
@@ -121,7 +121,23 @@ hopper, flyer as systems over its `Brain`s in that order, pickups and props stan
 the game sets, `thing.state.pose`), its kinds to copy in its `kit.toml`,
 tests in `tests.rs`; it moves things, what a touch means is the game's
 `main.lua`, the platformer template's has the classic rules written
-out). `examples/rust_digger/` is a game in Rust on
+out), `games/voxdeep` (a dungeon crawl seen from above for one to four)
+with `c.kit = "rpg"` (`src/rpg/`, the owner's "bau es" to
+`shots/reviews/rpg-kit-draft.md`, 2026-12-06: the action RPG kit, hero,
+fighter, spawner, pickup, projectile as systems in that order; a blow's
+three phases `windup`, `strike`, `recovery` (`Phase`, `Act`), combos,
+knockback over `mass`, `stagger` that cannot lock (`Fight::steady`),
+armor in whole percent (`rpg::taken`), the dodge (the action `dodge`,
+its own invulnerability); a target is the nearest standing thing of
+another team; `paths.rs` the ways round walls, a breadth-first field
+for each standing hero over the ground in squares of 4 voxels
+(`Ground`, made anew when the voxels change), `sim::sight::clear_line`
+for waking only on what is seen, the walking things of a team pushed
+apart; `thing.attacking`, `thing.phase`, `thing.phase_left` read
+`Host::doing`; `thing.state.armor`, a fighter's `thing.state.weapon`,
+a hero's `p.state.attacks` through `Kept::Number` and `Kept::Names`;
+drops, chests, potions and a revive are the game's `main.lua`, the RPG
+template's too). `examples/rust_digger/` is a game in Rust on
 the engine alone (hills made in code, `Game::level`). The engine names no
 shooter type outside `lib.rs` and `main.rs`: whatever a game needs from
 it goes through the `Game` trait (a kit's through `lua::host::Kit`), the

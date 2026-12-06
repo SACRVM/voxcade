@@ -495,6 +495,11 @@ local Player = {}
 ---Near, far, left and right as a camera not turned sees them, from above or from the side; a level seen from behind (camera yaw 180) swaps them.
 ---A thing turned freely (a kind with rotates = "free", a piece at rotation = 30) reads the nearest of the four here; thing.rotation has its exact bearing.
 ---@field facing Way
+---@field attacking string|nil The weapon it attacks with while it winds up, strikes or recovers (a name of c.weapons), else nil. The RPG kit's heroes and fighters.
+---What it is doing by its ready-made rules: "windup" (an attack seen coming), "strike" (it hits), "recovery" (it stands after), "dodge" or "stagger" (a hit stopped it); nil for none of them.
+---The RPG kit's heroes and fighters: draw a warning under a boss's wind-up, answer a dodge.
+---@field phase string|nil
+---@field phase_left integer|nil Ticks left of its phase (thing.phase), nil without one: a warning circle that fills as a wind-up runs out.
 ---The bearing it faces, exactly, in degrees.
 ---Clockwise seen from above, north 0, from 0 up to 360 (not including it): the measure of a level file's rotation and frame:model's.
 ---On the four ways exactly 0, 90, 180 or 270; a thing turned freely reads its own, 30 for a piece at rotation = 30.
@@ -1063,8 +1068,8 @@ function on_pickup(thing, item) end
 ---@field transition Conf.transition
 ---@field audio Conf.audio
 ---@field ui Conf.ui
----@field things table<string, Kind|Kind.platformer.hero|Kind.platformer.walker|Kind.platformer.hopper|Kind.platformer.flyer|Kind.platformer.platform|Kind.platformer.prop|Kind.platformer.crate|Kind.shooter.soldier|Kind.shooter.spawner|Kind.shooter.captive|Kind.shooter.gunship|Kind.shooter.pickup> The kinds of things the game has (c.things.NAME = {... }): each may name a behavior of its ready-made rules, may build on another (like = "other") and says what differs; a level places them by name.
----@field kit string The ready-made rules the game plays with: "shooter" or "platformer". Without one your script moves everything; each kit brings behaviors for kinds of things (c.things.NAME.behavior) and its own settings. Takes effect after a restart (F5).
+---@field things table<string, Kind|Kind.platformer.hero|Kind.platformer.walker|Kind.platformer.hopper|Kind.platformer.flyer|Kind.platformer.platform|Kind.platformer.prop|Kind.platformer.crate|Kind.rpg.hero|Kind.rpg.fighter|Kind.rpg.spawner|Kind.rpg.pickup|Kind.shooter.soldier|Kind.shooter.spawner|Kind.shooter.captive|Kind.shooter.gunship|Kind.shooter.pickup> The kinds of things the game has (c.things.NAME = {... }): each may name a behavior of its ready-made rules, may build on another (like = "other") and says what differs; a level places them by name.
+---@field kit string The ready-made rules the game plays with: "shooter", "platformer" or "rpg". Without one your script moves everything; each kit brings behaviors for kinds of things (c.things.NAME.behavior) and its own settings. Takes effect after a restart (F5).
 ---@field actions string[] A Lua game's actions besides the four directions (a kit brings its own), and the keys and gamepad buttons bound to them at first.
 ---@field keys table The keys bound to each action at first, by their names on a US keyboard as SDL writes them (c.keys.jump = { "Z", "Space" }, "Left Shift", "Return"); the player may change them. With c.pointer the mouse's too: mouse_left, mouse_right, mouse_middle, wheel_up, wheel_down. A name that is no key's, or an action the game lacks, is a mistake.
 ---@field pad table The gamepad's buttons bound to each action at first, by where they lie, as the letters on them differ from pad to pad (c.pad.jump = { "south" }: an Xbox pad's A, a Nintendo pad's B). The names: south, east, west, north, leftshoulder, rightshoulder, leftstick, rightstick, start, back, dpup, dpdown, dpleft, dpright, lefttrigger, righttrigger. Another name is a mistake.
@@ -1272,7 +1277,7 @@ function on_pickup(thing, item) end
 
 ---@class Kind A kind of thing (c.things.NAME = { ... }): what every kind may set; a behavior of a kit (c.kit) reads more.
 ---@field like? string Another kind this one builds on: its keys first, then this one's (like = "rifleman").
----@field behavior? string Its ready-made behavior, with a kit (c.kit): the platformer kit's hero, walker, hopper, flyer, pickup, platform, prop, crate; the shooter kit's soldier, spawner, captive, gunship, pickup. Without one your script moves it.
+---@field behavior? string Its ready-made behavior, with a kit (c.kit): the platformer kit's hero, walker, hopper, flyer, pickup, platform, prop, crate; the shooter kit's soldier, spawner, captive, gunship, pickup; the RPG kit's hero, fighter, spawner, pickup, projectile. Without one your script moves it.
 A behavior's own keys are listed below, each with its default. A length or speed left unset is that default scaled by the kind's height over the height of the figure the default was made for (half as tall: half as fast and high); counts, times and weapons' numbers are not scaled. voxcade kinds GAME prints every number in effect.
 ---@field model? string Its model, a .vvx of the game.
 ---@field hp? integer The hits it takes: thing.state.hp at the start, on_death at 0. Without it, it takes none.
@@ -1295,7 +1300,7 @@ In every game, kit or none, set down by a level's file or spawned. A thing's own
 ---@field sound? string Heard where one of its things goes: a sound's name (sounds/NAME.toml).
 ---@field reach? number Touched within this many voxels on the ground, not by its box: a pickup, a helipad.
 ---@field team? string Its team: the rounds, blows and blasts of a team hurt the other teams, not its own.
----@field immune? string[] What does not hurt it: "round", "melee", "blast".
+---@field immune? string[] What does not hurt it: "round" (what flies), "melee" (a blow), "blast"; and "stagger": a hit does not stop what it does (the RPG kit's, a boss).
 ---@field rotates? string "free": it faces exactly its way, a diagonal too; "quarter" (unless set): the nearest quarter turn.
 ---@field spin? number Its model turns round as it is drawn, degrees a second (a gem).
 ---@field frames? table Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }.
@@ -1352,6 +1357,55 @@ In every game, kit or none, set down by a level's file or spawned. A thing's own
 
 ---@class Kind.platformer.crate : Kind behavior = "crate" of the ready-made rules c.kit = "platformer": its keys besides every kind's, unset its defaults.
 ---@field push? number The fastest the hero pushes it, in voxels a second. (30 unless set)
+
+---@class Kind.rpg.hero : Kind behavior = "hero" of the ready-made rules c.kit = "rpg": its keys besides every kind's, unset its defaults.
+---@field attacks? table The weapons of each of its actions, by the action's name: { attack = "sword", shoot = "bow" }. A list takes the first that can: { attack = { "sword", "bow" } } strikes with the sword when a foe is in reach, else shoots. An action named here attacks; one not named is your code's. The player's own choice, player.state.attacks, comes first. ({ attack = "sword", shoot = "bow" } unless set)
+---@field speed? number Its walking speed at full lean of the stick or with a key held, in voxels a second. (60 unless set)
+---@field accel? number How quickly it gets up to walking speed and stops again, in voxels a second per second. (600 unless set)
+---@field buffer? integer Ticks a press of an attack or of dodge waits to be taken: pressed a moment before the hero is free, it still happens. (8 unless set)
+---@field dodge_speed? number How fast a dodge goes, in voxels a second, the way it walks (or the way it faces, standing). The action dodge (in c.actions) dodges. (150 unless set)
+---@field dodge_time? integer How many ticks a dodge lasts. (18 unless set)
+---@field dodge_cooldown? integer Ticks after a dodge before the next one. (30 unless set)
+---@field dodge_invulnerable? integer How many ticks of a dodge, from its start, nothing hurts it. Unset: the whole dodge. 0: none.
+---@field armor? integer Percent of every hit's damage taken off, 0 to 90; whole hits, at least 1. Its own: player.state.armor.
+---@field mass? number How hard it is to throw: a hit's knockback is divided by it.
+---@field invulnerable? integer Ticks after a hit during which nothing hurts it.
+---@field blink? integer While nothing hurts it, it blinks: it is shown this many ticks, then hidden as many ticks. 0: it does not blink.
+---@field rotation_speed? number How fast it turns to its new way, in degrees a second. How it is drawn is its rotates.
+
+---@class Kind.rpg.fighter : Kind behavior = "fighter" of the ready-made rules c.kit = "rpg": its keys besides every kind's, unset its defaults.
+---@field weapon? string|string[] Its weapon, a name of c.weapons, or a list: the first that reaches (a club close by, a bow further off). Its own: thing.state.weapon. ("club" unless set)
+---@field speed? number Its speed while it goes for a foe, in voxels a second. (40 unless set)
+---@field accel? number How quickly it gets up to speed and stops again, in voxels a second per second. (400 unless set)
+---@field idle_speed? number Its speed wandering about before it wakes, in voxels a second. 0: it stands where it stood. (0 unless set)
+---@field wander? number How far it wanders from where it stood, in voxels. (24 unless set)
+---@field sight? number It wakes when a foe (a thing of another team with hit points, standing) is this near, in voxels, and nothing solid lies between them. (80 unless set)
+---@field lose_sight? number Further from its foe than this, in voxels, it gives up and walks back to where it stood. (160 unless set)
+---@field distance? number The distance it keeps from its foe, in voxels: nearer it backs off, further it comes on. 0: it closes in. (0 unless set)
+---@field ledges? boolean true: it walks down off a step. false: it stops at one. (false unless set)
+---@field range? number It attacks only this near, in voxels. Unset: its blow's reach, or 90 for what it fires.
+---@field armor? integer Percent of every hit's damage taken off, 0 to 90; whole hits, at least 1. Its own: thing.state.armor.
+---@field mass? number How hard it is to throw: a hit's knockback is divided by it (a boss of 4 hardly moves).
+---@field invulnerable? integer Ticks after a hit during which nothing hurts it.
+---@field blink? integer While nothing hurts it, it blinks: it is shown this many ticks, then hidden as many ticks. 0: it does not blink.
+---@field rotation_speed? number How fast it turns to its new way, in degrees a second. How it is drawn is its rotates.
+
+---@class Kind.rpg.spawner : Kind behavior = "spawner" of the ready-made rules c.kit = "rpg": its keys besides every kind's, unset its defaults.
+---@field spawns? string The kind of thing it sends: a name of c.things. ("fighter" unless set)
+---@field count? integer How many it sends in all. (4 unless set)
+---@field first? integer Ticks after a foe comes within wake before the first one comes. (60 unless set)
+---@field every? integer Ticks between one coming and the next. (240 unless set)
+---@field wake? number It sends them only once a foe has come this near, in voxels. (120 unless set)
+---@field not_near? number Nobody comes while a foe is nearer than this, in voxels. (0 unless set)
+---@field at_once? integer At most this many of the ones it sent alive at a time. 0: no limit. (0 unless set)
+
+---@class Kind.rpg.pickup : Kind behavior = "pickup" of the ready-made rules c.kit = "rpg": its keys besides every kind's, unset its defaults.
+---@field frame? integer Which frame of its model it shows, from 0. (0 unless set)
+---@field bob_ticks? integer How many ticks it takes to bob up, and as many to bob down again. (30 unless set)
+---@field magnet? number Within this many voxels it glides to the nearest standing player. 0: it lies still. (24 unless set)
+---@field magnet_speed? number How fast it glides to the player, in voxels a second. (120 unless set)
+---@field magnet_after? integer Ticks it lies after it came before it glides (drops spread first). (20 unless set)
+---@field bob? number How many voxels it bobs up and down. 0: it lies still. Unset: a fifth of its model's height.
 
 ---@class Kind.shooter.soldier : Kind behavior = "soldier" of the ready-made rules c.kit = "shooter": its keys besides every kind's, unset its defaults.
 ---@field weapon? string The weapon he fires or throws: a name of c.weapons. ("enemy_rifle" unless set)

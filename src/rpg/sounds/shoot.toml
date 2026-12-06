@@ -1,0 +1,8 @@
+# A bowstring let go.
+wave = "triangle"
+freq = 520
+sweep = -19
+hold = 0.02
+decay = 0.08
+punch = 0.4
+volume = 0.26
