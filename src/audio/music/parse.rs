@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use anyhow::{Context, Result, bail};
 
 use super::clear;
-use super::song::{self, Curve, FilterMode, Instrument, LAYERS, Note, SUM_WORDS, Sampled, Song, Sum, Voicing};
+use super::song::{self, Curve, FilterMode, Instrument, LAYERS, Note, SUM_WORDS, Sampled, Song, Sum, UNISON, Voicing};
 use super::voice::{self, Sing, Syllable};
 use super::{SAMPLE_RATE, Wave, words};
 
@@ -72,8 +72,9 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
     // a voice's, which a wave has none of.
     let (mut pulse, mut sung) = (None, None);
     let mut swept = false;
-    // A word of unison's, which only a wave of a pitch has.
+    // A word of unison's, which only a wave of a pitch has, and the chord's.
     let mut spread = None;
+    let mut chord = None;
     // The LFO's speeds written (Hz, beats), and whether its cutoff.
     let (mut timed, mut lfo_cut) = ((false, false), false);
     // The wave `sample`, and the words of a sample read (the first one
@@ -236,6 +237,17 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
                 (ins.unison, spread) = (n as u32, Some(key));
             }
             "detune" => (ins.detune, spread) = (num()?, Some(key)),
+            "intervals" => {
+                ins.intervals = value
+                    .context("intervals needs semitones like 0,7,12")?
+                    .split(',')
+                    .map(|n| n.trim().parse::<f32>().ok().filter(|v| v.is_finite() && v.abs() <= 48.0).with_context(|| format!("interval '{n}' is not semitones from -48 to 48")))
+                    .collect::<Result<_>>()?;
+                if ins.intervals.len() > UNISON {
+                    bail!("intervals={}: {UNISON} notes at most", value.unwrap_or(""));
+                }
+                chord = Some(key);
+            }
             "lfo_speed" => (ins.lfo.speed, timed.0) = (num()?, true),
             "lfo_beats" => (ins.lfo.beats, timed.1) = (Some(num()?), true),
             "lfo_wave" => {
@@ -268,6 +280,17 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
             None => wave,
         };
         bail!("{word} means nothing on a {what}: unison spreads the oscillators of a square, saw, triangle or sine");
+    }
+    if let Some(word) = chord.filter(|_| ins.voice.is_some() || sampled || ins.wave == Wave::Noise) {
+        let what = match ins.voice {
+            Some(Voicing::Clear) => clear::WAVE,
+            Some(Voicing::Formants) => "voice",
+            None => wave,
+        };
+        bail!("{word} means nothing on a {what}: it sounds the oscillators of a square, saw, triangle or sine at those intervals");
+    }
+    if chord.is_some() && ins.unison > 1 {
+        bail!("intervals and unison both play several oscillators a note: take one (intervals a chord, unison a thick note)");
     }
     if timed == (true, true) {
         bail!("lfo_speed and lfo_beats both say how fast the LFO turns: take one (lfo_speed in Hz from each note's start, lfo_beats in the song's beats)");

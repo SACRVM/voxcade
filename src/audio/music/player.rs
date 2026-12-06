@@ -694,7 +694,7 @@ impl Tone {
     /// play).
     fn source(&mut self, ins: &Instrument, freq: f32, duty: f32, detune: f32) -> Option<f32> {
         match &ins.sample {
-            None if ins.unison > 1 => Some(self.unison(ins, freq / SAMPLE_RATE as f32, duty, detune)),
+            None if ins.unison > 1 || !ins.intervals.is_empty() => Some(self.unison(ins, freq / SAMPLE_RATE as f32, duty, detune)),
             // Noise white (a new value each sample) unless held at a pitch.
             None if ins.wave == Wave::Noise && !ins.pitched && self.shape.freq.is_none() => Some(self.osc.next(ins.wave, 1.0, duty, true)),
             None if ins.aliased => Some(self.osc.next(ins.wave, freq / SAMPLE_RATE as f32, duty, false)),
@@ -706,12 +706,14 @@ impl Tone {
     /// The next sample of `ins.unison` oscillators of its wave, `step` of
     /// a turn on, spread evenly from `detune` semitones below to as far
     /// above, their sum as loud as one (over the root of how many: they
-    /// beat apart, uncorrelated).
+    /// beat apart, uncorrelated); or, with `ins.intervals`, one at each
+    /// interval above the note, summed the same way.
     fn unison(&mut self, ins: &Instrument, step: f32, duty: f32, detune: f32) -> f32 {
-        let n = (ins.unison as usize).min(UNISON);
+        let chord = !ins.intervals.is_empty();
+        let n = if chord { ins.intervals.len().min(UNISON) } else { (ins.unison as usize).min(UNISON) };
         if detune != self.detuned {
             for (i, r) in self.ratios[..n].iter_mut().enumerate() {
-                *r = ratio(f64::from(detune) * (2.0 * i as f64 / (n - 1) as f64 - 1.0));
+                *r = if chord { ratio(f64::from(ins.intervals[i])) } else { ratio(f64::from(detune) * (2.0 * i as f64 / (n - 1) as f64 - 1.0)) };
             }
             self.detuned = detune;
         }

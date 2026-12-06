@@ -100,6 +100,10 @@ pub struct Instrument {
     /// above it; one plays as ever.
     pub unison: u32,
     pub detune: f32,
+    /// Semitones above the note that sound with it (`intervals`, `UNISON`
+    /// at most, 0 the note itself where written), summed before its drive:
+    /// a power chord driven as one. Empty: the note alone.
+    pub intervals: Vec<f32>,
     /// Its LFO, moving its filter's cutoff and its volume.
     pub lfo: Lfo,
     /// How `decay` and `release` fall: a straight line, or exponentially
@@ -277,6 +281,7 @@ impl Default for Instrument {
             high_shelf: 0.0,
             high_shelf_freq: 3000.0,
             glide: 0.06,
+            intervals: Vec::new(),
             unison: 1,
             detune: 0.1,
             lfo: Lfo::default(),

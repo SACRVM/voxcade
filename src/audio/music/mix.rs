@@ -106,7 +106,7 @@ pub const NEXT_NOTE: [&str; 27] = [
 pub const SAMPLE_KNOBS: [&str; 3] = ["root", "start", "end"];
 
 /// An instrument's words that are no knob, and why.
-pub const NO_KNOB: [(&str, &str); 10] = [
+pub const NO_KNOB: [(&str, &str); 11] = [
     ("wave", "the wave is another sound, not a knob: set it in the instrument"),
     ("filter", "the filter's kind is a choice of the instrument, not a knob: its cutoff and resonance turn"),
     ("arp", "an arpeggio is a list of steps, not a knob: arp_speed turns"),
@@ -116,6 +116,7 @@ pub const NO_KNOB: [(&str, &str); 10] = [
     ("loop", "whether a sample goes round is a choice of the instrument, not a knob: its start and end turn"),
     ("reverse", "which way a sample plays is a choice of the instrument, not a knob: its start, end and root turn"),
     ("unison", "how many oscillators play is a choice of the instrument, not a knob: its detune turns"),
+    ("intervals", "the chord a note sounds is a choice of the instrument, not a knob"),
     ("lfo_wave", "the LFO's wave is a choice of the instrument, not a knob: its speed, beats and depths turn"),
 ];
 

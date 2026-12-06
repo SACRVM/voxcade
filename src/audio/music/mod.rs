@@ -58,6 +58,9 @@
 //! from `detune` semitones (0.1 unless set) below the note to as far
 //! above, begun at fixed places spread over their turn, their sum over the
 //! root of how many; envelope, filters and drive stay one for them all.
+//! `intervals` (`0,7,12`, seven at most) plays one at each of so many
+//! semitones above the note instead, summed the same way before the drive:
+//! a chord driven as one; not with `unison`.
 //!
 //! An LFO on every line (`@`, `+`, `=`): `lfo_cutoff` moves the filter's
 //! cutoff that many semitones up and down (0 to 60; a line without a

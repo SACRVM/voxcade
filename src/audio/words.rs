@@ -226,6 +226,7 @@ pub const WORDS: &[Word] = &[
     Word { name: "lfo_wave", sound: None, mml: mml(Choice, None, "sine", "the LFO's wave: sine, triangle, square, saw (falling, a pump) or noise (a new random value each turn)") },
     Word { name: "lfo_cutoff", sound: None, mml: mml(Semitones, Some((0.0, 60.0)), "0", "how far the LFO moves the filter's cutoff up and down: 24 two octaves each way, a wobble; the line needs a filter") },
     Word { name: "lfo_volume", sound: None, mml: mml(Share, Some((0.0, 1.0)), "0", "how far the LFO takes the volume down at its lowest, never up: 1 to silence, a tremolo") },
+    Word { name: "intervals", sound: None, mml: mml(SemitoneList, None, "none", "semitones above the note that sound with it, summed before the line's drive: 0,7,12 a power chord driven as one, as an amp drives a guitar's chord; a square, saw, triangle or sine only, not with unison") },
     Word { name: "detune", sound: None, mml: mml(Semitones, Some((0.0, 1.0)), "0.1", "how far the outermost unison oscillators lie from the note, below and above it") },
 ];
 
@@ -325,6 +326,7 @@ mod tests {
         for w in WORDS.iter().filter(|w| w.mml.is_some() && w.name != "wave") {
             let value = match w.name {
                 "arp" => "0,4,7".to_string(),
+                "intervals" => "0,7,12".to_string(),
                 "filter" => "lowpass".to_string(),
                 "curve" => "exp".to_string(),
                 "lfo_wave" => "triangle".to_string(),

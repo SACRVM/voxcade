@@ -188,6 +188,27 @@ fn unison_at_its_worst_is_quick() {
     assert!(seven < seconds, "seven in unison on four layers of eight voices took {seven} s for {seconds} s");
 }
 
+/// `intervals=0,7,12` sounds the note, its fifth and its octave, about
+/// as strong each and nothing between; summed before the drive, a power
+/// chord driven as one has the difference tone an octave under its root
+/// (440 and 659 Hz make 219), which two notes driven apart have not.
+#[test]
+fn intervals_sound_a_chord_driven_as_one() {
+    let song = |words: &str| format!("#tempo 60\n@u sine attack=0 decay=0 sustain=1 volume=1 {words}\nA: @u o4 a1\n");
+    let chord = left(&song("intervals=0,7,12"), 2.0);
+    let window = within(&chord, 0.5, 1.5);
+    let at = |semitones: f32| strength(window, 440.0 * libm::powf(2.0, semitones / 12.0));
+    let (root, fifth, octave, third) = (at(0.0), at(7.0), at(12.0), at(4.0));
+    for (s, name) in [(fifth, "the fifth"), (octave, "the octave")] {
+        assert!((s / root - 1.0).abs() < 0.1 && s > 10.0 * third, "{name} {s}, the root {root}, a third {third}");
+    }
+    assert!(left(&song("intervals=0"), 2.0) == left(&song(""), 2.0), "intervals=0 is not the note alone");
+    let one = left(&song("intervals=0,7 drive=24"), 2.0);
+    let two = left("#tempo 60\n@u sine attack=0 decay=0 sustain=1 volume=1 drive=24\nA: @u o4 a1\nB: @u o5 e1\n", 2.0);
+    let diff = |s: &[f32]| strength(within(s, 0.5, 1.5), 440.0 * (libm::powf(2.0, 7.0 / 12.0) - 1.0));
+    assert!(diff(&one) > 10.0 * diff(&two), "driven as one {} against apart {}", diff(&one), diff(&two));
+}
+
 /// Unison's mistakes say their line and the word: on a wave without a
 /// pitch to spread (noise), a sample, a voice and on the sum's line; past
 /// seven, or not whole.
@@ -203,6 +224,10 @@ fn unisons_mistakes_say_their_line() {
         ("@k saw\n+ saw\n= unison=3\nA: @k c\n", "line 3: @k's sum (=): the sum takes"),
         ("@k saw unison=8\nA: @k c\n", "line 1: @k: unison=8 is out of range, from 1 to 7"),
         ("@k saw unison=2.5\nA: @k c\n", "line 1: @k: unison=2.5 is no whole number of oscillators"),
+        ("@n noise intervals=0,7\nA: @n c\n", "line 1: @n: intervals means nothing on a noise"),
+        ("@s sample name=thump intervals=0,7\nA: @s c\n", "line 1: @s: intervals means nothing on a sample"),
+        ("@k saw unison=3 intervals=0,7\nA: @k c\n", "line 1: @k: intervals and unison both play"),
+        ("@k saw intervals=0,7,12,19,24,31,36,43\nA: @k c\n", "line 1: @k: intervals=0,7,12,19,24,31,36,43: 7 notes at most"),
         ("@k saw detune=2\nA: @k c\n", "detune=2 is out of range, from 0 to 1 semitones"),
     ] {
         let e = wrong(text);
