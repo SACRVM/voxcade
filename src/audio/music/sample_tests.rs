@@ -16,7 +16,7 @@ fn sine(hz: f32, seconds: f32, rate: u32, level: f32) -> Vec<f32> {
 
 /// A recording named `name` of these frames at the engine's rate.
 fn recording(name: &str, frames: Vec<f32>) -> Recording {
-    Recording { name: name.into(), file: format!("samples/{name}.wav"), hash: name.into(), frames }
+    Recording { name: name.into(), file: format!("samples/{name}.wav"), hash: name.into(), frames, side: None }
 }
 
 /// `text` read with `samples`, played for `seconds`: its left side.
@@ -62,6 +62,12 @@ fn the_reader_reads_16_and_24_bit_mono_and_stereo() {
                 let two = decode("s.wav", &wav_file(rate, 2, bits, extensible, &stereo)).unwrap();
                 assert_eq!(two.frames.len(), values.len());
                 assert!(two.frames.iter().zip(&values).all(|(a, &v)| (a - 0.25 * v).abs() <= step), "{bits} bit stereo: {:?}", two.frames);
+                // (Its side beside it, half the difference: 0.75 v.)
+                let side = two.side.as_ref().expect("a stereo file's side");
+                assert!(side.iter().zip(&values).all(|(a, &v)| (a - 0.75 * v).abs() <= step), "{bits} bit side: {side:?}");
+                let same: Vec<f32> = values.iter().flat_map(|&v| [v, v]).collect();
+                assert!(decode("d.wav", &wav_file(rate, 2, bits, extensible, &same)).unwrap().side.is_none(), "the same on both sides: no side");
+                assert!(mono.side.is_none());
             }
         }
     }
@@ -483,4 +489,71 @@ fn a_maps_mistakes_say_their_line() {
     assert!(bound("@b sample map=b_ root=c4\nA: @b c\n").contains("root means nothing with map"));
     assert!(bound("@b sample map=b_ start=2\nA: @b c\n").contains("past the end of its shortest recording"));
     assert_eq!(bound("@b sample map=b_\nA: @b c\n"), "fine");
+}
+
+/// A stereo recording of a 300 Hz sine on the left and 500 Hz on the
+/// right, its middle and side as the reader keeps them.
+fn wide(name: &str) -> Recording {
+    let (l, r) = (sine(300.0, 3.0, SAMPLE_RATE, 0.5), sine(500.0, 3.0, SAMPLE_RATE, 0.5));
+    let frames = l.iter().zip(&r).map(|(l, r)| 0.5 * (l + r)).collect();
+    let side = Some(l.iter().zip(&r).map(|(l, r)| 0.5 * (l - r)).collect());
+    Recording { name: name.into(), file: format!("samples/{name}.wav"), hash: name.into(), frames, side }
+}
+
+/// `text` read with `samples`, played for `seconds`: its two sides.
+fn sides(text: &str, samples: &Samples, seconds: f32) -> (Vec<f32>, Vec<f32>) {
+    let mut song = parse(text).unwrap();
+    song.bind(samples).unwrap();
+    let out = Player::new(song, 1.0).render(Some(seconds));
+    (out.iter().step_by(2).copied().collect(), out.iter().skip(1).step_by(2).copied().collect())
+}
+
+/// A stereo recording sounds as it always did unless its line says
+/// `stereo=yes` (its sides added, placed by the pan: the same samples as
+/// a mono file of its middle); with it, each side as recorded, the pan
+/// its balance, a map's recordings too.
+#[test]
+fn a_stereo_sample_keeps_its_width_when_asked() {
+    let flat = |name: &str| {
+        let w = wide(name);
+        Recording { side: None, ..w }
+    };
+    let line = "#tempo 60\n@g sample name=g attack=0 decay=0 sustain=1";
+    let song = |words: &str, pan: &str| format!("{line} {words}\nA: @g {pan} o4 c1\n");
+    // Without the word, bit for bit as a mono file of its middle.
+    let (with_side, without) = (Samples::of(vec![wide("g")]), Samples::of(vec![flat("g")]));
+    assert_eq!(sides(&song("", ""), &with_side, 1.0), sides(&song("", ""), &without, 1.0), "a stereo file unasked plays as before");
+    assert_eq!(sides(&song("", "p60"), &with_side, 1.0), sides(&song("", "p60"), &without, 1.0), "panned too");
+    // With it, the left its 300 Hz, the right its 500, each whole: as
+    // loud as a mono file of one side in the middle.
+    let whole = peak(&sides(&song("", ""), &Samples::of(vec![recording("g", sine(300.0, 3.0, SAMPLE_RATE, 0.5))]), 1.0).0, 0.2, 0.8);
+    let (l, r) = sides(&song("stereo=yes", ""), &with_side, 1.0);
+    let near = |a: f32, b: f32| (a / b - 1.0).abs() < 0.01;
+    assert!(near(hz(&l, 0.2, 0.8), 300.0) && near(hz(&r, 0.2, 0.8), 500.0), "left {} right {}", hz(&l, 0.2, 0.8), hz(&r, 0.2, 0.8));
+    assert!((peak(&l, 0.2, 0.8) / whole - 1.0).abs() < 0.01 && (peak(&r, 0.2, 0.8) / whole - 1.0).abs() < 0.01, "{} {}", peak(&l, 0.2, 0.8), peak(&r, 0.2, 0.8));
+    // The pan a balance: hard right, the left silent and the right whole.
+    let (l, r) = sides(&song("stereo=yes", "p100"), &with_side, 1.0);
+    assert!(peak(&l, 0.2, 0.8) < 1e-3 && near(hz(&r, 0.2, 0.8), 500.0) && (peak(&r, 0.2, 0.8) / whole - 1.0).abs() < 0.01, "{} {}", peak(&l, 0.2, 0.8), peak(&r, 0.2, 0.8));
+    // A map's recordings keep theirs.
+    let mapped = Samples::of(vec![wide("m_c4")]);
+    let (l, r) = sides("#tempo 60\n@m sample map=m_ stereo=yes attack=0 decay=0 sustain=1\nA: @m o4 c1\n", &mapped, 1.0);
+    assert!(near(hz(&l, 0.2, 0.8), 300.0) && near(hz(&r, 0.2, 0.8), 500.0), "map: left {} right {}", hz(&l, 0.2, 0.8), hz(&r, 0.2, 0.8));
+    // A mono recording asked for stereo plays as mono.
+    let (l, r) = sides(&song("stereo=yes", ""), &without, 1.0);
+    assert_eq!(l, r);
+}
+
+/// What colours a line works on one channel: stereo refuses it, and
+/// layers and a sum, saying why.
+#[test]
+fn stereo_refuses_what_works_on_one_channel() {
+    let refused = |text: &str| parse(text).map_or_else(|e| format!("{e:#}"), |_| "fine".into());
+    for words in ["drive=12", "cutoff=800", "lowpass=2000", "high_shelf=3", "crush_bits=8"] {
+        let said = refused(&format!("@g sample name=g stereo=yes {words}\nA: @g c\n"));
+        assert!(said.contains("works on one channel"), "{words}: {said}");
+    }
+    assert!(refused("@g sample name=g stereo=yes\n+ sine\nA: @g c\n").contains("takes no layers"), "{}", refused("@g sample name=g stereo=yes\n+ sine\nA: @g c\n"));
+    assert!(refused("@g sine\n+ sample name=g stereo=yes\nA: @g c\n").contains("a layer is added"));
+    assert!(refused("@g square stereo=yes\nA: @g c\n").contains("stereo"));
+    assert_eq!(refused("@g sample name=g stereo=yes volume=0.6 attack=0.01 loop=yes\nA: @g c\n"), "fine");
 }

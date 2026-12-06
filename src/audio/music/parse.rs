@@ -80,7 +80,7 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
     // The wave `sample`, and the words of a sample read (the first one
     // written, for a mistake on another wave).
     let mut sampled = false;
-    let mut sample = Sampled { name: String::new(), map: None, mapped: Vec::new(), root: note_freq(4, 0), start: 0.0, end: None, looping: false, reverse: false, line: 0, recording: None };
+    let mut sample = Sampled { name: String::new(), map: None, mapped: Vec::new(), root: note_freq(4, 0), start: 0.0, end: None, looping: false, reverse: false, stereo: false, line: 0, recording: None };
     let mut sample_word = None;
     let mut raw_root = false;
     let yes = |key: &str, value: Option<&str>| -> Result<bool> {
@@ -150,6 +150,7 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
             "end" => (sample.end, sample_word) = (Some(num()?), sample_word.or(Some(key))),
             "loop" => (sample.looping, sample_word) = (yes(key, value)?, sample_word.or(Some(key))),
             "reverse" => (sample.reverse, sample_word) = (yes(key, value)?, sample_word.or(Some(key))),
+            "stereo" => (sample.stereo, sample_word) = (yes(key, value)?, sample_word.or(Some(key))),
             "duty" => (ins.duty, pulse) = (num()?, Some(key)),
             "pwm" => (ins.pwm, pulse) = (num()?, Some(key)),
             "pwm_speed" => (ins.pwm_speed, pulse) = (num()?, Some(key)),
@@ -326,6 +327,17 @@ fn parse_instrument(spec: &str) -> Result<Instrument> {
         if !sample.name.is_empty() && sample.map.is_some() {
             bail!("name and map both say what the sample plays: take one (name one recording, map a set of them by note)");
         }
+        // (Stereo plays the recording's two sides as they are: what
+        // colours a line works on one channel.)
+        let coloured = [
+            (ins.drive > 0.0 || ins.drive_end.is_some(), "drive"),
+            (ins.lowpass.is_some() || ins.filter.is_some(), "a filter"),
+            (ins.low_shelf != 0.0 || ins.high_shelf != 0.0, "a shelf"),
+            (ins.crush_rate.is_some() || ins.crush_bits.is_some(), "the crusher"),
+        ];
+        if let Some((_, what)) = coloured.iter().find(|(on, _)| sample.stereo && *on) {
+            bail!("stereo=yes plays the recording's two sides as they are, and {what} works on one channel: take one (stereo for a recording's width, {what} on a sample played in mono)");
+        }
         if sample.map.is_some() && raw_root {
             bail!("root means nothing with map: each recording's note is in its name (bass_e1.wav plays at e1)");
         }
@@ -355,6 +367,9 @@ fn parse_layer(spec: &str) -> Result<Instrument> {
     let ins = parse_instrument(spec)?;
     if ins.voice.is_some() {
         bail!("a layer is a wave (square, saw, triangle, sine, noise or sample), not a voice");
+    }
+    if ins.sample.as_ref().is_some_and(|s| s.stereo) {
+        bail!("stereo=yes is a sample played alone: a layer is added to the others in one channel");
     }
     Ok(ins)
 }
@@ -926,6 +941,9 @@ fn read_head_beat(text: &str, may_be_empty: bool) -> Result<Head> {
             let ins = &mut head.instruments[*index];
             if ins.voice.is_some() {
                 bail!("{}: @{name} sings, and a voice takes no layers and no sum: one instrument a voice", at());
+            }
+            if ins.sample.as_ref().is_some_and(|s| s.stereo) {
+                bail!("{}: @{name} plays a sample in stereo, which takes no layers and no sum: they add up in one channel", at());
             }
             if let Some(line) = sum_line {
                 bail!("{}: @{name} has its sum (=) on line {line} already{}", at(), if sum { ": an instrument takes one" } else { ", and its layers come before it" });

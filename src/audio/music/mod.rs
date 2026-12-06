@@ -142,6 +142,11 @@
 //! its samples as it is read; `Song::bind` finds them (a name not there a
 //! mistake naming the line and the nearest), and until then it plays
 //! nothing. `@break sample name=amen root=c4 start=0 end=1.92 loop=yes`.
+//! `stereo=yes` plays a stereo recording's two sides as they are, the
+//! pan its balance (`Recording::side` read beside its middle, scaled as
+//! it is); not with drive, a filter, a shelf, the crusher or layers,
+//! which work on one channel. Without it a stereo file sounds as it
+//! always did, its sides added.
 //! `map=PREFIX` in place of `name` plays a set of them by note
 //! (`song::Sampled::map`, `song::mapped_name`): the recording at the root
 //! nearest each note, its velocity layer (`_v1` softest) by the note's

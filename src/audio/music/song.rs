@@ -124,7 +124,9 @@ pub struct Instrument {
 /// (`name`, its file in `samples/` without the ending), the note it plays
 /// at its own speed at (`root`, in Hz), the stretch of it (`start`, `end`,
 /// in seconds; None: to its end), whether that goes round while a note
-/// sounds (`loop`) and whether backwards (`reverse`); the line of the song
+/// sounds (`loop`), whether backwards (`reverse`) and whether a stereo
+/// recording's two sides play as they are (`stereo`, the channel's pan
+/// then its balance; else both sides added, placed by the pan); the line of the song
 /// that named it, and the recording once found (`Song::bind`; until then,
 /// and where none was found, it plays nothing). With `map` (`map=bass_`)
 /// it plays a set of recordings instead: every sample whose name is the
@@ -141,6 +143,7 @@ pub struct Sampled {
     pub end: Option<f32>,
     pub looping: bool,
     pub reverse: bool,
+    pub stereo: bool,
     pub line: usize,
     pub recording: Option<std::sync::Arc<super::sample::Recording>>,
 }

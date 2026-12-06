@@ -92,7 +92,7 @@ fn a_note_taken_over_fades_out_under_the_next_on_time() {
     let layered = "#tempo 125\n@k sine freq=50 pitch_start=100 pitch_decay=0.03 attack=0.001 decay=1.4 sustain=0 release=1.4 curve=exp volume=0.9\n+ triangle freq=130 attack=0.001 decay=0.6 sustain=0 release=0.5 volume=0.4\n= volume=0.9\n";
     hands_over(|line| parse(&format!("{layered}K: @k v10 o4 l4 {line}\n")).unwrap(), "c", "e");
     let tone: Vec<f32> = (0..SAMPLE_RATE as usize).map(|i| 0.8 * libm::sinf(std::f32::consts::TAU * 220.0 * i as f32 / SR)).collect();
-    let samples = Samples::of(vec![Recording { name: "tone".into(), file: "samples/tone.wav".into(), hash: "tone".into(), frames: tone }]);
+    let samples = Samples::of(vec![Recording { name: "tone".into(), file: "samples/tone.wav".into(), hash: "tone".into(), frames: tone, side: None }]);
     let sampled = |line: &str| {
         let mut song = parse(&format!("#tempo 125\n@s sample name=tone root=a4 attack=0.001 decay=0 sustain=1 release=0.3\nA: @s o4 l4 {line}\n")).unwrap();
         song.bind(&samples).unwrap();

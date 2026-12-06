@@ -3,8 +3,9 @@
 //! our own small reader (RIFF, integer PCM of 16 or 24 bits, mono or
 //! stereo, 22050 to 48000 Hz), each converted once as the game loads to
 //! the engine's rate and to one channel (a song's voices are one channel
-//! each, placed by their pan), and kept behind an `Arc`: the audio thread
-//! only reads it. A sample changes only how a game sounds, never its run:
+//! each, placed by their pan; a stereo file's difference of its sides is
+//! kept beside it for a line that says `stereo=yes`), and kept behind an
+//! `Arc`: the audio thread only reads it. A sample changes only how a game sounds, never its run:
 //! in neither the fingerprint nor the state hash, as the sounds.
 //!
 //! Everything a file says is checked before it is used: a size past the
@@ -45,12 +46,16 @@ const NOT_WAV: [&str; 7] = ["ogg", "mp3", "flac", "aif", "aiff", "m4a", "opus"];
 
 /// A sample as the engine holds it: its name (the file's without its
 /// ending), its file, the hash of its bytes (whether it changed), and its
-/// frames at the engine's rate, one channel.
+/// frames at the engine's rate, one channel: a stereo file's two sides
+/// added at half each (its middle), and `side` half their difference
+/// (left = frames + side, right = frames - side), None for a mono file
+/// and for a stereo one whose sides are the same.
 pub struct Recording {
     pub name: String,
     pub file: String,
     pub hash: String,
     pub frames: Vec<f32>,
+    pub side: Option<Vec<f32>>,
 }
 
 impl std::fmt::Debug for Recording {
@@ -150,7 +155,8 @@ impl Samples {
                 Some(_) => decode_with(&file, &bytes, longest)?,
             };
             let frames = resample(&wav.frames, wav.rate);
-            by_name.insert(stem.to_string(), Arc::new(Recording { name: stem.to_string(), file, hash: crate::files::hash(&bytes), frames }));
+            let side = wav.side.as_deref().map(|side| resample(side, wav.rate));
+            by_name.insert(stem.to_string(), Arc::new(Recording { name: stem.to_string(), file, hash: crate::files::hash(&bytes), frames, side }));
         }
         Ok(Samples { by_name: Arc::new(by_name) })
     }
@@ -184,11 +190,13 @@ pub fn in_folder(dir: &Path, path: &Path) -> bool {
 }
 
 /// A WAV file read: its rate and its frames, one channel (a stereo file's
-/// two sides added at half each).
+/// two sides added at half each), and a stereo file's `side`, half the
+/// difference of its sides (None where they are the same).
 #[derive(Debug)]
 pub(super) struct Wav {
     pub(super) rate: u32,
     pub(super) frames: Vec<f32>,
+    pub(super) side: Option<Vec<f32>>,
 }
 
 /// The PCM subformat's GUID after its first two bytes (the format's
@@ -330,7 +338,9 @@ fn decode_with(file: &str, bytes: &[u8], longest: Option<f32>) -> Result<Wav> {
                         if f.channels == 2 { 0.5 * (one(i) + one(i + step)) } else { one(i) }
                     })
                     .collect();
-                return Ok(Wav { rate: f.rate, frames });
+                let side: Option<Vec<f32>> = (f.channels == 2).then(|| (0..count).map(|n| 0.5 * (one(n * width) - one(n * width + step))).collect());
+                let side = side.filter(|s| s.iter().any(|x| *x != 0.0));
+                return Ok(Wav { rate: f.rate, frames, side });
             }
             _ => {}
         }

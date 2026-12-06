@@ -183,6 +183,9 @@ pub(super) struct Tone {
     /// and how many notes of the map it has played (its takes in turn).
     mapped: Option<std::sync::Arc<super::sample::Recording>>,
     takes: u32,
+    /// A `stereo` sample's side at the frame `play` last read (half its
+    /// left less its right; 0 in mono).
+    side: f32,
 }
 
 /// A biquad of the Audio EQ Cookbook (a shelf), one state.
@@ -779,8 +782,12 @@ impl Tone {
     /// `LOOP_FADE` into its first as it comes round (after the first time
     /// it begins that far in), so the seam does not click; one that does
     /// not fades out over its last `END_FADE` of playing and is silent.
+    /// A `stereo` line's recording also says its side at the same frame
+    /// (`side`), read and faded as the middle is.
     fn play(&mut self, s: &super::song::Sampled, freq: f32) -> Option<f32> {
-        let frames = &self.mapped.as_deref().or(s.recording.as_deref())?.frames;
+        let recording = self.mapped.as_deref().or(s.recording.as_deref())?;
+        let frames = &recording.frames;
+        let side = recording.side.as_deref().filter(|_| s.stereo);
         let (first, length) = self.shape.stretch;
         if length < 2 {
             return None;
@@ -789,13 +796,17 @@ impl Tone {
         let len = length as f64;
         let at = |q: f64| if s.reverse { (first + length - 1) as f64 - q } else { first as f64 + q };
         let q = self.head;
-        let out = if s.looping {
+        let (out, out_side) = if s.looping {
             let fade = (LOOP_FADE * SAMPLE_RATE as f64).min(len / 2.0);
-            let mut v = cubic(frames, at(q));
-            if q >= len - fade {
-                let w = ((q - (len - fade)) / fade) as f32;
-                v += (cubic(frames, at(q - (len - fade))) - v) * w;
-            }
+            let read = |x: &[f32]| {
+                let mut v = cubic(x, at(q));
+                if q >= len - fade {
+                    let w = ((q - (len - fade)) / fade) as f32;
+                    v += (cubic(x, at(q - (len - fade))) - v) * w;
+                }
+                v
+            };
+            let v = (read(frames), side.map_or(0.0, read));
             self.head += speed;
             if self.head >= len {
                 self.head = fade + (self.head - fade) % (len - fade);
@@ -808,8 +819,10 @@ impl Tone {
             }
             self.head += speed;
             let fading = END_FADE * SAMPLE_RATE as f32 * speed as f32;
-            cubic(frames, at(q)) * (left as f32 / fading).min(1.0)
+            let w = (left as f32 / fading).min(1.0);
+            (cubic(frames, at(q)) * w, side.map_or(0.0, |x| cubic(x, at(q)) * w))
         };
+        self.side = out_side;
         Some(out)
     }
 
@@ -969,6 +982,7 @@ impl Voice {
         // The instrument's own line (a voice's attack from where it was).
         let from = ins.voice.is_some().then_some(self.from);
         let (whole, whole_gate) = (t, gate);
+        self.tone.side = 0.0;
         let (t, gate, waiting) = match self.tone.timed(t, gate) {
             Some((t, gate)) => (t, gate, false),
             None => (0.0, None, true),
@@ -997,17 +1011,25 @@ impl Voice {
                     let resonance = if sum_resonance { ins.resonance } else { knob(at::RESONANCE, ins.resonance) };
                     let moved = tone.shape.lfo.moves(lfo_knob(&ins.lfo, !sum_lfo), t, beat);
                     let s = tone.color(ins, s, noise, t, moved.map_or(cutoff, |(c, _)| cutoff * c), resonance);
+                    // (A stereo sample's side at the same level: nothing
+                    // colours it, stereo taking no drive, filter or crusher.)
+                    tone.side *= moved.map_or(level, |(_, g)| level * g);
                     tone.crushed(s, moved.map_or(level, |(_, g)| level * g))
                 })
             }
         };
         // Ducked under a sidechain note, unless this is one.
         let duck = if self.tone.shape.sidechain > 0.0 { 1.0 } else { 1.0 - ducked * knob(at::DUCK, ins.duck) };
+        // (A stereo sample's side, scaled as its middle; stereo takes no
+        // layers and no sum.)
+        let mut side = 0.0;
         let gain = if sum.is_none() && ins.layers.is_empty() {
             let Some(s) = first else {
                 self.note = None;
                 return None;
             };
+            // (Each multiplied in the order it always was, to the bit.)
+            side = self.tone.side * ins.volume * n.volume * volume * duck * fade * loud;
             s * ins.volume * n.volume * volume * duck * fade * loud
         } else {
             // Every layer at its volume, added, then through the sum.
@@ -1043,9 +1065,17 @@ impl Voice {
             }
             _ => {
                 self.fading -= 1;
+                side *= self.fading as f32 / GIVE_WAY as f32;
                 gain * self.fading as f32 / GIVE_WAY as f32
             }
         };
+        // A stereo sample's two sides as they are, the pan their balance
+        // (in the middle both whole, to one side the other one quieter);
+        // anything else placed by the pan at equal power.
+        if ins.sample.as_ref().is_some_and(|s| s.stereo) {
+            let balance = |p: f32| (p * std::f32::consts::SQRT_2).min(1.0);
+            return Some([(gain + side) * balance(self.pan.0), (gain - side) * balance(self.pan.1)]);
+        }
         Some([gain * self.pan.0 * std::f32::consts::SQRT_2, gain * self.pan.1 * std::f32::consts::SQRT_2])
     }
 }

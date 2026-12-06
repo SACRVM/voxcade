@@ -220,6 +220,7 @@ pub const WORDS: &[Word] = &[
     Word { name: "end", sound: None, mml: mml(Seconds, TIMES, "the recording's end", "where in its recording a sample stops, seconds from the recording's start, after start") },
     Word { name: "loop", sound: None, mml: mml(YesNo, None, "no", "yes: a sample's stretch, start to end, goes round while the note sounds, a few milliseconds faded across the seam") },
     Word { name: "reverse", sound: None, mml: mml(YesNo, None, "no", "yes: a sample plays backwards, from its end to its start") },
+    Word { name: "stereo", sound: None, mml: mml(YesNo, None, "no", "yes: a stereo recording plays its two sides as they are, its width kept (a double-tracked guitar, a room), the channel's pan then moving the balance; no: both sides added, placed by the pan as any note. Not with drive, a filter, a shelf, the crusher or layers") },
     Word { name: "curve", sound: None, mml: mml(Choice, None, "linear", "how decay and release fall: linear, a straight line, or exp, as a drum dies away, their time then the fall to -60 dB") },
     Word { name: "unison", sound: None, mml: mml(Count, Some((1.0, 7.0)), "1", "how many oscillators play each note together, spread evenly over detune: thick pads and fat basses; a square, saw, triangle or sine only") },
     Word { name: "lfo_speed", sound: None, mml: mml(Hz, Some((0.01, 50.0)), "5", "how often the LFO turns in a second, from each note's start: what lfo_cutoff and lfo_volume move by") },
@@ -334,7 +335,7 @@ mod tests {
                 "name" => "thump".to_string(),
                 "map" => "thump".to_string(),
                 "root" => "f#3".to_string(),
-                "loop" | "reverse" | "oneshot" | "pitched" | "aliased" => "yes".to_string(),
+                "loop" | "reverse" | "stereo" | "oneshot" | "pitched" | "aliased" => "yes".to_string(),
                 // A value inside the word's range (MML refuses the rest).
                 _ => match w.mml.as_ref().and_then(|u| u.range) {
                     Some((lo, hi)) if lo > 1.0 || hi < 1.0 => ((lo + hi) / 2.0).to_string(),
@@ -345,7 +346,7 @@ mod tests {
             let (wave, note) = match w.name {
                 "consonants" => ("voice ", "\"l a\" c"),
                 "name" | "map" => ("sample ", "c"),
-                "root" | "start" | "end" | "loop" | "reverse" => ("sample name=thump ", "c"),
+                "root" | "start" | "end" | "loop" | "reverse" | "stereo" => ("sample name=thump ", "c"),
                 // The LFO's cutoff moves a filter, which the line needs.
                 "lfo_cutoff" => ("filter=lowpass ", "c"),
                 // The pitch's second stage after its start; noise's pitch on noise.
