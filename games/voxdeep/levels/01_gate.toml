@@ -1,0 +1,91 @@
+format = "voxcade level 1"
+block = 10            # a block is this many voxels each way
+size = [30, 12, 3]    # cells: across (x), deep (y, 0 in front), up (z)
+view = "above"        # each layer the grid seen from above, the bottom layer first, its far row first
+
+[blocks]              # blocks/NAME.vvx, each what it is to the game
+floor = "solid"
+wall = "solid"
+rubble = "decor"
+
+[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
+f = "floor"
+w = "wall"
+r = "rubble"
+
+[cells]
+layers = """
+ffffffffffffffffffffffffffffff *12
+
+wwwwwwwwwwwwww..wwwwwwwwwwwwww
+w............................w
+w............................w
+w................wwwww.......w
+w................wwwww.......w
+w..rr........................w
+w............................w *3
+wwwww....................wwwww
+wwwww....................wwwww
+wwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+
+wwwwwwwwwwwwww..wwwwwwwwwwwwww
+w............................w
+w............................w
+w................wwwww.......w
+w................wwwww.......w
+w............................w *4
+wwwww....................wwwww
+wwwww....................wwwww
+wwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+"""
+
+[[thing]]
+kind = "gate"
+at = [150, 115, 10]
+props = { to = "02_hall" }
+
+[[thing]]
+kind = "goblin"
+at = [55, 85, 10]
+
+[[thing]]
+kind = "goblin"
+at = [255, 75, 10]
+
+[[thing]]
+kind = "slinger"
+at = [115, 45, 10]
+
+[[thing]]
+kind = "chest"
+at = [255, 35, 10]
+props = { gives = "potion" }
+
+[[thing]]
+kind = "hero"
+at = [155, 15, 10]
+
+[[place]]
+name = "start"
+at = [155, 15, 10]
+facing = [0, 1]
+
+[[thing]]
+model = "torch.vvx"
+at = [65, 105, 10]
+light = { at = [0, 0, 8], radius = 60, color = "#ff9a40" }
+
+[[thing]]
+model = "torch.vvx"
+at = [205, 105, 10]
+light = { at = [0, 0, 8], radius = 60, color = "#ff9a40" }
+
+[[thing]]
+model = "torch.vvx"
+at = [25, 35, 10]
+light = { at = [0, 0, 8], radius = 60, color = "#ff9a40" }
+
+[[thing]]
+model = "torch.vvx"
+at = [275, 35, 10]
+light = { at = [0, 0, 8], radius = 60, color = "#ff9a40" }

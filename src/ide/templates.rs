@@ -1,8 +1,9 @@
 //! NEW: a game begun from a template, in the projects folder (the
 //! settings'). The templates lie in the repository's `templates/` and are
 //! built into the program, so a build makes new games anywhere: an empty
-//! one (no kit, the script makes the rules), a jump & run (the platformer kit, Voxkeep's room) and a
-//! shooter (the shooter kit, a yard built in code). Their title is "My
+//! one (no kit, the script makes the rules), a jump & run (the platformer kit, Voxkeep's room), a
+//! shooter (the shooter kit, a yard built in code) and an action RPG (the RPG kit, a room built in
+//! code). Their title is "My
 //! Game", which becomes the new game's name.
 
 use std::path::{Path, PathBuf};
@@ -28,7 +29,7 @@ macro_rules! file {
     };
 }
 
-pub const TEMPLATES: [Template; 3] = [
+pub const TEMPLATES: [Template; 4] = [
     Template {
         name: "EMPTY",
         about: "A floor and a figure the arrows walk; every rule is yours to write.",
@@ -74,6 +75,25 @@ pub const TEMPLATES: [Template; 3] = [
             file!("shooter", "player.vvx"),
             file!("shooter", "player2.vvx"),
             file!("shooter", "scenarios/last_life.lua"),
+        ],
+    },
+    Template {
+        name: "ACTION RPG",
+        about: "A room seen from above, a sword and a bow, goblins that close in, a chest; one to four play.",
+        files: &[
+            file!("rpg", "arrow.vvx"),
+            file!("rpg", "chest.vvx"),
+            file!("rpg", "coin.vvx"),
+            file!("rpg", "conf.lua"),
+            file!("rpg", "goblin.vvx"),
+            file!("rpg", "hero.vvx"),
+            file!("rpg", "hero2.vvx"),
+            file!("rpg", "main.lua"),
+            file!("rpg", "music/night_patrol.mml"),
+            file!("rpg", "potion.vvx"),
+            file!("rpg", "scenarios/last_goblin.lua"),
+            file!("rpg", "slinger.vvx"),
+            file!("rpg", "stone.vvx"),
         ],
     },
 ];
@@ -276,7 +296,7 @@ mod tests {
     #[test]
     fn the_templates_built_in_are_the_repositorys() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
-        for (folder, template) in ["empty", "platformer", "shooter"].iter().zip(&TEMPLATES) {
+        for (folder, template) in ["empty", "platformer", "shooter", "rpg"].iter().zip(&TEMPLATES) {
             let mut on_disk = Vec::new();
             fn walk(dir: &Path, prefix: &str, out: &mut Vec<String>) {
                 for entry in std::fs::read_dir(dir).unwrap().flatten() {

@@ -2,7 +2,7 @@
 # python3 tools/compose.py music/night_patrol.compose.toml
 
 title = "Night Patrol"
-out = "night_patrol.mml"
+out = ["night_patrol.mml", "../games/voxdeep/music/night_patrol.mml", "../templates/rpg/music/night_patrol.mml"]
 style = "dark"
 key = "d"
 tempo = 108

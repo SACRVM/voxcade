@@ -564,6 +564,21 @@ impl Kit for Rpg {
         true
     }
 
+    /// The script built the world after the kit placed its things: each
+    /// stood on what was built (lifted out of it), what flies left.
+    fn built(&mut self) {
+        let world = &self.sim.world;
+        for t in self.things.iter_mut().filter(|t| !matches!(t.brain, Brain::Projectile(_))) {
+            let half = self.rules.kinds[t.kind].width * 0.5;
+            let at = crate::sim::stand_at(world, t.body.pos, t.body.height, half);
+            (t.body.pos, t.body.prev) = (at, at);
+            if let Brain::Fighter(f) = &mut t.brain {
+                f.home = at;
+            }
+        }
+        self.look_at_heroes();
+    }
+
     fn held(&mut self) -> bool {
         let ticked = self.sim.begin_tick();
         for t in self.things.iter_mut() {

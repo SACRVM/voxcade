@@ -1,0 +1,14 @@
+format = "voxcade voxel 1"
+size = [2, 2, 2]
+
+[palette]
+a = "#807e7a"
+
+[[frame]]
+layers = """
+aa
+aa
+
+aa
+aa
+"""

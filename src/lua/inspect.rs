@@ -34,6 +34,13 @@ impl<K: Kit> LuaGame<K> {
                 if let Some(model) = self.stage.here.pieces.get(&id.raw()).and_then(|p| p.model.clone()) {
                     thing["model"] = model.into();
                 }
+                // What it does by its rules' phases (the RPG kit's).
+                if let Some(d) = host.doing(id) {
+                    (thing["phase"], thing["phase_left"]) = (d.phase.into(), d.left.into());
+                    if let Some(w) = d.weapon {
+                        thing["attacking"] = w.into();
+                    }
+                }
                 Some(thing)
             })
             .collect();

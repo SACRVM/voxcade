@@ -179,7 +179,15 @@ shooter's things stay in `src/shooter/`.
   figures and the rooms first made by `python3 tools/gen_voxkeep.py`,
   which now only makes what is
   missing: the files there are the user's, shaped in the editors; never
-  regenerate over them); Pulsar (a space shooter scrolling up,
+  regenerate over them); Voxdeep (a dungeon crawl seen from above for
+  one to four, on the RPG kit: four rooms of blocks in `levels/`, the
+  gate opening once a room is cleared, chests on INTERACT, potions, gold
+  as the score, a friend down raised by one standing beside it holding
+  INTERACT, the warden's slam with a ring on the floor that fills from
+  `thing.phase_left`): `-- run games/voxdeep` (figures, blocks and rooms
+  first made by `python3 tools/gen_voxdeep.py`, which only makes what is
+  missing: placeholders the owner reshapes; its scenarios `the_warden`,
+  `the_crypt`, `the_axe`, `last_life`, its replays `tests/`); Pulsar (a space shooter scrolling up,
   in Lua alone): `-- run games/pulsar` (models, stars, asteroids and
   stations from `python3 tools/gen_pulsar.py`; its song from
   `music/pulsar_drive.compose.toml`; keys the arrows, fire, bomb; two

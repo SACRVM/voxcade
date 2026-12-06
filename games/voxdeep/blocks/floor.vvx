@@ -1,0 +1,19 @@
+format = "voxcade voxel 1"
+size = [10, 10, 10]
+
+[palette]
+a = "#46444c"
+b = "#56545c"
+c = "#5c5a60"
+d = "#666368"
+
+[[frame]]
+layers = """
+aaaaaaaaaa *10
+*9
+
+bb.cccc.bb *4
+..........
+.cccc.dddd *4
+..........
+"""

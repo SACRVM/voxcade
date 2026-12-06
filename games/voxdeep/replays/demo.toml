@@ -1,0 +1,51 @@
+# Voxcade replay: Voxdeep, 1500 ticks, quit, score 40
+version = 1
+game = "Voxdeep"
+fingerprint = "7319b7e2e05ef536"
+ticks = 1500
+outcome = "quit"
+score = 40
+input = "none:40;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;left:10;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;right:20;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;down+dodge:2;none:12;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;up:30;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;up:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;left:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;right:20;shoot:2;none:16;shoot:2;none:16;shoot:2;none:56;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;left:10;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;right:20;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;down+dodge:2;none:12;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;up:30;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;up:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;left:2"
+checks = ["96461a565ef6e966", "6a7e56dfe96c0ad5", "a2abcac9eb6bf662", "5ea62ec16a4840a5", "4a3be82359b4ac6f", "995cad5167672dc8", "1d431c9c4b5a6fcb", "2ba62dd66c55f053", "b320005d912ac0a5", "c4e7d3405512bfc3", "239797197a10d013", "f9923e722eec8a6c", "89416ef23a0307c2", "c3a6ec5e154555ac", "1200d80e04abed7e", "67713992c2f2f70b", "a790a944ee05570a", "eed4d71777cf6470", "d6dd9e40e097b146", "a4cc81a2a9992cb5", "8b05011e21409553", "c0b49e2fae53a75b", "d73a4d52c089efcd", "a999bb0ed53d1d33", "a98e85787ef5062f"]
+final_state = "a98e85787ef5062f"
+
+[fingerprint_parts]
+"arrow.vvx" = "2b7f802ca7b93554"
+"axe.vvx" = "2865baea0e4ec48f"
+"blocks/floor.vvx" = "4bf7f5aa9db6a7eb"
+"blocks/rubble.vvx" = "6cd814f04f4d8f85"
+"blocks/wall.vvx" = "c000f1e63a52dc5e"
+"chest.vvx" = "8f6d8b47d8f61df5"
+"coin.vvx" = "a94c9a478ae5b5e2"
+"conf.lua" = "5a38639dbc35f02b"
+"crypt.vvx" = "cdc643e5e0f8d868"
+"gate.vvx" = "5dd682e369f8225f"
+"goblin.vvx" = "4a12628d81795075"
+"hero.vvx" = "f267fbb95452b23b"
+"hero2.vvx" = "79a43a448d78dffc"
+"hero3.vvx" = "93968fabceac81da"
+"hero4.vvx" = "6f4fc116b267afd3"
+"levels/01_gate.toml" = "d19fd2c183c47bfd"
+"levels/02_hall.toml" = "0642e0787782ef7d"
+"levels/03_crypt.toml" = "85a857c9b94c5763"
+"levels/04_warden.toml" = "3f6e61bddccc82a5"
+"main.lua" = "4e50cc141ca0ec26"
+music = "befd9563c4aa2039"
+"potion.vvx" = "6640caf7e211c4eb"
+"quiver.vvx" = "046ea1f3019a7b04"
+"slinger.vvx" = "9f9ed00bcfb71423"
+"stone.vvx" = "7b01237a71cd9f87"
+"torch.vvx" = "e615d2db5720798d"
+"warden.vvx" = "9752139ee727ca0a"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+attack = "Z"
+dodge = "SPACE"
+interact = "E"
+pause = "ESCAPE"
+shoot = "X"
