@@ -136,6 +136,15 @@ pub struct HeroRules {
     /// Ticks of the dodge, from its start, nothing hurts it (unset: all).
     pub dodge_invulnerable: Option<u32>,
     pub dodge_cooldown: u32,
+    /// The action that, held, walks it to the pointer (a mouse button's),
+    /// in a game with one (`c.pointer`).
+    pub pointer_walk: Option<String>,
+    /// The attack (a key of `attacks`) it makes on a foe `pointer_walk`
+    /// is held on, walking into its reach first.
+    pub pointer_attack: Option<String>,
+    /// Attacks made towards the pointer: the action that begins each (a
+    /// mouse button's), and the attack (a key of `attacks`) it makes.
+    pub pointer_aims: BTreeMap<String, String>,
     pub armor: i32,
     pub mass: f32,
     pub invulnerable: u32,
@@ -154,6 +163,9 @@ impl Default for HeroRules {
             dodge_time: 18,
             dodge_invulnerable: None,
             dodge_cooldown: 30,
+            pointer_walk: None,
+            pointer_attack: None,
+            pointer_aims: BTreeMap::new(),
             armor: 0,
             mass: 1.0,
             invulnerable: 30,
@@ -586,6 +598,35 @@ impl Rules {
                         if r.dodge_invulnerable.is_some_and(|d| d > r.dodge_time) {
                             bail!("{here}.dodge_invulnerable: ticks of the dodge, at most its dodge_time ({})", r.dodge_time);
                         }
+                        // The pointer's keys name actions of the game and attacks of the hero.
+                        let an_action = |name: &str, key: &str| -> Result<()> {
+                            if !cfg.actions.iter().any(|a| a == name) {
+                                bail!("{here}.{key}: \"{name}\" is no action of the game (c.actions: {}); bind a mouse button to one, c.keys.{name} = {{ \"mouse_left\" }}", cfg.actions.join(", "));
+                            }
+                            Ok(())
+                        };
+                        let an_attack = |name: &str, key: &str| -> Result<()> {
+                            if !r.attacks.contains_key(name) {
+                                bail!("{here}.{key}: \"{name}\" is no attack of {here}.attacks ({})", r.attacks.keys().cloned().collect::<Vec<_>>().join(", "));
+                            }
+                            Ok(())
+                        };
+                        if let Some(a) = &r.pointer_walk {
+                            an_action(a, "pointer_walk")?;
+                        }
+                        if let Some(a) = &r.pointer_attack {
+                            an_attack(a, "pointer_attack")?;
+                            if r.pointer_walk.is_none() {
+                                bail!("{here}.pointer_attack: the attack made on a foe pointer_walk is held on; set pointer_walk too");
+                            }
+                        }
+                        for (action, attack) in &r.pointer_aims {
+                            an_action(action, &format!("pointer_aims.{action}"))?;
+                            an_attack(attack, &format!("pointer_aims.{action}"))?;
+                        }
+                        if (r.pointer_walk.is_some() || !r.pointer_aims.is_empty()) && cfg.pointer.is_none() {
+                            bail!("{here}: pointer_walk and pointer_aims need a pointer in the game: c.pointer = \"system\"");
+                        }
                         (KindRules::Hero(r), Some(fought))
                     }
                     Some("fighter") => {
@@ -718,6 +759,15 @@ impl Rules {
                         ("buffer", r.buffer.to_string()), ("dodge_speed", r.dodge_speed.to_string()), ("dodge_time", r.dodge_time.to_string()),
                         ("dodge_invulnerable", r.dodge_invulnerable.unwrap_or(r.dodge_time).to_string()), ("dodge_cooldown", r.dodge_cooldown.to_string()),
                     ]);
+                    if let Some(a) = &r.pointer_walk {
+                        keys.push(("pointer_walk", format!("\"{a}\"")));
+                    }
+                    if let Some(a) = &r.pointer_attack {
+                        keys.push(("pointer_attack", format!("\"{a}\"")));
+                    }
+                    if !r.pointer_aims.is_empty() {
+                        keys.push(("pointer_aims", format!("{{ {} }}", r.pointer_aims.iter().map(|(a, b)| format!("{a} = \"{b}\"")).collect::<Vec<_>>().join(", "))));
+                    }
                 }
                 KindRules::Fighter(r) => {
                     if let Some(w) = &r.weapon {

@@ -134,6 +134,11 @@ dodge_speed = 150       # the action dodge (in c.actions) dodges this fast ...
 dodge_time = 18         # ... for this many ticks, nothing hurting it meanwhile
                         # (dodge_invulnerable = 10: only its first 10) ...
 dodge_cooldown = 30     # ... and dodges again after this many
+                        # Played with the mouse (a game with c.pointer, a mouse
+                        # button bound to each action):
+                        # pointer_walk = "click"            held, it walks to the pointer ...
+                        # pointer_attack = "attack"         ... and on a foe into reach, and strikes
+                        # pointer_aims = { aim = "shoot" }  the action aim shoots at the pointer
 rotates = "free"
 
 [things.fighter]

@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 300 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "3eb836c572413143"
+fingerprint = "807c1c7cf98284f4"
 ticks = 300
 outcome = "quit"
 score = 0
@@ -16,7 +16,7 @@ scenario = "merchant"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "chest.vvx" = "224dadca2cfa8ba2"
 "coin.vvx" = "0209ca3fdab37cab"
-"conf.lua" = "df3919bef87ad28f"
+"conf.lua" = "44432cc6c0454aa8"
 "ember.vvx" = "8664db017765607e"
 "enchant.lua" = "5bbd7c3973c4fec9"
 "gear.lua" = "c05a0aa22c287274"
@@ -36,7 +36,7 @@ scenario = "merchant"
 "items/plate.vvx" = "78d8049bdb2a8ad1"
 "items/thornmail.vvx" = "806c7da1f15af6ff"
 "loot.lua" = "64979a096b25bf03"
-"main.lua" = "be22f7bbff7f7ff0"
+"main.lua" = "2bd18bb52bae95af"
 "merchant.vvx" = "191f2aa945b88288"
 "mossback.vvx" = "51bd54f53a084b2d"
 music = "befd9563c4aa2039"

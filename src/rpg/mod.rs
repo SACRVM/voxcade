@@ -233,6 +233,9 @@ pub struct Hero {
     pub attacks: BTreeMap<String, String>,
     /// It went down (hit points 0) and has not stood up yet.
     down: bool,
+    /// An attack the pointer began, waiting to be taken: its action and
+    /// the point it goes towards (`pointer_attack`, `pointer_aims`).
+    aimed: Option<(usize, Vec3)>,
 }
 
 /// A fighter between ticks.
@@ -601,6 +604,59 @@ impl Rpg {
         wish.normalize_or_zero()
     }
 
+    /// What the pointer asks of a hero this tick (`pointer_walk`,
+    /// `pointer_attack`, `pointer_aims` of its kind): the way it walks,
+    /// its length the lean, and the attacks it begins, each with the point
+    /// it goes towards. `newly`: the actions pressed this tick.
+    ///
+    /// Held on a foe (a standing thing of another team the pointer is on),
+    /// `pointer_walk` walks into the reach of `pointer_attack`'s weapon and
+    /// attacks from there, again and again while held; held elsewhere it
+    /// walks to where the pointer meets the level. An action of
+    /// `pointer_aims` pressed begins its attack towards the pointer.
+    fn pointer_wish(&self, id: Id, r: &kinds::HeroRules, input: &Input, newly: u32) -> (Vec3, Vec<(usize, Vec3)>) {
+        let none = (Vec3::ZERO, Vec::new());
+        let Some(met) = input.pointer.as_deref().and_then(|p| p.level.as_ref()) else { return none };
+        let Some(t) = self.things.get(id) else { return none };
+        let Brain::Hero(h) = &t.brain else { return none };
+        let pos = t.body.pos;
+        let flat = |p: Vec3| (p - pos).truncate().extend(0.0);
+        let point = met.at.map(|(at, _)| Vec3::new(at[0] as f32, at[1] as f32, at[2] as f32) / 16.0);
+        let team = self.team_of(id);
+        let foe = met.thing.and_then(|key| self.things.iter().find(|o| o.id.raw() == key)).filter(|o| o.id != id && self.standing(o.id) && self.foes(team, o.id));
+        let action = |name: &str| self.rules.action(name);
+        let mut begun = Vec::new();
+        for (button, attack) in &r.pointer_aims {
+            if let (Some(b), Some(a)) = (action(button), action(attack))
+                && newly >> b & 1 == 1
+                && let Some(at) = foe.map(|o| o.body.pos).or(point)
+            {
+                begun.push((a, at));
+            }
+        }
+        let held = r.pointer_walk.as_deref().and_then(action).is_some_and(|a| input.actions >> a & 1 == 1);
+        if !held {
+            return (Vec3::ZERO, begun);
+        }
+        if let (Some(o), Some(a)) = (foe, r.pointer_attack.as_deref().and_then(action)) {
+            let to = flat(o.body.pos);
+            let reach = self.weapon_for(h, r, a).map_or(0.0, |w| self.rules.weapons[w].rules.reach);
+            let near = self.rules.kinds[t.kind].width * 0.5 + self.rules.kinds[o.kind].width * 0.5 + reach * 0.7;
+            if to.length() > near {
+                return (to.normalize(), begun);
+            }
+            // In reach: strike (while nothing else of it is under way).
+            if h.fight.act.is_none() {
+                begun.push((a, o.body.pos));
+            }
+            return (Vec3::ZERO, begun);
+        }
+        // To the point: slower over the last voxels, there within one.
+        let to = point.map_or(Vec3::ZERO, flat);
+        let far = to.length();
+        (if far > 1.5 { to / far * (far / 6.0).min(1.0) } else { Vec3::ZERO }, begun)
+    }
+
     /// One hero's tick: its presses waiting, its dodge, its attack, its walk.
     fn hero_step(&mut self, seat: usize, id: Id, input: &Input) {
         let Some(t) = self.things.get(id) else { return };
@@ -613,10 +669,18 @@ impl Rpg {
         let down = self.hp_of(id) <= 0;
         let still = Input::default();
         let input = if down { &still } else { input };
-        let wish = self.leaning(input.moves, Some(input));
+        let keys = self.leaning(input.moves, Some(input));
         let aim = self.leaning(input.aim, None);
         // Presses: the ones of this tick join the waiting ones.
         let held_now = input.actions;
+        // The pointer: where it walks the hero, and the attacks it begins.
+        let held_before = match &self.things.get(id).map(|t| &t.brain) {
+            Some(Brain::Hero(h)) => h.held,
+            _ => 0,
+        };
+        let (go, pointed) = if down { (Vec3::ZERO, Vec::new()) } else { self.pointer_wish(id, &r, input, held_now & !held_before) };
+        // (The keys and the stick before the pointer.)
+        let wish = if keys != Vec3::ZERO { keys } else { go };
         let rules = self.rules.clone();
         let mut sounds: Vec<(&'static str, Vec3)> = Vec::new();
         let mut begin: Option<(usize, usize)> = None;
@@ -642,6 +706,16 @@ impl Rpg {
                 if newly >> bit & 1 == 1 {
                     h.pressed.push((bit, 0));
                 }
+            }
+            for &(action, at) in &pointed {
+                if !h.pressed.iter().any(|p| p.0 == action) {
+                    h.pressed.push((action, 0));
+                }
+                h.aimed = Some((action, at));
+            }
+            // An aimed attack whose press ran out is aimed no more.
+            if h.aimed.is_some_and(|(a, _)| !h.pressed.iter().any(|p| p.0 == a)) {
+                h.aimed = None;
             }
         }
         // The dodge: from standing, walking or a blow's recovery.
@@ -683,6 +757,7 @@ impl Rpg {
         }
         let f = &mut h.fight;
         let mut walk = Vec3::ZERO;
+        let mut begin_at: Option<Vec3> = None;
         if f.dodge > 0 {
             f.dodge -= 1;
             f.dodge_safe = f.dodge_safe.saturating_sub(1);
@@ -708,6 +783,10 @@ impl Rpg {
             {
                 h.pressed.retain(|p| p.0 != action);
                 begin = Some((action, weapon));
+                // Begun by the pointer, it goes where the pointer was.
+                if let Some((_, at)) = h.aimed.take_if(|(a, _)| *a == action) {
+                    begin_at = Some(at);
+                }
             }
             // The way it looks and strikes: where a stick aims (held on
             // purpose), else the way it walks. Not the mouse: the window
@@ -733,7 +812,7 @@ impl Rpg {
             self.sim.sound(name, at, 0.8);
         }
         if let Some((action, weapon)) = begin {
-            self.begin(id, weapon, Some(action), None);
+            self.begin(id, weapon, Some(action), begin_at);
         }
         self.advance_act(id);
     }
@@ -1632,6 +1711,10 @@ impl Game for Rpg {
                     }
                     for (a, w) in &x.attacks {
                         h.bytes(a.as_bytes()).bytes(w.as_bytes());
+                    }
+                    // (Only once the pointer aims: earlier replays stay.)
+                    if let Some((a, at)) = x.aimed {
+                        h.u64(u64::MAX - 1).u64(a as u64).vec3(at);
                     }
                 }
                 Brain::Fighter(x) => {

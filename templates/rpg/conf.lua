@@ -119,6 +119,10 @@ function conf(c)
   c.things.hero = {
     behavior = "hero", model = "hero.vvx", rig = "humanoid", hp = 100, height = 32, team = "player",
     rotates = "free", attacks = { attack = "sword", shoot = "bow" },
+    -- With the mouse, as the genre plays: the left button held walks to
+    -- the pointer, on a foe into reach and strikes; the right button
+    -- shoots where it points (click and back are the mouse's buttons).
+    pointer_walk = "click", pointer_attack = "attack", pointer_aims = { back = "shoot" },
     speed = 90, accel = 900, dodge_speed = 240, dodge_time = 14, dodge_cooldown = 30,
   }
   c.things.hero2 = { like = "hero", model = "hero2.vvx" }

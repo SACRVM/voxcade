@@ -146,6 +146,19 @@ above it) in its state (the RPG world draft §3; tests
 `a_things_own_scales_change_its_damage_speed_and_most_hp`,
 `the_rpg_players_cooldown_most_hp_and_scales_in_lua`); a grid's cell
 `border` (an item's rarity);
+a hero played with the mouse as the genre is (the owner's "ja bau die
+maussteuerung", 2026-12-07; a tick does not know which device pressed
+an action, so the mouse has actions of its own): `pointer_walk` (the
+action that, held, walks it to where the pointer meets the level, the
+keys and the stick first), `pointer_attack` (the attack made on a foe
+it is held on, walking into reach), `pointer_aims` (action = attack:
+made towards the pointer), `Rpg::pointer_wish`, `Hero::aimed` (hashed
+once set); with a pointer the mouse turns nothing else of the hero
+(tests `the_pointer_walks_the_hero_to_where_it_points`,
+`the_pointer_held_on_a_foe_walks_in_and_strikes`,
+`an_aimed_action_attacks_towards_the_pointer`,
+`a_hero_looks_and_strikes_where_it_walks_whatever_the_mouse`); a blade's
+arc of light (`blade_arc`: slash and sweep, only the picture);
 drops, chests, potions and a revive are the game's `main.lua`, the RPG
 template's too; the RPG template (ACTION RPG) carries a library of plain
 Lua modules a game copies and changes, the draft's §7: `items.lua` the

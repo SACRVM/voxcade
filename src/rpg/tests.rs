@@ -439,3 +439,116 @@ fn a_hero_looks_and_strikes_where_it_walks_whatever_the_mouse() {
     run(&mut g, &stick, 40);
     assert!(body(&g, hero).facing.y > 0.99, "the stick aims: {}", body(&g, hero).facing);
 }
+
+/// A game played with the mouse: `click` walks, `back` shoots.
+fn mouse_config() -> GameConfig {
+    let mut cfg = config(&[("dummy", "behavior = \"fighter\"\nhp = 100\nteam = \"enemies\"\nsight = 0\nheight = 16")]);
+    cfg.actions = vec!["dodge".into(), "click".into(), "back".into()];
+    cfg.pointer = toml::Value::String("system".into()).try_into().ok();
+    let hero = cfg.things.get_mut("hero").unwrap();
+    hero.insert("pointer_walk".into(), "click".into());
+    hero.insert("pointer_attack".into(), "attack".into());
+    hero.insert("pointer_aims".into(), toml::from_str("back = \"shoot\"").unwrap());
+    cfg
+}
+
+/// The pointer on the level at `at`, on the thing `thing` if any.
+fn pointing(at: Vec3, thing: Option<Id>) -> Option<Box<crate::input::Pointer>> {
+    let met = crate::input::Met { thing: thing.map(|t| t.raw()), at: Some(([(at.x * 16.0) as i32, (at.y * 16.0) as i32, (at.z * 16.0) as i32], 4)), ..Default::default() };
+    Some(Box::new(crate::input::Pointer { level: Some(met), ..Default::default() }))
+}
+
+/// Played with the mouse: the walk action held walks the hero to the
+/// pointer and stops it there; let go, it stands; the keys come first.
+#[test]
+fn the_pointer_walks_the_hero_to_where_it_points() {
+    let cfg = mouse_config();
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(40, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let spot = Vec3::new(100.0, 80.0, 1.0);
+    let mut hold = press(&g, "click");
+    hold.pointer = pointing(spot, None);
+    run(&mut g, &hold, 120);
+    let at = body(&g, hero).pos;
+    assert!((at.x - 100.0).abs() < 3.0 && (at.y - 80.5).abs() < 3.0, "it stands where the pointer is: {at}");
+    assert!(body(&g, hero).facing.x > 0.9, "looking the way it came: {}", body(&g, hero).facing);
+    // Not held, the pointer walks nobody.
+    let rest = Input { pointer: pointing(Vec3::new(40.0, 80.0, 1.0), None), ..Input::default() };
+    run(&mut g, &rest, 60);
+    assert!((body(&g, hero).pos.x - at.x).abs() < 1.0, "let go, it stands");
+    // The keys before the pointer.
+    let mut both = press(&g, "click");
+    (both.up, both.pointer) = (true, pointing(Vec3::new(40.0, 80.0, 1.0), None));
+    run(&mut g, &both, 30);
+    assert!(body(&g, hero).pos.y > at.y + 10.0, "the keys walk it: {}", body(&g, hero).pos);
+}
+
+/// Held on a foe, it walks into its weapon's reach and strikes it, again
+/// while held; a foe out of reach is not struck from afar.
+#[test]
+fn the_pointer_held_on_a_foe_walks_in_and_strikes() {
+    let cfg = mouse_config();
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(40, 80, 1)), ("dummy", IVec3::new(110, 80, 1))]);
+    let (hero, dummy) = (g.hero.unwrap(), first(&g, "dummy"));
+    let on_foe = |g: &Rpg| {
+        let mut i = press(g, "click");
+        i.pointer = pointing(body(g, dummy).pos, Some(dummy));
+        i
+    };
+    for _ in 0..20 {
+        let i = on_foe(&g);
+        g.run(&i);
+    }
+    assert_eq!(g.things.get(dummy).unwrap().hp, 100, "not from afar");
+    assert!(body(&g, hero).pos.x > 50.0, "it walks to it: {}", body(&g, hero).pos);
+    for _ in 0..160 {
+        let i = on_foe(&g);
+        g.run(&i);
+    }
+    let hp = g.things.get(dummy).unwrap().hp;
+    assert!(hp <= 80, "struck more than once while held: {hp}");
+}
+
+/// An action of `pointer_aims` begins its attack towards the pointer,
+/// whatever way the hero faces; the attack's own action goes the way it
+/// faces, the pointer resting elsewhere.
+#[test]
+fn an_aimed_action_attacks_towards_the_pointer() {
+    let cfg = mouse_config();
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    let hero = g.hero.unwrap();
+    g.status.stock[0].insert("bow".into(), 30);
+    run(&mut g, &Input { right: true, ..Input::default() }, 30);
+    let north = body(&g, hero).pos + Vec3::new(0.0, 60.0, 0.0);
+    let mut aim = press(&g, "back");
+    aim.pointer = pointing(north, None);
+    g.run(&aim);
+    let f = g.things.get(hero).unwrap().brain.fight().unwrap();
+    assert_eq!(f.act.as_ref().map(|a| g.rules.weapon_names[a.weapon].as_str()), Some("bow"), "the right button shoots");
+    assert!(f.way.y > 0.99, "towards the pointer: {}", f.way);
+    run(&mut g, &Input::default(), 60);
+    // Shoot's own key: the way it faces, the pointer resting north.
+    run(&mut g, &Input { right: true, pointer: pointing(north, None), ..Input::default() }, 30);
+    let mut key = press(&g, "shoot");
+    key.pointer = pointing(north, None);
+    g.run(&key);
+    let way = g.things.get(hero).unwrap().brain.fight().unwrap().way;
+    assert!(way.x > 0.99, "its own key shoots the way it faces: {way}");
+}
+
+/// The pointer's keys name actions of the game and attacks of the hero.
+#[test]
+fn the_pointers_keys_are_checked_as_the_game_loads() {
+    let mut cfg = mouse_config();
+    cfg.things.get_mut("hero").unwrap().insert("pointer_walk".into(), "klick".into());
+    let e = format!("{:#}", Rules::from_game(&cfg, |_| None).unwrap_err());
+    assert!(e.contains("c.things.hero.pointer_walk: \"klick\" is no action of the game"), "{e}");
+    let mut cfg = mouse_config();
+    cfg.things.get_mut("hero").unwrap().insert("pointer_attack".into(), "bash".into());
+    let e = format!("{:#}", Rules::from_game(&cfg, |_| None).unwrap_err());
+    assert!(e.contains("c.things.hero.pointer_attack: \"bash\" is no attack"), "{e}");
+    let mut cfg = mouse_config();
+    cfg.pointer = None;
+    let e = format!("{:#}", Rules::from_game(&cfg, |_| None).unwrap_err());
+    assert!(e.contains("need a pointer in the game"), "{e}");
+}

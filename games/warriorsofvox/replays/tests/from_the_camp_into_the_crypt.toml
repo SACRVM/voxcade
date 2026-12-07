@@ -1,7 +1,7 @@
 # Voxcade replay: Warriors of Vox, 600 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "f7c44c1b102afb34"
+fingerprint = "f5444dc59cbcda3b"
 ticks = 600
 outcome = "quit"
 score = 0
@@ -24,7 +24,7 @@ final_state = "8e5f9cebe07b6af8"
 "camp/campfire.vvx" = "8a39c53f81874ddc"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "a1dc19cad095c545"
+"conf.lua" = "321c47678463b77b"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -63,7 +63,7 @@ final_state = "8e5f9cebe07b6af8"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "f5952cae7a64a0c6"
-"main.lua" = "cbcaece3c7dfde20"
+"main.lua" = "a6d4ac40497feb64"
 "merchant.vvx" = "191f2aa945b88288"
 music = "befd9563c4aa2039"
 "potion.vvx" = "6640caf7e211c4eb"

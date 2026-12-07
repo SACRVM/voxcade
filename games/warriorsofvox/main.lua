@@ -218,8 +218,9 @@ local QUIET = { 190, 184, 170 }
 -- The keys, shown for the first ten seconds in the camp.
 local function show_keys(frame)
   if world.tick >= 600 or screens.is_open() or level.name ~= "camp" then return end
-  local lines = { "{attack} STRIKE  {shoot} SHOOT  {dodge} DODGE  {potion} POTION",
-                  "{artifact1} {artifact2} {artifact3} ARTIFACTS  {bag} BAG  {interact} OPEN, TALK" }
+  -- The mouse walks and fights (the keys attack and shoot do too, unsaid).
+  local lines = { "{click} WALK, STRIKE  {back} SHOOT  {dodge} DODGE",
+                  "{potion} POTION  {artifact1} {artifact2} {artifact3} ARTIFACTS  {bag} BAG  {interact} OPEN, TALK" }
   -- One plate under both lines, each in its middle, 3 clear all round.
   local wide = math.max(frame:text_width(lines[1]), frame:text_width(lines[2]))
   local w, h = wide + 8, 4 + 7 + 3 + 7 + 4
