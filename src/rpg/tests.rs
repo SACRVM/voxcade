@@ -410,3 +410,30 @@ fn a_things_own_scales_change_its_damage_speed_and_most_hp() {
     assert!(g.set_player_number("hp", 90));
     assert_eq!(g.status.hp, 40, "never above it");
 }
+
+/// A hero looks the way it walks while a mouse points elsewhere (the
+/// window gives `aim` from the mouse whenever the game has a pointer):
+/// the mouse aims only the blow it begins; a stick held to aim, with no
+/// mouse, turns it as before.
+#[test]
+fn a_hero_looks_where_it_walks_and_the_mouse_aims_its_blow() {
+    let cfg = config(&[]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let mouse = || Some(Box::new(crate::input::Pointer::default()));
+    // Walking east, the mouse to the west.
+    let walk = Input { right: true, aim: [-127, 0], pointer: mouse(), ..Input::default() };
+    run(&mut g, &walk, 40);
+    assert!(body(&g, hero).facing.x > 0.99, "it looks where it walks: {}", body(&g, hero).facing);
+    // A blow begun goes where the mouse is.
+    let mut blow = press(&g, "attack");
+    (blow.aim, blow.pointer) = ([-127, 0], mouse());
+    g.run(&blow);
+    let way = g.things.get(hero).unwrap().brain.fight().unwrap().way;
+    assert!(way.x < -0.99, "the blow goes where the mouse is: {way}");
+    run(&mut g, &Input::default(), 40);
+    // A stick held to aim, no mouse: it looks that way while it walks.
+    let stick = Input { right: true, aim: [0, 127], ..Input::default() };
+    run(&mut g, &stick, 40);
+    assert!(body(&g, hero).facing.y > 0.99, "the stick aims: {}", body(&g, hero).facing);
+}

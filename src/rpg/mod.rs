@@ -709,7 +709,11 @@ impl Rpg {
                 h.pressed.retain(|p| p.0 != action);
                 begin = Some((action, weapon));
             }
-            if aim != Vec3::ZERO {
+            // The way it looks: where a stick aims (held on purpose), else
+            // the way it walks. The mouse aims only the blow it begins: it
+            // is always somewhere, and a hero looking at it walked sideways.
+            let mouse = input.pointer.is_some();
+            if aim != Vec3::ZERO && (!mouse || begin.is_some()) {
                 f.way = aim.normalize();
             } else if wish != Vec3::ZERO {
                 f.way = wish.normalize();
