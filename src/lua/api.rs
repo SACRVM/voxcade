@@ -245,6 +245,7 @@ const TYPES: &str = "\
 ---@field pose? table<string, PoseEntry> A figure of parts posed, as frame:model's pose: the model drawn whole.
 ---@field outline? DrawOutline A line round this model alone: the model drawn whole.
 ---@field opacity? number How opaque, from 0 (unseen) to 1 (whole), 1 unless given: an item fading in, as one picture, its outline with it.
+---@field on? string Held on this part of the figure drawn whole before it (its x and y then nil): a sword in its hand_right on a character sheet.
 
 ---@class DrawOutline A line round a model drawn whole on the HUD (frame:draw).
 ---@field width integer How many HUD voxels thick, 1 to 8.
@@ -987,7 +988,7 @@ pub const API: &[Item] = &[
         doc: "Draws a small picture of c.icons on the screen, its top left at x, y: c.icons.heart = { rows = { \".RR.RR.\", ... }, colors = \
             { R = { 214, 36, 44 } } }: a letter's color is a Color, a fourth value see-through. What is drawn first on the HUD lies \
             on top: draw an icon before the box it sits on." },
-    Item { of: "frame", name: "draw", what: Method { params: &[("file", "string"), ("x", "number"), ("y", "number"), ("options?", "DrawOptions")], returns: "" },
+    Item { of: "frame", name: "draw", what: Method { params: &[("file", "string"), ("x?", "number"), ("y?", "number"), ("options?", "DrawOptions")], returns: "" },
         doc: "Draws a model file of the game on the screen, its top left at x, y, in UI voxels: a key in the corner, a face beside what a \
             figure says. file is any model file of the game by its path in the game folder (\"items/key.vvx\"), loaded the first time it is \
             drawn; a file that is not there is a mistake. One voxel of the model is one of the HUD's, not lit by the level, its \
@@ -997,6 +998,9 @@ pub const API: &[Item] = &[
             the model whole, as deep as it is, turned at any angle about its middle, lit by the HUD's own light; {} faces you \
             unturned where the flat picture lies. Its metal mirrors the game's sky (c.light.reflection, reflection_horizon) and \
             ground (c.effects.haze_color) by each face's way and glints in the HUD's light; c.light.metal_sweep runs over it.\n- pose: a figure of parts posed, as frame:model's pose: the model drawn whole.\n- \
+            on: held on that part of the figure of parts drawn whole by the frame:draw before it, x and y nil: \
+            frame:draw(\"sword.vvx\", nil, nil, { on = \"hand_right\" }), its pivot at the part's joint, turned as the part is and by \
+            its rotation table, outlined and faded as the figure; no pose; a part the figure lacks is a mistake.\n- \
             outline: a line round this model alone, { width = 1, color = \"#101010\" }: width 1 to 8 HUD voxels, color \
             c.effects.outline_color unless given, no fourth value. It rings the model where nothing else is: the model drawn whole.\n- \
             opacity: from 0 (unseen) to 1 (whole), 1 unless given: an item fading in. The model fades as one picture, its outline \

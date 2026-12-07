@@ -553,7 +553,9 @@ settings. Several players: `player` is seat 1, the others are in
   (`figures::draw_held`, `Drawing::held`); the rig's empty parts
   `hand_left` and `hand_right` hold them. `frame:model(file, thing, { on =
   "hand_right" })` from the script (rotation turning it further about
-  that point; no pose; a part the figure lacks a mistake), and with the
+  that point; no pose; a part the figure lacks a mistake), on the HUD
+  `frame:draw(file, nil, nil, { on = "hand_right" })` over the figure
+  drawn whole before it (a character sheet's armed figure), and with the
   RPG kit a weapon's `model` in its `hand` (`"right"` unless `"left"`):
   the blow's weapon while it attacks with one that has a model, else a
   hero's first action's first weapon with one, a fighter's first; a

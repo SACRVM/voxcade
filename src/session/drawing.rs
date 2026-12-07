@@ -70,6 +70,9 @@ pub struct Drawing<'a> {
     /// The figures of parts drawn with a thing this picture, as they were
     /// drawn: what a held model hangs on (`held`).
     pub(super) figures: Vec<FigureDrawn>,
+    /// The last figure of parts drawn whole on the HUD (`hud_model`): what
+    /// a model held there hangs on (`hud_held`), its outline and opacity.
+    pub(super) hud_figure: Option<(FigureDrawn, Option<[f32; 4]>, f32)>,
 }
 
 /// A figure of parts as it was drawn with a thing (`Drawing::figures`).
@@ -349,6 +352,33 @@ impl<'a> Drawing<'a> {
         for d in &mut self.hud_models[from..] {
             (d.outline, d.opacity) = (outline, opacity);
         }
+        if !m.parts.is_empty() {
+            let drawn = FigureDrawn { thing: 0, model: name.to_string(), origin: middle - crate::render::turn_centre(size), look: IVec2::Y, turn, pose: turns, tint: None };
+            self.hud_figure = Some((drawn, outline, opacity));
+        }
+    }
+
+    /// The model `file` (frame `frame`) held on part `part` of the figure
+    /// drawn whole on the HUD last (`hud_model`), as `held` hangs one on a
+    /// thing's figure: turned `turn` more about its grip, outlined and
+    /// faded as the figure. Nothing where none was drawn; a mistake naming
+    /// the figure's parts where it has no such part.
+    pub fn hud_held(&mut self, file: &str, frame: usize, part: &str, turn: Quat) -> Result<(), String> {
+        let models = self.models;
+        let Some((f, outline, opacity)) = &self.hud_figure else { return Ok(()) };
+        let Some(figure) = models.drawn(&f.model) else { return Ok(()) };
+        let Some(on) = figure.parts.iter().position(|p| p.name == part) else {
+            let parts: Vec<&str> = figure.parts.iter().map(|p| p.name.as_str()).collect();
+            return Err(format!("{} has no part \"{part}\" to hold {file} (its parts: {})", f.model, parts.join(", ")));
+        };
+        let Some(held) = models.drawn(file) else { return Ok(()) };
+        let from = self.hud_models.len();
+        draw_held(&mut |_, _, _, _, _, _, _| {}, Some(&mut self.hud_models), &figure, &f.pose, on, &held, frame, turn, f.origin, f.look, f.turn, None);
+        let (outline, opacity) = (*outline, *opacity);
+        for d in &mut self.hud_models[from..] {
+            (d.outline, d.opacity) = (outline, opacity);
+        }
+        Ok(())
     }
 
     pub(super) fn put_model(&mut self, m: &VoxModel, frame: usize, origin: Vec3, look: IVec2, turn: Quat, tint: Option<[u8; 4]>) {

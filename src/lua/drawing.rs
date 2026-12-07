@@ -149,7 +149,15 @@ impl<K: Kit> LuaGame<K> {
                 Cmd::Camera(cam) => out.camera(*cam),
                 // A model whole on the HUD, from the bank in a pass of its
                 // own over the flat HUD.
-                Cmd::Whole { file, frame, x, y, turn, pose, outline, opacity } => out.hud_model(file, *frame, (*x, *y), *turn, pose, *outline, *opacity),
+                Cmd::Whole { file, frame, x, y, turn, pose, outline, opacity, on: None } => out.hud_model(file, *frame, (*x, *y), *turn, pose, *outline, *opacity),
+                // Held on a part of the figure drawn whole before it.
+                Cmd::Whole { file, frame, turn: [round, pitch, roll], on: Some(part), .. } => {
+                    if let Err(e) = out.hud_held(file, *frame, part, crate::session::turning(*round, *pitch, *roll))
+                        && self.halted.borrow().is_none()
+                    {
+                        self.halt(anyhow::anyhow!("frame:draw: {e}"));
+                    }
+                }
                 // The pieces' (`picture_pose`); the HUD's, drawn by `hud`;
                 // what is held, below.
                 _ => {}

@@ -2667,7 +2667,9 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   (`src/session/moves.rs`, `humanoid`, `moving`: a pure function of the
   body, `Body::before`, and with the RPG kit the blow's phase by its
   weapon's `animation` and `mirror`; tests `src/lua/tests/rig.rs`), a
-  model held on a part (`frame:model`'s `{ on = "hand_right" }`, an RPG
+  model held on a part (`frame:model`'s `{ on = "hand_right" }`, on the
+  HUD `frame:draw`'s `on` over the figure drawn whole before it,
+  `Drawing::hud_held`, test `a_figure_on_the_hud_holds_a_model`; an RPG
   weapon's `model` and `hand`: `figures::draw_held`, `Drawing::held`, its
   pivot at the part's joint; the rig's empty `hand_left`/`hand_right`;
   tests `a_model_held_on_a_part_turns_with_it`,

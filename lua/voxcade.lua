@@ -211,6 +211,7 @@
 ---@field pose? table<string, PoseEntry> A figure of parts posed, as frame:model's pose: the model drawn whole.
 ---@field outline? DrawOutline A line round this model alone: the model drawn whole.
 ---@field opacity? number How opaque, from 0 (unseen) to 1 (whole), 1 unless given: an item fading in, as one picture, its outline with it.
+---@field on? string Held on this part of the figure drawn whole before it (its x and y then nil): a sword in its hand_right on a character sheet.
 
 ---@class DrawOutline A line round a model drawn whole on the HUD (frame:draw).
 ---@field width integer How many HUD voxels thick, 1 to 8.
@@ -851,12 +852,13 @@ function Frame:icon(name, x, y) end
 ---- frame: which of its frames, from 0.
 ---- rotation: a number is the side facing you in quarter turns, degrees clockwise seen from above (0 its front, +y, 90 its left side, 180 its back, 270 its right side), seen flat: 2 voxels deep, as a grid's slot shows it (frame:grid). A table ({ rotation =, pitch =, roll = }, as frame:model's) draws the model whole, as deep as it is, turned at any angle about its middle, lit by the HUD's own light; {} faces you unturned where the flat picture lies. Its metal mirrors the game's sky (c.light.reflection, reflection_horizon) and ground (c.effects.haze_color) by each face's way and glints in the HUD's light; c.light.metal_sweep runs over it.
 ---- pose: a figure of parts posed, as frame:model's pose: the model drawn whole.
+---- on: held on that part of the figure of parts drawn whole by the frame:draw before it, x and y nil: frame:draw("sword.vvx", nil, nil, { on = "hand_right" }), its pivot at the part's joint, turned as the part is and by its rotation table, outlined and faded as the figure; no pose; a part the figure lacks is a mistake.
 ---- outline: a line round this model alone, { width = 1, color = "#101010" }: width 1 to 8 HUD voxels, color c.effects.outline_color unless given, no fourth value. It rings the model where nothing else is: the model drawn whole.
 ---- opacity: from 0 (unseen) to 1 (whole), 1 unless given: an item fading in. The model fades as one picture, its outline with it. It shows the level through it, not what the HUD drew behind it, as a see-through color does.
 ---What is drawn first on the HUD lies on top: draw a flat model before the box it sits on. With c.ui.depth above 2, what is drawn deeper stands in front of it. What is drawn before the first model drawn whole lies over them all: the pointer, a count on an item. What is drawn after lies under them, text too. Two drawn whole meet by depth. A see-through color over a model drawn whole shows the level through it, not the model, as over the rest of the HUD.
 ---@param file string
----@param x number
----@param y number
+---@param x? number
+---@param y? number
 ---@param options? DrawOptions
 function Frame:draw(file, x, y, options) end
 

@@ -201,3 +201,25 @@ fn a_set_of_poses_the_figure_lacks_is_a_mistake() {
     let e = start_error(&dir);
     assert!(e.contains("c.things.man.frames.idle: \"wave\" names a pose, which a figure of parts keeps"), "{e}");
 }
+
+/// On the HUD a model is held on a part of the figure drawn whole before
+/// it (`frame:draw`'s `on`), turned as the part is; a part the figure lacks
+/// is a mistake.
+#[test]
+fn a_figure_on_the_hud_holds_a_model() {
+    let draw = |held: &str| format!("function on_draw(frame)\n  frame:draw('man.vvx', 10, 10, {{ pose = {{ leg_right = {{ pitch = 40 }} }} }})\n  frame:draw('box.vvx', nil, nil, {{ on = '{held}' }})\nend\n");
+    let dir = code_world("hud-hold", &draw("hand_right"), &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&dir);
+    steps(&mut g, 2);
+    let hud = |g: &Session<LuaGame>| g.compose(0.0, 16.0 / 9.0, Scene::Play, None).hud_models.iter().map(|m| m.rot).collect::<Vec<_>>();
+    let _ = hud(&g);
+    let drawn = hud(&g);
+    assert_eq!(halted(&g), "");
+    assert_eq!(drawn.len(), 4, "three parts and the box: {}", drawn.len());
+    assert!(drawn[2].dot(drawn[3]).abs() > 0.9999, "the box turns as the leg: {} {}", drawn[2], drawn[3]);
+    let wrong = code_world("hud-hold-tail", &draw("tail"), &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&wrong);
+    steps(&mut g, 2);
+    let _ = hud(&g);
+    assert!(halted(&g).contains("frame:draw: man.vvx has no part \"tail\" to hold box.vvx"), "{}", halted(&g));
+}

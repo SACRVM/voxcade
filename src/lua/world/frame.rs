@@ -354,14 +354,15 @@ impl UserData for Frame {
             o.cmds.push(Cmd::Grid(g));
             Ok(())
         });
-        m.add_method_mut("draw", |_, o, (file, x, y, options): (String, f32, f32, Option<Given>)| {
+        m.add_method_mut("draw", |_, o, (file, x, y, options): (String, Option<f32>, Option<f32>, Option<Given>)| {
             const WHAT: &str = "frame:draw";
             let (mut frame, mut quarters, mut opacity) = (0, 0, 1.0);
             // A rotation given as a table, a pose or an outline: the model
-            // whole.
-            let (mut turn, mut pose, mut outline) = (None, None, None);
+            // whole; held on a part of the figure drawn whole before it.
+            let (mut turn, mut pose, mut outline, mut on) = (None, None, None, None);
             if let Some(t) = &options {
-                super::menus::known_keys(t, &["frame", "rotation", "pose", "outline", "opacity"], WHAT)?;
+                super::menus::known_keys(t, &["frame", "rotation", "pose", "outline", "opacity", "on"], WHAT)?;
+                on = t.raw_get::<Option<String>>("on").map_err(|_| mlua::Error::runtime(format!("{WHAT}: on is the name of a part of the figure drawn whole before it, \"hand_right\"")))?;
                 let whole = |v: Value, key: &str| -> mlua::Result<Option<f64>> {
                     match v {
                         Value::Nil => Ok(None),
@@ -404,19 +405,28 @@ impl UserData for Frame {
                     None => 0,
                 };
             }
+            // Held on a part: at the figure's place; else x and y it is.
+            let (x, y) = match (x, y, &on) {
+                (Some(x), Some(y), _) => (x, y),
+                (None, None, Some(_)) => (0.0, 0.0),
+                _ => return Err(mlua::Error::runtime(format!("{WHAT}(file, x, y, ...): where its top left is, x and y (nil only with on = part)"))),
+            };
+            if on.is_some() && (pose.is_some() || outline.is_some()) {
+                return Err(mlua::Error::runtime(format!("{WHAT}: a model held on a part is drawn as it stands, outlined and faded as the figure: no pose, no outline")));
+            }
             // Any model file of the game, loaded the first time it is drawn.
             let Some(needed) = &o.needed else { return Err(mlua::Error::runtime(format!("{WHAT}: no model \"{file}\""))) };
             let model = needed.load(&file).map_err(|e| mlua::Error::runtime(format!("{WHAT}: {e:#}")))?;
             if frame >= model.frames.len() {
                 return Err(mlua::Error::runtime(format!("{WHAT}: frame = {frame}, but \"{file}\" has {} (from 0)", model.frames.len())));
             }
-            if turn.is_some() || pose.is_some() || outline.is_some() {
+            if turn.is_some() || pose.is_some() || outline.is_some() || on.is_some() {
                 let parts: Vec<String> = model.parts.iter().map(|p| p.name.clone()).collect();
                 let pose = match &pose {
                     Some(p) => pose_of(p, &file, Some(&parts).filter(|p| !p.is_empty()), WHAT)?,
                     None => Vec::new(),
                 };
-                o.cmds.push(Cmd::Whole { file, frame, x, y, turn: turn.unwrap_or_default(), pose, outline, opacity });
+                o.cmds.push(Cmd::Whole { file, frame, x, y, turn: turn.unwrap_or_default(), pose, outline, opacity, on });
                 return Ok(());
             }
             // One voxel of the model one of the HUD's.

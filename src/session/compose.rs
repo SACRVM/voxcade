@@ -56,6 +56,7 @@ impl<G: Game> Session<G> {
         Drawing {
             thing_poses: Vec::new(),
             figures: Vec::new(),
+            hud_figure: None,
             alpha,
             title: false,
             snap: self.cfg.camera.snap,

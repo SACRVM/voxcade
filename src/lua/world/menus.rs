@@ -39,7 +39,9 @@ pub enum Cmd {
     /// unturned: `turn` degrees round, nose up, rolled (`session::turning`);
     /// its outline how many HUD voxels thick and its colour (0..1; None
     /// `c.effects.outline_color`); both as opaque as `opacity` (0 to 1).
-    Whole { file: String, frame: usize, x: f32, y: f32, turn: [f32; 3], pose: Vec<crate::session::PoseEntry>, outline: Option<(f32, Option<[f32; 3]>)>, opacity: f32 },
+    /// `on`: held on that part of the figure drawn whole before it (x and y
+    /// the figure's then).
+    Whole { file: String, frame: usize, x: f32, y: f32, turn: [f32; 3], pose: Vec<crate::session::PoseEntry>, outline: Option<(f32, Option<[f32; 3]>)>, opacity: f32, on: Option<String> },
 }
 
 /// `frame:menu`: a list in the engine's look, the game's to move.
