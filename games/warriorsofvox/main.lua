@@ -209,7 +209,7 @@ end
 -- ------------------------------------------------------------ the picture
 
 -- Kinds without a behavior the script draws itself.
-local DRAWN = { merchant = "merchant.vvx", stall = "camp/stall.vvx", campfire = "camp/campfire.vvx" }
+local DRAWN = { merchant = "merchant.vvx", stall = "camp/stall.vvx", campfire = "decor/campfire.vvx" }
 
 local TEXT, GOLD, RED = { 236, 230, 214 }, { 240, 196, 72 }, { 226, 58, 48 }
 local BAR_BACK = { 52, 26, 28 }

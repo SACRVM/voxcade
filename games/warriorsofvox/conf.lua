@@ -208,7 +208,7 @@ function conf(c)
   c.things.chest = { model = "decor/chest.vvx", fixed = true, solid = true, reach = 22, props = { power = 2 } }
   c.things.merchant = { model = "merchant.vvx", rig = "humanoid", fixed = true, reach = 30 }
   c.things.stall = { model = "camp/stall.vvx", fixed = true, solid = true }
-  c.things.campfire = { model = "camp/campfire.vvx", fixed = true }
+  c.things.campfire = { model = "decor/campfire.vvx", fixed = true, frames = { idle = { first = 0, last = 3, fps = 9 } } }
   -- (The gate is the portcullis in the arch, which is the level's own
   -- voxels: its body fits the opening under the arch, or it would stand
   -- in the stone and be lifted onto the wall.)

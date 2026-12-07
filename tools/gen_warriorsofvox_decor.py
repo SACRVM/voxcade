@@ -887,6 +887,62 @@ def brazier_model(path):
     save(path, size, [f])
 
 
+def campfire_model(path):
+    """The camp's fire, to the heroes' measure (they stand 32 tall): a ring
+    of fieldstones 23 across, logs stood together over the embers, flames
+    as high as a hero's chest. Four frames: the flames flicker, the rest
+    stands."""
+    size = (23, 23, 20)
+    c = 11
+    base = Fig(size)
+    rng = random.Random(71)
+    # The ring: a dozen stones of uneven size round the pit.
+    for i in range(12):
+        a = i / 12 * math.tau + rng.uniform(-0.08, 0.08)
+        x, y = c + 9.0 * math.cos(a), c + 9.0 * math.sin(a)
+        w, h, tone = rng.choice((1, 1, 2)), rng.choice((2, 3, 3)), rng.choice(WALL)
+        for px in range(int(x) - 1, int(x) + w + 1):
+            for py in range(int(y) - 1, int(y) + w + 1):
+                for z in range(h - (1 if (px + py) % 3 == 0 else 0)):
+                    base.put((px, py, z), grain(tone, (px, py, z)))
+    # The pit: ash, coals, embers glowing between them.
+    for x in range(size[0]):
+        for y in range(size[1]):
+            d = math.hypot(x - c, y - c)
+            if d <= 6.5:
+                base.put((x, y, 0), EMBERS if rng.random() < 0.45 and d < 5 else COAL, under=True)
+    # Logs stood together: from the pit's edge up to the middle.
+    for i in range(5):
+        a = i / 5 * math.tau + 0.3
+        for s in range(0, 11):
+            k = s / 10
+            r, z = 6.5 * (1 - k) + 0.8 * k, 1 + 9 * k
+            x, y = c + r * math.cos(a), c + r * math.sin(a)
+            tone = COAL if k > 0.55 else WOODS[i % 3]
+            for dx in (0, 1):
+                for dz in (0, 1):
+                    base.put((int(x) + dx, int(y), int(z) + dz), tone)
+    frames = []
+    for k in range(4):
+        f = Fig(size)
+        f.v = dict(base.v)
+        fr = random.Random(73 + k)
+        # Tongues of flame: each a column leaning a little, of its own height.
+        for _ in range(9):
+            a, r = fr.uniform(0, math.tau), fr.uniform(0, 3.5)
+            x, y = c + r * math.cos(a), c + r * math.sin(a)
+            high = int(15 - r * 2 + fr.uniform(-2, 3))
+            lean = (fr.uniform(-0.12, 0.12), fr.uniform(-0.12, 0.12))
+            for z in range(2, max(4, high)):
+                px, py = int(x + lean[0] * z), int(y + lean[1] * z)
+                tip = z >= high - 3
+                f.put((px, py, z), FLAME_TIP if tip else FLAME)
+                if not tip and z < high - 5:
+                    f.put((px + 1, py, z), FLAME)
+        frames.append(f)
+    save(path, size, frames)
+
+
 def rubble_model(path):
     """Stones fallen from the walls, three or four, lying on each other."""
     size = (14, 12, 6)
@@ -975,6 +1031,7 @@ def main():
     waygate_model(OUT / "waygate.vvx")
     coffin_model(OUT / "coffin.vvx")
     brazier_model(OUT / "brazier.vvx")
+    campfire_model(OUT / "campfire.vvx")
     rubble_model(OUT / "rubble.vvx")
     for k in range(3):
         tuft_model(OUT / f"tuft_{k + 1}.vvx", 61 + k)
