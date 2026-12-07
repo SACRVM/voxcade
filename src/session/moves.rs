@@ -128,6 +128,11 @@ pub struct Doing {
     pub stagger: Option<f32>,
     /// Down, lying.
     pub down: bool,
+    /// It holds something in its right hand, in its left: that arm carries
+    /// it steady as it walks (a blade on a swinging arm whips up and down
+    /// at every step).
+    pub armed_right: bool,
+    pub armed_left: bool,
     /// The game's ticks (between two too): breathing goes by them.
     pub ticks: f32,
 }
@@ -349,16 +354,18 @@ fn idle(ticks: f32) -> Pose {
 
 /// Walking at `lean` of its full stride (0 to 1 and a little more running),
 /// `walked` voxels along: a stride every 32 voxels of the figure 32 tall.
-fn walk(walked: f32, lean: f32, tall: f32) -> Pose {
+fn walk(walked: f32, lean: f32, tall: f32, armed: (bool, bool)) -> Pose {
     let phase = math::sin(std::f32::consts::TAU * walked / (tall * 1.1).max(1.0));
     let bob = math::cos(std::f32::consts::TAU * 2.0 * walked / (tall * 1.1).max(1.0));
     let legs = 38.0 * lean;
     let arms = 34.0 * lean;
+    // An arm that holds something carries it: a little forward, hardly swinging.
+    let arm = |held: bool, swing: f32, out: f32| if held { Limb::new(0.0, 10.0 * lean + 0.18 * swing, out) } else { Limb::new(0.0, swing, out) };
     Pose {
         body: Limb { round: 4.0 * phase * lean, pitch: -4.0 * lean, roll: 0.0, offset: Vec3::new(0.0, 0.0, 0.6 * lean * (bob + 1.0) * 0.5) },
         head: Limb::new(-4.0 * phase * lean, 4.0 * lean, 0.0),
-        arm_left: Limb::new(0.0, -arms * phase, 4.0),
-        arm_right: Limb::new(0.0, arms * phase, -4.0),
+        arm_left: arm(armed.0, -arms * phase, 4.0),
+        arm_right: arm(armed.1, arms * phase, -4.0),
         leg_left: Limb::new(0.0, legs * phase + 4.0 * lean, 0.0),
         leg_right: Limb::new(0.0, -legs * phase + 4.0 * lean, 0.0),
     }
@@ -566,21 +573,25 @@ fn blow_weight(b: &Blow) -> f32 {
 
 /// The dodge: a roll forward, tucked, about the figure's middle.
 fn roll(through: f32, tall: f32) -> Pose {
-    let t = smooth(through);
+    let p = through.clamp(0.0, 1.0);
+    // Down into it and up out of it over the first and last tenth, the
+    // turn itself between; tucked for nearly all of it.
+    let t = smooth((p - 0.1) / 0.8);
     let angle = -360.0 * t;
-    let tuck = math::sin(std::f32::consts::PI * through.clamp(0.0, 1.0));
-    // turning about the hips (the body's joint, a third of the way up)
-    // as if about the middle: lifted by what the turn moves the middle.
+    let tuck = (math::sin(std::f32::consts::PI * p) * 1.6).min(1.0);
+    // Turning about the hips (the body's joint, a third of the way up) as
+    // if about the middle (lifted by what the turn moves the middle), and
+    // low: a ball along the ground, not a flip through the air.
     let lever = tall * 0.15;
     let a = angle.to_radians();
-    let offset = Vec3::new(0.0, lever * math::sin(a), lever * (1.0 - math::cos(a)) + tall * 0.05 * tuck);
+    let offset = Vec3::new(0.0, lever * math::sin(a), lever * (1.0 - math::cos(a)) - tall * 0.2 * tuck);
     Pose {
-        body: Limb { round: 0.0, pitch: angle, roll: 0.0, offset },
-        head: Limb::new(0.0, -20.0 * tuck, 0.0),
-        arm_left: Limb::new(0.0, 70.0 * tuck, 10.0),
-        arm_right: Limb::new(0.0, 70.0 * tuck, -10.0),
-        leg_left: Limb::new(0.0, 90.0 * tuck, 0.0),
-        leg_right: Limb::new(0.0, 90.0 * tuck, 0.0),
+        body: Limb { round: 0.0, pitch: angle - 25.0 * tuck, roll: 0.0, offset },
+        head: Limb::new(0.0, -45.0 * tuck, 0.0),
+        arm_left: Limb::new(0.0, 125.0 * tuck, -20.0 * tuck),
+        arm_right: Limb::new(0.0, 125.0 * tuck, 20.0 * tuck),
+        leg_left: Limb::new(0.0, 125.0 * tuck, 0.0),
+        leg_right: Limb::new(0.0, 125.0 * tuck, 0.0),
     }
 }
 
@@ -628,13 +639,13 @@ fn going(d: &Doing, tall: f32) -> Pose {
     let now = if d.air {
         air(d.rising)
     } else if d.walked > 0.0 {
-        walk(d.walked, lean, tall)
+        walk(d.walked, lean, tall, (d.armed_left, d.armed_right))
     } else {
         idle(d.ticks)
     };
     let before = match d.before {
         Before::Still => idle(d.ticks),
-        Before::Walking(walked) => walk(walked, 1.0, tall),
+        Before::Walking(walked) => walk(walked, 1.0, tall, (d.armed_left, d.armed_right)),
         Before::Air => air(-60.0),
     };
     before.mix(now, smooth(d.settled / SETTLE))

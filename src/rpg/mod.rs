@@ -1418,6 +1418,11 @@ impl Rpg {
             _ => 0.0,
         };
         let mut d = Doing::of_body(&t.body, full_speed, k.height, ticks);
+        match self.held(t) {
+            Some((_, "hand_left")) => d.armed_left = true,
+            Some(_) => d.armed_right = true,
+            None => {}
+        }
         if t.flash > 0 {
             d.hurt = Some(1.0 - t.flash as f32 / FLASH as f32);
         }
@@ -1793,7 +1798,10 @@ impl Game for Rpg {
                     out.model_posed(model, 0, origin, t.body.look, turn, &moved, tint);
                     // What it holds: a figure without the hand draws it not
                     // (`check_held` says so as the game loads).
-                    if let Some((file, hand)) = self.held(t) {
+                    // (Rolling, what it holds is put away: tucked into a
+                    // ball it has no hand free, and a blade whirled round.)
+                    let rolling = t.brain.fight().is_some_and(|f| f.dodge > 0);
+                    if let Some((file, hand)) = self.held(t).filter(|_| !rolling) {
                         let _ = out.held(t.id.raw(), hand, file, 0, Default::default());
                     }
                     self.blade_arc(out, t, ticks);
