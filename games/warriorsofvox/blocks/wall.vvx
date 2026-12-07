@@ -1,6 +1,6 @@
 format = "voxcade voxel 1"
 size = [16, 16, 16]
-weights = [3, 3, 2, 2]
+weights = [4, 3, 2, 2, 1, 2]
 cap = "wall_crown"
 foot = "wall_foot"
 
@@ -10,6 +10,17 @@ b = "#7b7779"
 c = "#4b4953"
 d = "#736b6a"
 e = "#64616a"
+f = "#7c6a5c"
+g = "#5c5656"
+h = "#59575e"
+i = "#514f58"
+j = "#3b3226"
+k = "#3f6a2e"
+l = "#4f7f36"
+m = "#2f2d33"
+n = "#3d3b42"
+o = "#7c8258"
+p = "#625f63"
 
 [[frame]]
 layers = """
@@ -62,7 +73,7 @@ bbbbbbaaaaeeeedd
 *4
 
 bbbbbbbbbbdddddd
-bccccccccccccccb *6
+bccccccccccccccf *6
 bccccccccccccccd
 bccccccccccccccd
 dccccccccccccccd *6
@@ -95,58 +106,463 @@ acccccccccccccca
 acccccccccccccca
 bcccccccccccccca *4
 ddddeeeeaaaaaaaa
-*4
+
+daaaaaaeeeeeeeee
+dcccccccccccccce *6
+acccccccccccccce
+acccccccccccccce
+acccccccccccccca
+acccccccccccccca
+bcccccccccccccca *4
+gdddeeeeaaaaaaaa
+
+daaaaaaeeeeeeeee
+dcccccccccccccce *6
+acccccccccccccce
+acccccccccccccce
+acccccccccccccca
+acccccccccccccca
+bcccccccccccccca *4
+gdddeeeeaaaaaaaa
+
+daaaaaaeeeeeeeee
+dcccccccccccccce *6
+acccccccccccccce
+acccccccccccccce
+acccccccccccccca
+hcccccccccccccca
+bcccccccccccccca *4
+gdddeeeeaaaaaaaa
 
 eeeeeeaaaaaaaadd
 eccccccccccccccd *5
 ecccccccccccccce *4
-dcccccccccccccce *4
+gcccccccccccccce
+dcccccccccccccce *3
 ecccccccccccccce
-eeeeaaaaaaeeeeee
-*4
+ieeeaaaaaaeeeeee
+
+eeeeeeaaaaaaaadd
+eccccccccccccccd *5
+ecccccccccccccce *4
+gcccccccccccccce
+dcccccccccccccce *3
+ecccccccccccccce
+ieeeaaaaaaeeeeee
+
+eeeeeeaaaaaaaadd
+eccccccccccccccd *5
+ecccccccccccccce *4
+gcccccccccccccce
+gcccccccccccccce
+dcccccccccccccce
+dcccccccccccccce
+ecccccccccccccce
+ieeeaaaaaaeeeeee
+
+eeeeeeaaaaaaaadd
+eccccccccccccccd *5
+ecccccccccccccce *3
+icccccccccccccce
+gcccccccccccccce *4
+icccccccccccccce
+ieeeaaaaaaeeeeee
 
 bbbbbbbbbbbbbbee
 bcccccccccccccce *6
-ecccccccccccccca *6
-eccccccccccccccb
-eccccccccccccccb
-eeeebbbbbbbbbbbb
+ecccccccccccccca
+icccccccccccccca *5
+iccccccccccccccb
+iccccccccccccccb
+ieeebbbbbbbbbbbb
 *3
 
 eddddddaaaaaabbb
 eccccccccccccccb *4
 dccccccccccccccb
-dcccccccccccccca *9
+dcccccccccccccca
+dcccccccccccccca
+gcccccccccccccca *7
+gddddaaaabbbbaaa
+
+eddddddaaaaaabbb
+eccccccccccccccb *4
+dccccccccccccccb
+dcccccccccccccca
+dcccccccccccccca
+gcccccccccccccca *6
+dcccccccccccccca
 dddddaaaabbbbaaa
-*5
+
+eddddddaaaaaabbb
+eccccccccccccccb *4
+dccccccccccccccb
+dcccccccccccccca
+gcccccccccccccca *7
+dcccccccccccccca
+dddddaaaabbbbaaa
+
+eddddddaaaaaabbb
+eccccccccccccccb *4
+dccccccccccccccb
+dcccccccccccccca
+gcccccccccccccca
+dcccccccccccccca
+gcccccccccccccca
+gcccccccccccccca
+dcccccccccccccca
+dcccccccccccccca
+gcccccccccccccca
+dcccccccccccccca
+dddddaaaabbbbaaa
+
+eddddddaaaaaabbb
+eccccccccccccccb *4
+dccccccccccccccb
+dcccccccccccccca *4
+gcccccccccccccca
+dcccccccccccccca *4
+dddddaaaabbbbaaa
 """
 
 [[frame]]
 layers = """
-dddddeeeeeeaaaaa
+dddddeeeeeeaaaaj
 dcccccccccccccce *3
 bcccccccccccccce *7
 dcccccccccccccce *4
-ddddaaaaabbbbbbb
-*4
+ddddaaaaabjkjjbk
+
+dddddeeeeeeaaaaj
+dccccccccccccccl
+dcccccccccccccce
+dcccccccccccccce
+bcccccccccccccce *7
+dcccccccccccccce *4
+ddddaaaaabkjjjll
+
+dddddeeeeeeaaaaj
+dcccccccccccccce *3
+bcccccccccccccce *7
+dcccccccccccccce *4
+ddddaaaaabbjkjbb
+
+dddddeeeeeeaaaak
+dccccccccccccccj
+dcccccccccccccce
+dcccccccccccccce
+bcccccccccccccce *7
+dcccccccccccccce *4
+ddddaaaaabljkjlk
 
 deeeeeeeeeeeeeea
+dccccccccccccccj
+dcccccccccccccck
+dcccccccccccccca
+dcccccccccccccca
+acccccccccccccca *10
+aaaaaaaaakljkjkk
+
+deeeeeeeeeeeeeea
+dccccccccccccccj
+dcccccccccccccca *3
+acccccccccccccca *10
+aaaaaaaaaeekjjjk
+
+deeeeeeeeeeeeeej
 dcccccccccccccca *4
 acccccccccccccca *10
-aaaaaaaaaeeeeddd
-*4
+aaaaaaaaaeejljdj
 
-aaaaaddddddddddd
+deeeeeeeeeeeeeej
+dcccccccccccccca *4
+acccccccccccccca *10
+aaaaaaaaaejeejjj
+
+aaaaaddddddddkdj
 acccccccccccccca *7
 dcccccccccccccca *7
-ddddaeeeeeeddddd
-*3
+ddddaeeeeejkkjjj
 
-bbbbbbbaaaaeeeee
+aaaaaddddddddkjd
+acccccccccccccca *7
+dcccccccccccccca *7
+ddddaeeeeekjjjkj
+
+aaaaadddddddddjl
+acccccccccccccca *7
+dcccccccccccccca *7
+ddddaeeeelkjjdjk
+
+bbbbbbbaaaaeeejj
 bcccccccccccccce *3
 bccccccccccccccb *6
 bcccccccccccccce *4
 bccccccccccccccb
-bbbbeeeeeeebbbbb
-*5
+bbbbeeeeeekjjkjj
+
+bbbbbbbaaaaeelje
+bccccccccccccccj
+bcccccccccccccce
+bcccccccccccccce
+bccccccccccccccb *6
+bcccccccccccccce *4
+bccccccccccccccb
+bbbbeeeeeeejbjjj
+
+bbbbbbbaaaaeeejk
+bccccccccccccccj
+bcccccccccccccce
+bcccccccccccccce
+bccccccccccccccb *6
+bcccccccccccccce *4
+bcccccccccccccck
+bbbbeeeeeekkjjjj
+
+bbbbbbbaaaakejee
+bccccccccccccccj
+bcccccccccccccce
+bcccccccccccccce
+bccccccccccccccb *6
+bcccccccccccccce *4
+bccccccccccccccb
+bbbbeeeeeeebjkjj
+
+bbbbbbbaaaaeejej
+bcccccccccccccck
+bcccccccccccccce
+bcccccccccccccce
+bccccccccccccccb *6
+bcccccccccccccce *3
+bcccccccccccccck
+bcccccccccccccck
+bbbbeeeeeeebjbjj
+"""
+
+[[frame]]
+layers = """
+bbbbbbbbddddddde
+ecccccccccccccce *7
+acccccccccccccce
+accccccccccccccd *4
+ecccccccccccccca
+ecccccccccccccca
+eeeebbbbbffffaaa
+*4
+
+bbbeeeeaaaaaddde
+bcccccccccccccce *3
+bcccccccccccccca
+ecccccccccccccca *5
+acccccccccccccca
+acccccccccccccce *4
+aaaaaaaaaaaeeeee
+*4
+
+ddddddaaaaeeeeee
+eccccccccccccccd
+.mcccccccccccccd *3
+.mccccccccccccce
+.mccccccccccccce
+ecccccccccccccce
+dcccccccccccccce *5
+dccccccccccccccd
+dccccccccccccccd
+bbbbbbbbbddddddn
+
+ddddddaaaaeeeeee
+eccccccccccccccd
+.mcccccccccccccd *3
+.mccccccccccccce
+.mccccccccccccce
+ecccccccccccccce
+dcccccccccccccce *5
+dccccccccccccccd
+dccccccccccccccd
+bbbbbbbbbdddddnn
+
+ddddddaaaaeeeeee
+eccccccccccccccd
+.mcccccccccccccd *3
+.mccccccccccccce
+.mccccccccccccce
+ecccccccccccccce
+dcccccccccccccce *5
+dccccccccccccccd
+dccccccccccccccd
+bbbbbbbbbdddddnd
+
+aaaaaeeeeeeeeeee
+acccccccccccccce
+bcccccccccccccce *4
+bccccccccccccccb *4
+dccccccccccccccb *3
+dcccccccccccccca
+dcccccccccccccca
+dddddddddddaaana
+
+aaaaaeeeeeeeeeee
+acccccccccccccce
+bcccccccccccccce *4
+bccccccccccccccb *4
+dccccccccccccccb *3
+dcccccccccccccca
+dcccccccccccccca
+dddddddddddaaann
+
+aaaaaeeeeeeeeeee
+acccccccccccccce
+bcccccccccccccce *4
+bccccccccccccccb *4
+dccccccccccccccb *3
+dcccccccccccccca
+dcccccccccccccca
+dddddddddddaaaan
+*3
+"""
+
+[[frame]]
+layers = """
+ddbbbbbbbeeeeeee
+dcccccccccccccce
+bcccccccccccccca *5
+acccccccccccccca *7
+acccccccccccccce
+aaaadddaaaaeeeee
+*3
+
+ddbbbbbbbeeeeoee
+dcccccccccccccce
+bcccccccccccccca *5
+acccccccccccccca *7
+acccccccccccccce
+aaaadddaaaaeeeee
+
+dddeeeeeeaaoooaa
+bcccccccccccccca
+bccccccccccccccd *5
+dccccccccccccccd
+dccccccccccccccd
+dcccccccccccccca
+dcccccccccccccca
+bcccccccccccccca
+bcccccccccccccca
+bccccccccccccccd
+bccccccccccccccd
+bbbbeeeeeeeeeeed
+
+dddeeeeeeaaoooaa
+bcccccccccccccca
+bccccccccccccccd *5
+dccccccccccccccd
+dccccccccccccccd
+dcccccccccccccch
+dcccccccccccccca
+bcccccccccccccca
+bcccccccccccccca
+bccccccccccccccd
+occccccccccccccd
+bbbbeeeeeeeeeeed
+
+dddeeeeeeaaaaaaa
+bcccccccccccccca
+bccccccccccccccd *5
+dccccccccccccccd
+dccccccccccccccd
+dcccccccccccccch
+dcccccccccccccca
+bcccccccccccccca
+bcccccccccccccca
+occccccccccccccd
+occccccccccccccd
+obbbeeeeeeeeeeed
+
+dddeeeeeeaaaaaaa
+bcccccccccccccca
+bccccccccccccccd *5
+dccccccccccccccd
+dccccccccccccccd
+dcccccccccccccch
+dcccccccccccccca
+bcccccccccccccca
+bcccccccccccccca
+bccccccccccccccd
+occccccccccccccd
+bbbbeeeeeeeeeeed
+
+bbbaaaaaaaaaaaad
+bccccccccccccccd
+dccccccccccccccd *5
+dcccccccccccccce
+dcccccccccccccce
+dcccccccccccccci
+acccccccccccccce *5
+aaaabbbbbbbeeoee
+
+bbbaaaaaaaaaaaad
+bccccccccccccccd
+dccccccccccccccd *5
+dcccccccccccccce
+dcccccccccccccce
+dcccccccccccccci
+acccccccccccccce *5
+aaaabbbbbbbeooee
+
+bbbaaaaaaaaaaaad
+bccccccccccccccd
+dccccccccccccccd *3
+dccccccccccccccg
+dccccccccccccccd
+dcccccccccccccci
+dcccccccccccccce
+dcccccccccccccci
+acccccccccccccce *5
+aaaabbbbbbbeeoee
+
+aaaaaaadddddbbbb
+dccccccccccccccb *4
+bccccccccccccccp
+bccccccccccccccb
+bccccccccccccccp
+bccccccccccccccb
+bccccccccccccccp
+dccccccccccccccp
+dcccccccccccccca *4
+ddddeeeooobbaaaa
+
+aaaaaaadddddbbbb
+dccccccccccccccb *4
+bccccccccccccccp *5
+dccccccccccccccp
+dcccccccccccccch
+dcccccccccccccca *3
+ddddeeeooobbaaaa
+
+aaaaaaadddddbbbb
+dccccccccccccccb *4
+bccccccccccccccp *5
+dccccccccccccccp
+dcccccccccccccch
+dcccccccccccccca *3
+ddddeeeooobbaaaa
+
+aaaaaaadddddbbbb
+dccccccccccccccb *4
+bccccccccccccccb
+bccccccccccccccp *4
+dccccccccccccccp
+dcccccccccccccch
+dcccccccccccccca *3
+ddddeeeebbbbaaaa
+
+aaaaaaadddddbbbb
+dccccccccccccccb *4
+bccccccccccccccb
+bccccccccccccccp
+bccccccccccccccb
+bccccccccccccccp
+bccccccccccccccb
+dccccccccccccccb
+dcccccccccccccca *4
+ddddeeeebbbbaaaa
 """

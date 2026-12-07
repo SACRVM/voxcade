@@ -1,7 +1,7 @@
 # Voxcade replay: Warriors of Vox, 500 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "75e7766a9139f1f6"
+fingerprint = "055eced67fbd7a32"
 ticks = 500
 outcome = "quit"
 score = 0
@@ -20,7 +20,7 @@ scenario = "the_ember_lord"
 "blocks/pillar.vvx" = "0057bdbf3e87a76b"
 "blocks/rock.vvx" = "c3a934ff1eea4490"
 "blocks/stairs.vvx" = "d34e7f3784e761ed"
-"blocks/wall.vvx" = "b2734cdc56471169"
+"blocks/wall.vvx" = "6431a38d0550f3e4"
 "camp/campfire.vvx" = "8a39c53f81874ddc"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"

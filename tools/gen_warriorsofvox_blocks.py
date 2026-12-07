@@ -270,14 +270,157 @@ def masonry(b, rng, courses, tones):
                     b.v[(x, y, z)] = tone[stone_of[ring(x, y)]] if outer else CORE
 
 
+# What age does to a wall, all of it flush but a stone fallen out: damp
+# that darkens the stones in a patch and runs down from it, lichen low
+# down, ivy climbing up or hanging from the crown, a crack, a stone gone.
+# A wall's variants carry them, so an old wall differs from cell to cell.
+
+DAMP = {STONE[0]: hexc("#59575e"), STONE[1]: hexc("#625f63"), STONE[2]: hexc("#514f58"), STONE[3]: hexc("#5c5656")}
+LICHEN = hexc("#7c8258")
+RUSTY = hexc("#7c6a5c")                # a stone of another quarry, now and then
+VINE = hexc("#3b3226")
+IVY = [hexc("#3f6a2e"), hexc("#4f7f36")]
+GAP = hexc("#2f2d33")                  # the dark behind a stone fallen out
+CRACK = hexc("#3d3b42")
+RING = 4 * N
+
+
+def side(s):
+    """The voxel column on the block's outside at `s` along its four sides."""
+    s %= RING
+    if s < N:
+        return s, 0
+    if s < 2 * N:
+        return N - 1, s - N
+    if s < 3 * N:
+        return N - 1 - (s - 2 * N), N - 1
+    return 0, N - 1 - (s - 3 * N)
+
+
+def face(b, s, z):
+    x, y = side(s)
+    return (x, y, z) if 0 <= z < N and (x, y, z) in b.v else None
+
+
+def damp(b, rng, tall=(4, 9)):
+    """A patch of damp: the stones darker in a rough round, and in a few
+    streaks down from it."""
+    s0, z0, r = rng.randrange(RING), rng.randint(6, 13), rng.uniform(2.5, 4.5)
+    for ds in range(-6, 7):
+        for z in range(N):
+            d = (ds / 1.3) ** 2 + (z - z0) ** 2
+            p = face(b, s0 + ds, z)
+            if p and d <= r * r and (d <= (r - 1) ** 2 or rng.random() < 0.6):
+                b.v[p] = DAMP.get(b.v[p], b.v[p])
+    for _ in range(rng.randint(1, 3)):
+        s = s0 + rng.randint(-3, 3)
+        for z in range(z0, max(-1, z0 - rng.randint(*tall)), -1):
+            p = face(b, s, z)
+            if p:
+                b.v[p] = DAMP.get(b.v[p], b.v[p])
+
+
+def lichen(b, rng, low=0, high=5, patches_=3):
+    for _ in range(patches_):
+        s0, z0, r = rng.randrange(RING), rng.randint(low, high), rng.uniform(1.2, 2.4)
+        for ds in range(-3, 4):
+            for z in range(low, high + 2):
+                p = face(b, s0 + ds, z)
+                if p and ds * ds + (z - z0) ** 2 <= r * r and rng.random() < 0.75:
+                    b.v[p] = LICHEN
+
+
+def ivy(b, rng, start, z_from, z_to, leaves=0.7):
+    """A vine along the wall's face from z_from to z_to (up or down),
+    wandering a column now and then, leaves beside it in twos and threes;
+    it forks once."""
+    step = 1 if z_to >= z_from else -1
+    todo = [(start, z_from, True)]
+    while todo:
+        s, z, may_fork = todo.pop()
+        while z != z_to + step:
+            p = face(b, s, z)
+            if p:
+                b.v[p] = VINE
+            if rng.random() < leaves:
+                for _ in range(rng.randint(1, 3)):
+                    q = face(b, s + rng.choice((-2, -1, 1, 2)), z + rng.choice((-1, 0, 0, 1)))
+                    if q and b.v[q] != VINE:
+                        b.v[q] = IVY[1] if rng.random() < 0.25 else IVY[0]
+            if may_fork and rng.random() < 0.12:
+                todo.append((s + rng.choice((-2, 2)), z, False))
+                may_fork = False
+            z += step
+            s += rng.choice((-1, 0, 0, 0, 1))
+
+
+def crack(b, rng):
+    """A crack from the top down, a voxel wide, stepping aside as it goes."""
+    s, z = rng.randrange(RING), 15
+    for _ in range(rng.randint(7, 12)):
+        p = face(b, s, z)
+        if p:
+            b.v[p] = CRACK
+        z -= 1
+        if rng.random() < 0.45:
+            s += rng.choice((-1, 1))
+            p = face(b, s, z + 1)
+            if p:
+                b.v[p] = CRACK
+
+
+def stone_gone(b, rng, courses):
+    """One stone fallen out of a course: its place a voxel deep and dark."""
+    z0, z1 = rng.choice(courses[1:])
+    s0, long = rng.randrange(RING), rng.randint(3, 5)
+    for s in range(s0, s0 + long):
+        x, y = side(s)
+        for z in range(z0, z1 + 1):
+            if (x, y, z) in b.v:
+                del b.v[(x, y, z)]
+                b.v[(min(max(x, 1), N - 2), min(max(y, 1), N - 2), z)] = GAP
+
+
+def odd_stones(b, rng, courses, count):
+    """A stone or two of another quarry: warmer than the rest."""
+    for _ in range(count):
+        z0, z1 = rng.choice(courses)
+        s0 = rng.randrange(RING)
+        first = face(b, s0, z0)
+        if not first:
+            continue
+        tone = b.v[first]
+        for ds in range(0, 9):
+            if any((p := face(b, s0 + ds, z)) is None or b.v[p] != tone for z in (z0, z1)):
+                break
+            for z in range(z0, z1 + 1):
+                b.v[face(b, s0 + ds, z)] = RUSTY
+
+
 def wall():
+    """Plain twice, then damp, ivy climbing, a crack and a stone gone,
+    lichen: the plain ones the most, so the others stand out."""
     frames = []
-    for k in range(4):
+    for k in range(6):
         rng = random.Random(2000 + k)
         b = Block()
         masonry(b, rng, COURSES, STONE)
+        if k in (1, 4):
+            odd_stones(b, rng, COURSES, 1)
+        if k == 2:
+            damp(b, rng)
+            damp(b, rng)
+        if k == 3:
+            for _ in range(3):
+                ivy(b, rng, rng.randrange(RING), 0, 15)
+        if k == 4:
+            crack(b, rng)
+            stone_gone(b, rng, COURSES)
+        if k == 5:
+            lichen(b, rng, 0, 12, 4)
+            damp(b, rng)
         frames.append(b)
-    save("wall", frames, weights=[3, 3, 2, 2], cap="wall_crown", foot="wall_foot")
+    save("wall", frames, weights=[4, 3, 2, 2, 1, 2], cap="wall_crown", foot="wall_foot")
 
 
 COPING = [hexc("#807c80"), hexc("#858185"), hexc("#7a767b")]
@@ -285,35 +428,64 @@ COPING = [hexc("#807c80"), hexc("#858185"), hexc("#7a767b")]
 
 def wall_crown():
     """The wall's top: the courses as the wall's, then coping stones laid
-    flush over it, four a cell or two long ones, a joint between them as a
-    floor's; a corner chipped now and then."""
+    flush over it, a joint between them as a floor's. Plain twice; ivy
+    grown over the coping and hanging down the wall; a corner broken out,
+    its stones gone down to the course below, damp under it."""
     frames = []
-    for k, bond in enumerate(BONDS[:3]):
+    for k in range(5):
         rng = random.Random(2100 + k)
         b = Block()
         masonry(b, rng, COURSES[:3] + [(11, 13)], STONE)
         b.fill((0, 0, 14), (15, 15, 14), JOINT)
-        for (x0, y0, x1, y1) in bond:
+        for (x0, y0, x1, y1) in BONDS[k % 3]:
             tone = COPING[0] if rng.random() < 0.6 else rng.choice(COPING[1:])
             b.fill((x0 + 1, y0 + 1, 14), (x1, y1, 15), tone)
-            if rng.random() < 0.3:
-                cx, cy = rng.choice(((x0 + 1, y0 + 1), (x1, y0 + 1), (x0 + 1, y1), (x1, y1)))
-                b.v.pop((cx, cy, 15), None)
-                b.v[(cx, cy, 14)] = JOINT
+        if k == 1:
+            damp(b, rng, tall=(6, 12))
+        if k in (2, 4):
+            # Ivy over the top from one edge, vines hanging from it.
+            cx, cy, r = rng.choice(((0, rng.randint(3, 12)), (15, rng.randint(3, 12)), (rng.randint(3, 12), 0), (rng.randint(3, 12), 15))) + (rng.uniform(4.0, 7.0),)
+            for x in range(N):
+                for y in range(N):
+                    d = (x - cx) ** 2 + (y - cy) ** 2
+                    if d <= r * r and (d <= (r - 2) ** 2 or rng.random() < 0.6):
+                        top = max(z for z in range(N) if (x, y, z) in b.v)
+                        b.v[(x, y, top)] = IVY[1] if rng.random() < 0.2 else IVY[0]
+            for _ in range(3):
+                ivy(b, rng, rng.randrange(RING), 15, rng.randint(2, 9), leaves=0.8)
+        if k == 3:
+            # A corner broken out: three steps down, rubble's dark inside.
+            for depth, reach in ((15, 7), (14, 6), (13, 4), (12, 4), (11, 2)):
+                for x in range(reach + rng.randint(0, 1)):
+                    for y in range(reach + rng.randint(0, 1)):
+                        if x + y <= reach + 1:
+                            b.v.pop((x, y, depth), None)
+            for (x, y, z) in list(b.v):
+                if z >= 10 and (x, y, z + 1) not in b.v and x < 8 and y < 8 and z < 15:
+                    b.v[(x, y, z)] = rng.choice(STONE)
+            damp(b, rng)
         frames.append(b)
-    save("wall_crown", frames)
+    save("wall_crown", frames, weights=[6, 3, 1, 1, 1])
 
 
 def wall_foot():
-    """The wall's foot: its lowest course big dark plinth stones."""
+    """The wall's foot: its lowest course big dark plinth stones. Plain
+    twice; lichen along the ground; ivy starting up the wall."""
     frames = []
-    for k in range(3):
+    for k in range(4):
         rng = random.Random(2200 + k)
         b = Block()
         masonry(b, rng, COURSES[1:], STONE)
         masonry(b, rng, [COURSES[0]], PLINTH)
+        if k == 1:
+            damp(b, rng)
+        if k == 2:
+            lichen(b, rng, 0, 4, 5)
+        if k == 3:
+            for _ in range(3):
+                ivy(b, rng, rng.randrange(RING), 0, 15)
         frames.append(b)
-    save("wall_foot", frames)
+    save("wall_foot", frames, weights=[4, 2, 2, 2])
 
 
 # ----------------------------------------------------------------- pillars
