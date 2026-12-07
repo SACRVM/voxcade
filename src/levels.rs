@@ -146,6 +146,10 @@ pub struct Made {
     /// Everything its file sets down, and its voxels, stay as left for the
     /// whole run (`persistent = true`).
     pub persistent: bool,
+    /// A pool level (`[pool]`): how it is laid anew for a key, and where
+    /// its rooms lie as laid now (`level.rooms`).
+    pub pool: Option<std::sync::Arc<crate::grid::PoolMaker>>,
+    pub rooms: Vec<crate::grid::pool::RoomPlaced>,
 }
 
 impl Made {
@@ -153,7 +157,7 @@ impl Made {
     /// down, no places, the game's daylight.
     pub fn world(world: World, markers: Vec<Marker>, files: Vec<PathBuf>) -> Self {
         let daylight = Default::default();
-        Self { world, markers, files, places: Vec::new(), marker_names: Vec::new(), marker_facings: Vec::new(), marker_props: Vec::new(), pieces: Vec::new(), areas: Vec::new(), daylight, camera: None, location: None, persistent: false }
+        Self { world, markers, files, places: Vec::new(), marker_names: Vec::new(), marker_facings: Vec::new(), marker_props: Vec::new(), pieces: Vec::new(), areas: Vec::new(), daylight, camera: None, location: None, persistent: false, pool: None, rooms: Vec::new() }
     }
 
     /// Each of its things' own props is one its kind declares, of its

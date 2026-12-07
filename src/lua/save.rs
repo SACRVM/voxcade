@@ -44,6 +44,9 @@ pub struct SaveData {
     /// The run's seed (`world.seed`), 0 unless it had one.
     #[serde(default, skip_serializing_if = "is_zero")]
     pub seed: u64,
+    /// The key each pool level was laid with, by the level's name.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub layouts: BTreeMap<String, u64>,
     pub states: States,
     /// Each level's `level.kept`, by the level's name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

@@ -197,8 +197,33 @@ fn check<G: Game>(dir: &Path, how: CheckHow) -> Result<()> {
         CheckHow::Refit => replay::refit::<G>(dir)?,
         CheckHow::Rollback(every) => replay::check_going_back::<G>(dir, every)?,
     };
+    if matches!(how, CheckHow::AsRecorded) {
+        pools::<G>(dir)?;
+    }
     if !fine {
         std::process::exit(1);
+    }
+    Ok(())
+}
+
+/// `check`'s word on the game's pool levels: each laid for the keys 1 to
+/// 100, how many rooms its paths had, and how many keys fit no path (those
+/// fall back to the layout of the key 0 in a run).
+fn pools<G: Game>(dir: &Path) -> Result<()> {
+    let files = crate::files::Files::folder(dir);
+    let cfg = crate::session::config::<G>(dir)?;
+    let levels = crate::levels::load::<G>(&files, &cfg)?;
+    for level in &levels.list {
+        let Some(maker) = &level.pool else { continue };
+        let (mut least, mut most, mut none) = (usize::MAX, 0, 0);
+        for key in 1..=100 {
+            match maker.lay(key) {
+                Ok(made) => (least, most) = (least.min(made.rooms.len()), most.max(made.rooms.len())),
+                Err(_) => none += 1,
+            }
+        }
+        let fell = if none == 0 { String::new() } else { format!(", {none} fit no path (laid as for the key 0)") };
+        println!("{}: a pool: 100 keys laid, {} to {} rooms{fell}", level.file, if least == usize::MAX { 0 } else { least }, most);
     }
     Ok(())
 }

@@ -21,6 +21,7 @@ mod music_tempo;
 mod picture;
 mod pointer;
 mod pieces;
+mod pools;
 mod props;
 mod remember;
 mod rig;

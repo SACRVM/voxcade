@@ -58,6 +58,61 @@ shaped and colored by hand, voxel by voxel.
   above only (a plank), climbed (a ladder), hurting (spikes), or nothing
   (decoration a body passes through).
 
+## Random levels from a pool of rooms (2026-12-07)
+
+The RPG world draft's §6. A room is a level of blocks in a folder of its
+own (`rooms/crypt/hall.toml`) with its ways in and out and its tags:
+
+```toml
+tags = ["start"]
+
+[[doorway]]
+at = [0, 6, 1]      # its opening's lowest cell
+facing = "west"     # the way it opens out
+width = 3           # cells along the wall (x for north and south, y for east and west)
+height = 3
+```
+
+A pool level says only its blocks and how it is laid:
+
+```toml
+format = "voxcade level 1"
+block = 16
+
+[blocks]
+wall = "solid"
+
+[pool]
+rooms = "rooms/crypt"
+length = [6, 9]     # rooms on its path, the first and the last counted
+first = "start"     # the tag of the room it begins with
+last = "boss"       # and of the one it ends with
+closed_by = "wall"  # the block a doorway no room joins is closed with
+```
+
+As the game loads its rooms are read and checked (the pool's block size,
+a doorway each, no terrain, camera, location or persistence of their own,
+a room of each tag) and it is laid once for the key 0, which must fit.
+`world:go_to` lays it anew for every visit from a key of the run's seed
+(`world.seed`), the level and the visit (`grid::pool::lay`,
+`grid::PoolMaker`): the first room, then rooms of neither tag each joined
+to the one before, doorway to doorway (the same width and height, facing
+each other), turned in quarter turns, none over another, the last tagged
+last; a key that fits no path after some tries keeps the layout of the
+key 0, so a run never fails there. The doorways no room joins are closed.
+Its places are the first room's `start` and the last room's; a thing's
+name another room took goes. `level.rooms` lists the rooms as laid
+(name, tags, at, rotation); a save keeps each pool's key (`layouts`), a
+restart and a reload keep the layout. `voxcade check` lays every pool for
+the keys 1 to 100 and says how many rooms its paths had and how many keys
+fit no path.
+
+Not built yet: branches and required rooms a game chooses (`world:go_to`
+with a list of rooms), `level.rooms[n]`'s places, areas and things, a
+pool as the run's first level laid by the seed (it is laid for the key 0
+until a `go_to` enters it), and in the IDE a ROOMS heading, the doorways
+drawn in the level editor and TRY.
+
 ## A level
 
 - A 3D grid of cells, each N voxels each way: empty, or a block.

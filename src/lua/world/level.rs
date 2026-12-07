@@ -126,6 +126,26 @@ impl UserData for LevelView {
             }
             Ok(t)
         });
+        // A pool level's rooms as laid this visit, the first first: each its
+        // name, tags, low corner and rotation.
+        f.add_field_function_get("rooms", |lua, _| {
+            level_here(lua, "level.rooms")?;
+            let rooms = look(lua, |h| Ok(h.levels.list[h.level].rooms.clone()))?;
+            let t = lua.create_table()?;
+            for (i, r) in rooms.iter().enumerate() {
+                let room = lua.create_table()?;
+                room.raw_set("name", r.name.as_str())?;
+                room.raw_set("tags", lua.create_sequence_from(r.tags.iter().map(String::as_str))?)?;
+                let at = lua.create_table()?;
+                at.raw_set("x", r.at.x)?;
+                at.raw_set("y", r.at.y)?;
+                at.raw_set("z", r.at.z)?;
+                room.raw_set("at", at)?;
+                room.raw_set("rotation", r.rotation)?;
+                t.raw_set(i + 1, room)?;
+            }
+            Ok(t)
+        });
         f.add_field_function_get("areas", |lua, _| {
             level_here(lua, "level.areas")?;
             let areas = look(lua, |h| Ok(h.levels.list[h.level].areas.clone()))?;

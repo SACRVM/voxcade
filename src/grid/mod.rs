@@ -498,12 +498,17 @@ pub struct GridLevel {
     pub persistent: bool,
     /// Models scattered over its blocks (`[[scatter]]`, `scatter.rs`).
     pub scatter: Vec<scatter::Scatter>,
+    /// A room's doorways and tags (a pool's room, `pool.rs`).
+    pub doorways: Vec<pool::Doorway>,
+    pub tags: Vec<String>,
+    /// A pool level's words (`[pool]`): it is laid from its rooms.
+    pub pool: Option<pool::Pool>,
 }
 
 impl GridLevel {
     pub fn new(n: i32, size: IVec3) -> Self {
         let cells = if n > 0 { (size.x * size.y * size.z).max(0) as usize } else { 0 };
-        Self { n, size, blocks: Vec::new(), cells: vec![Cell::default(); cells], things: Vec::new(), places: Vec::new(), areas: Vec::new(), daylight: None, camera: None, terrain: None, location: None, persistent: false, scatter: Vec::new() }
+        Self { n, size, blocks: Vec::new(), cells: vec![Cell::default(); cells], things: Vec::new(), places: Vec::new(), areas: Vec::new(), daylight: None, camera: None, terrain: None, location: None, persistent: false, scatter: Vec::new(), doorways: Vec::new(), tags: Vec::new(), pool: None }
     }
 
     /// Whether it has a grid of blocks (else only what is set down).
@@ -637,6 +642,7 @@ impl Legend {
 
 pub mod text;
 pub mod scatter;
+pub mod pool;
 
 /// A backdrop's picture, read.
 pub struct Picture {
@@ -680,12 +686,23 @@ pub fn off_grid_solid(t: &Thing) -> String {
 /// (`c.camera.rotates`); else a piece turned off the quarter turns is a
 /// mistake. A piece's model missing is a mistake naming its line.
 pub fn load_at(game: &Files, cfg: &BlocksConfig, path: &Path, names: &[&str], free: bool) -> Result<crate::levels::Made> {
-    let dir = game.dir();
     if cfg.margin < 0 || cfg.below < 0 {
         bail!("c.world.blocks: margin and below are voxels, 0 or more");
     }
     let path = path.to_path_buf();
     let level = GridLevel::read_in(game, &path)?;
+    if level.pool.is_some() {
+        return PoolMaker::read(game, cfg, &path, level, names, free);
+    }
+    made_of(game, cfg, &path, level, names, free)
+}
+
+/// A level of blocks as read (`level`, its file `path` for the mistakes)
+/// made: its blocks and pieces' models read, built (`build`), its things,
+/// places and areas.
+fn made_of(game: &Files, cfg: &BlocksConfig, path: &Path, level: GridLevel, names: &[&str], free: bool) -> Result<crate::levels::Made> {
+    let dir = game.dir();
+    let path = path.to_path_buf();
     let off = level.off_grid();
     if !free && !off.is_empty() {
         bail!("{}: {}", path.display(), off_grid_mistake(&off));
@@ -768,7 +785,66 @@ pub fn load_at(game: &Files, cfg: &BlocksConfig, path: &Path, names: &[&str], fr
     let daylight = level.daylight.as_ref().map(Daylight::picture).unwrap_or_default();
     world.yaw = level.camera.map(|c| c.yaw as f32);
     let (location, persistent) = (level.location.clone(), level.persistent);
-    Ok(crate::levels::Made { world, markers, files, places, marker_names, marker_facings, marker_props, pieces, areas, daylight, camera: level.camera, location, persistent })
+    Ok(crate::levels::Made { world, markers, files, places, marker_names, marker_facings, marker_props, pieces, areas, daylight, camera: level.camera, location, persistent, pool: None, rooms: Vec::new() })
+}
+
+/// How a pool level is laid anew (`pool::lay`, `made_of`): the level,
+/// its rooms read from its folder, what building them needs.
+pub struct PoolMaker {
+    level: GridLevel,
+    rooms: Vec<pool::Room>,
+    files: Files,
+    cfg: BlocksConfig,
+    path: std::path::PathBuf,
+    names: Vec<String>,
+    free: bool,
+}
+
+impl std::fmt::Debug for PoolMaker {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(f, "PoolMaker({}, {} rooms)", self.path.display(), self.rooms.len())
+    }
+}
+
+impl PoolMaker {
+    /// A pool level read: its rooms (every level of blocks in its folder,
+    /// in the order of their names) checked, then laid for the key 0 (a
+    /// pool whose rooms fit no path is a mistake as the game loads).
+    fn read(game: &Files, cfg: &BlocksConfig, path: &Path, level: GridLevel, names: &[&str], free: bool) -> Result<crate::levels::Made> {
+        let pool = level.pool.clone().expect("a pool level");
+        let folder = game.dir().join(&pool.rooms);
+        let mut files: Vec<std::path::PathBuf> = game.list(&folder).into_iter().filter(|p| p.extension().is_some_and(|e| e == EXTENSION)).collect();
+        files.sort();
+        anyhow::ensure!(!files.is_empty(), "{}: [pool] rooms = \"{}\": no rooms there (levels of blocks, NAME.toml)", path.display(), pool.rooms);
+        let mut rooms = Vec::new();
+        for file in &files {
+            let room = GridLevel::read_in(game, file)?;
+            let at = || file.display().to_string();
+            anyhow::ensure!(room.n == level.n, "{}: block = {}: the pool's rooms are block = {}", at(), room.n, level.n);
+            anyhow::ensure!(!room.doorways.is_empty(), "{}: a room of a pool needs a way in: [[doorway]]", at());
+            anyhow::ensure!(room.terrain.is_none() && room.camera.is_none() && room.location.is_none() && !room.persistent, "{}: a room of a pool has no terrain, camera, location or persistent of its own (the pool level's)", at());
+            rooms.push(pool::Room { name: file.file_stem().map_or(String::new(), |s| s.to_string_lossy().into_owned()), level: room });
+        }
+        for tag in [&pool.first, &pool.last] {
+            anyhow::ensure!(rooms.iter().any(|r| r.level.tags.contains(tag)), "{}: [pool]: no room of {} is tagged \"{tag}\" (tags = [\"{tag}\"])", path.display(), pool.rooms);
+        }
+        let maker = Self { level, rooms, files: game.clone(), cfg: cfg.clone(), path: path.to_path_buf(), names: names.iter().map(|n| n.to_string()).collect(), free };
+        let mut made = maker.lay(0).with_context(|| format!("{}: the pool's rooms", path.display()))?;
+        made.files.extend(files);
+        made.files.sort();
+        made.files.dedup();
+        made.pool = Some(std::sync::Arc::new(maker));
+        Ok(made)
+    }
+
+    /// The level laid for `key` (`pool::lay`): its rooms' path, built.
+    pub fn lay(&self, key: u64) -> Result<crate::levels::Made> {
+        let (level, rooms) = pool::lay(&self.level, &self.rooms, key).with_context(|| format!("no path of {} to {} rooms fits (their doorways: the same width and height, facing each other)", self.level.pool.as_ref().map_or(0, |p| p.length[0]), self.level.pool.as_ref().map_or(0, |p| p.length[1])))?;
+        let names: Vec<&str> = self.names.iter().map(String::as_str).collect();
+        let mut made = made_of(&self.files, &self.cfg, &self.path, level, &names, self.free)?;
+        made.rooms = rooms;
+        Ok(made)
+    }
 }
 
 /// The mistake for the first thing, place or area of a level that lies

@@ -694,6 +694,9 @@ pub struct Stage {
     /// 0 in `shot`, `inspect` and `check` unless given; a replay and a save
     /// carry it.
     pub seed: u64,
+    /// The key each pool level was laid with this run, by its place among
+    /// the levels (`grid::PoolMaker::lay`): a save keeps them.
+    pub layouts: std::collections::BTreeMap<usize, u64>,
 }
 
 /// What the level being played holds of its things for the script, made

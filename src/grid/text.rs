@@ -115,6 +115,21 @@ use toml_edit::{Document, Item};
 
 /// The level's text, keeping the view and the signs of `kept` (the
 /// legend the file had; `Legend::default()` for a new one).
+/// A level's `[blocks]`: each block's name and kind.
+fn read_blocks(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> Result<()> {
+    if let Some(item) = top.get("blocks") {
+        let table = item.as_table_like().ok_or_else(|| r.fail(item.span(), "blocks must be a table: name = \"solid\" and the like"))?;
+        for (name, kind) in table.iter() {
+            let word = kind.as_str().unwrap_or_default();
+            let kind = Kind::ALL.into_iter().find(|k| k.name() == word);
+            let names: Vec<&str> = Kind::ALL.iter().map(|k| k.name()).collect();
+            let kind = kind.ok_or_else(|| r.fail(table.get(name).and_then(Item::span), format!("block '{name}': '{word}' is no kind of block ({})", names.join(", "))))?;
+            level.blocks.push(BlockEntry { name: name.to_string(), kind });
+        }
+    }
+    Ok(())
+}
+
 pub fn write(level: &GridLevel, kept: &Legend) -> String {
     if !level.has_grid() {
         let s = level.size;
@@ -130,6 +145,16 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
             out += &format!("\n{}", crate::terrain::text(t));
         }
         write_set_down(level, &mut out);
+        return out;
+    }
+    // A pool level: its blocks and its pool's words.
+    if let Some(p) = &level.pool {
+        let mut out = format!("format = \"{FORMAT}\"\nblock = {}            # a block is this many voxels each way\n", level.n);
+        out += "\n[blocks]              # blocks/NAME.vvx, each what it is to the game\n";
+        for b in &level.blocks {
+            out += &format!("{} = \"{}\"\n", key(&b.name), b.kind.name());
+        }
+        out += &format!("\n[pool]                # laid from its rooms anew at every visit\nrooms = {}\nlength = [{}, {}]\nfirst = {}\nlast = {}\nclosed_by = {}\n", vvx::quoted(&p.rooms), p.length[0], p.length[1], vvx::quoted(&p.first), vvx::quoted(&p.last), vvx::quoted(&p.closed_by));
         return out;
     }
     let view = kept.view.unwrap_or_else(|| View::for_size(level.size));
@@ -176,6 +201,9 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
         View::Above => "view = \"above\"        # each layer the grid seen from above, the bottom layer first, its far row first\n".to_string(),
     };
     out += &remembers_text(level);
+    if !level.tags.is_empty() {
+        out += &format!("tags = [{}]\n", level.tags.iter().map(|t| vvx::quoted(t)).collect::<Vec<_>>().join(", "));
+    }
     out += "\n[blocks]              # blocks/NAME.vvx, each what it is to the game\n";
     for b in &level.blocks {
         out += &format!("{} = \"{}\"\n", key(&b.name), b.kind.name());
@@ -219,6 +247,9 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
     }
     for rule in &level.scatter {
         out += &format!("\n{}", super::scatter::text(rule));
+    }
+    for d in &level.doorways {
+        out += &format!("\n[[doorway]]           # a way in or out of the room\nat = [{}, {}, {}]\nfacing = \"{}\"\nwidth = {}\nheight = {}\n", d.at.x, d.at.y, d.at.z, d.facing.name(), d.width, d.height);
     }
     write_set_down(level, &mut out);
     out
@@ -1085,7 +1116,7 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
     let r = Reader { src };
     let top = doc.as_table();
     vvx::check_format_of(&r, top, FORMAT_NAME, VERSION, "level")?;
-    r.only(top, &["format", "block", "size", "view", "location", "persistent", "blocks", "legend", "cells", "light", "camera", "terrain", "thing", "place", "area", "scatter"], "a level")?;
+    r.only(top, &["format", "block", "size", "view", "location", "persistent", "blocks", "legend", "cells", "light", "camera", "terrain", "thing", "place", "area", "scatter", "doorway", "tags", "pool"], "a level")?;
     let remembers = read_remembers(&r, top)?;
     let daylight = top.get("light").map(|item| read_daylight(&r, item)).transpose()?;
     let camera = top.get("camera").map(|item| read_camera(&r, item)).transpose()?;
@@ -1119,6 +1150,39 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
         return Ok((level, Legend::default()));
     };
     let n = whole(block, "block")?;
+    // A pool level: its blocks and its pool's words; laid from its rooms.
+    if let Some(item) = top.get("pool") {
+        for key in ["size", "legend", "cells", "thing", "place", "area", "scatter", "doorway", "terrain"] {
+            if let Some(i) = top.get(key) {
+                return Err(r.fail(i.span(), format!("a pool level is laid from its rooms: no {key} of its own (its [blocks] and [pool] only)")));
+            }
+        }
+        let mut level = GridLevel::new(n, IVec3::ONE);
+        read_blocks(&r, top, &mut level)?;
+        let t = item.as_table_like().ok_or_else(|| r.fail(item.span(), "pool must be a table: [pool]"))?;
+        r.only(t, &["rooms", "length", "first", "last", "closed_by"], "[pool]")?;
+        let text = |key: &str, why: &str| -> Result<String> { t.get(key).and_then(Item::as_str).filter(|v| !v.trim().is_empty()).map(str::to_string).ok_or_else(|| r.fail(t.get(key).and_then(Item::span).or(item.span()), format!("[pool] needs {key} = \"...\": {why}"))) };
+        let rooms = text("rooms", "the rooms' folder in the game, rooms/crypt")?;
+        let length = match t.get("length") {
+            None => return Err(r.fail(item.span(), "[pool] needs length = [6, 9]: how many rooms its path has, from, to")),
+            Some(i) => {
+                let wrong = || r.fail(i.span(), "length must be two whole numbers, from 2 up, the first not more than the second: [6, 9]");
+                let list = i.as_array().filter(|a| a.len() == 2).ok_or_else(wrong)?;
+                let v: Vec<u32> = list.iter().map(|v| v.as_integer().filter(|n| (2..=200).contains(n)).map(|n| n as u32)).collect::<Option<_>>().ok_or_else(wrong)?;
+                if v[0] > v[1] {
+                    return Err(wrong());
+                }
+                [v[0], v[1]]
+            }
+        };
+        let (first, last) = (text("first", "the tag of the room it begins with")?, text("last", "the tag of the room it ends with")?);
+        let closed_by = text("closed_by", "the block a doorway left over is closed with")?;
+        if !level.blocks.iter().any(|b| b.name == closed_by) {
+            return Err(r.fail(t.get("closed_by").and_then(Item::span), format!("closed_by = \"{closed_by}\": no such block in its [blocks]")));
+        }
+        level.pool = Some(super::pool::Pool { rooms, length, first, last, closed_by });
+        return Ok((level, Legend::default()));
+    }
     let (size, size_item) = r.size(top, "the grid's cells", "size must be at least one cell each way")?;
     if (size.x as i64) * (size.y as i64) * (size.z as i64) > 1 << 26 {
         return Err(r.fail(size_item.span(), "the grid is too big: 67108864 cells at most"));
@@ -1135,14 +1199,24 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
         }),
     };
     let mut level = GridLevel::new(n, size);
-    if let Some(item) = top.get("blocks") {
-        let table = item.as_table_like().ok_or_else(|| r.fail(item.span(), "blocks must be a table: name = \"solid\" and the like"))?;
-        for (name, kind) in table.iter() {
-            let word = kind.as_str().unwrap_or_default();
-            let kind = Kind::ALL.into_iter().find(|k| k.name() == word);
-            let names: Vec<&str> = Kind::ALL.iter().map(|k| k.name()).collect();
-            let kind = kind.ok_or_else(|| r.fail(table.get(name).and_then(Item::span), format!("block '{name}': '{word}' is no kind of block ({})", names.join(", "))))?;
-            level.blocks.push(BlockEntry { name: name.to_string(), kind });
+    read_blocks(&r, top, &mut level)?;
+    // A room's tags and doorways (a pool's room).
+    if let Some(i) = top.get("tags") {
+        let wrong = || r.fail(i.span(), "tags must be words in quotes, [\"start\"]");
+        level.tags = i.as_array().ok_or_else(wrong)?.iter().map(|v| v.as_str().filter(|t| !t.trim().is_empty()).map(str::to_string)).collect::<Option<_>>().ok_or_else(wrong)?;
+    }
+    if let Some(item) = top.get("doorway") {
+        for t in vvx::tables(item).ok_or_else(|| r.fail(item.span(), "doorway must be tables: [[doorway]]"))? {
+            r.only(t, &["at", "facing", "width", "height"], "a doorway")?;
+            let span = t.iter().filter_map(|(_, v)| v.span()).min_by_key(|s| s.start);
+            let at = t.get("at").map(|i| r.ints(i, "at")).transpose()?.ok_or_else(|| r.fail(span.clone(), "a doorway needs at = [x, y, z]: its opening's lowest cell"))?;
+            let facing = match t.get("facing").and_then(Item::as_str) {
+                Some(w) => Way::of_name(w).ok_or_else(|| r.fail(t.get("facing").and_then(Item::span), "facing must be \"north\", \"east\", \"south\" or \"west\""))?,
+                None => return Err(r.fail(span, "a doorway needs facing = \"west\": the way it opens out")),
+            };
+            let cells = |key: &str| t.get(key).map_or(Ok(1), |i| r.whole(i, key, 1..=64).map(|v| v as i32));
+            let door = super::pool::Doorway { at, facing, width: cells("width")?, height: cells("height")? };
+            level.doorways.push(door);
         }
     }
     // Models scattered over the blocks.

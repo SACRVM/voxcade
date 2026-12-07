@@ -105,6 +105,7 @@ impl<K: Kit> LuaGame<K> {
                 songs: Arc::new(songs),
                 music: Default::default(),
                 seed: 0,
+                layouts: Default::default(),
             },
             sandbox,
             code: Code::default(),

@@ -185,6 +185,12 @@
 ---@field x? number Its top left on the HUD, across, in UI voxels (else it is in the middle).
 ---@field y? number Its top left on the HUD, down, in UI voxels (else it is in the middle).
 
+---@class Room A room of a pool level as laid (level.rooms).
+---@field name string Its file's name (rooms/crypt/hall.toml: hall).
+---@field tags string[] Its tags (tags = ["start"] in its file).
+---@field at Point Its low corner, voxels from the level's.
+---@field rotation integer Its bearing, degrees clockwise seen from above, in quarter turns.
+
 ---@class Rotation How much further a model is rotated, in degrees (frame:model).
 ---@field rotation? number Round, clockwise seen from above (90: a quarter to the right).
 ---@field pitch? number Its nose up (below 0: down).
@@ -329,6 +335,7 @@ function World:to_title() end
 ---@field kept table What this level keeps across visits for the whole run (a lever pulled, a puzzle solved): read it in on_level_start. Plain data, no things.
 ---@field arrived Place Where the player arrived in this level, with its name (a place's, or start): a game without a figure of the engine's stands its hero there in on_level_start.
 ---@field places table<string, Place> Its named places, set in its file (level.places.west): where a player arrives; start is always there (the place called start, else where the ready-made rules stand the player, else c.player.spawn).
+---@field rooms Room[] A pool level's rooms as laid this visit ([pool] in its file, the rooms of its folder joined doorway to doorway), the first first, the last last: each { name, tags, at, rotation }, its file's name, its tags, its low corner in voxels from the level's and its bearing in quarter turns. Empty for a level that is no pool. Its places are the first room's start and the last room's.
 ---@field areas table<string, Area> Its named areas, boxes set in its file ([[area]] with name, at and size): level.areas.by_the_stove:holds(player) says whether the player stands in it. Only to read; a level without areas has an empty table.
 ---@field size Point The level's size in voxels.
 ---@field camera Camera Where the camera looks: level.camera:follow(thing), level.camera:look_at(x, y).

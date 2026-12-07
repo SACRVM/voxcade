@@ -50,6 +50,9 @@ impl<K: Kit> LuaGame<K> {
                                 let _ = state.raw_set("checkpoint", mlua::Value::Nil);
                             }
                         }
+                        // A pool level laid anew for this visit, its places
+                        // the laid level's.
+                        self.lay_pool(index, "go_to");
                         let place = self.place_in(index, place);
                         self.enter(index, place, "go_to", None)
                     }
@@ -92,6 +95,32 @@ impl<K: Kit> LuaGame<K> {
         }
     }
 
+    /// Lays pool level `index` for a visit (`how`: "go_to", from the run's
+    /// seed, the level and the visit; "load", with the key a save kept).
+    /// Nothing for a level that is no pool.
+    fn lay_pool(&mut self, index: usize, how: &'static str) {
+        let Some(maker) = self.stage.levels.list[index].pool.clone() else { return };
+        let key = match how {
+            "go_to" => {
+                // SplitMix64's finaliser over the seed, the level and the visit.
+                let mut z = self.stage.seed ^ (index as u64) << 40 ^ (self.stage.visits[index] as u64) << 20;
+                z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+                z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+                z ^ (z >> 31)
+            }
+            "load" => self.stage.layouts.get(&index).copied().unwrap_or(0),
+            _ => return,
+        };
+        // (A key that fits no path keeps the layout laid as the game loaded.)
+        let Ok(made) = maker.lay(key) else { return };
+        let level = &self.stage.levels.list[index];
+        let laid = Arc::new(crate::levels::Level { name: level.name.clone(), file: level.file.clone(), made: crate::levels::Made { pool: Some(maker), ..made } });
+        let mut levels = (*self.stage.levels).clone();
+        levels.list[index] = laid;
+        self.stage.levels = Arc::new(levels);
+        self.stage.layouts.insert(index, key);
+    }
+
     /// The place called `name` in level `index` (without a name, its place
     /// called start); None: it has none, the player starts where the
     /// level's rules stand it.
@@ -105,6 +134,11 @@ impl<K: Kit> LuaGame<K> {
     /// `level.state` fresh (or a save's, with the voxels its file would not
     /// bring back), then `on_level_start(how)`.
     pub(super) fn enter(&mut self, index: usize, place: Option<crate::levels::Place>, how: &'static str, loaded: Option<Loaded>) -> Result<()> {
+        // A pool level as a save had it laid (`go_to` lays it before its
+        // place is found; a restart and a reload keep it).
+        if how == "load" {
+            self.lay_pool(index, how);
+        }
         let levels = Arc::clone(&self.stage.levels);
         let level = &levels.list[index];
         let arrived = place.clone().unwrap_or_else(|| self.stage.start(index));

@@ -1178,6 +1178,15 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   in their own commits (with `check --update`): a second round on a man
   who fell this tick lands on the one who moved up among the enemies, the
   gunships slide on through hit stop.
+- Random levels from a pool of rooms (`[pool]`, the RPG world draft §6;
+  `docs/tiles.md`): a room a level of blocks with `tags` and
+  `[[doorway]]`s, a pool level its `[blocks]` and `[pool]` (`rooms`,
+  `length`, `first`, `last`, `closed_by`); `grid::pool::lay` joins rooms
+  doorway to doorway in quarter turns from a key, `grid::PoolMaker` reads
+  and checks the rooms as the game loads (laid for the key 0) and lays a
+  level anew, `LuaGame::lay_pool` at every `go_to` from the seed, the level
+  and the visit (`Stage::layouts`, kept by a save), `level.rooms`, `check`
+  lays the keys 1 to 100 (tests in `src/lua/tests/pools.rs`).
 - The run's seed (`world.seed`; the RPG world draft §5): `Game::seed`,
   `set_seed`, `Session::set_seed`, drawn for every fresh run by a session
   on the player's own save slots (`random_seeds`, `fresh_seed`: the window,
