@@ -5,8 +5,17 @@ size = [10, 8, 22]
 a = "#74695a"
 b = "#4a4238"
 c = "#857a68"
-d = { color = "#7fd0ff", glow = 1.0 }
-e = "#93866f"
+d = "#8e836f"
+e = "#7c7161"
+f = "#716758"
+g = { color = "#7fd0ff", glow = 1.0 }
+h = "#6c6254"
+i = "#93866f"
+j = "#9d8f77"
+k = "#7c7060"
+l = "#897d67"
+m = "#62594c"
+n = "#7c715e"
 
 [[frame]]
 at = [-4, -3, 0]
@@ -29,76 +38,89 @@ aaaaaaaa *4
 
 ........
 ........
-..bccc..
-..bccc..
+..bccd..
+..bccd..
 ........
 ........
 
 ........
-..bccc..
-.cbcccc.
-.cbcccc.
-..bccc..
-........
-*3
-
-....d...
-..bccc..
-.cbcccc.
-.cbcccc.
+..bcdd..
+.ebccdd.
+.ebcedc.
 ..bccc..
 ........
 
-...d....
-..bccc..
-.cbcccc.
-.cbcccc.
+........
+..bcdd..
+.dbcddd.
+.cbccdc.
 ..bccc..
 ........
 
-...d....
+........
+..bdcd..
+.dbcddd.
+.cbecdd.
+..bcfc..
+........
+
+....g...
+..bdcd..
+.cbdcdd.
+.fbcddd.
+..bcdd..
+........
+
+...g....
+..bcdc..
+.dbcdcc.
+.dbcdcc.
+..bddd..
+........
+
+...g....
 ..bbbb..
 .bbbbbb.
 .bbbbbb.
 ..bbbb..
 ........
 
-...d....
+...g....
 ..aaaa..
-.aaaabe.
-.aaaabe.
+.hahabi.
+.aahabj.
+..khaa..
+........
+
+....g...
+..ahah..
+.hahabi.
+.ahahbl.
+..hahk..
+........
+
+...g....
+..aaaa..
+.hahabi.
+.hkakbi.
+..hahk..
+........
+
+..gg....
+..aaka..
+.haakbi.
+.haaabi.
 ..aaaa..
 ........
 
-....d...
-..aaaa..
-.aaaabe.
-.aaaabe.
-..aaaa..
+...g....
+..ahaa..
+.haaabi.
+.maaabi.
+..haak..
 ........
 
-...d....
-..aaaa..
-.aaaabe.
-.aaaabe.
-..aaaa..
-........
-
-..dd....
-..aaaa..
-.aaaabe.
-.aaaabe.
-..aaaa..
-........
-
-...d....
-..aaaa..
-.aaaabe.
-.aaaabe.
-..aaaa..
-........
-
-....d...
+....g...
 ..bbbb..
 .bbbbbb.
 .bbbbbb.
@@ -106,17 +128,30 @@ aaaaaaaa *4
 ........
 
 ........
-..eeee..
+..inli..
 .abbbba.
-.aaaaaa.
-..aaaa..
+.aahhaa.
+..kaaa..
 ........
-*3
+
+........
+..liii..
+.abbbba.
+.hhhaak.
+..hhah..
+........
+
+........
+..inii..
+.abbbba.
+.ahahaa.
+..hhah..
+........
 
 ........
 ........
-..aaaa..
-..aaaa..
+..ahaa..
+..akah..
 ........
 ........
 

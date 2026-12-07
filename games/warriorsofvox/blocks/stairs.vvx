@@ -4,27 +4,42 @@ size = [16, 16, 16]
 [palette]
 a = "#4b4953"
 b = "#857a68"
-c = "#7d7767"
-d = "#403d45"
-e = "#93866f"
-f = "#8a7660"
-g = "#74695a"
+c = "#7c7161"
+d = "#8e836f"
+e = "#7d7767"
+f = "#746f60"
+g = "#403d45"
+h = "#6a6557"
+i = "#867f6e"
+j = "#93866f"
+k = "#9d8f77"
+l = "#8a7660"
+m = "#947e67"
+n = "#74695a"
+o = "#6c6254"
+p = "#62594c"
+q = "#806e59"
+r = "#7c7060"
+s = "#897d67"
+t = "#7c715e"
+u = "#716758"
+v = "#756451"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 
 aaaaaaaaaaaaaaaa *14
-bbbbbbbbcccccccc
-bbbbbbbdcccccccc
+bbbccdbbeeeefeee
+bcbcbcbghffeeihi
 
 aaaaaaaaaaaaaaaa *14
 ................
 ................
 
 aaaaaaaaaaaaaaaa *12
-bbbbbeeeeeeeeeee
-bbbbdeeedeeeeeee
+dcbddjkkjjjjjjkj
+bbbbgjjjgkjkkkkj
 ................
 ................
 
@@ -32,32 +47,32 @@ aaaaaaaaaaaaaaaa *12
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
-ffffffgggggggggg
-fffffdgggggggggg
+lllmlmnnonpononn
+qlqlqgrroonoooon
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
-bbbbbbgggggggggg
-bbbbbdgggggggggg
+dbbbcbnrnrnrrnrn
+bddbbgrnnnnrnrrn
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
-bbbbbbbbcccccccc
-bbbbbbbdcccccccc
+dbdcbbbceeiieiee
+cdddcbbgfffeiiee
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
-bbbbbbbbcccccccc
-bbbbbbbdcccccccc
+bbccdbdbeefeefff
+ccbcbdbgefefieff
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
@@ -65,16 +80,16 @@ aaaaaaaaaaaaaaaa *4
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-cccccceeeeeeeeee
-cccccdeeedeeeeee
+iieffesjjssjjjks
+ieehfgjjjgjjjjjt
 ................ *12
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 ................ *14
 
-bbbbbbbbbfffffff
-bbbbbbbbdfffffff
+cbbcubbbbqlqmlmq
+ccbdcbbcglqvqmll
 ................ *14
 """
 
@@ -83,16 +98,16 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 
 aaaaaaaaaaaaaaaa *14
-gggggggggfffffff
-ggggggggdfffffff
+nronnronnlqqqqml
+rrnornnrglqqlqql
 
 aaaaaaaaaaaaaaaa *14
 ................
 ................
 
 aaaaaaaaaaaaaaaa *12
-eeeeeeefffffffff
-eeeeeedfffffffff
+sjjssssqlqllmlll
+kjsjssglllllllmm
 ................
 ................
 
@@ -100,32 +115,32 @@ aaaaaaaaaaaaaaaa *12
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
-bbbbbbbfffffeeee
-bbbbbbdffffdeeee
+dbdbbcdlqllqjkjj
+bdbbbdglqqlgsjjj
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
-gggggfffffffffff
-ggggdfffffffffff
+nrnoollllllqllmm
+pnrnglllllllqqql
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
-bbbbbbbbbbbbbbbb
-bbbbbbbbdbbbbbbb
+bdbubbdddbcbbbcd
+dbbbccbdgbbbbbbb
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
-cccccceeeeebbbbb
-cccccdeeeedbbbbb
+ifeffesjjjjcbbbb
+eefffgssjjgcbcdd
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
@@ -133,15 +148,15 @@ aaaaaaaaaaaaaaaa *4
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-cccccbbbbbeeeeee
-ccccdbbbbdeeeeee
+eeeeecccccsjjjjs
+eefigbdbcgjjkjkt
 ................ *12
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 ................ *14
 
-bbbbbbbbbbbbbbbb
-bbbbdbbbbbbbbbbb
+bcbcccbddbbbbbbb
+cbcbgcbdbdbcbbbb
 ................ *14
 """

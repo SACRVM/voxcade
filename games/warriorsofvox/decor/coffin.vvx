@@ -2,57 +2,182 @@ format = "voxcade voxel 1"
 size = [14, 24, 9]
 
 [palette]
-a = "#93866f"
-b = "#4a4238"
-c = "#74695a"
-d = "#857a68"
-e = "#7d7767"
-f = "#b8ab8c"
+a = "#897d67"
+b = "#93866f"
+c = "#4a4238"
+d = "#74695a"
+e = "#6c6254"
+f = "#9d8f77"
+g = "#62594c"
+h = "#7c7060"
+i = "#7c715e"
+j = "#857a68"
+k = "#7c7161"
+l = "#8e836f"
+m = "#716758"
+n = "#7d7767"
+o = "#867f6e"
+p = "#746f60"
+q = "#b8ab8c"
+r = "#6a6557"
 
 [[frame]]
 at = [-7, -11, 0]
 layers = """
 .............
-.aaaaabcccccc *8
-.bbbbbbbbbbbb
-.cccccbaaaaaa *8
-.bbbbbbbbbbbb
-.dddddbcccccc *4
-*4
+.aabbacdddede
+.bbfbacddedee
+.bbfbacddedge
+.bbbfbcddhdde
+.babffcdehdhe
+.fbfaaceddhdg
+.bbfbaceddhdd
+.fbbbbcddeedh
+.cccccccccccc
+.eddhhcbbffff
+.eedhhcbbffff
+.dgdhdcbffaaa
+.dddddcbfffaa
+.ehhdhcbfafbb
+.ehhdhcbfifbb
+.dhhghcbbaaab
+.dhhdhcbbaaab
+.cccccccccccc
+.jjjjjcddhhdh
+.kkjjjcddhdhd
+.kkjjjcddddhh
+.lkjjlcdddhdd
 
 .............
-.bbbbbbbbbbbb *22
+.aabbacdddede
+.bbfbbcddeede
+.bbibacddedee
+.affbacdddhee
+.babffcdehdhe
+.fbbbbcddhdhd
+.bbfbaceddhdd
+.fbibbceeeded
+.cccccccccccc
+.gddddcffbbff
+.eedhhcbbfiff
+.eddddcbbfaab
+.ddddgcbfffaa
+.dhhhdcbibbba
+.ehhdhcbfifbb
+.ehhdhcaaabbb
+.dhhdhcbbaaab
+.cccccccccccc
+.jjjjjcddhhdh
+.jkjkkcdghhdh
+.kkjjjcddddhh
+.lkjjlcdddddd
 
 .............
-.dddbccccbaaa *5
-.bbbbbbbbbbbb
-.dddbaaaabccc *6
-.bbbbbbbbbbbb
-.aaabccccbccc *4
-.bbbbbbbbbbbb
-.cccbeeeebddd *4
+.fbaabcdedeee
+.bbfbbchhdedd
+.bbfbicghdegd
+.bbbaacdddhdh
+.bfbaacdddhdh
+.fbbbbcdedhhd
+.fbbfbceeddhd
+.iaffbceedhdd
+.cccccccccccc
+.dedeecbfibbb
+.dedeecbfbbfb
+.eddddcbbfbbb
+.eddddcabfbbb
+.dddhdcaafbbb
+.dddhdcaaabbb
+.eddehcaaabbb
+.ehdedcababbb
+.cccccccccccc
+.jjjkjcdddeed
+.ljjjkchdhddd
+.ljljkchdhddh
+.kllllcdeeedh
 
 .............
-.dddbccccbaaa
-.dddbccccbaaa
-.ddffffffffaa *3
-.bbffffffffbb
-.ddffffffffcc *6
-.bbffffffffbb
-.aaffffffffcc *4
-.bbffffffffbb
-.ccffffffffdd
-.ccffffffffdd
-.cccbeeeebddd
-.cccbeeeebddd
+.fbabacddedee
+.fbbfbcdhdhdg
+.bbbfbchddddd
+.bbbbacdddddh
+.fbiaacdehddh
+.bbbaacdehhdh
+.bbfbaceddddd
+.aafbfcedddde
+.cccccccccccc
+.egdeecabffaa
+.ededecfbbbfb
+.ededecfbbabb
+.dedhdcbibbbb
+.dehhdcabbbff
+.dddddcabafbf
+.hededcbbabab
+.hdgeecbbbbbb
+.cccccccccccc
+.ljkjlcdeeddd
+.jjkjjchddhdd
+.jkjjjcddhhhh
+.kjlllcdeddhh
 
-.aaaaaaaaaa..
-aaaaaaaaaaaa. *18
-.aaaaaaaaaa..
+.............
+.cccccccccccc *22
+
+.............
+.jljceddecbbf
+.kjjcdddecffb
+.ljjcddddcfbb
+.mjkcdhhdcbbb
+.jlkcehhdcaab
+.cccccccccccc
+.jkkcaabacddd
+.ljkcabbbchdh
+.jjlcabbfcghd
+.jjlcaiabcehd
+.jjjcbaaacded
+.jkjcabbbchdd
+.cccccccccccc
+.bfaceddecedh
+.bbfcededcddd
+.aabcedgdcdhh
+.bbbcddddchdh
+.cccccccccccc
+.heecnooncjjl
+.deecponnclll
+.degcnnoncljl
+.deecnnnnclkm
+
+.............
+.jjlchhddcbbb
+.ljkcdhddcbfb
+.lmqqqqqqqqff
+.ljqqqqqqqqbb
+.ljqqqqqqqqab
+.ccqqqqqqqqcc
+.jkqqqqqqqqhh
+.kjqqqqqqqqdd
+.kjqqqqqqqqdd
+.klqqqqqqqqdd
+.mjqqqqqqqqdd
+.kjqqqqqqqqdh
+.ccqqqqqqqqcc
+.baqqqqqqqqdd
+.baqqqqqqqqdd
+.bbqqqqqqqqde
+.bbqqqqqqqqde
+.ccqqqqqqqqcc
+.dhqqqqqqqqjj
+.ddqqqqqqqqlj
+.dddcnnnocjll
+.gedcoonrckjj
+
+.bbbbbbbbbb..
+bbbbbbbbbbbb. *18
+.bbbbbbbbbb..
 ............. *3
 
-.aaaaaaaaaa..
-aaaaaaaaaaaa. *18
-.aaaaaaaaaa..
+.bbbbbbbbbb..
+bbbbbbbbbbbb. *18
+.bbbbbbbbbb..
 ............. *3
 """

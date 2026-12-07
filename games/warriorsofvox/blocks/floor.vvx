@@ -5,24 +5,54 @@ weights = [4, 3, 3, 3, 1]
 [palette]
 a = "#4b4953"
 b = "#55535b"
-c = "#6d6b73"
-d = "#68666e"
+c = "#5c5a62"
+d = "#6d6b73"
+e = "#66656c"
+f = "#74717a"
+g = "#4e4c54"
+h = "#68666e"
+i = "#626067"
+j = "#5a595f"
+k = "#6e6c75"
+l = "#5f5d64"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-bccccccbbccccccc
-bcccccccbccccccc *6
-bbbbbbbbbbbbbbbb
-bcccccccbddddddd *7
-bbbbbbbbbbbbbbbb
+bcdddeefcghhhhic
+bfdfdeefcjhhjhih
+cfedededbkkkhjhh
+cfdlededbkkhhhkh
+cdfdeedfchkhhhjh
+cffdeeddchkhhhhh
+bbeeddffckkkhhhg
+bbggbbbccbcccbbg
+geddddddbfddlddc
+gedddeldbfdfdddf
+cddfdddegdddeeee
+cddfddddgdddeeee
+beddddeebeededdd
+bedddddebeededdd
+bdfdfdffbbeddeeb
+bbcbcbcccbggbgbb
 
-.cccccc..ccccccc
-.ccccccc.ccccccc *6
+..eeddee..hhihh.
+.ddfeedf.hhhhiii
+.dddeedd.kkkkkih
+.dfededd.khhkkkk
+.edddedf.khihhhk
+.fdefddd.kkhhhhh
+..defdfd.kkkhhh.
 ................
-.ccccccc.ddddddd *7
+.edddfef.fddddf.
+.ddddedd.ddfedef
+.dddfdde.dededed
+.dddddfd.deeeeed
+.deddede.deedeef
+.ddddddd.eeeeded
+.dfdffdf..deede.
 ................
 """
 
@@ -31,44 +61,38 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-bddddddddddddddd *7
-bbbbbbbbbbbbbbbb
-bccccccccccccccc *7
-bbbbbbbbbbbbbbbb
+bbkhhkhihiiihhhi
+bhkhhkkihiiiihhh
+gihkhihiihhkkkhi
+giikhhhiihhhkkki
+bkhhiiiihkhhkhhk
+bkhhhiiihkihkhhk
+cbhhihhhhhihihih
+bbbbgbcbbbgbgbgg
+bdeddfffdeeddefd
+bdlddefffeeededd
+gffdeeldffededdd
+gdfddedefffdeldl
+cdddeeeeedddefdf
+bddfeeeeeeddefdf
+beffdeeeefddledd
+bgbcbcgggcbcbggb
 
-.ddddddddddddddd *7
+..hkhkihiiiihkkh
+.khhhkhhhiiiihhj
+.hhhhhihhihhhkii
+.iihkkijhhkhkkki
+.khjhhiihhkhkkkh
+.hhhhihhhihkkhhk
+..hihihhhihhhiik
 ................
-.ccccccccccccccc *7
-................
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*14
-
-bdddddddbccccccc *15
-bbbbbbbbbbbbbbbb
-
-.ddddddd.ccccccc *15
-................
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*14
-
-bcccccccbddddddd *7
-bbbbbbbbbbbbbbbb
-bccccccccccccccb
-bccccccccccccccc *6
-bbbbbbbbbbbbbbbb
-
-.ccccccc.ddddddd *7
-................
-.cccccccccccccc.
-.ccccccccccccccc *6
+.dledfdfdeledeld
+.dfdeedffeededdf
+.dffeeefffeeefff
+.dfdfddddffeeedf
+.ffeleddedddeddf
+.dddeeeeeefedddd
+.edfdedeldfeeddd
 ................
 """
 
@@ -77,9 +101,117 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-bccccccccccccccc *15
-bbbbbbbbbbbbbbbb
+bbhhjikhbbhhhhhg
+bhhhhihhbkhhhhhi
+bhihikhkgiihhhhk
+bhihihhkciihhhik
+bhhhhiiighhihhhh
+bhhhhiihghhihihj
+ghhhhhhkbhhhkhkh
+ghhhhhhkbkhhhhkk
+bkhhkhhibihhhhih
+bkihkkhibihhhhih
+ghhihiihbhhhhihh
+gihijiiibhihhhhh
+ckjhhhiibkhkhhhi
+bjhkhhiibhhkkhhh
+gbkhhhjbbiihhiii
+gbcbbbbbbggbbggg
 
-.ccccccccccccccc *15
+..khhikh..jkhhh.
+.hihihhh.khhihhh
+.hihikkh.hihihkh
+.ihihihk.iiihihk
+.hhhhhii.iiihihh
+.hkhhiih.hihhihh
+.ihhhiih.hjhkhhh
+.hihihhh.hhhhkhh
+.khkhihi.hhhhhhi
+.ikkhkih.hhhhikh
+.ihhihih.hhhkihi
+.ihhhihi.iihhkhh
+.hhhhihi.hhhikkh
+.hkkhiih.ihkhhhh
+..hkhhh..iiiiiii
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bbfdffdggbhhjhib
+bdfffldegihhkhih
+cedeleedbhhkhhki
+cefeeeedbhhhhhki
+bddddffdbihhikhh
+bdddefffbiihihhh
+cbdeddfdcbhhhhik
+cbbbbbgbccbbcbgb
+ggdffedeffffeddf
+geeffddedfffeddf
+cdeefddfddfeddfd
+cdeldddfddflddfd
+geeedfeddfffdeef
+geeedfedddfffeed
+gbddddeefddeeedd
+gbbbbcggbbbbggbb
+
+..fedde...hhhih.
+.fdfddde.ihkhiih
+.fedddde.ihkhhhk
+.fdeeedd.hhikkhh
+.ddeddfe.hhihkhk
+.fdedflf.iiiiikj
+..fedddf..hhiihh
+................
+..dffeeeffffddde
+.eefffedeffdfddd
+.deddddfdfdedddf
+.dddddfefffdedld
+.eefdededfffldef
+.edddefdfdfffeed
+..ffdedeflfddddf
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bbffdfdffeddfdfc
+gdffdfdffdddddfd
+bddddddefdddddff
+bddddfdedddfldff
+bfffeeleedddedfd
+bdffdeeeedddeefd
+blddlfdddddeeddf
+bfdedffddddedddd
+gefdfddeddddeddd
+geddfddeddddeddd
+bdddfdddddfddedd
+beddfddddddddddd
+gededddedddddeed
+bededddeddddfeee
+bdfffddfedddedfb
+bbcccbbcbbbbgbbb
+
+..dledfffeddddf.
+.fdfdddfddeddfdd
+.feddeeddddddddd
+.dfddfeddddddfdd
+.dfdedlddeedeffd
+.fdddeeeedeeddfd
+.deddddldfdedddd
+.dfdfffddelddled
+.dddfdfddddeleed
+.ddfddldedddddde
+.fffddddddddffde
+.edfddddddddffdd
+.eddedededdeddef
+.ddddddddddfdeee
+.dfffddfddddeed.
 ................
 """

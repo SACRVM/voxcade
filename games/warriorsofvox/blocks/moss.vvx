@@ -1,47 +1,64 @@
 format = "voxcade voxel 1"
 size = [16, 16, 16]
-weights = [3, 3, 2, 2]
+weights = [4, 3, 1, 2]
 
 [palette]
 a = "#4b4953"
-b = "#55535b"
-c = "#727078"
-d = "#6d6b73"
-e = "#4f6e35"
-f = "#62833d"
+b = "#5c5a62"
+c = "#79777f"
+d = "#727078"
+e = "#4e4c54"
+f = "#6d6b73"
+g = "#74717a"
+h = "#66656c"
+i = "#55535b"
+j = "#5f5d64"
+k = "#6b6971"
+l = "#4a6732"
+m = "#4f6e35"
+n = "#636168"
+o = "#547538"
+p = "#68666e"
+q = "#626067"
+r = "#6e6c75"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-bccccccbbddddddd
-eccccccceddddddd
-bccccccceddddddd
-bccccccceddddddd
-bcccccccbddddddd
-ecccccccbddddddd
-eccccccceddddddd
-eeeeebbebbebbbeb
-bdddddddeddddddb
-edddddddeddddddd
-bdddddddeddddddd *3
-edddddddeddddddd
-bddddddeeddddddd
-eeeeebebbeebbbbe
+bccdddddeffffffg
+bcccddddefffhffg
+bccdddcdifffgggj
+bccdddcdifffgggf
+bkkkddddifgfghff
+bdkkkdddifgfggff
+eldddcdbbbgggffh
+beieibibbbbbbiii
+ibfffffbiigffffe
+igfffffjifgjfffh
+lhhfhhhfbfgjffff
+lhhfhhhhbfgffgff
+iffgffggbffggfgf
+iffffffgbffggfgg
+iihhffffiffhffff
+iiieieiibiieiimi
 
-.cccccc..ddddddd
-.eeccccc.ddddddd
-.eeccccc.ddddddd
-.eeecccc.ddddddd
-.eeccccc.ddddddd
-.eeccccc.deeeddd
-.ccccccc.eeeeedd
+.cddkddd.ffhggff
+.cccdddk.ffhffff
+.cndddnd.gffgfff
+.ccddcdd.ffffgff
+.dkkdcdd.ffgffhh
+.ddkdddk.ggggghf
+..ddncd...gffghf
 ................
-.ddddddd.eeeeed.
-.ddddddd.deeeddd
-.ddddddd.ddddddd *4
-.dddddd..ddddddd
+..hfffg...gfhjf.
+.fffhhgf.gfgffhf
+.fffhhff.gfgffjh
+.hhhfhhf.gffhffh
+.hhffhfg.gfffggf
+.fffffhg.fggfggg
+..fffghf.hffhfff
 ................
 """
 
@@ -50,64 +67,38 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-bddddddddddddddd
-eddddddddddddddd
-bddddddddddddddd *4
-bddddddddddddddb
-bbeebbbebbbebbbe
-bddddddddddddddd *3
-eddddddddddddddd
-bddddddddddddddd
-bddddddddddddddd
-ebdddddddddddddd
-bbbebebebebebebb
+bgggfgfffffffffi
+igggfgjffffffffj
+ighgffhhhfhfffff
+igfgffhhhfhfffff
+effffffggfhhhhff
+efffhffggffhhhff
+bgfgfgfffffffffi
+bbibibiiiiiibiim
+iifffgffgggfgffe
+ifgfffffgggfgfgh
+ihhhfhfffhfhfhff
+ifhhfhfffhfhfhff
+bfghhhfffhfhfggf
+ifgfhhhffffhhggf
+ibhhhgfghfhfggff
+ibieliibiieebbii
 
-.ddddddddddddddd *6
-.eedddddddddddd.
+.gfggglmmmofgff.
+.gfgggmmmlofgfgg
+.ghfffllmlmfgfgg
+.fffffmlllmhfffg
+.hhfffommmlhhfhf
+.fhhfffggffhfhff
+.ffffffgfffffff.
 ................
-.eeedddddddddddd
-.eeddddddddddddd
-.eeddddddddddddd
-.ddddddddddddddd
-.deeeddddddddddd
-.eeeeedddddddddd
-..eefeeddddddddd
-................
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*14
-
-bdddddddeedddddd
-bdddddddeddddddd
-bdddddddbddddddd
-bdddddddeddddddd
-bdddddddeddddddd
-edddddddeddddddd
-bdddddddbddddddd
-bdddddddbddddddd
-edddddddbddddddd
-edddddddeddddddd
-edddddddeddddddd
-edddddddbddddddd
-edddddddeddddddd
-bdddddddeddddddd
-eddddddeeddddddd
-eeeebeeebeebeebe
-
-.dddddde..dddddd
-.dddddee.eeddddd
-.ddddeee.eeedddd *3
-.dddddee.eeddddd
-.dddddde.edddddd
-.dddddee.eeddddd
-.ddddeee.eeedddd *3
-.dddddee.eeddddd
-.dddddde.edddddd
-.ddddddd.ddddddd
-.dddddd..ddddddd
+..hhhffffgggggf.
+.ggfhhfgfgfgfgfh
+.fffhhfghghfhfhh
+.fhfhfhfffffhfff
+.fffhfffffhfgggg
+.ggffhhffffhfggg
+..hhffffhfffgggg
 ................
 """
 
@@ -116,26 +107,77 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-beccccccbddddddd
-eccccccceddddddd
-ecccccccbddddddd
-bcccccccbddddddd
-bcccccccbddddddd
-bccccccceddddddd
-ecccccccbddddddd
-bbbbebebebbeeebe
-bddddddddddddddd
-eddddddddddddddd
-eddddddddddddddd
-bddddddddddddddd
-eddddddddddddddd *3
-ebebeebeebbbeebb
+imffggfmbpqqqppi
+mfffgggfbrqqqppp
+mfghffffbrrpqqrp
+mfghfffforrrqqpp
+lfjgfjhhmppppqpp
+lhfgffhhmppppqpp
+ehfffhfgopqppprp
+mhfffhfgorqpqprp
+bffhhhfjoqppprqp
+ofghhhffmqppprpp
+mggfggggbpppppqp
+iggfgggfopppprqp
+mgjgggfflpqqqppq
+mgfggggflpqqqppq
+bigfffgfeeppqqpi
+biiiiioiieieeeii
 
-..cccccc.ddddddd
-.ccccccc.ddddddd *6
+..fgjgf..pqqppp.
+.fggggfg.ppqqprq
+.fggfffg.prqqqrp
+.jgfffoo.ompppqr
+.ggffhmm.mmprppp
+.fffflll.mlmppqp
+.fffffoo.llqprpr
+.fhfffoo.mlqprpp
+.ghjflmm.mmlprqq
+.gfhfmlm.mmmppqq
+.gfgfooo.ommrppq
+.gfgggmo.mmppppq
+.gfggghm.lqqqqpq
+.fggfggh.qpqpppp
+..ggffff..pqppp.
 ................
-.ddddddddddddddd *5
-.dddeeeddddddddd
-.ddeeefedddddddd
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+ihhffgffiifgfffi
+ehhhfgffmffggfff
+mgggggffbhffgghh
+igfgggffbhfhgggh
+mgfgggghihffffhh
+iffggggfmhffffhh
+lffhffhiifggfffh
+imieiiiiiebbbiie
+eehhhggfhfhgfffm
+lhhhhfgfhfhfffff
+lffhffggggggggfg
+effhhfggggggggfg
+iffffhgffgggffgh
+bffhfhgfffggffgf
+bghffjhffffhhhfg
+obiiiiemliimeleo
+
+.fffffff..gfhhf.
+.hhhgfff.ffgffhh
+.hffgfff.hfgfghh
+.ffggffg.fhfgggh
+.ggggfff.fhffhfh
+.hggggfo.mmmfffh
+.hggffh..oooffff
+................
+..ffhffmmmmoffg.
+.hhhffhlmlllffjf
+.hhhggffgffffgff
+.ffhfgggfgggffgg
+.hhjffggfgggffgf
+.ffhfgffffgfgggf
+.ghhhfhhfffhffgf
 ................
 """

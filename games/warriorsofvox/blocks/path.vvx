@@ -3,22 +3,38 @@ size = [16, 16, 16]
 
 [palette]
 a = "#4a3b2d"
-b = "#8a7d68"
-c = "#82765f"
-d = "#a39479"
+b = "#91836d"
+c = "#837763"
+d = "#8a7d68"
+e = "#7b6f5d"
+f = "#7c705a"
+g = "#82765f"
+h = "#9b8d73"
+i = "#a39479"
+j = "#897c64"
+k = "#ab9b7f"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb *4
-bbbbccbcbbbbdbbb
-bbbbcccbbbbbbbbb
-bdbbbcbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbdbbbbbbbbb
-bbbbbbbbbbbbbbbb *7
+bbbcdcbedcddddcb
+dddddcdddeddcdcd
+dddcddbddedbdbbb
+bedbddbdbcdcddbb
+bcdbfgdfbcdchdeb
+bbdcgggddbdcddbd
+didcdgeddbdddddd
+cddbcddddbdbdddd
+cddbdchddddbbbbb
+dddddddcdddcddbb
+dddcddbcddbdddbd
+cddccccbcccdbedd
+ccdccccdcddcdddc
+cccceeccccbbbdcd
+cccddbddddbddddb
+cccbddbbbdbddccb
 """
 
 [[frame]]
@@ -26,20 +42,22 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbccc
-bbbbbbbbbbbbbccc
-bbbbbbbbbbbbcccc
-bdbbbbbbbbbbcccb
-bbbbbbbbbbbbbbbb *3
-bbbbbbbbbbbbbdbb
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbdbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbdbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
+dcdcdddbbdccdccd
+dddcccddeddddddc
+dddceedddddedggf
+cddcdcddddbddggg
+dbddbddcccbbgjgj
+didbdbdbccdbggjd
+ccddcddbedbbccdd
+bddbccdbbdbbbedd
+dddbcddbbdbbbbdc
+ddcbddddeddddkbd
+ddcbbbddcddddddd
+dcbdedbbcdcddedd
+debcchbbdbdbbdbd
+cdeddcdbbbbedbdb
+dddhdcddbdddddcd
+cdccdcdddbcddebd
 """
 
 [[frame]]
@@ -47,14 +65,20 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb
-bbbbbdbdbbbbbbbb
-bbbbbbbbbbbbbbbb *3
-bccbbbbbbbbbbbbb
-ccccbbbbbbbbbbbb
-cccbbbbbbbbbbbbb
-cbcbbbbbbbbbbbbb
-bbbbbbdbbbbbbbbb
-bbbbbbbbbbbbbbbb *5
+bddccdebbddbbcbd
+dcecdccdbbbbdcdd
+dedcdidhdebbccec
+bbbcddcecbdddddc
+dbbdbbddcddddbdd
+ccdddbdbccdcdbdd
+dggcedcdccddcdcc
+gfggcdcccddddddd
+gggdcbddcdddebdd
+gbjbbdddecccbbdc
+dbbbddhdddddbdde
+bbbdbddcbdbddddb
+bbbcddddbcdddddb
+bedddcdbbbbdbdbd
+bdccdbbbbbbdbddd
+bbdcdcbbbceddddb
 """

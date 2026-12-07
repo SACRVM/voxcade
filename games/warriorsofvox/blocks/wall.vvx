@@ -6,845 +6,1633 @@ foot = "wall_foot"
 
 [palette]
 a = "#4a4238"
-b = "#4b4953"
-c = "#857a68"
-d = "#7d7767"
-e = "#8a7660"
-f = "#93866f"
-g = "#74695a"
-h = "#554d42"
-i = "#5c584c"
-j = "#625a4c"
-k = "#6c6352"
-l = "#3b3226"
-m = "#4f7f36"
-n = "#3f6a2e"
-o = "#2f2d33"
-p = "#3d3b42"
-q = "#a39a52"
-r = "#665747"
+b = "#443d34"
+c = "#4b4953"
+d = "#50473c"
+e = "#8e836f"
+f = "#897d67"
+g = "#93866f"
+h = "#7d7767"
+i = "#7c7161"
+j = "#857a68"
+k = "#8a7660"
+l = "#947e67"
+m = "#9d8f77"
+n = "#806e59"
+o = "#746f60"
+p = "#867f6e"
+q = "#756451"
+r = "#716758"
+s = "#6a6557"
+t = "#74695a"
+u = "#6c6254"
+v = "#7c7060"
+w = "#7c715e"
+x = "#62594c"
+y = "#5f5142"
+z = "#565247"
+A = "#6d5d4c"
+B = "#5c584c"
+C = "#665747"
+D = "#625e51"
+E = "#625a4c"
+F = "#696051"
+G = "#5b5447"
+H = "#746a58"
+I = "#6c6352"
+J = "#645c4c"
+K = "#534c40"
+L = "#4f7f36"
+M = "#3b3226"
+N = "#3f6a2e"
+O = "#2f2d33"
+P = "#3d3b42"
+Q = "#a39a52"
+R = "#554d42"
+S = "#4f483d"
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+aaabbbbbbabbaaaa
+acccccccccccccca
+bcccccccccccccca
+bcccccccccccccca
+dcccccccccccccca
+dcccccccccccccca
+dccccccccccccccd
+acccccccccccccca *3
+dccccccccccccccd
+dccccccccccccccd
+bccccccccccccccb
+acccccccccccccca
+acccccccccccccca
+aaabaaabbadabaaa
 
-ccccadddddaeeeee
-cbbbbbbbbbbbbbbe
-cbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg *5
-abbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *5
-cccaeeeaeeeeeeea
-*3
+eeafggggggfggahh
+acccccccccccccch
+icccccccccccccch
+icccccccccccccch
+jcccccccccccccch
+ecccccccccccccch
+ecccccccccccccca
+jcccccccccccccck
+ecccccccccccccck
+jcccccccccccccck
+accccccccccccccl
+mccccccccccccccl
+gccccccccccccccn
+gcccccccccccccca
+gcccccccccccccck
+aggbjjjiijeankkk
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ejagmmgggmgmgbho
+dcccccccccccccch
+iccccccccccccccp
+iccccccccccccccp
+jcccccccccccccch
+jcccccccccccccch
+jcccccccccccccca
+ecccccccccccccck *3
+acccccccccccccck
+gccccccccccccccq
+mccccccccccccccq
+gcccccccccccccca
+gcccccccccccccck
+aggdjrjejiialllk
 
-faffffffffaeeeeg
-fbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *5
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-dddaggggaddddadd
-*3
+jeagggfgfgmmgbso
+dcccccccccccccco
+ecccccccccccccch
+eccccccccccccccp
+jcccccccccccccch
+jcccccccccccccco
+rcccccccccccccca
+jccccccccccccccl
+jcccccccccccccck
+jccccccccccccccn
+dcccccccccccccck
+gcccccccccccccck
+gccccccccccccccn
+fcccccccccccccca
+fcccccccccccccck
+agfajjejjijbllll
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+iabbffgmggggmaah
+bcccccccccccccch
+dcccccccccccccch
+ecccccccccccccch
+eccccccccccccccp
+eccccccccccccccp
+jcccccccccccccca
+jccccccccccccccb
+icccccccccccccck
+icccccccccccccck
+acccccccccccccck
+gcccccccccccccck
+gccccccccccccccb
+fccccccccccccccb
+gcccccccccccccca
+agaajjiijjddakkk
 
-caccccaeeeeeeeef
-cbbbbbbbbbbbbbbf
-cbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-cbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf
-fffaaddddddaffff
+abaaaadaaabbadaa
+bcccccccccccccca
+acccccccccccccca
+dcccccccccccccca
+dcccccccccccccca
+dccccccccccccccd
+accccccccccccccd
+accccccccccccccb
+dccccccccccccccb
+bcccccccccccccca
+accccccccccccccd
+acccccccccccccca
+accccccccccccccb
+bccccccccccccccb
+accccccccccccccb
+aaaaaabbaaddaaaa
 
-caccccaeeeeeeeef
-cbbbbbbbbbbbbbbf
-cbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-cbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf
-fffaaddddddaffff
+ggggmmbjjiiijiij
+tcccccccccccccci
+uccccccccccccccj
+uccccccccccccccj
+vcccccccccccccci
+vcccccccccccccci
+tcccccccccccccci
+accccccccccccccj
+hcccccccccccccca
+hcccccccccccccch
+scccccccccccccch
+dcccccccccccccch
+tccccccccccccccp
+vcccccccccccccch
+tcccccccccccccco
+ttuvtdbiijeejjao
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+gffmgfajeiijiiij
+tccccccccccccccr
+vccccccccccccccj
+uccccccccccccccj
+tccccccccccccccj
+vcccccccccccccci
+tcccccccccccccci
+accccccccccccccj
+hccccccccccccccb
+hcccccccccccccch
+pcccccccccccccch
+dcccccccccccccch
+tcccccccccccccch
+vcccccccccccccch
+tcccccccccccccco
+ttuvtdbiijeejjao
 
-ggggggggaddddddd
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbc *4
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbe
-cbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe *5
-gggafffaffffffff
-*4
+ggwggfdeeiijjeej
+vcccccccccccccce *3
+uccccccccccccccr
+ucccccccccccccci
+tccccccccccccccj
+dccccccccccccccj
+hccccccccccccccb
+hcccccccccccccco
+pcccccccccccccch
+dcccccccccccccch
+tcccccccccccccch
+vcccccccccccccch
+vccccccccccccccp
+vttvtadjeejejjbp
+
+ggfmgaaeeijijeaa
+tcccccccccccccce
+tcccccccccccccce
+tccccccccccccccj
+tcccccccccccccci
+vccccccccccccccj
+dcccccccccccccce
+bcccccccccccccce
+acccccccccccccca
+scccccccccccccch
+dcccccccccccccch
+acccccccccccccco
+bcccccccccccccco
+dcccccccccccccch
+vcccccccccccccch
+vtttvdadjjjejbap
+
+aabaaaaadbabadaa
+accccccccccccccd *3
+bccccccccccccccb
+bccccccccccccccb
+dcccccccccccccca
+accccccccccccccd
+bccccccccccccccb
+bccccccccccccccb
+bccccccccccccccd
+bccccccccccccccd
+accccccccccccccb
+acccccccccccccca
+dcccccccccccccca
+dbddadabbaaaaaba
+
+knnbtuvvttttvakk
+kccccccccccccccl
+lccccccccccccccl
+accccccccccccccl
+ncccccccccccccck
+nccccccccccccccb
+nccccccccccccccn
+kccccccccccccccl
+lcccccccccccccck
+nccccccccccccccn
+nccccccccccccccl
+bccccccccccccccl
+hcccccccccccccck
+hcccccccccccccca
+occcccccccccccch
+sosphpaibhhhhhoh
+
+lkqauttttxtvvall
+kcccccccccccccck
+lcccccccccccccck
+dcccccccccccccck
+lcccccccccccccck
+lcccccccccccccca
+nccccccccccccccq
+kcccccccccccccck *3
+nccccccccccccccn
+bccccccccccccccn
+pccccccccccccccl
+hccccccccccccccd
+hcccccccccccccco
+hhpphpbjahhohoso
+
+kllatttutxttxdkl
+kcccccccccccccck
+kcccccccccccccck
+dcccccccccccccck
+lcccccccccccccck
+lcccccccccccccca
+kccccccccccccccq
+kcccccccccccccck *4
+bccccccccccccccn
+hccccccccccccccn
+hccccccccccccccd
+pcccccccccccccch
+hhpphpbjahhohoho
+
+klldtttuuuutuank
+ncccccccccccccck
+lccccccccccccccn
+dccccccccccccccn
+kcccccccccccccck
+kcccccccccccccca
+qccccccccccccccl
+kcccccccccccccck
+kccccccccccccccq
+kcccccccccccccck
+ncccccccccccccck
+bcccccccccccccck
+occccccccccccccn
+occcccccccccccca
+hccccccccccccccp
+hhhhhhajahhhhhhp
+
+llldvtutttutaabk
+kccccccccccccccn
+dccccccccccccccn
+acccccccccccccck
+bccccccccccccccl
+kccccccccccccccb
+kcccccccccccccck *4
+bcccccccccccccck
+bcccccccccccccck
+bcccccccccccccca
+hcccccccccccccca
+acccccccccccccca
+ohhhdadadaoophpp
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+addabaabbbbbaaaa
+acccccccccccccca
+dcccccccccccccca
+dcccccccccccccca
+accccccccccccccb
+accccccccccccccb
+bcccccccccccccca
+bcccccccccccccca
+accccccccccccccb *4
+bcccccccccccccca
+bcccccccccccccca
+acccccccccccccca
+adddadbdaaaaadaa
 
-ccccccccaddddacc
-gbbbbbbbbbbbbbbc *5
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf *8
-fffaccaggggadddd
-*3
+hhhhajjijibtttva
+hcccccccccccccch
+dcccccccccccccch
+pcccccccccccccch
+pcccccccccccccco
+hcccccccccccccco
+occcccccccccccch
+occcccccccccccch
+hccccccccccccccb
+hcccccccccccccco
+hcccccccccccccch
+hcccccccccccccco
+occcccccccccccco
+bcccccccccccccch
+gcccccccccccccch
+gmmmgdfmgggggmgg
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+hsopajejejatttva
+hcccccccccccccch
+acccccccccccccch
+hcccccccccccccch
+hcccccccccccccco
+hcccccccccccccco
+pcccccccccccccch
+scccccccccccccch
+hccccccccccccccb
+hcccccccccccccco *4
+dcccccccccccccco
+gccccccccccccccs
+ggwgmafffgmmgfgg
 
-fadddddaeeeeeeef
-fbbbbbbbbbbbbbbf *5
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbd *6
-abbbbbbbbbbbbbba
-eeeaccccccaddddd
-*3
+ohosdjejrjaututa
+hcccccccccccccch
+accccccccccccccp
+hccccccccccccccp
+occcccccccccccch
+scccccccccccccco
+hcccccccccccccco
+hcccccccccccccch
+pccccccccccccccd
+hcccccccccccccch
+occcccccccccccch
+hcccccccccccccco
+scccccccccccccch
+acccccccccccccch
+fcccccccccccccch
+fgfmfbfffmgmgggf
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ohhddajjjabututa
+hcccccccccccccca
+acccccccccccccch
+hcccccccccccccch *3
+occcccccccccccch
+occcccccccccccca
+hccccccccccccccd
+hccccccccccccccp
+scccccccccccccch
+occcccccccccccch
+hccccccccccccccp
+bccccccccccccccp
+acccccccccccccch
+gdmbabagffffggmg
 
-ddaeeeeeeeeagggg
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbf
-dbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf *5
-ebbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-eeeaccccadddddag
+aabaaadaababdaba
+acccccccccccccca *5
+bccccccccccccccd
+bcccccccccccccca
+bcccccccccccccca
+accccccccccccccd
+acccccccccccccca
+bcccccccccccccca
+bccccccccccccccd
+bccccccccccccccd
+acccccccccccccca
+addbabaabbbbaada
 
-ddaeeeeeeeeagggg
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbf
-dbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf *5
-ebbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-eeeaccccadddddag
+ttvubjijjejdtutt
+ucccccccccccccct
+tccccccccccccccb
+tccccccccccccccu
+acccccccccccccct
+kccccccccccccccx
+kcccccccccccccct
+lcccccccccccccct
+kcccccccccccccca
+kcccccccccccccch *4
+acccccccccccccch
+mcccccccccccccco
+dkkkkkkkndeejjei
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ttttaiijjejatutt
+ucccccccccccccct
+ucccccccccccccca
+tccccccccccccccu
+dcccccccccccccct
+kcccccccccccccct
+ncccccccccccccct
+lcccccccccccccct
+lccccccccccccccb
+kcccccccccccccch
+kccccccccccccccp
+kcccccccccccccch
+kcccccccccccccch
+acccccccccccccch
+gcccccccccccccco
+dkkkkkkkndeejjei
 
-ggaffffffaggggga
-gbbbbbbbbbbbbbbc *4
-gbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbd
-fbbbbbbbbbbbbbbd *3
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe *3
-abbbbbbbbbbbbbbe
-dddaffffaccccaee
-*4
+uuutajjejejdtutt
+tccccccccccccccu
+ucccccccccccccca
+ucccccccccccccct
+bccccccccccccccu
+nccccccccccccccu
+kcccccccccccccct
+kcccccccccccccct
+kccccccccccccccb
+kcccccccccccccco
+qccccccccccccccp
+kccccccccccccccp
+kcccccccccccccch
+accccccccccccccp
+gcccccccccccccch
+allnnkkknajjijij
+
+ttxabajjejjduuuv
+tcccccccccccccct
+uccccccccccccccd
+accccccccccccccu
+bccccccccccccccu
+bccccccccccccccu
+kcccccccccccccct
+kcccccccccccccca
+kccccccccccccccb
+kcccccccccccccco
+kcccccccccccccch
+ncccccccccccccch
+ncccccccccccccch
+dcccccccccccccch
+mcccccccccccccca
+alknnknnnajiiire
+
+aaadaddadbbaaada
+accccccccccccccd
+bcccccccccccccca
+bcccccccccccccca
+bccccccccccccccb
+bccccccccccccccb
+accccccccccccccb
+bccccccccccccccb
+accccccccccccccb
+accccccccccccccb
+dcccccccccccccca
+dcccccccccccccca
+bcccccccccccccca
+accccccccccccccd
+dccccccccccccccb
+dddddaaaaaabaaab
+
+tttttatvvutakllk
+jccccccccccccccl
+jcccccccccccccck
+icccccccccccccck
+iccccccccccccccl
+iccccccccccccccb
+jcccccccccccccci
+icccccccccccccci
+jccccccccccccccj
+jcccccccccccccci
+jcccccccccccccci
+dccccccccccccccj
+tccccccccccccccj
+tccccccccccccccd
+tccccccccccccccg
+vvvvdkkawggfgggf
+
+uuttvavvvtubklkn
+jcccccccccccccck
+eccccccccccccccn *3
+eccccccccccccccb
+jccccccccccccccj
+icccccccccccccci
+jcccccccccccccci
+jcccccccccccccci
+ecccccccccccccce
+dcccccccccccccce
+vccccccccccccccj
+vcccccccccccccca
+vccccccccccccccg
+vvttbnldwmfgmggg
+
+utuvtdttvtualkkk
+jcccccccccccccck
+jccccccccccccccq
+eccccccccccccccn
+eccccccccccccccn
+eccccccccccccccb
+jccccccccccccccj
+icccccccccccccci
+jcccccccccccccci
+jccccccccccccccr
+iccccccccccccccj
+dcccccccccccccce
+vcccccccccccccce
+vcccccccccccccca
+vccccccccccccccf
+vvttbnldgmfgmggg
+
+utttuauuttuaknql
+icccccccccccccck *3
+jccccccccccccccn
+jccccccccccccccb
+jcccccccccccccci
+jcccccccccccccce
+jcccccccccccccci
+jcccccccccccccci
+icccccccccccccci
+bcccccccccccccci
+vccccccccccccccj
+tccccccccccccccd
+vccccccccccccccf
+vtvtakkafggmmggf
+
+vttubauututaannn
+jccccccccccccccn
+jcccccccccccccck
+iccccccccccccccl
+jccccccccccccccl
+icccccccccccccca
+iccccccccccccccb
+jcccccccccccccce
+eccccccccccccccj
+jccccccccccccccj
+bccccccccccccccj
+accccccccccccccj
+dcccccccccccccca
+bccccccccccccccd
+xcccccccccccccca
+tvttdkbbbggmfwgf
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+aadbaadadabbaddb
+bccccccccccccccd
+acccccccccccccca
+acccccccccccccca
+dccccccccccccccd
+dccccccccccccccd
+accccccccccccccb
+dccccccccccccccb
+accccccccccccccb
+accccccccccccccb
+bccccccccccccccd
+bccccccccccccccd
+dcccccccccccccca
+dcccccccccccccca
+bccccccccccccccb
+bbaaaaabbaabbbbb
 
-ggggaggggggagggg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbbc
-cccaeeeeagggggga
+akknkndklknklklb
+yccccccccccccccl
+kcccccccccccccck
+acccccccccccccck
+lcccccccccccccck
+lccccccccccccccl
+kcccccccccccccca
+lccccccccccccccu
+nccccccccccccccu
+accccccccccccccu
+hcccccccccccccct
+occccccccccccccv
+hccccccccccccccv
+pcccccccccccccct
+hccccccccccccccu
+bnkkkkkbzhhozoob
 
-ggggaggggggagggg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbbc
-cccaeeeeagggggga
+akknknbnkkkkknkb
+Accccccccccccccn
+kcccccccccccccck
+acccccccccccccck
+lccccccccccccccl
+lccccccccccccccl
+kcccccccccccccca
+lcccccccccccccct
+kcccccccccccccct
+acccccccccccccct
+pccccccccccccccu
+pccccccccccccccu
+hccccccccccccccv
+hcccccccccccccct
+pcccccccccccccct
+dkknkkkaBoozBhpa
 
-ghggaggggggagggg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbbc
-cccaeeeeagggggga
+aknknkbknknknkka
+Cccccccccccccccn
+Cccccccccccccccn
+accccccccccccccn
+lcccccccccccccck
+Cccccccccccccccl
+kcccccccccccccca
+kcccccccccccccct
+nccccccccccccccv
+acccccccccccccct
+hccccccccccccccu
+pcccccccccccccct
+hccccccccccccccv
+occccccccccccccu
+hccccccccccccccx
+dkkknyCaBzzzBppa
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+abnknldlkkklklka
+Cccccccccccccccd
+Cccccccccccccccn
+accccccccccccccn
+Cccccccccccccccn
+Cccccccccccccccb
+kcccccccccccccca
+kcccccccccccccct
+nccccccccccccccv
+bccccccccccccccv
+acccccccccccccct
+hcccccccccccccct
+hccccccccccccccv
+hccccccccccccccv
+occcccccccccccct
+bnqkCCCadBBBDhBa
 
-ghgggaccccccccae
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe *3
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbd *4
-abbbbbbbbbbbbbbd
-ebbbbbbbbbbbbbbd
-ebbbbbbbbbbbbbba
-eeeadddddacccccc
-*3
+baaaaadadaaaaaba
+accccccccccccccd
+dccccccccccccccd
+accccccccccccccb *3
+dccccccccccccccb
+acccccccccccccca
+bccccccccccccccd
+bccccccccccccccd
+accccccccccccccd
+acccccccccccccca
+acccccccccccccca
+accccccccccccccd
+acccccccccccccca
+bbaaaaaadaaadaaa
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+EEjaggggggdvuutv
+Fcccccccccccccca
+Gcccccccccccccct
+Gcccccccccccccct
+Fcccccccccccccct
+dcccccccccccccct
+Hcccccccccccccct
+mccccccccccccccu
+fcccccccccccccct
+fcccccccccccccct
+fccccccccccccccu
+fccccccccccccccu
+mcccccccccccccca
+gccccccccccccccg
+bccccccccccccccf
+fgfgIHJIbJIJHImf
 
-aiiidiiiaiiddddd
-ibbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *4
-abbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *7
-abbbbbbbbbbbbbbg
-eeeacccccccacccc
+FEEafmmggmavutuv
+Fcccccccccccccca
+Eccccccccccccccv
+Gcccccccccccccct
+Kcccccccccccccct
+dcccccccccccccct
+Icccccccccccccct
+mccccccccccccccu
+gccccccccccccccu
+fcccccccccccccct
+gcccccccccccccct
+fccccccccccccccu
+gccccccccccccccb
+gccccccccccccccg
+accccccccccccccg
+fgfgIHJIbJIJHImf
 
-aiidiiiiaidddddd
-ibbbbbbbbbbbbbbd
-ibbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *3
-abbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *7
-abbbbbbbbbbbbbbg
-eeeacccccccacccc
+EGGbfgmfgmavtvtv
+Eccccccccccccccd
+Fccccccccccccccv
+Fccccccccccccccv
+Eccccccccccccccv
+accccccccccccccv
+Iccccccccccccccu
+gcccccccccccccct
+gccccccccccccccu
+gccccccccccccccu
+fccccccccccccccv
+fccccccccccccccv
+gcccccccccccccca
+fccccccccccccccg
+bccccccccccccccg
+fffgfJIIaIJJImgg
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+EGibaffmgaabtttv
+Ecccccccccccccca
+Fcccccccccccccca
+Fccccccccccccccx
+Fccccccccccccccv
+accccccccccccccv
+accccccccccccccx
+gccccccccccccccv
+gcccccccccccccct
+gccccccccccccccu
+fcccccccccccccct
+fcccccccccccccca
+gcccccccccccccca
+gccccccccccccccd
+bccccccccccccccg
+ffffbgHadJJJgggg
 
-jjjafkkkkkffaccc
-jbbbbbbbbbbbbbbc
-jbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg *4
-fffaffaeeeeeaggg
+abbaaaadaaaaaaaa
+dcccccccccccccca
+accccccccccccccb
+accccccccccccccb
+dccccccccccccccd
+dccccccccccccccd
+acccccccccccccca
+accccccccccccccd
+acccccccccccccca
+acccccccccccccca
+accccccccccccccb
+accccccccccccccb
+dccccccccccccccb
+acccccccccccccca
+dcccccccccccccca
+ddaddddaabbbdaaa
 
-jjjaffkkffffaccc
-jbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg *4
-fffaffaeeeeeaggg
+Cknlkkdggggmmavt
+Acccccccccccccca
+Cccccccccccccccn
+Cccccccccccccccn
+acccccccccccccca
+eccccccccccccccp
+eccccccccccccccs
+jccccccccccccccp
+jcccccccccccccch
+jcccccccccccccch
+accccccccccccccp
+tcccccccccccccco
+tcccccccccccccco
+accccccccccccccs
+eccccccccccccccb
+eejeeeejaooophhh
 
-cccaffkfkfffaccc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg *4
-fffaffaeeeeeaggg
+knnkllamgffggdvt
+kcccccccccccccca
+nccccccccccccccl
+nccccccccccccccl
+acccccccccccccca
+jcccccccccccccch
+icccccccccccccco
+icccccccccccccco
+jcccccccccccccco
+jcccccccccccccco
+accccccccccccccs
+xcccccccccccccch
+tccccccccccccccs
+bccccccccccccccp
+icccccccccccccca
+iirjeriibhhphpoh
 
-cccaffffffffaccc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg *4
-fffaffaeeeeeaggg
+kkkllkdmmggggatt
+kcccccccccccccca
+kcccccccccccccck
+nccccccccccccccl
+acccccccccccccca
+jcccccccccccccch
+jcccccccccccccch
+icccccccccccccco
+jcccccccccccccco
+jcccccccccccccco
+bcccccccccccccch
+tcccccccccccccch
+tcccccccccccccco
+bccccccccccccccp
+icccccccccccccca
+iijjejiibhhphpoh
+
+qknlkkdmmmmmgatv
+lccccccccccccccd
+lcccccccccccccck
+lcccccccccccccck
+bccccccccccccccd
+iccccccccccccccp
+jcccccccccccccch
+jcccccccccccccch
+icccccccccccccco
+icccccccccccccco
+acccccccccccccch
+tcccccccccccccch
+vcccccccccccccco
+dcccccccccccccco
+iccccccccccccccd
+iijjjijeahhohhhp
+
+nnnklldagmggfaba
+kccccccccccccccb
+lccccccccccccccn
+dcccccccccccccca
+accccccccccccccd
+bccccccccccccccp
+jcccccccccccccch
+jcccccccccccccco
+icccccccccccccch
+icccccccccccccch
+acccccccccccccch
+accccccccccccccp
+dcccccccccccccch
+accccccccccccccb
+icccccccccccccca
+ijrjjidjdhphhhhh
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *5
-lbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbm
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbn
-aaaaaaaaaaaaaaaa
+baaabadadaaaaaaL
+acccccccccccccca
+dccccccccccccccM
+dccccccccccccccL
+accccccccccccccd
+accccccccccccccM
+accccccccccccccN
+accccccccccccccN
+accccccccccccccd
+accccccccccccccd
+acccccccccccccca
+acccccccccccccca
+accccccccccccccb
+bccccccccccccccb
+acccccccccccccca
+Madaadababaadaaa
 
-aeeeeeaddddaeeee
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbf
-lbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf *3
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbl
-gbbbbbbbbbbbbbbl
-abbbbbbbbbbbbbbe
-cbbbbbbbbbbbbbbe
-cccaggggadddddae
+jjautxvttttttahp
+jcccccccccccccch
+jccccccccccccccM
+eccccccccccccccN
+jccccccccccccccL
+accccccccccccccM
+jccccccccccccccN
+jccccccccccccccp
+jccccccccccccccd
+accccccccccccccl
+tcccccccccccccck
+tcccccccccccccck
+vccccccccccccccn
+Nccccccccccccccn
+ucccccccccccccck
+Mklkklaohohhphak
 
-aeeeeeaddddaeeee
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbf
-lbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-nbbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbl
-gbbbbbbbbbbbbbbl
-abbbbbbbbbbbbbbn
-cbbbbbbbbbbbbbbe
-cccaggggadddddae
+eeatttvtuxtvtahN
+eccccccccccccccL
+jccccccccccccccM
+jccccccccccccccN
+jccccccccccccccL
+accccccccccccccM
+eccccccccccccccN
+jcccccccccccccco
+iccccccccccccccd
+bccccccccccccccl
+tccccccccccccccl
+tccccccccccccccl
+vcccccccccccccck
+Nccccccccccccccn
+tcccccccccccccck
+Mkkqknahhhhhohak
 
-aeeeeeaddddaeeee
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbba
-nbbbbbbbbbbbbbbf
-lbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf *3
-gbbbbbbbbbbbbbbn
-gbbbbbbbbbbbbbbl
-gbbbbbbbbbbbbbbl
-abbbbbbbbbbbbbbn
-cbbbbbbbbbbbbbbe
-cccaggggadddddae
+jeatvxttutvvuahN
+jcccccccccccccch
+eccccccccccccccM
+jccccccccccccccN
+jcccccccccccccco
+dccccccccccccccM
+eccccccccccccccN
+jccccccccccccccL
+icccccccccccccca
+bccccccccccccccn
+tcccccccccccccck
+vcccccccccccccck
+vcccccccccccccck
+tcccccccccccccck
+vccccccccccccccl
+Mklkkkahhhhohhal
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *4
-lbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *4
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbbm
-abbbbbbbbbbbbbba
-aaaaaaaaaaaaaaaa
+jdaavxttutttaapp
+eccccccccccccccM
+ecccccccccccccch
+eccccccccccccccM
+jccccccccccccccM
+acccccccccccccch
+accccccccccccccM
+jcccccccccccccch
+acccccccccccccca
+acccccccccccccck
+uccccccccccccccn
+uccccccccccccccn
+Ncccccccccccccck
+dcccccccccccccck
+Mcccccccccccccck
+Llnklkaaopophaaa
 
-ggacccccccaccccc
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbn
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbn
-dbbbbbbbbbbbbbbe
-dddaggadddddddae
+adaabaaaaabadddM
+dccccccccccccccd
+dcccccccccccccca
+dccccccccccccccM
+dccccccccccccccM
+accccccccccccccM
+bccccccccccccccN
+accccccccccccccL
+dccccccccccccccd
+acccccccccccccca
+bccccccccccccccb
+bccccccccccccccb
+Nccccccccccccccb
+dcccccccccccccca
+accccccccccccccb
+Mdbadaaabdbdaaaa
 
-ggacccccccaccccc
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbm
-abbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbn
-dbbbbbbbbbbbbbbm
-dbbbbbbbbbbbbbbe
-dddaggadddddddae
+hppoagfgwfmalklM
+hccccccccccccccN
+occccccccccccccN
+bccccccccccccccM
+kccccccccccccccN
+kccccccccccccccM
+kccccccccccccccg
+lccccccccccccccg
+kccccccccccccccg
+kccccccccccccccg
+lccccccccccccccf
+lccccccccccccccb
+ncccccccccccccce
+Nccccccccccccccj
+Mccccccccccccccj
+Lmmduutbkkajjjjj
 
-ggacccccccaccccc
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbn
-abbbbbbbbbbbbbbe
-dbbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbn
-dbbbbbbbbbbbbbbn
-dddaggadddddddae
+phpsbggffggaknkM
+hccccccccccccccN
+occccccccccccccN
+bccccccccccccccM
+kccccccccccccccm
+kccccccccccccccM
+kccccccccccccccg
+lccccccccccccccg
+kccccccccccccccg
+Nccccccccccccccg
+lccccccccccccccf
+Mccccccccccccccb
+Lccccccccccccccj
+Mccccccccccccccj
+fccccccccccccccj
+mmmduutbkkajjjjj
 
-aaaaaaaaaaaaaaaa
-mbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-lbbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *4
-abbbbbbbbbbbbbbn
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbn
-aaaaaaaaaaaaaaaa
+hshhbgmggffannnM
+hcccccccccccccck
+hccccccccccccccL
+accccccccccccccM
+kccccccccccccccM
+kccccccccccccccm
+lccccccccccccccM
+kccccccccccccccf
+lccccccccccccccg
+lccccccccccccccg
+Nccccccccccccccg
+Mcccccccccccccca
+Mcccccccccccccci
+Ncccccccccccccci
+fccccccccccccccj
+fmgbtuuankdeejej
 
-ddaeeeeeeeeacccc
-nbbbbbbbbbbbbbbc
-lbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbbc
-nbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-nbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-abbbbbbbbbbbbbbn
-ebbbbbbbbbbbbbbl
-ebbbbbbbbbbbbbbl
-ebbbbbbbbbbbbbbm
-eeeaacccccaggnga
+hhhabbfffgaakknN
+occccccccccccccM
+accccccccccccccN
+dccccccccccccccM
+kccccccccccccccM
+kccccccccccccccN
+lccccccccccccccM
+kccccccccccccccf
+kccccccccccccccL
+kccccccccccccccg
+kcccccccccccccca
+kccccccccccccccb
+Mccccccccccccccb
+acccccccccccccci
+Ncccccccccccccci
+fgaauuabkdajeejj
 
-ddaeeeeeeeeacccc
-nbbbbbbbbbbbbbbc
-nbbbbbbbbbbbbbbc
-lbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc *4
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-abbbbbbbbbbbbbbd
-ebbbbbbbbbbbbbbl
-ebbbbbbbbbbbbbbn
-ebbbbbbbbbbbbbbl
-eeeaacccccaggggl
+babdaabbbabaddaN
+dccccccccccccccM
+accccccccccccccN
+accccccccccccccM
+accccccccccccccM
+accccccccccccccd
+acccccccccccccca
+accccccccccccccM
+accccccccccccccL
+accccccccccccccb
+Nccccccccccccccd
+accccccccccccccd
+Mccccccccccccccb
+Lcccccccccccccca
+Lccccccccccccccb
+adaaabaaaddadddb
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *7
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbl
-aaaaaaaaaaaaanal
+btttvttvttboppho
+lccccccccccccccp
+kccccccccccccccM *3
+kccccccccccccccm
+kccccccccccccccg
+kccccccccccccccg
+kccccccccccccccM
+accccccccccccccf
+kccccccccccccccm
+Mccccccccccccccm
+Mccccccccccccccg
+Ncccccccccccccca
+Nccccccccccccccn
+hphhhshhalqkllln
 
-cccaeeeeagggggge
-abbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbba
-mbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbbl
-fffaafffffffanlg
+btutttvvtubooohN
+nccccccccccccccM
+kccccccccccccccN
+kccccccccccccccM
+kcccccccccccccca
+kccccccccccccccg
+lccccccccccccccg
+lccccccccccccccM
+nccccccccccccccg
+bccccccccccccccg
+nccccccccccccccg
+Mccccccccccccccg
+kccccccccccccccg
+Mcccccccccccccca
+kccccccccccccccl
+Nphhohphdqkklknl
 
-cccaeeeeagggggge
-abbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf *4
-abbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbbl
-fffaafffffffmgln
+buutvtvtvubooooL
+nccccccccccccccN
+kccccccccccccccM *3
+kccccccccccccccN
+lccccccccccccccg
+lccccccccccccccg
+kccccccccccccccM
+Nccccccccccccccg
+Mccccccccccccccg
+nccccccccccccccg
+nccccccccccccccg
+Mcccccccccccccca
+Ncccccccccccccck
+sphhohphdkkklknl
 
-cccaeeeeagggggge
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf *3
-fbbbbbbbbbbbbbbn
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbbg
-fffaafffffffalgg
+buutvttuttahhhpo
+kcccccccccccccch
+kccccccccccccccM
+kcccccccccccccch
+lccccccccccccccM
+lccccccccccccccN
+kccccccccccccccN
+nccccccccccccccM
+kccccccccccccccL
+Nccccccccccccccg
+Mccccccccccccccf
+Nccccccccccccccf
+nccccccccccccccg
+Mccccccccccccccb
+qccccccccccccccq
+phhphhohaknqkknn
 
-cccaeeeeagggggge
-abbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbbe
-lbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf *3
-fbbbbbbbbbbbbbbn
-abbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbl
-fbbbbbbbbbbbbbbg
-fffaafffffffaglg
+abuvutttttaaphpp
+kccccccccccccccp
+kccccccccccccccp
+kccccccccccccccM
+qccccccccccccccM
+lccccccccccccccL
+kccccccccccccccN
+kccccccccccccccf
+accccccccccccccM
+Mccccccccccccccm
+nccccccccccccccg
+kccccccccccccccg
+Mccccccccccccccd
+lcccccccccccccca
+kccccccccccccccn
+hhphhhoaabkkknkn
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+baaaaabbbdaaaadd
+accccccccccccccd *3
+acccccccccccccca
+acccccccccccccca
+bccccccccccccccd
+acccccccccccccca
+dcccccccccccccca
+dcccccccccccccca
+acccccccccccccca
+acccccccccccccca
+accccccccccccccb
+acccccccccccccca
+bcccccccccccccca
+babbaababbbaadaa
 
-gggaeeeeeeeeaddd
-gbbbbbbbbbbbbbbd *4
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *4
-dbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe *3
-fffaffffafffffae
-*3
+iaohhphooshdtvaj
+jcccccccccccccce
+icccccccccccccce
+jcccccccccccccce
+jccccccccccccccj
+jcccccccccccccca
+jccccccccccccccl
+acccccccccccccck
+jcccccccccccccck
+ecccccccccccccck
+jccccccccccccccn
+jcccccccccccccck
+jcccccccccccccca
+jcccccccccccccch
+jcccccccccccccch
+ijibttutubohhphh
 
-aaaaaaaaaaaaaaa.
-abbbbbbbbbbbbbo. *4
-abbbbbbbbbbbbbba *10
-aaaaaaaaaaaaaaaa
+jahhhhphhhhdttaj
+iccccccccccccccj
+icccccccccccccci
+icccccccccccccci
+jccccccccccccccj
+jcccccccccccccca
+jccccccccccccccl
+accccccccccccccl
+jcccccccccccccck
+jcccccccccccccck
+ecccccccccccccck
+ecccccccccccccck
+ecccccccccccccca
+ecccccccccccccch
+jcccccccccccccco
+jjjavtvutdhhphho
 
-eeeeeaggggggacc.
-pbbbbbbbbbbbbbo.
-abbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-eeeaccaeeeeeeaff
+edhhohhhhhpatvdr
+jccccccccccccccj
+icccccccccccccci
+jcccccccccccccci
+jcccccccccccccci
+iccccccccccccccb
+icccccccccccccck
+accccccccccccccl
+jcccccccccccccck
+eccccccccccccccn
+ecccccccccccccck
+eccccccccccccccl
+ecccccccccccccca
+ecccccccccccccch
+ecccccccccccccch
+iridvvttuahpphhs
 
-eeeeeaggggggacc.
-pbbbbbbbbbbbbbo.
-pbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-eeeaccaeeeeeeaff
+ddahohoshhpaavdj
+ecccccccccccccce
+jcccccccccccccci
+jcccccccccccccci
+jcccccccccccccca
+jcccccccccccccca
+accccccccccccccb
+accccccccccccccn
+acccccccccccccck
+jcccccccccccccck
+jcccccccccccccck
+jcccccccccccccca
+eccccccccccccccd
+dccccccccccccccd
+acccccccccccccch
+jibauuttvaohhhhh
 
-eeeeeaggggggacc.
-ebbbbbbbbbbbbbo.
-pbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbo.
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-eeeaccaeeeeeeaff
+aaabba...adaaada
+dcccccOOOccccccd
+accccccccccccccb
+accccccccccccccb
+acccccccccccccca
+acccccccccccccca
+dcccccccccccccca
+accccccccccccccb
+bccccccccccccccb
+acccccccccccccca
+accccccccccccccd
+acccccccccccccca
+dcccccccccccccca
+dccccccccccccccd
+acccccccccccccca
+abbabbaadabaaaaa
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba
-pbbbbbbbbbbbbbba
-pbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *11
-aaaaaaaaaaaaaaaa
+ijjjaj...jiieeav
+icccccOOOccccccv
+ecccccccccccccct
+ecccccccccccccct
+bcccccccccccccca
+iccccccccccccccg
+eccccccccccccccm
+jccccccccccccccg
+jccccccccccccccf
+jccccccccccccccf
+eccccccccccccccg
+eccccccccccccccg
+jccccccccccccccg
+accccccccccccccf
+jccccccccccccccg
+jjiiijapPhhhhhoh
 
-gggaccccccaddddg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg *3
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbe *3
-abbbbbbbbbbbbbbe
-cbbbbbbbbbbbbbbe *3
-cccaeeeeacccccca
+jjjjdj...iijjeav
+icccccOOOccccccv
+jcccccccccccccct
+ecccccccccccccct
+bcccccccccccccca
+iccccccccccccccg
+jccccccccccccccm
+jccccccccccccccg
+jccccccccccccccf
+jccccccccccccccf
+eccccccccccccccf
+eccccccccccccccg
+jccccccccccccccm
+accccccccccccccf
+jccccccccccccccg
+jjiiijaPPhhhhhoh
 
-gggaccccccaddddg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbe *3
-abbbbbbbbbbbbbbe
-cbbbbbbbbbbbbbbe *3
-cccaeeeeacccccca
+jeejdj...irjjjat
+icccccOOOcccccct
+iccccccccccccccv
+iccccccccccccccv
+acccccccccccccca
+jccccccccccccccg
+jccccccccccccccg
+iccccccccccccccg
+jccccccccccccccg
+rccccccccccccccg
+eccccccccccccccg
+eccccccccccccccg
+jccccccccccccccm
+dccccccccccccccm
+eccccccccccccccf
+ejejijaPhhhhphps
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *3
-pbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *10
-aaaaaaaaaaaaaaaa
+jejjaj...ijejjbt
+icccccOOOccccccu
+icccccccccccccct
+bccccccccccccccd
+bccccccccccccccd
+accccccccccccccg
+eccccccccccccccf
+jccccccccccccccg *5
+bccccccccccccccg
+dccccccccccccccm
+ecccccccccccccca
+eejiraaPphhhhppo
 
-dddddddaccccccca
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *6
-dddadddaggggggad
+adabbbbbbbadaaab
+acccccccccccccca *6
+accccccccccccccb
+acccccccccccccca
+acccccccccccccca
+dccccccccccccccb
+dccccccccccccccb
+accccccccccccccb
+bcccccccccccccca
+accccccccccccccd
+abaaaaaPaddababd
 
-dddddddaccccccca
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *6
-dddadddaggggggad
+hhaffffgffbgggmg
+hcccccccccccccca
+hcccccccccccccck
+hcccccccccccccck
+pccccccccccccccn
+acccccccccccccck
+hccccccccccccccl
+hccccccccccccccn
+hccccccccccccccn
+hcccccccccccccck
+pccccccccccccccb
+pcccccccccccccco
+acccccccccccccco
+occcccccccccccch
+occcccccccccccch
+gfggggPPjeejijbp
 
-dddddddaccccccca
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *6
-dddadddaggggggad
+ppdfgffgggdgggfg
+hccccccccccccccb
+hcccccccccccccck *3
+acccccccccccccck
+occcccccccccccck
+hcccccccccccccck *3
+occccccccccccccd
+occccccccccccccp
+acccccccccccccco
+hccccccccccccccs
+hccccccccccccccp
+ggfggfPjejjjjeap
 
-dddddddaccccccca
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-pbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *6
-dddadddaggggggad
+ppdmgffmggamffgf
+hccccccccccccccb
+hcccccccccccccck *3
+acccccccccccccck
+hcccccccccccccck
+hcccccccccccccck
+occcccccccccccck
+hcccccccccccccck
+hccccccccccccccd
+occccccccccccccp
+bcccccccccccccch
+hccccccccccccccp
+hccccccccccccccp
+ggfggfPjejjjjeap
+
+hhammggmwfbgggmg
+pcccccccccccccca
+scccccccccccccck
+hcccccccccccccck
+scccccccccccccck
+dcccccccccccccck
+pccccccccccccccl
+pcccccccccccccck
+hccccccccccccccn
+hccccccccccccccn
+hcccccccccccccca
+hcccccccccccccch
+bccccccccccccccp
+hccccccccccccccp
+hcccccccccccccch
+ggfmmmPjijjeiibh
+
+shadgggggfaammma
+hccccccccccccccd
+hccccccccccccccl
+hcccccccccccccck
+acccccccccccccck
+dccccccccccccccl
+dccccccccccccccl
+hccccccccccccccn
+occccccccccccccn
+occcccccccccccck
+occcccccccccccca
+hccccccccccccccb
+acccccccccccccch
+dcccccccccccccco
+acccccccccccccch
+ffwmgmPiijjjjibp
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+dddaaadaadaaabbb
+accccccccccccccb *3
+bcccccccccccccca
+bcccccccccccccca
+accccccccccccccb
+dcccccccccccccca
+accccccccccccccd
+accccccccccccccd
+dcccccccccccccca
+dcccccccccccccca
+accccccccccccccd
+bcccccccccccccca
+acccccccccccccca
+aaaaababbbbbbaba
 
-aggggaeeeeeeeacc
-fbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *5
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fffadddaccccahgg
+eeejjiavvtttbjii
+hcccccccccccccci
+hccccccccccccccb
+hccccccccccccccu
+hccccccccccccccu
+occcccccccccccct
+bccccccccccccccv
+lcccccccccccccct
+lcccccccccccccct
+kccccccccccccccv
+acccccccccccccca
+xcccccccccccccch
+tccccccccccccccp
+ucccccccccccccch
+tccccccccccccccp
+tttajijiiiiiijbh
 
-aggggaeeeeeeeacc
-fbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *5
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbh
-fbbbbbbbbbbbbbbg
-fffadddaccccahhh
+jejeeibttuuuaejj
+hccccccccccccccj
+hcccccccccccccca
+hcccccccccccccct
+hccccccccccccccu
+hccccccccccccccu
+bccccccccccccccv
+kcccccccccccccct
+kccccccccccccccu
+kccccccccccccccu
+bcccccccccccccca
+ucccccccccccccch
+uccccccccccccccp
+tcccccccccccccch
+tccccccccccccccp
+tttajjeeeijijjdp
 
-aggggaeeeeeeeacc
-fbbbbbbbbbbbbbbc *4
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *5
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbh
-fbbbbbbbbbbbbbbh
-fffadddaccccahgh
+jjjjjeattuutaeje
+hcccccccccccccce
+hcccccccccccccca
+hcccccccccccccct
+pccccccccccccccu
+hccccccccccccccu
+accccccccccccccv
+kcccccccccccccct
+ncccccccccccccct
+kccccccccccccccu
+acccccccccccccca
+tcccccccccccccch *3
+tccccccccccccccp
+tttajjeejjjjjeah
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ijjjeddvvuuuaeje
+accccccccccccccd
+occccccccccccccd
+occccccccccccccd
+hcccccccccccccct
+acccccccccccccct
+bccccccccccccccu
+acccccccccccccct
+nccccccccccccccv
+bccccccccccccccv
+bcccccccccccccca
+bcccccccccccccca
+vcccccccccccccch
+tccccccccccccccs
+tccccccccccccccp
+ttdaaiejejjijedp
 
-dddacccccccaddda
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbq *3
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbr
-gggaadddddddarrr
+bbabaaadababdada
+accccccccccccccd
+bccccccccccccccd
+bccccccccccccccd
+acccccccccccccca
+acccccccccccccca
+accccccccccccccb
+acccccccccccccca
+acccccccccccccca
+bccccccccccccccd
+bccccccccccccccd
+bcccccccccccccca
+acccccccccccccca
+accccccccccccccb
+dcccccccccccccca
+aadaabdadaabaddd
 
-dddacccccccaddda
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbh
-gbbbbbbbbbbbbbbh
-gbbbbbbbbbbbbbbq
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbr
-gggaadddddddarrr
+aejbrijijjijjdQi
+Rccccccccccccccj
+tccccccccccccccj
+xcccccccccccccca
+vcccccccccccccch
+dcccccccccccccch
+pccccccccccccccp
+pcccccccccccccch
+hcccccccccccccco
+hcccccccccccccco
+hccccccccccccccb
+hcccccccccccccco
+occcccccccccccch
+hcccccccccccccch
+pcccccccccccccch
+eeieeejibQQQpphh
 
-dddacccccccaddda
-dbbbbbbbbbbbbbbg
-dbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbg
-cbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbq *3
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbr
-gggaaddddddiarrq
+bjjajijjjijjeajQ
+Rccccccccccccccj
+ucccccccccccccci
+tcccccccccccccca
+vcccccccccccccch
+dcccccccccccccch
+hcccccccccccccch
+pcccccccccccccch
+hcccccccccccccch
+hcccccccccccccco
+pccccccccccccccb
+hcccccccccccccco
+hcccccccccccccco
+hcccccccccccccch
+occcccccccccccch
+eereeejibQQQpphh
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *13
-abbbbbbbbbbbbbbq
-aaaaaaaaaaaaaaaq
+ajjdejjjjijeeaQj
+Sccccccccccccccj
+tcccccccccccccci
+xccccccccccccccb
+vcccccccccccccco
+dcccccccccccccco
+hcccccccccccccco
+pcccccccccccccco
+pcccccccccccccch
+pcccccccccccccch
+pcccccccccccccca
+pcccccccccccccch
+occcccccccccccch
+hcccccccccccccco
+occccccccccccccp
+iijjjijedQQQhhop
 
-fffafffffafffffa
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe *4
-gbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf *3
-ebbbbbbbbbbbbbbk *3
-ebbbbbbbbbbbbbba
-eeeafffffffaidiq
+dedadjjjjjeiadei
+Sccccccccccccccj
+tcccccccccccccci
+tccccccccccccccb
+accccccccccccccb
+dcccccccccccccch
+pcccccccccccccco
+hcccccccccccccch
+pcccccccccccccch
+pccccccccccccccs
+sccccccccccccccd
+pccccccccccccccd
+hccccccccccccccp
+pccccccccccccccp
+accccccccccccccp
+jjjjjieddhaaboop
 
-fffafqfffafffffa
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe *4
-gbbbbbbbbbbbbbba
-qbbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf *5
-ebbbbbbbbbbbbbbk
-ebbbbbbbbbbbbbba
-eeeafffffffaddii
+aaaaaababaabbaab
+dccccccccccccccb
+bcccccccccccccca
+bcccccccccccccca
+bccccccccccccccb
+bccccccccccccccb
+accccccccccccccd
+acccccccccccccca *3
+accccccccccccccd
+accccccccccccccd
+acccccccccccccca
+bcccccccccccccca
+dccccccccccccccd
+dddabadadbabdaaQ
 
-aaaaqqqaaaaaaaaa
-abbbbbbbbbbbbbba *5
-qbbbbbbbbbbbbbba *3
-abbbbbbbbbbbbbba *6
-aaaaaaaaaaaaaaaa
+EEEEQjjiijjatuuu
+Fccccccccccccccu
+jccccccccccccccu
+icccccccccccccca
+icccccccccccccci
+bcccccccccccccci
+iccccccccccccccj
+rccccccccccccccj
+eccccccccccccccj
+jcccccccccccccca
+jccccccccccccccv
+jccccccccccccccx
+rccccccccccccccv
+icccccccccccccct
+jccccccccccccccv
+dllknkdgmfwwmQav
 
-fffffqadddddafff
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbd *4
-abbbbbbbbbbbbbba
-qbbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe *3
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-gggaffffaccccccc
+FFFFaQjjjjjdtttt
+Ecccccccccccccct
+ecccccccccccccct
+ecccccccccccccca
+ecccccccccccccce
+dcccccccccccccce
+icccccccccccccci
+jccccccccccccccj
+jcccccccccccccci
+jccccccccccccccb
+jcccccccccccccct
+rcccccccccccccct
+icccccccccccccct
+icccccccccccccct
+jccccccccccccccQ
+akkkllbggggggQQQ
 
-ffffffadddddafff
-abbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbd *4
-abbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbe *4
-abbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-gggaffffaccccccc
-*3
+FFeFajeejjeauttt
+jcccccccccccccct
+jcccccccccccccct
+ecccccccccccccca
+eccccccccccccccj
+dcccccccccccccce
+jccccccccccccccj
+jccccccccccccccj
+icccccccccccccci
+jccccccccccccccb
+eccccccccccccccx
+jcccccccccccccct
+iccccccccccccccv
+icccccccccccccct
+jccccccccccccccQ
+akkkllbggggggQQQ
+
+eeeeajejjijatttu
+iccccccccccccccv
+iccccccccccccccv
+iccccccccccccccd
+jccccccccccccccj
+accccccccccccccj
+eccccccccccccccj
+jcccccccccccccce
+iccccccccccccccj
+icccccccccccccca
+eccccccccccccccu
+eccccccccccccccu
+jccccccccccccccv
+iccccccccccccccv
+jcccccccccccccct
+allkkkbffmmmffat
+
+ejeeaeijjjbaavvt
+icccccccccccccct
+icccccccccccccct
+jcccccccccccccca
+jccccccccccccccb
+accccccccccccccj
+dccccccccccccccj
+iccccccccccccccj
+jccccccccccccccb
+jcccccccccccccca
+jcccccccccccccca
+ecccccccccccccct
+eccccccccccccccv
+eccccccccccccccv
+dccccccccccccccv
+dllklkabfmggggat
 """

@@ -116,6 +116,25 @@ def blocks_by_courses(rng, lo, hi, high=(4, 7), long=(5, 9)):
 FLAT = True
 
 
+def _mix(a, b, c, seed):
+    h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791) ^ (seed * 2654435761)
+    h = (h ^ (h >> 13)) * 1274126177 & 0xffffffff
+    return ((h ^ (h >> 16)) & 0xffff) / 65536.0
+
+
+def grain(c, p, strength=0.07, pits=0.025):
+    """A stone's grain at the voxel p: a little lighter or darker in small
+    irregular clouds, a pit now and then, as the walls' blocks have it
+    (gen_warriorsofvox_blocks.py's `grain`): the stone's own look, no light
+    painted on."""
+    x, y, z = p
+    cloud = (_mix((x + 1) // 2, (y + z) // 2, (z + 3 * x) // 3, 5) + _mix((x + y) // 3, (y + 2) // 2, z // 2, 12)) / 2
+    k = 1 - strength if cloud < 0.34 else 1 + strength if cloud > 0.66 else 1.0
+    if _mix(x, y, z, 18) < pits:
+        k = 1 - 2.2 * strength
+    return tuple(max(0, min(255, int(v * k + 0.5))) for v in c)
+
+
 def masonry(f, block, tones, rng, sink=0.08, chip=0.5, keep_bottom=True):
     """Cuts the voxels marked MARK into stones: each `block(p)` a stone of
     one of `tones`; a groove a voxel deep between stones, the mortar at its
@@ -134,6 +153,8 @@ def masonry(f, block, tones, rng, sink=0.08, chip=0.5, keep_bottom=True):
         for p in cells:
             if any(ids.get(add(p, d), ids[p]) != ids[p] for d in ((1, 0, 0), (0, 1, 0), (0, 0, 1))):
                 f.v[p] = MORTAR
+            else:
+                f.v[p] = grain(f.v[p], p)
         return
     solid = set(f.v)
 

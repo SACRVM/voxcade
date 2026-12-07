@@ -6,81 +6,359 @@ foot = "pillar_base"
 
 [palette]
 a = "#74695a"
-b = "#403d45"
-c = "#857a68"
-d = "#93866f"
-e = "#8a7660"
+b = "#7c7060"
+c = "#6c6254"
+d = "#62594c"
+e = "#403d45"
+f = "#857a68"
+g = "#7c7161"
+h = "#716758"
+i = "#8e836f"
+j = "#93866f"
+k = "#897d67"
+l = "#9d8f77"
+m = "#7c715e"
+n = "#806e59"
+o = "#8a7660"
+p = "#947e67"
+q = "#756451"
 
 [[frame]]
 at = [-5, -5, 0]
 layers = """
-.aaaaaaaa.
-aaaaaaaaaa *8
-.aaaaaaaa.
-*5
+.aabbbaac.
+abaaaaaaba
+abaabaaaba
+acaabaabab
+bcacbaabab
+bbaaabbabb
+bbaaaabaab
+baaaaaaacc
+bbaacaaacc
+.bacaaaaa.
+
+.aabbbaac.
+ababaaadaa
+abaabaaaba
+caccabbbba
+bcacbaabab
+baaabaabab
+bbaaaabaab
+bacaaaacaa
+bbaacaaacc
+.bbbaaaba.
+
+.caccabab.
+cbaaaaaccc
+caaabaaacc
+abaccaaaba
+abaacacaba
+acaabaadab
+accabaabab
+bbcaabbccc
+bbcaabbacc
+.cabbbbba.
+
+.accacaaa.
+caaaacaccc
+acaaaaaacc
+babcaaaaac
+aaaaaacaab
+ccdabbbaab
+cacbabbaba
+abababbcac
+bbacababca
+.caabaaaa.
+
+.aaacaaac.
+ababbabcaa
+aaabbabaaa
+babaaacccc
+babdaaaccc
+acaabbaaca
+acdabbaaaa
+cbababbaaa
+caababbaaa
+.bbabacaa.
 
 ..........
-..bbbbbb..
-.bbbbbbbb. *6
-..bbbbbb..
+..eeeeee..
+.eeeeeeee. *6
+..eeeeee..
 ..........
 
-.cccccccc.
-cccccccccc *8
-.cccccccc.
-*5
+.fgffffgf.
+gfhiififgf
+gfiiifiigf
+fffffffffi
+fffgffffhf
+gffiifffff
+gfgiifffff
+giffiffgff
+gfffifffff
+.fffffggg.
+
+.fgffffgf.
+gfffiifggf
+gfiiifiigf
+ggfiifihfi
+fffgffffff
+ffiffffiii
+gfgiifffff
+gifiiffffg
+gfffifffff
+.fghffggg.
+
+.hfffffff.
+ggggffgggf
+gfggffgggf
+ggfiifffgf
+fgffififgf
+iifggfffgf
+iiigggffff
+fffiiffgfh
+fffifffffg
+.fggfgggf.
+
+.figffffi.
+iffhffghff
+fgggfgggfg
+gggfffggfg
+fffgfiiffg
+iifggiiifg
+iifgggfiig
+ifggfffiff
+ffigffffgf
+.gfgggggg.
+
+.gfgggiif.
+iiifiifgff
+iiifiiffff
+ffffffggig
+fffffffgig
+fffggiiiif
+fffggfiiif
+ifggfgfhif
+iiggggffif
+.fhgggfff.
 
 ..........
-..bbbbbb..
-.bbbbbbbb. *6
-..bbbbbb..
+..eeeeee..
+.eeeeeeee. *6
+..eeeeee..
 ..........
 
-.dddddddd.
-dddddddddd *8
-.dddddddd.
-*4
+.jjkjkjjk.
+kkjjjlllll
+kkjmklllll
+ljmjljjllj
+ljjjljjmmj
+jljljjkjkk
+jljlmjkjkk
+kjkkljljjj
+kjkkljlkjj
+.kkjjlljj.
+
+.mjkjkjjk.
+kjjkljjljj
+kkjjklllll
+mjllmmllll
+ljjjljjllj
+ljjjljjjjk
+jljmjjkjmk
+kjkjkjkjjj
+kjkkljlkjj
+.jkjllljj.
+
+.llmjjjll.
+klljljlmkk
+kjljljllkk
+kkjjkjjjjj
+kkjjkjjjjj
+jkkkjkkkjk
+jkkkmkkkmk
+jljlkjkjkk
+jljljjkjkk
+.ljjljlkk.
+
+.jjljjlll.
+jjjlljlljk
+jkjljlllkj
+jkkjkkjkkj
+kjjkjkjkjk
+kjjkjkjklj
+kjkkkjkkkj
+jljjkjjkkj
+ljlljmjmkj
+.jllljjjk.
 """
 
 [[frame]]
 at = [-5, -5, 0]
 layers = """
-.dddddddd.
-dddddddddd *8
-.dddddddd.
-*4
+.kjjjkjjj.
+jkjkkjjllj
+jkjkkjjmlj
+kjjjjljjkk
+kjjjjljjkj
+ljlljkjkjj
+ljlljjjkkj
+jkjkkkjjjl
+jkjkkkjkjl
+.kjlljkjj.
+
+.kjjjkjjj.
+jkjlljjjjl
+jkjkkjjllm
+jkjjjjkjjk
+kjjjjljjkj
+kjjjljjkjj
+ljlljmjkkj
+ljjjkkjjjj
+jkjkkkjkjl
+.kjjjjjkk.
+
+.jjjkjkkk.
+ljlljkkjjj
+ljllmkkkmj
+jkjjjjkjjj
+jmjjjjjjjm
+kjjjmjjjjj
+kjjjjljjkj
+ljljkkjjjj
+lmljkkjkjj
+.kmjkkjjj.
+
+.mjjjkkjk.
+ljlljmkjjj
+jllljkkkjj
+jjlljjkkjj
+kljjjjlkmj
+kljjjkjkjj
+jjjjljjjjj
+jjjjjjjljl
+jjjjkkkjjk
+.jjjkjjjj.
 
 ..........
-..bbbbbb..
-.bbbbbbbb. *6
-..bbbbbb..
+..eeeeee..
+.eeeeeeee. *6
+..eeeeee..
 ..........
 
-.dddddddd.
-dddddddddd *8
-.dddddddd.
-*3
+.jjkjjlll.
+jkjjllljjj
+jkljljlljj
+jkjjljlllk
+jjjjjjjjll
+jllmjmkkml
+jljjjjjkkl
+jljjjjljjl
+ljjjlllljl
+.jjkjjkjk.
+
+.jljkkmjj.
+jmjjkjkjjj
+jjjjljkkjj
+jjjjjlljjl
+mjjjjljjjl
+jkljjjjjll
+jkjjjjjjll
+ljjkkkkjlj
+lljkkkkklj
+.jmljljkj.
+
+.jljmkjjj.
+llllkkkjjk
+mjjjljkkjj
+kjjjjjljjj
+jjjjjljjjl
+kklljlljjm
+jkjjjjjjll
+lkjmkkkjlj
+lljkkkkklj
+.jjjjkkkj.
 
 ..........
-..bbbbbb..
-.bbbbbbbb. *6
-..bbbbbb..
+..eeeeee..
+.eeeeeeee. *6
+..eeeeee..
 ..........
 
-.eeeeeeee.
-eeeeeeeeee *8
-.eeeeeeee.
+.nnopnnoo.
+onnnpnnnon
+ooonnnoono
+oooonnnono
+noonoonooo
+ooooppopoo
+onoppopqpo
+onooonnoon
+nonononooo
+.poononoo.
 
-.eeeeeeee.
-eeeeeeeeee *8
-.eee...ee.
+.nooooppo.
+poooonnopo
+pooopnnnpo
+pppoooopoo
+ppppooopop
+nnonopopoo
+nnnnooopoo
+onooonnopo
+oooopnnnpo
+.ono...pp.
 
-.eeeeeeee.
-eeeeeeeeee *8
-.eee...ee.
+.nooooppo.
+oopqooopop
+pooopnnnpo
+pooopooopo
+ppppooopop
+nnoonoopno
+nnnnooopoo
+ooononnpop
+oooopnnnpo
+.noo...pp.
 
-.eeeeeeee.
-eeeeeeeeee *8
-.eeeeeeee.
-*4
+.nopppooo.
+noopoopooo
+noopoopoqo
+opopoopppp
+opopoopppp
+onoonpqpoo
+onoonppppo
+nnnnoppnoo
+nnnnoppnoo
+.ooooqnon.
+
+.nopppooo.
+oooooonooo
+noopoopooo
+oppppppppo
+opopoopppp
+npnonoppno
+onoonppppo
+onooopqooo
+nnnnoppnoo
+.nnnooono.
+
+.oonnnooo.
+pooooonpop
+ppoooonoop
+oooppopppp
+nooppopppp
+noooooopoo
+nonoooopoo
+ooppnpopop
+ooppopopop
+.oooopono.
+
+.poonooon.
+qooonoopoo
+pooooooppp
+oooopppppp
+nopooopopp
+onpooopooo
+oooooppopo
+pppooopopo
+ooppqopopo
+.ooppoooo.
 """

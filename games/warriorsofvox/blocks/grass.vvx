@@ -5,22 +5,35 @@ weights = [4, 3, 3, 1]
 [palette]
 a = "#4a3b2d"
 b = "#4f7a34"
-c = "#568238"
-d = "#c9d2e6"
-e = "#e0c95c"
+c = "#4a7331"
+d = "#548137"
+e = "#517a35"
+f = "#568238"
+g = "#5b8a3b"
+h = "#c9d2e6"
+i = "#e0c95c"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb *10
-bbbbbbbbbccbbbbb
-bbbbbbbccccbbbbb
-bbbbbbbbcccbbbbb
-bbbbbbbccccccbbb
-bbbbbbbbccccbbbb
-bbbbbbbccccccbbb
+bbbcbcdbbddbbbdd
+dbccbbcbdbbbdddb
+bbccbdbbbbcbdddd
+bcccbbbbdbbdbdbb
+bcccdbbdddbdbbcc
+dbcdbddbbddddbbc
+dbbbbbdbbbdbdbdc
+bbddcccdddbbcddb
+bbddbbbbdbbdbdbb
+ddbbbdbbcbbbdddb
+dbccbddbcefbbbdb
+bdbbcdbfefebbbbb
+bddbcbbbffebdbbb
+bbdbbbcgffeffdbd
+bbbcbdbdeeefdbbd
+bbcbbcdggfffgbdb
 """
 
 [[frame]]
@@ -28,10 +41,22 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb *13
-bbbbbbbbcbcbbbbb
-bbbbbbbbbccccbbb
-bbbbbbbbbcccbbbb
+dbbcbbdddbddbdbb
+bbbbbbbdbbdddbbb
+dbbbbdddccbbcccb
+cbbbbddbdccccccb
+cbbbcbbbbcbbcccb
+bcbdbbbbcbbccbcb
+cccdddbbcdbbbdbb
+bbccbddbcbbbdddd
+bdbbbbcbbdbdddbc
+bbbbbbbcbbbbbdbb
+cbbddbdbdbbbbdcb
+bbddddbbbbdbbdbb
+bbbbbbccccbccbcc
+bcbbccbbecfbccbc
+ccbbbbbbbfgfecbb
+bbcbbbcbbfgfccbb
 """
 
 [[frame]]
@@ -39,15 +64,22 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbbbbb *5
-bbbbbbbbbbbcbbbb
-bbbbbbcbbbccbcbb
-bbbbcccccbccccbb
-bbbccccccbccccbb
-bbbccccccbbbcbbb
-bbbbcccbcbbbbbbb
-bbbbbccbbbbbbbbb
-bbbbbbbbbbbbbbbb *4
+bcbbcccbbbbddddc
+bbcbcbbcbcbdbddd
+bbbdcbdbdbbbbbdd
+bbcbbcbbbdddbccd
+dbccdbbbbbdddccc
+ccbbbddbbbcgbdbc
+bbddddfcbdefcfbd
+dbddfggefbfffebc
+bcdgfefefbfgffdd
+cccfgfefebcbgbbb
+cbbbgffbebcbbccc
+bcbddfecbdbbdbbc
+bccdbbccdddbbcbb
+bccbcbbccdbddcbb
+bbcbccbccbbbbcbb
+bbbcbbbbcbbcbcbc
 """
 
 [[frame]]
@@ -55,14 +87,20 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *15
 
-bbbbbbbbbbbbcccc
-bbbbbbbbbbbbcccc
-bbbbbbbbbbbbbccc
-bbbbbbbbbbbbbcbc
-bbbbbbbbbbbbbbbb *3
-bbbbbbbbbbbbbbdb
-bbccbbbbbbbbebbb
-cccccbbbbbbbbbbb *3
-ccbbbbbbbbbbbbbb
-bbbbbbbbbbbbbbbb *3
+bbbbbcdbdcbcffgf
+cbbbbbbbbdccegfg
+bdbbbbbccbcccfef
+ddbccbbbcccbbfbf
+bbbcbdbbcccbbddd
+cbddcbbdcbbcbcbd
+bdddbbbbcbbbdbbb
+bbbcddbbbbbbcbhb
+dbfebbcbbbbbibbb
+fgfffccccbbbdbdb
+ggfggbbbcbccbcbb
+gffegdbbcccbcbbc
+gebbdbbbbccbcbcb
+cbbbbbdddbbcbcbc
+bbbbbbdbdcdbdbdb
+ccbbcbbddbdbbdbb
 """

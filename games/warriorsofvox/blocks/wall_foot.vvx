@@ -3,548 +3,1114 @@ size = [16, 16, 16]
 weights = [4, 2, 2, 2]
 
 [palette]
-a = "#4a4238"
-b = "#4b4953"
-c = "#5f574b"
-d = "#685f51"
-e = "#8a7660"
-f = "#7d7767"
-g = "#93866f"
-h = "#857a68"
-i = "#74695a"
-j = "#665747"
-k = "#554d42"
-l = "#a39a52"
-m = "#4f7f36"
-n = "#3b3226"
-o = "#3f6a2e"
+a = "#50473c"
+b = "#4a4238"
+c = "#443d34"
+d = "#4b4953"
+e = "#6f6657"
+f = "#685f51"
+g = "#585045"
+h = "#61584b"
+i = "#585146"
+j = "#5f574b"
+k = "#665d50"
+l = "#504a3f"
+m = "#74695a"
+n = "#62594c"
+o = "#7c7060"
+p = "#6c6254"
+q = "#8a7660"
+r = "#806e59"
+s = "#947e67"
+t = "#857a68"
+u = "#7c7161"
+v = "#8e836f"
+w = "#756451"
+x = "#716758"
+y = "#93866f"
+z = "#9d8f77"
+A = "#7d7767"
+B = "#867f6e"
+C = "#6a6557"
+D = "#746f60"
+E = "#897d67"
+F = "#5b5447"
+G = "#7c715e"
+H = "#625a4c"
+I = "#5c584c"
+J = "#625e51"
+K = "#665747"
+L = "#a39a52"
+M = "#3b3226"
+N = "#3f6a2e"
+O = "#4f7f36"
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+aabccbbbcccbbbba
+adddddddddddddda
+bddddddddddddddb
+bddddddddddddddb
+cddddddddddddddc
+cddddddddddddddc
+cddddddddddddddb
+bddddddddddddddb
+bddddddddddddddc
+bddddddddddddddc
+bddddddddddddddb *3
+bdddddddddddddda
+addddddddddddddb
+abbcccbccbbaabbb
 
-ccccccadddddddac
-abbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbc *5
-abbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *4
-dddaddddaddddadd
-*3
+efgfbhfhffhfhbff
+edddddddddddddde
+edddddddddddddde
+fddddddddddddddf
+cddddddddddddddh
+iddddddddddddddh
+iddddddddddddddb
+jddddddddddddddj
+jddddddddddddddi
+jddddddddddddddi
+jddddddddddddddj
+jddddddddddddddj
+addddddddddddddb
+fdddddddddddddde
+hdddddddddddddde
+effhhcjiijjaefff
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+efffbffffefehbff
+fddddddddddddddf
+fdddddddddddddde
+fdddddddddddddde
+cddddddddddddddf
+iddddddddddddddf
+iddddddddddddddc
+jddddddddddddddi *3
+jddddddddddddddj
+jddddddddddddddj
+bddddddddddddddb
+eddddddddddddddf
+hddddddddddddddf
+hffhhckjiijchfff
 
-eafffffagggggggh
-ebbbbbbbbbbbbbbh *3
-abbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh *3
-ebbbbbbbbbbbbbba
-abbbbbbbbbbbbbbi
-ibbbbbbbbbbbbbbi *5
-iiiaffahhhhhhhai
-*3
+efffbfehfegffbhf
+hddddddddddddddf
+hdddddddddddddde
+fddddddddddddddf
+bddddddddddddddf
+jddddddddddddddf
+iddddddddddddddc
+iddddddddddddddi
+jddddddddddddddi
+kddddddddddddddk
+kddddddddddddddj
+kddddddddddddddi
+bddddddddddddddc
+eddddddddddddddf
+fdddddddddddddde
+effhfbjiijicffhe
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+effbbfefeeefbbhf
+fddddddddddddddh
+fdddddddddddddde
+bdddddddddddddde
+bddddddddddddddh
+lddddddddddddddh
+jddddddddddddddb
+jddddddddddddddb
+jddddddddddddddi
+jddddddddddddddi
+kddddddddddddddl
+addddddddddddddj
+bddddddddddddddb
+addddddddddddddc
+fddddddddddddddf
+fffghciiikjbgfef
 
-hhhhhaeeeeeeeaii
-ibbbbbbbbbbbbbbi
-ibbbbbbbbbbbbbbi
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbi
-abbbbbbbbbbbbbbi
-fbbbbbbbbbbbbbbi *3
-fbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe *4
-iiiaiiaeeeeeeaee
+baaabbbbabaabbca
+bddddddddddddddc
+bddddddddddddddb
+bdddddddddddddda
+bddddddddddddddb
+bddddddddddddddc
+bddddddddddddddb
+bddddddddddddddb
+bddddddddddddddc *3
+addddddddddddddb
+bdddddddddddddda
+addddddddddddddc
+addddddddddddddc
+bbbbcccccabbabab
 
-hhhhhaeeeeeeeaii
-ibbbbbbbbbbbbbbi
-ibbbbbbbbbbbbbbi
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbi
-abbbbbbbbbbbbbbi
-fbbbbbbbbbbbbbbi *3
-fbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe *4
-iiiaiiaeeeeeeaee
+mbmnmmomopmbqqqq
+oddddddddddddddq
+mddddddddddddddr
+mddddddddddddddr
+mddddddddddddddq
+mddddddddddddddq
+addddddddddddddc
+sddddddddddddddq
+qddddddddddddddr
+bddddddddddddddc
+tddddddddddddddm
+tddddddddddddddn
+uddddddddddddddo
+tdddddddddddddda
+tddddddddddddddv
+btbuttuutuvctttv
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ncmoomommmmcsqqq
+oddddddddddddddq
+oddddddddddddddq
+mddddddddddddddr
+mddddddddddddddq
+mddddddddddddddq
+bddddddddddddddc
+sddddddddddddddq
+qddddddddddddddw
+bddddddddddddddc
+tddddddddddddddp
+tddddddddddddddm
+uddddddddddddddo
+tdddddddddddddda
+tddddddddddddddv
+btbuttuutuvctxtv
 
-fffahhhhaggggaff
-fbbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbbf
-fbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-ebbbbbbbbbbbbbbg *4
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbg
-abbbbbbbbbbbbbbg
-gggaiahhhhaggggg
-*4
+oboommommoocqrqq
+mddddddddddddddq
+mddddddddddddddr *4
+addddddddddddddc
+qddddddddddddddq
+sddddddddddddddr
+addddddddddddddc
+tddddddddddddddp
+tddddddddddddddp
+tddddddddddddddm
+uddddddddddddddb
+tddddddddddddddt
+btcttvtvtuucutut
+
+baammmmmomobssqq
+mdddddddddddddds
+mddddddddddddddq
+mddddddddddddddr
+oddddddddddddddr
+addddddddddddddc
+addddddddddddddc
+bddddddddddddddq
+addddddddddddddb
+bddddddddddddddb
+tddddddddddddddp
+tddddddddddddddm
+tddddddddddddddb
+tddddddddddddddb
+vddddddddddddddc
+bcbbtttttubbcuut
+
+baabbabbababbacc
+bddddddddddddddb
+bdddddddddddddda
+bdddddddddddddda
+addddddddddddddb
+addddddddddddddb
+bdddddddddddddda
+adddddddddddddda
+bddddddddddddddb
+bddddddddddddddb
+cddddddddddddddb *3
+bddddddddddddddb
+addddddddddddddc
+aaabacccbbbbabbc
+
+yyyzyyybvvtttutu
+yddddddddddddddb
+cddddddddddddddt
+Addddddddddddddv
+Bddddddddddddddv
+Bddddddddddddddt
+Addddddddddddddt
+Cddddddddddddddv
+Cddddddddddddddt
+Addddddddddddddb
+AddddddddddddddA
+DddddddddddddddA
+cddddddddddddddD
+AddddddddddddddC
+BddddddddddddddA
+BBBABDcrqqqqsbAD
+
+yEyzzzzavtvvtttt
+yddddddddddddddb
+addddddddddddddu
+Bddddddddddddddu
+Addddddddddddddu
+Addddddddddddddu
+Dddddddddddddddt
+Addddddddddddddv
+Bddddddddddddddt
+Bddddddddddddddb
+AddddddddddddddA
+AddddddddddddddA
+cddddddddddddddD
+DddddddddddddddC
+AddddddddddddddA
+ABAADDcqrrrrsbBA
+
+Eyyyzzybttxvttvt
+yddddddddddddddb
+bddddddddddddddt
+Bddddddddddddddu
+Addddddddddddddx
+Addddddddddddddu
+Addddddddddddddt
+Addddddddddddddv
+Bddddddddddddddv
+Bddddddddddddddb
+BddddddddddddddC
+AddddddddddddddA
+cddddddddddddddD
+DddddddddddddddA
+AddddddddddddddA
+ABAADDcqrrrrsbBA
+
+yyyEyEybtuutuutu
+Eddddddddddddddc
+bddddddddddddddt
+Addddddddddddddt
+Bddddddddddddddu
+Bddddddddddddddu
+Bddddddddddddddt
+Bddddddddddddddt
+Addddddddddddddv
+Adddddddddddddda
+AddddddddddddddD
+AddddddddddddddD
+bddddddddddddddB
+AddddddddddddddA
+DddddddddddddddD
+DADAAAaqssqqraAD
+
+zzyEEEabtuututuc
+addddddddddddddb
+bddddddddddddddt
+bddddddddddddddt
+Bddddddddddddddt
+Addddddddddddddu
+Addddddddddddddt
+Dddddddddddddddu
+Dddddddddddddddb
+Adddddddddddddda
+AddddddddddddddA
+bddddddddddddddA
+bddddddddddddddB
+AddddddddddddddD
+AddddddddddddddD
+DDDAAAasqqsrrbDD
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+bcbbbacbcbbcbbbb
+bddddddddddddddb
+adddddddddddddda
+adddddddddddddda
+addddddddddddddb
+addddddddddddddb
+bddddddddddddddb
+bddddddddddddddc
+cddddddddddddddb
+cddddddddddddddb
+bddddddddddddddb
+bddddddddddddddb
+cdddddddddddddda
+cdddddddddddddda
+bddddddddddddddc
+bbbbbabbacbccbbc
 
-dddddaccccccccac
-dbbbbbbbbbbbbbbc
-abbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbbc
-cbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbd *5
-abbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-dddaddddaddddadd
-*3
+jiijjjiicijiijii
+jddddddddddddddj
+jddddddddddddddj
+kdddddddddddddda
+kddddddddddddddf
+kddddddddddddddf
+kdddddddddddddde
+jddddddddddddddh
+cddddddddddddddf
+iddddddddddddddf
+iddddddddddddddf
+jddddddddddddddf
+iddddddddddddddf
+idddddddddddddda
+jddddddddddddddi
+jjbbjkjjkijicjji
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+kjiijjiicijijkji
+kddddddddddddddj
+kddddddddddddddj
+kddddddddddddddb
+jddddddddddddddf
+jddddddddddddddf
+jdddddddddddddde
+jdddddddddddddde
+bddddddddddddddh
+jddddddddddddddh
+jddddddddddddddf
+jddddddddddddddf
+jddddddddddddddh
+jddddddddddddddc
+iddddddddddddddj
+iibbiijijjlkbkkj
 
-aiiiiiiiiahhhhag
-ibbbbbbbbbbbbbbg
-ibbbbbbbbbbbbbbg
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbf *3
-abbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf *3
-gbbbbbbbbbbbbbba
-gbbbbbbbbbbbbbbf
-gbbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-eeeaeeeeafffffaf
-*3
+jijkiiijciijjjkj
+jddddddddddddddj
+jddddddddddddddj
+jddddddddddddddb
+jddddddddddddddf
+kddddddddddddddf
+jdddddddddddddde
+jddddddddddddddf
+addddddddddddddh
+kddddddddddddddf
+jdddddddddddddde
+kddddddddddddddf
+kddddddddddddddh
+jddddddddddddddb
+jddddddddddddddj
+ijbcjjjjjjkjbkkj
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+jjljiiibcbjjjlkk
+iddddddddddddddk
+jddddddddddddddj
+jddddddddddddddb
+idddddddddddddda
+idddddddddddddde
+kddddddddddddddf
+bddddddddddddddf
+addddddddddddddh
+addddddddddddddh
+jddddddddddddddf
+jddddddddddddddf
+jddddddddddddddh
+kddddddddddddddc
+jdddddddddddddda
+bbbajklijijcakkk
 
-faffffffaeeejakk
-fbbbbbbbbbbbbbbi
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbi *3
-abbbbbbbbbbbbbbi
-hbbbbbbbbbbbbbbi
-hbbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbe *4
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fffaffffaiiiiiia
+babcbcbcbbcbbbbb
+cdddddddddddddda
+cdddddddddddddda
+bddddddddddddddb
+cddddddddddddddb
+cdddddddddddddda
+bddddddddddddddb
+bddddddddddddddb
+addddddddddddddb
+addddddddddddddc
+bddddddddddddddc
+bddddddddddddddb
+cddddddddddddddb
+addddddddddddddc
+bddddddddddddddb
+bbbababcbcbcaaaa
 
-faffffffaeejjakk
-fbbbbbbbbbbbbbbi
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbi *3
-abbbbbbbbbbbbbbi
-hbbbbbbbbbbbbbbi
-hbbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbe *4
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fffaffffaiiiiiia
+cuttutvvvcuFtttu
+mddddddddddddddt
+pddddddddddddddt
+pddddddddddddddb
+mddddddddddddddy
+bddddddddddddddy
+DddddddddddddddE
+AddddddddddddddG
+Addddddddddddddy
+Addddddddddddddy
+AddddddddddddddE
+AddddddddddddddE
+cddddddddddddddE
+mddddddddddddddy
+pddddddddddddddc
+ppppmmpcpmmombDD
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+buuttttvvctFtvtu
+mddddddddddddddt
+pddddddddddddddt
+pddddddddddddddb
+mddddddddddddddy
+bddddddddddddddy
+Dddddddddddddddy
+AddddddddddddddE
+AddddddddddddddE
+Addddddddddddddy
+Addddddddddddddy
+AddddddddddddddE
+bddddddddddddddE
+mddddddddddddddy
+pddddddddddddddb
+ppppmmpcpmmombDD
 
-affffffaeejejakk
-ibbbbbbbbbbbbbbi *4
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ibbbbbbbbbbbbbbf *6
-abbbbbbbbbbbbbba
-eeeaiiiiaiiiiiii
+avvtvvuttbvHttut
+mddddddddddddddt
+mddddddddddddddt
+mddddddddddddddb
+mddddddddddddddy
+bddddddddddddddy
+Dddddddddddddddy
+AddddddddddddddE
+AddddddddddddddG
+AddddddddddddddE
+BddddddddddddddE
+BddddddddddddddE
+addddddddddddddy
+oddddddddddddddE
+pddddddddddddddb
+pppmmoobmpppocAA
 
-affffffaeeeejakk
-ibbbbbbbbbbbbbbi *4
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ibbbbbbbbbbbbbbf *6
-abbbbbbbbbbbbbba
-eeeaiiiiaiiiiiii
+aatvvtuucbtHHtHH
+pddddddddddddddu
+mddddddddddddddt
+mddddddddddddddb
+mddddddddddddddy
+bddddddddddddddz
+Dddddddddddddddy
+CddddddddddddddE
+AddddddddddddddE
+Addddddddddddddy
+Addddddddddddddy
+addddddddddddddy
+addddddddddddddz
+bddddddddddddddE
+pddddddddddddddc
+mpmbmaobmnmmabcA
 
-affffffaeeeeeaii
-ibbbbbbbbbbbbbbi *4
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ibbbbbbbbbbbbbbf *6
-abbbbbbbbbbbbbba
-eeeaiiiiaiiiiiii
+bbbbbbbabccbabab
+bddddddddddddddb *3
+cddddddddddddddb
+cddddddddddddddb
+bddddddddddddddb
+cddddddddddddddb
+bddddddddddddddb
+bddddddddddddddb
+bdddddddddddddda
+bdddddddddddddda
+bddddddddddddddb
+bddddddddddddddb
+cddddddddddddddc
+cbcbbababcccbbac
 
-affffffaeeeeeaii
-ibbbbbbbbbbbbbbi *4
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbf
-abbbbbbbbbbbbbbf
-ibbbbbbbbbbbbbbf *6
-abbbbbbbbbbbbbba
-eeeaiiiiaiiiiiii
+mpbmmmmoaAAIIJaK
+mddddddddddddddK
+mdddddddddddddds
+bddddddddddddddq
+Eddddddddddddddb
+Eddddddddddddddq
+yddddddddddddddr
+Eddddddddddddddq
+ydddddddddddddds
+yddddddddddddddq
+bddddddddddddddq
+ydddddddddddddds
+Eddddddddddddddq
+yddddddddddddddq
+yddddddddddddddq
+EyEyyayzyGEEyyzE
+
+ooapmpmobBAIIIcK
+oddddddddddddddK
+mddddddddddddddq
+bddddddddddddddq
+ydddddddddddddda
+Gdddddddddddddds
+yddddddddddddddr
+zddddddddddddddq
+yddddddddddddddq
+yddddddddddddddq
+cddddddddddddddr
+Eddddddddddddddr
+Eddddddddddddddr
+yddddddddddddddq
+yddddddddddddddq
+yyEyyayyyEEyGzyy
+
+mmapppmmbBABDDbK
+oddddddddddddddq
+mdddddddddddddds
+bddddddddddddddq
+zddddddddddddddb
+ydddddddddddddds
+Eddddddddddddddq
+zddddddddddddddq
+yddddddddddddddr
+yddddddddddddddq
+bddddddddddddddq
+Eddddddddddddddr
+yddddddddddddddr
+yddddddddddddddq
+Eddddddddddddddr
+yyEyyayyyEGGyzyy
+
+ppbmnmnmbADAAAbq
+mddddddddddddddq
+nddddddddddddddq
+addddddddddddddq
+yddddddddddddddc
+yddddddddddddddr
+ydddddddddddddds
+yddddddddddddddq
+yddddddddddddddr
+yddddddddddddddr
+cddddddddddddddq
+Eddddddddddddddq
+yddddddddddddddq
+Eddddddddddddddr
+yddddddddddddddr
+yyyEEcyyyzyzEEyE
+
+mmcboomobDAADbbs
+mddddddddddddddq
+cddddddddddddddr
+bddddddddddddddc
+bddddddddddddddc
+zddddddddddddddc
+zddddddddddddddq
+yddddddddddddddr
+Eddddddddddddddq
+bddddddddddddddq
+bdddddddddddddds
+Edddddddddddddds
+ydddddddddddddds
+Eddddddddddddddq
+yddddddddddddddq
+yyyEcbEyyyyyEyyb
 """
 
 [[frame]]
 layers = """
-alllaaaaaaaaaaaa
-abbbbbbbbbbbbbba *12
-lbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-aaaaallllaaaaaaa
+babaLLLabbbbcbbb
+bddddddddddddddc
+bdddddddddddddda
+bdddddddddddddda
+bddddddddddddddb
+bddddddddddddddb
+Lddddddddddddddb
+cdddddddddddddda
+cddddddddddddddc
+cddddddddddddddc
+bddddddddddddddb *3
+cdddddddddddddda
+cddddddddddddddb
+ccbbbbabaabbbbbb
 
-dddddddaddddddda
-abbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *4
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-abbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *5
-lbbbbbbbbbbbbbbd
-dddalllclacccccc
+kkLceLLeefakiijb
+jddddddddddddddi
+iddddddddddddddj
+jddddddddddddddk
+jddddddddddddddj
+lddddddddddddddj
+iddddddddddddddj
+cddddddddddddddk
+iddddddddddddddb
+lddddddddddddddL
+iddddddddddddddL
+jddddddddddddddL
+jddddddddddddddh
+idddddddddddddde
+idddddddddddddde
+chffffefaeffbfff
 
-dddddddaddddddda
-abbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *4
-dbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbbd
-lbbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd *6
-dddalllclacccccc
+LLLceffeehbjjjjc
+kddddddddddddddj
+jddddddddddddddj
+jddddddddddddddj
+Lddddddddddddddk
+Lddddddddddddddk
+jddddddddddddddj
+Lddddddddddddddj
+Ldddddddddddddda
+iddddddddddddddL *3
+jddddddddddddddf
+iddddddddddddddf
+idddddddddddddde
+cffeefefbgffchfe
 
-dddddddaddddddda
-abbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbl
-dbbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbba
-lbbbbbbbbbbbbbbd *3
-dbbbbbbbbbbbbbbd *5
-dddaclllcacccccc
+LkkLffffffbikjjc
+jddddddddddddddk
+kddddddddddddddk
+jddddddddddddddj
+jddddddddddddddj
+Lddddddddddddddj
+Lddddddddddddddi
+Lddddddddddddddj
+idddddddddddddda
+iddddddddddddddL
+jddddddddddddddL
+jddddddddddddddL
+jdddddddddddddde
+iddddddddddddddf
+iddddddddddddddf
+bffeeeefbffhcfhe
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbbl
-abbbbbbbbbbbbbba
-lbbbbbbbbbbbbbba *3
-abbbbbbbbbbbbbba *5
-aaaaaaaaaaaaaaaa
+LLaLbffhgabijjjc
+iddddddddddddddb
+jddddddddddddddk
+jddddddddddddddk
+jddddddddddddddi
+jddddddddddddddi
+Lddddddddddddddj
+cddddddddddddddi
+bddddddddddddddL
+jddddddddddddddL
+iddddddddddddddL
+iddddddddddddddf
+jdddddddddddddde
+kddddddddddddddf
+iddddddddddddddf
+chfhhhfabaefafef
 
-ffaiiiiiiiiaffff
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbl
-ibbbbbbbbbbbbbbl
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbh *5
-ibbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fffaaggggggggagg
+LLbbbbababccbbab
+cddddddddddddddb
+cddddddddddddddb
+bdddddddddddddda
+addddddddddddddb
+bddddddddddddddc
+bddddddddddddddb
+cddddddddddddddc
+bddddddddddddddL
+bddddddddddddddL
+cddddddddddddddL
+cddddddddddddddb
+cdddddddddddddda
+addddddddddddddb
+bdddddddddddddda
+ccbcccbabaababab
 
-ffaiiiiiiiiaffff
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbh *5
-ibbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fffaaggggggggagg
+zyaqqqrqqcmpmooo
+Eddddddddddddddn
+yddddddddddddddm
+yddddddddddddddm
+yddddddddddddddc
+yddddddddddddddu
+yddddddddddddddu
+bddddddddddddddu
+Addddddddddddddt *4
+Dddddddddddddddc
+DddddddddddddddA
+AddddddddddddddA
+bmcAAAAAADDAbmmb
 
-ffaiiiiiiiiaffff
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbh *5
-ibbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fffaaggggggggagg
+zGbsqqqrqbmpooom
+Eddddddddddddddo
+zddddddddddddddo
+yddddddddddddddm
+yddddddddddddddb
+yddddddddddddddu
+Eddddddddddddddu
+bddddddddddddddu
+Cddddddddddddddt
+Addddddddddddddt
+Bddddddddddddddt
+Addddddddddddddt
+Addddddddddddddb
+DddddddddddddddA
+DddddddddddddddA
+bmcCAAAAADDAbmmb
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+yEcqqqqqsammmmmn
+zddddddddddddddm
+yddddddddddddddo
+yddddddddddddddo
+yddddddddddddddb
+yddddddddddddddt
+yddddddddddddddt
+bddddddddddddddt
+Addddddddddddddt
+Addddddddddddddt
+Bddddddddddddddu
+Cddddddddddddddu
+Addddddddddddddb
+BddddddddddddddC
+AddddddddddddddD
+bmbADABABAADbmpc
 
-gggaffffffaeeeee
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg *6
-abbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbe *4
-hhhaeeahhhhhhhha
+ycbcrwqqqcmmmmnm
+zddddddddddddddm
+zddddddddddddddo
+zddddddddddddddo
+zddddddddddddddb
+zddddddddddddddb
+addddddddddddddt
+addddddddddddddt
+Bddddddddddddddt
+Addddddddddddddt
+Addddddddddddddu
+Addddddddddddddu
+Addddddddddddddb
+Addddddddddddddc
+AddddddddddddddD
+bmcDDAABBADbbpbb
 
-gggaffffffaeeeee
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbba
-abbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg *6
-abbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbe *4
-hhhaeeahhhhhhhha
+abacccbbbbbbbbcc
+addddddddddddddc
+bddddddddddddddb
+bddddddddddddddb
+bdddddddddddddda
+bdddddddddddddda
+addddddddddddddb
+adddddddddddddda
+addddddddddddddb
+addddddddddddddb
+bdddddddddddddda
+bdddddddddddddda
+bddddddddddddddc *3
+bbbbbcaaaabbaabc
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *14
-aaaaaaaaaaaaaaaa
+ommmcrqsrqqsqrcD
+oddddddddddddddD
+mddddddddddddddD
+mddddddddddddddA
+bddddddddddddddB
+yddddddddddddddB
+zddddddddddddddb
+zddddddddddddddv
+zddddddddddddddv
+zddddddddddddddt
+yddddddddddddddt
+yddddddddddddddv
+yddddddddddddddu
+bddddddddddddddu
+tddddddddddddddu
+ttttbDavvvttvvtu
 
-gggahhhhaiiiiagg
-gbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-ibbbbbbbbbbbbbbg
-ibbbbbbbbbbbbbba
-ibbbbbbbbbbbbbbe *3
-abbbbbbbbbbbbbbe
-ebbbbbbbbbbbbbbe *4
-eeeaiiiaiiiiiiii
-*4
+mmpmbsrrsrrqqrcA
+mddddddddddddddA *3
+bddddddddddddddA
+yddddddddddddddA
+yddddddddddddddb
+yddddddddddddddv
+Eddddddddddddddt
+Eddddddddddddddt
+yddddddddddddddt *3
+bddddddddddddddu
+vddddddddddddddu
+vttvaBctttttvtvu
+
+mpmobsqqsqqqqqcA
+mddddddddddddddA *3
+bddddddddddddddB
+yddddddddddddddA
+yddddddddddddddc
+yddddddddddddddv
+Eddddddddddddddv
+Eddddddddddddddt
+Eddddddddddddddt
+yddddddddddddddt
+zddddddddddddddu
+bddddddddddddddu
+uddddddddddddddu
+vttvaBctttttvtvu
+
+nmomcqrqqqqwssbB
+mddddddddddddddB
+mddddddddddddddA
+mddddddddddddddA
+bddddddddddddddB
+yddddddddddddddB
+yddddddddddddddb
+Eddddddddddddddt
+yddddddddddddddv
+yddddddddddddddv
+Eddddddddddddddt
+Eddddddddddddddt
+zddddddddddddddt
+bddddddddddddddt
+uddddddddddddddu
+uuutaBautvutvttu
+
+momccbrqqqrrsabA
+mddddddddddddddD
+oddddddddddddddC
+bddddddddddddddA
+addddddddddddddA
+bddddddddddddddb
+ydddddddddddddda
+yddddddddddddddb
+zddddddddddddddt
+yddddddddddddddt
+yddddddddddddddv
+yddddddddddddddv
+addddddddddddddv
+bddddddddddddddv
+bddddddddddddddt
+xuuvaBbbtuttvttu
 """
 
 [[frame]]
 layers = """
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *5
-mbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *5
-abbbbbbbbbbbbbbn
-aaaanooaaaaaaaao
+baccccccbababaaa
+cdddddddddddddda
+bddddddddddddddc
+bddddddddddddddc
+bddddddddddddddb
+Mddddddddddddddb
+bddddddddddddddc
+cddddddddddddddb
+bddddddddddddddb
+bddddddddddddddb
+cddddddddddddddc
+cddddddddddddddc
+adddddddddddddda
+Nddddddddddddddb
+bddddddddddddddb
+McbbbbbcaccMNaNb
 
-ddddddacccccccac
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *4
-nbbbbbbbbbbbbbbd
-abbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbd
-cbbbbbbbbbbbbbbd
-cbbbbbbbbbbbbbbo
-cbbbbbbbbbbbbbbd
-cbbbbbbbbbbbbbbn
-cccmncoccacccccc
+kiijkkcijjkkakje
+idddddddddddddde
+addddddddddddddf
+jddddddddddddddh
+Mddddddddddddddf
+jddddddddddddddf
+Mddddddddddddddh
+iddddddddddddddf
+cddddddddddddddf
+fddddddddddddddb
+fddddddddddddddh
+hddddddddddddddh
+cddddddddddddddf
+kddddddddddddddf
+jdddddddddddddde
+MNjjbjjikNOiMOff
 
-ddddddacccccccac
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd *3
-obbbbbbbbbbbbbbd
-dbbbbbbbbbbbbbbd
-nbbbbbbbbbbbbbba
-cbbbbbbbbbbbbbbd *3
-cbbbbbbbbbbbbbbm
-cbbbbbbbbbbbbbbn
-cccmmncccacccccc
+jiikkkbjjijjbjif
+kddddddddddddddf
+Nddddddddddddddf
+jddddddddddddddf
+Oddddddddddddddf
+Mddddddddddddddg
+jddddddddddddddh
+Nddddddddddddddf
+cddddddddddddddf
+hddddddddddddddb
+eddddddddddddddf
+eddddddddddddddf
+bddddddddddddddf
+Nddddddddddddddf
+kddddddddddddddf
+MNkjcijkjjNiMfef
 
-ddddddacccccccac
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbbc
-dbbbbbbbbbbbbbba
-dbbbbbbbbbbbbbbd
-obbbbbbbbbbbbbbd *3
-nbbbbbbbbbbbbbbd
-mbbbbbbbbbbbbbba
-obbbbbbbbbbbbbbd
-cbbbbbbbbbbbbbbd *3
-cbbbbbbbbbbbbbbn
-cccacncocaccccco
+jjijjiajjiiicjif
+kddddddddddddddf
+Nddddddddddddddf
+lddddddddddddddh
+Mddddddddddddddh
+Mdddddddddddddde
+jdddddddddddddde
+jddddddddddddddf
+bddddddddddddddf
+hddddddddddddddb
+fddddddddddddddf
+fddddddddddddddf
+bddddddddddddddf
+kddddddddddddddf
+kddddddddddddddf
+MkjicikjjjiiMeNg
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *6
-nbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *6
-abbbbbbbbbbbbbbn
-aaaoanoaaaaaaaaa
+kjjkjcbjjjjbbkbb
+bdddddddddddddde
+addddddddddddddf
+Mddddddddddddddf
+Nddddddddddddddh
+Mddddddddddddddh
+Ndddddddddddddde
+bddddddddddddddf
+bddddddddddddddh
+bddddddddddddddc
+hddddddddddddddc
+cddddddddddddddh
+addddddddddddddh
+Nddddddddddddddf
+Ndddddddddddddde
+MkjbcikjjjNbMaee
 
-aiiiiiiiaiiiiaff
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbba
-obbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh
-nbbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbh
-hbbbbbbbbbbbbbbh *3
-hbbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbn
-hbbbbbbbbbbbbbbi
-hhhoonoggaeeeeai
+abbaaabbabaabbac
+Ndddddddddddddda
+addddddddddddddb
+Mddddddddddddddb
+Oddddddddddddddb
+Oddddddddddddddc
+Mddddddddddddddb
+bddddddddddddddb
+addddddddddddddb
+bddddddddddddddc
+bddddddddddddddc
+cddddddddddddddc
+bddddddddddddddc
+bddddddddddddddb
+bddddddddddddddb
+MNbbccabbbNNNMaa
 
-aiiiiiiiaiiiiaff
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbh
-nbbbbbbbbbbbbbbh
-obbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbh
-hbbbbbbbbbbbbbbh *3
-hbbbbbbbbbbbbbba
-hbbbbbbbbbbbbbbn
-hbbbbbbbbbbbbbbo
-hhhmgngggaeeeeao
+yEybrrrqrssbABAA
+zdddddddddddddda
+yddddddddddddddr
+Nddddddddddddddr
+Mddddddddddddddq
+Oddddddddddddddq
+Mddddddddddddddq
+Oddddddddddddddq
+zdddddddddddddds
+zddddddddddddddw
+ydddddddddddddds
+ydddddddddddddda
+Eddddddddddddddy
+yddddddddddddddy
+bddddddddddddddc
+MoNmbyyyzyNNMNMD
 
-aiiiiiiiaiiiiaff
-ebbbbbbbbbbbbbbf
-ebbbbbbbbbbbbbbf
-obbbbbbbbbbbbbba
-ebbbbbbbbbbbbbbh
-nbbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh
-ebbbbbbbbbbbbbbh
-abbbbbbbbbbbbbbh
-hbbbbbbbbbbbbbbh *3
-hbbbbbbbbbbbbbbn
-hbbbbbbbbbbbbbbm
-hbbbbbbbbbbbbbbm
-hhhaggnogaeeeeai
+EEybqrrqrqqaBCAD
+zdddddddddddddda
+zddddddddddddddq
+Mddddddddddddddr
+Nddddddddddddddr
+addddddddddddddq
+yddddddddddddddq
+Mddddddddddddddq
+Ndddddddddddddds
+zdddddddddddddds
+ydddddddddddddds
+ydddddddddddddda
+Eddddddddddddddy
+yddddddddddddddy
+Nddddddddddddddc
+MoombyyyzGbAMMBN
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba *3
-obbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *5
-abbbbbbbbbbbbbbn
-abbbbbbbbbbbbbba *3
-aaaaaoanaaaaaaaa
+yEyasqqsrrrbAAAA
+Nddddddddddddddb
+yddddddddddddddw
+Mddddddddddddddq
+Oddddddddddddddq
+Oddddddddddddddq
+Mddddddddddddddq
+Gdddddddddddddds
+yddddddddddddddq
+yddddddddddddddq
+Eddddddddddddddq
+Gddddddddddddddb
+yddddddddddddddy
+yddddddddddddddy
+Nddddddddddddddb
+MpNmcyEyEybANMMA
 
-fffafffffaiiiiag
-obbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-nbbbbbbbbbbbbbba
-obbbbbbbbbbbbbbg
-nbbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbo
-fbbbbbbbbbbbbbbo
-abbbbbbbbbbbbbbn
-gbbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbo
-gbbbbbbbbbbbbbbe
-gbbbbbbbbbbbbbbe
-gggafffnfmfaeeee
+yEyassqqqrqcbAAB
+yddddddddddddddb
+Eddddddddddddddq
+Mddddddddddddddq
+cddddddddddddddq
+Mdddddddddddddds
+bddddddddddddddq
+zddddddddddddddq
+Gddddddddddddddr
+Gddddddddddddddq
+Eddddddddddddddb
+Eddddddddddddddb
+yddddddddddddddb
+zddddddddddddddE
+bddddddddddddddN
+NMmpbGyEybcBBMNM
 
-fffafffffaiiiiag
-obbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg
-nbbbbbbbbbbbbbba
-obbbbbbbbbbbbbbg
-nbbbbbbbbbbbbbbg
-obbbbbbbbbbbbbbg
-fbbbbbbbbbbbbbbg *3
-abbbbbbbbbbbbbbg
-gbbbbbbbbbbbbbbn
-gbbbbbbbbbbbbbbm
-gbbbbbbbbbbbbbbm
-gbbbbbbbbbbbbbbe
-gggafffnfffaeeee
+abbbcbbbbbaacccb
+Nddddddddddddddb
+cddddddddddddddc
+Mddddddddddddddc
+Nddddddddddddddc
+Mddddddddddddddc
+bddddddddddddddb
+Oddddddddddddddb
+addddddddddddddc
+addddddddddddddc
+bddddddddddddddb
+bddddddddddddddb
+cddddddddddddddc
+addddddddddddddb
+addddddddddddddO
+OMbOcccbcccNaNMM
 
-aaaaaaaaaaaaaaaa
-abbbbbbbbbbbbbba
-abbbbbbbbbbbbbba
-obbbbbbbbbbbbbba
-nbbbbbbbbbbbbbba
-abbbbbbbbbbbbbba *6
-abbbbbbbbbbbbbbn
-abbbbbbbbbbbbbba *3
-aaaaaaaanaaaaaaa
+omobutvvvtttuubr
+mddddddddddddddq
+pddddddddddddddq
+Mddddddddddddddr
+cddddddddddddddr
+Mddddddddddddddr
+Nddddddddddddddr
+pddddddddddddddb
+mddddddddddddddm
+oddddddddddddddp
+oddddddddddddddp
+bddddddddddddddn
+nddddddddddddddp
+oddddddddddddddb
+mddddddddddddddN
+NMAbpppmpppNNMvM
 
-gggggafffffaeeea
-obbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-obbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-mbbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbbe *4
-fffagggonaohhhhh
+oooavvvtvuuutvaq
+mdddddddddddddds
+Ndddddddddddddds
+odddddddddddddds
+Mddddddddddddddq
+oddddddddddddddq
+Nddddddddddddddq
+Ndddddddddddddda
+mddddddddddddddm *3
+bddddddddddddddm
+oddddddddddddddp
+mddddddddddddddc
+mddddddddddddddu
+NMAbmopmmmmbtMuM
 
-gggggafffffaeeea
-ibbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-obbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbo
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbbm
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fffaggggnmhhhhhh
+mmobttttvtttvvbq
+mdddddddddddddds
+mdddddddddddddds
+odddddddddddddds
+Mdddddddddddddds
+oddddddddddddddq
+mddddddddddddddr
+pdddddddddddddda
+mddddddddddddddm
+mddddddddddddddm
+pddddddddddddddo
+bddddddddddddddm
+mddddddddddddddm
+mddddddddddddddc
+mddddddddddddddu
+OMAOmopmmmmbNNMM
 
-gggggafffffaeeea
-ibbbbbbbbbbbbbbe
-obbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-obbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbo
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fffagggggnhhhhhh
+ppmbvvttvvvvtucq
+mddddddddddddddq
+oddddddddddddddq
+oddddddddddddddq
+Mdddddddddddddds
+Mdddddddddddddds
+mddddddddddddddq
+mddddddddddddddb
+mddddddddddddddm
+mddddddddddddddm
+nddddddddddddddo
+bddddddddddddddo
+oddddddddddddddm
+pdddddddddddddda
+oddddddddddddddM
+NNMcNmommppcNOMO
 
-gggggafffffaeeea
-ibbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-nbbbbbbbbbbbbbbe
-obbbbbbbbbbbbbbe
-ibbbbbbbbbbbbbbe
-abbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbba
-fbbbbbbbbbbbbbbe
-fbbbbbbbbbbbbbbn
-fbbbbbbbbbbbbbbe *3
-fffagggggnhhhhhh
+pmbbbvvttvtttucq
+mddddddddddddddq
+mddddddddddddddw
+oddddddddddddddr
+Mdddddddddddddds
+Mddddddddddddddq
+mddddddddddddddq
+mdddddddddddddda
+mddddddddddddddb
+oddddddddddddddn
+oddddddddddddddo
+bddddddddddddddm
+mddddddddddddddp
+pddddddddddddddb
+bddddddddddddddM
+aBbMcmmmopccatMN
 """

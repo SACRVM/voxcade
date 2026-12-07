@@ -85,6 +85,8 @@ class Block:
 
 def save(name, frames, weights=None, cap=None, foot=None):
     """The frames (Blocks) as blocks/NAME.vvx, its words in its head."""
+    for k, b in enumerate(frames):
+        grain(b, sum(map(ord, name)) * 131 + k)
     colours, index = {}, {}
     for b in frames:
         for c in b.v.values():
@@ -102,6 +104,50 @@ def save(name, frames, weights=None, cap=None, foot=None):
         head["foot"] = foot
     vvx.write_frames(OUT / f"{name}.vvx", (N, N, N), voxels, colours, materials, head)
     print(f"blocks/{name}.vvx: {len(frames)} variants, {len(colours)} colours")
+
+
+# -------------------------------------------------------------------- grain
+# No stone, earth or lawn is of one colour: its face has a grain, a little
+# lighter here and darker there in small irregular clouds, and a pit now
+# and then. That is the material's own look, as a texture has it, not
+# light painted on (the engine lights every voxel). Laid over every voxel
+# of the colours named in GRAINED as a block is saved: how strong, and how
+# often a pit.
+
+GRAINED = {}
+
+
+def grained(colours, strength=0.07, pits=0.025):
+    for c in colours:
+        GRAINED[c] = (strength, pits)
+
+
+def mix(a, b, c, seed):
+    h = (a * 73856093) ^ (b * 19349663) ^ (c * 83492791) ^ (seed * 2654435761)
+    h = (h ^ (h >> 13)) * 1274126177 & 0xffffffff
+    return ((h ^ (h >> 16)) & 0xffff) / 65536.0
+
+
+def shade(c, k):
+    return tuple(max(0, min(255, int(v * k + 0.5))) for v in c)
+
+
+def grain(b, seed):
+    for (x, y, z), c in list(b.v.items()):
+        if c not in GRAINED:
+            continue
+        strength, pits = GRAINED[c]
+        # Two clouds of unlike size laid over each other: no grid shows.
+        cloud = (mix((x + 1) // 2, (y + z) // 2, (z + 3 * x) // 3, seed) + mix((x + y) // 3, (y + 2) // 2, z // 2, seed + 7)) / 2
+        k = 1.0
+        if cloud < 0.34:
+            k = 1 - strength
+        elif cloud > 0.66:
+            k = 1 + strength
+        if mix(x, y, z, seed + 13) < pits:
+            k = 1 - 2.2 * strength
+        if k != 1.0:
+            b.v[(x, y, z)] = shade(c, k)
 
 
 # ------------------------------------------------------------ cut by chance
@@ -147,6 +193,11 @@ def flagstones(b, rng, bond, tones=FLAG, joint=JOINT, chipped=0.25):
     for (x0, y0, x1, y1) in bond:
         tone = tones[0] if rng.random() < 0.6 else rng.choice(tones[1:])
         b.fill((x0 + 1, y0 + 1, 14), (x1, y1, 15), tone)
+        # Its corners worn round, each by chance.
+        for cx, cy in ((x0 + 1, y0 + 1), (x1, y0 + 1), (x0 + 1, y1), (x1, y1)):
+            if rng.random() < 0.5:
+                b.v.pop((cx, cy, 15), None)
+                b.v[(cx, cy, 14)] = joint
         if rng.random() < chipped:
             cx, cy = rng.choice(((x0 + 1, y0 + 1), (x1, y0 + 1), (x0 + 1, y1), (x1, y1)))
             b.v.pop((cx, cy, 15), None)
@@ -163,8 +214,9 @@ def floor():
 
 
 def moss_floor():
-    """The ruin's floor: the same flagstones, older: moss along the joints
-    and creeping over a stone's edge in a patch or two, a tuft on it."""
+    """The ruin's floor: the same flagstones, older: moss in the joints,
+    little in most cells and much in a few, creeping over a stone's edge
+    in a patch there (never the same in every cell: that reads as a grid)."""
     frames = []
     for k, bond in enumerate(BONDS[:4]):
         rng = random.Random(1700 + k)
@@ -172,10 +224,10 @@ def moss_floor():
         flagstones(b, rng, bond, chipped=0.5)
         # Moss fills stretches of the joints.
         for (x, y, z), c in list(b.v.items()):
-            if z == 14 and c == JOINT and (x, y, 15) not in b.v and rng.random() < 0.55:
+            if z == 14 and c == JOINT and (x, y, 15) not in b.v and rng.random() < (0.1, 0.15, 0.5, 0.3)[k]:
                 b.v[(x, y, z)] = MOSS
         # A patch or two over the stones, from a joint outwards.
-        for _ in range(rng.randint(1, 2)):
+        for _ in range((0, 1, 2, 1)[k]):
             x, y, r = rng.choice((0, 8)), rng.randint(2, 13), rng.uniform(2.0, 3.5)
             if rng.random() < 0.5:
                 x, y = y, x
@@ -188,7 +240,7 @@ def moss_floor():
                 if b.v.get((tx, ty, 15)) == MOSS:
                     b.v[(tx, ty, 15)] = MOSS_LIGHT
         frames.append(b)
-    save("moss", frames, weights=[3, 3, 2, 2])
+    save("moss", frames, weights=[4, 3, 1, 2])
 
 
 def patches(b, rng, z, tone, count, least=2.0, most=3.5):
@@ -237,10 +289,12 @@ def path():
     save("path", frames)
 
 
+RING = 4 * N
+
 # ------------------------------------------------------------------- walls
 # The courses' heights, shared by the wall, its crown and its foot.
 
-COURSES = [(0, 3), (4, 7), (8, 10), (11, 15)]
+COURSES = [(0, 4), (5, 9), (10, 15)]
 
 
 def ring(x, y):
@@ -255,21 +309,28 @@ def ring(x, y):
 
 
 def masonry(b, rng, courses, tones, mortar=None):
-    """The block's four sides in courses of stones of uneven length, each
-    a tone by chance, laid flush with a line of mortar between them: under
-    every course and between two stones, a voxel wide, level with the
-    stones (no joint sunk, no stone set back: relief on a wall turns
-    restless at this size, and without any joint the stones are only
-    blots). The courses lie at the same heights in every block, so they
-    run on along a wall."""
+    """The block's four sides as an old wall is built: courses of hewn
+    stones of uneven length, a short one set in now and then, each of one
+    of the stone's tones; mortar under every course and between two
+    stones, level with them (no joint sunk: relief on a wall turns
+    restless at this size); a stone's upper corners worn round, the mortar
+    wider there. The courses lie at the same heights in every block, so
+    they run on along a wall. The grain comes as the block is saved."""
     mortar = mortar or WALL_MORTAR
     for z0, z1 in courses:
-        stones = split(rng, rng.randint(0, 3), 4 * N + 3, 5, 9)
-        stone_of = {}
+        stones, at = [], rng.randint(-3, 0)
+        while at < RING:
+            long = rng.randint(3, 4) if rng.random() < 0.15 else rng.randint(6, 11)
+            stones.append((at, at + long - 1))
+            at += long
+        stone_of, first, last = {}, set(), set()
         for i, (s0, s1) in enumerate(stones):
             for s in range(s0, s1 + 1):
-                stone_of[s % (4 * N)] = i
+                stone_of[s % RING] = i
+            first.add(s0 % RING)
+            last.add((s1 - 1) % RING)
         tone = {i: rng.choice(tones) for i in range(len(stones))}
+        worn = {s: rng.random() < 0.55 for s in range(RING)}
         for x in range(N):
             for y in range(N):
                 outer = x in (0, N - 1) or y in (0, N - 1)
@@ -278,8 +339,9 @@ def masonry(b, rng, courses, tones, mortar=None):
                         b.v[(x, y, z)] = CORE
                         continue
                     s = ring(x, y)
-                    joint = z == z0 or stone_of[(s + 1) % (4 * N)] != stone_of[s]
-                    b.v[(x, y, z)] = mortar if joint else tone[stone_of[s]]
+                    joint = z == z0 or stone_of[(s + 1) % RING] != stone_of[s]
+                    corner = z == z1 and (s in first or s in last) and worn[s]
+                    b.v[(x, y, z)] = mortar if joint or corner else tone[stone_of[s]]
 
 
 # What age does to a wall, all of it flush but a stone fallen out: damp
@@ -294,9 +356,6 @@ VINE = hexc("#3b3226")
 IVY = [hexc("#3f6a2e"), hexc("#4f7f36")]
 GAP = hexc("#2f2d33")                  # the dark behind a stone fallen out
 CRACK = hexc("#3d3b42")
-RING = 4 * N
-
-
 def side(s):
     """The voxel column on the block's outside at `s` along its four sides."""
     s %= RING
@@ -447,7 +506,7 @@ def wall_crown():
     for k in range(5):
         rng = random.Random(2100 + k)
         b = Block()
-        masonry(b, rng, COURSES[:3] + [(11, 13)], STONE)
+        masonry(b, rng, COURSES[:2] + [(10, 13)], STONE)
         b.fill((0, 0, 14), (15, 15, 14), JOINT)
         for (x0, y0, x1, y1) in BONDS[k % 3]:
             tone = COPING[0] if rng.random() < 0.6 else rng.choice(COPING[1:])
@@ -650,6 +709,14 @@ def lava():
             b.cut((x0, y0, 12), (x0, y0, 12))
         frames.append(b)
     save("lava", frames, weights=[3, 2, 2])
+
+
+grained(STONE + PLINTH + COPING + list(DAMP.values()) + [RUSTY])
+grained(FLAG, 0.06, 0.02)
+grained(ROCK, 0.07, 0.03)
+grained([GRASS, GRASS_TALL, MOSS], 0.06, 0.0)
+grained(GRAVEL, 0.05, 0.03)
+grained([WALL_MORTAR, JOINT], 0.08, 0.0)
 
 
 def main():
