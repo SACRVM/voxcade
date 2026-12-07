@@ -23,7 +23,7 @@ m = "moss"
 layers = """
 rrrrrrrrrrrrrrrr
 rllllllllllllllr
-rllllllllllllllr
+rlllmllllllmlllr
 mmmmmmmmmmmmmmmm
 mmmmmmmmmmmmmmmm
 mmmmmmmmmmmmmmmm
@@ -65,22 +65,22 @@ width = 3
 height = 2
 
 [[thing]]
+model = "decor/brazier.vvx"
+at = [72, 104, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [184, 104, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
 kind = "imp"
 at = [120, 88, 16]
 
 [[thing]]
-model = "decor/brazier.vvx"
-at = [72, 72, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
-
-[[thing]]
 kind = "goblin"
 at = [168, 72, 16]
-
-[[thing]]
-model = "decor/brazier.vvx"
-at = [200, 72, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides
 model = "decor/rubble.vvx"

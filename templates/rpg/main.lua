@@ -168,7 +168,8 @@ local function show_keys(frame)
   -- One plate under both lines, each in its middle, 3 clear all round.
   local wide = math.max(frame:text_width(lines[1]), frame:text_width(lines[2]))
   local w, h = wide + 8, 4 + 7 + 3 + 7 + 4
-  local x, y = (frame.width - w) // 2, 3
+  -- Over the slots at the bottom, clear of level, health and gold at the top.
+  local x, y = (frame.width - w) // 2, frame.height - 4 - hud.HOTBAR - 5 - h
   for i, line in ipairs(lines) do
     frame:text(line, x + (w - frame:text_width(line)) // 2, y + 4 + 10 * (i - 1), QUIET)
   end

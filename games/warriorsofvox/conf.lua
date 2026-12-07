@@ -68,7 +68,7 @@ function conf(c)
   -- moves. model: what it holds while it attacks (in hand_right, or hand_left).
   c.weapons.sword = {
     label = "Short Sword", animation = "slash", model = "weapons/short_sword.vvx",
-    reach = 16, cone = 120, damage = 10, windup = 4, strike = 4, recovery = 10, combo = "sword_2",
+    reach = 18, cone = 140, damage = 10, windup = 5, strike = 6, recovery = 12, combo = "sword_2", auto = true,
     knockback = 90, stagger = 12, aim_assist = 30, lunge = 50, sound = "swing",
   }
   c.weapons.sword_2 = { like = "sword", mirror = true, damage = 12, recovery = 14, combo = "sword_3" }

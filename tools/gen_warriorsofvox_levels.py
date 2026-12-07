@@ -347,7 +347,7 @@ R..x.......R
 R.....S....D
 R..........D
 R~~........D
-R~~~...b...R
+R~~~......bR
 R~~~~......R
 R~~~~~.....R
 R~~~~~..x..R
@@ -356,9 +356,9 @@ RRRRRDDDRRRR
     "causeway": ([], """
 RRRRRRRRRRRRRRRR
 R~~~~~~~~~~~~~~R
-R~~~~~~~~~~~~~~R
+R~~~b~~~~~~b~~~R
 D......i.......D
-D...b.....g.b..D
+D.........g....D
 D..............D
 R~~~~~~~~~~~~~~R
 R~~~~~~~~~~~~~~R
@@ -369,10 +369,10 @@ RRRRRDDDRRRRR
 R~~~~...~~~~R
 R~~~...s.~~~R
 R~~.....~~~~R
-D...~~~..b..R
+D...~~~....bR
 D.g.~~~..i..R
 D...~~~.....R
-R.b..~~..x..R
+Rb...~~..x..R
 R~~.....~~~~R
 R~~~.....c~~R
 RRRRRRRRRRRRR
@@ -383,8 +383,8 @@ R.ww..ww..w.R
 R.p.......p.R
 D.....g.....D
 D..x..p..i..D
-D.....b.....D
-R.p.......p.R
+D...........D
+Rbp.......pbR
 R..s......w.R
 R~~.......~~R
 R~~~.....~~~R
@@ -407,14 +407,14 @@ RRRRDDDRRRR
 RRRRRRRRRRRRRRRRRRR
 RRRRRRRRGGGRRRRRRRR
 R~~~~~.......~~~~~R
-R~~~.....b.....~~~R
+R~~~b.........b~~~R
 R~~...p.....p...~~R
 R~.b...........b.~R
 R~.......E.......~R
 R~...............~R
 R~..p.........p..~R
 R~~.............~~R
-R~~~...b...b...~~~R
+R~~~b.........b~~~R
 R~~~~~...L...~~~~~R
 R~~~~~~.....~~~~~~R
 RRRRRRRRDDDRRRRRRRR
@@ -449,7 +449,7 @@ def camp():
     """A hollow in the rock at night: grass and gravel paths, the
     merchant's platform up a few steps on the west, the fire in the
     middle, two gates in the cliff to the north (the crypt left, the ruin
-    right), braziers by the gates."""
+    right), a torch on the wall either side of each."""
     W, D = 24, 18
     rng = random.Random(77)
     lv = Level((W, D, 4))
@@ -470,6 +470,13 @@ def camp():
         if not any(x in g for g in gates.values()):
             lv.set(x, D - 3, 1, "wall")
             lv.set(x, D - 3, 2, "wall")
+    # Behind each gate the way goes on through the cliff (stone right behind
+    # an arch is no passage).
+    for g in gates.values():
+        for x in g:
+            for y in (D - 2, D - 1):
+                rock.pop((x, y), None)
+                lv.set(x, y, 0, "path")
     for (x, y), h in rock.items():
         for z in range(1, 1 + h):
             lv.set(x, y, z, "rock")
@@ -511,8 +518,9 @@ def camp():
     for to, xs in gates.items():
         cx = (xs.start + 1) * N + 8
         lv.thing(kind="gate", at=[cx, (D - 3) * N + 8, N], facing="south", props={"to": to})
+        # A torch on the wall either side of it (never a lamp on the way).
         for bx in (xs.start - 1, xs.stop):
-            lv.thing(model="decor/brazier.vvx", at=[bx * N + 8, (D - 4) * N + 10, N], light=BRAZIER)
+            lv.thing(model="decor/sconce.vvx", at=[bx * N + 8, (D - 3) * N - 3, N + 12], facing="north", light=TORCH)
     for model, x, y, facing in (("decor/barrels.vvx", 3, 9, "south"), ("decor/crates.vvx", 7, 9, "west"),
                                 ("decor/barrel.vvx", 7, 6, "south"), ("decor/banner.vvx", 12, D - 3, "north")):
         at = [x * N + 8, y * N + 8, 2 * N if 3 <= x <= 7 and 5 <= y <= 9 else N]

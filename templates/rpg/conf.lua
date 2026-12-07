@@ -59,7 +59,8 @@ function conf(c)
     reach = 16,                -- it hits this far in front ...
     cone = 120,                -- ... within this many degrees of the way the hero faces
     damage = 10,
-    windup = 4, strike = 4, recovery = 10,
+    windup = 5, strike = 6, recovery = 12,
+    auto = true,               -- held, it strikes again and again
     combo = "sword_2",         -- the next blow when pressed again
     knockback = 90,            -- how hard a hit throws back
     stagger = 12,              -- ticks the one hit stops

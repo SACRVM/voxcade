@@ -392,22 +392,26 @@ fn air(rising: f32) -> Pose {
 fn blow_keys(animation: Animation) -> (Pose, Pose) {
     let r = Pose::REST;
     match animation {
+        // A cut across in front of it, level: the arm low, the blade (which
+        // points ahead of a hanging arm) swung round the shoulder from far
+        // right to far left, the body turning with it. Seen from above it
+        // is an arc, where a cut from over the shoulder was a flick.
         Animation::Slash => (
             Pose {
-                body: Limb::new(28.0, 0.0, 0.0),
-                head: Limb::new(-20.0, 0.0, 0.0),
-                arm_right: Limb::new(10.0, 120.0, -55.0),
-                arm_left: Limb::new(0.0, 20.0, 10.0),
-                leg_left: Limb::new(0.0, 12.0, 0.0),
-                leg_right: Limb::new(0.0, -10.0, 0.0),
+                body: Limb::new(38.0, 4.0, 0.0),
+                head: Limb::new(-26.0, 0.0, 0.0),
+                arm_right: Limb::new(85.0, 38.0, -12.0),
+                arm_left: Limb::new(-20.0, 25.0, 12.0),
+                leg_left: Limb::new(0.0, 14.0, 0.0),
+                leg_right: Limb::new(0.0, -12.0, 0.0),
             },
             Pose {
-                body: Limb::new(-32.0, -6.0, 0.0),
-                head: Limb::new(24.0, 0.0, 0.0),
-                arm_right: Limb::new(-10.0, 75.0, 40.0),
-                arm_left: Limb::new(0.0, -20.0, 15.0),
-                leg_left: Limb::new(0.0, 22.0, 0.0),
-                leg_right: Limb::new(0.0, -18.0, 0.0),
+                body: Limb::new(-42.0, -8.0, 0.0),
+                head: Limb::new(30.0, 0.0, 0.0),
+                arm_right: Limb::new(-95.0, 52.0, 10.0),
+                arm_left: Limb::new(15.0, -25.0, 15.0),
+                leg_left: Limb::new(0.0, 24.0, 0.0),
+                leg_right: Limb::new(0.0, -20.0, 0.0),
             },
         ),
         Animation::Thrust => (

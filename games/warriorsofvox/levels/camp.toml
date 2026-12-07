@@ -129,14 +129,16 @@ facing = "south"
 props = { to = "crypt" }
 
 [[thing]]
-model = "decor/brazier.vvx"
-at = [88, 234, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+model = "decor/sconce.vvx"
+at = [88, 237, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
 
 [[thing]]
-model = "decor/brazier.vvx"
-at = [152, 234, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+model = "decor/sconce.vvx"
+at = [152, 237, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
 
 [[thing]]
 kind = "gate"
@@ -145,14 +147,16 @@ facing = "south"
 props = { to = "ruin" }
 
 [[thing]]
-model = "decor/brazier.vvx"
-at = [232, 234, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+model = "decor/sconce.vvx"
+at = [232, 237, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
 
 [[thing]]
-model = "decor/brazier.vvx"
-at = [296, 234, 16]
-light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+model = "decor/sconce.vvx"
+at = [296, 237, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
 
 [[thing]]
 model = "decor/barrels.vvx"

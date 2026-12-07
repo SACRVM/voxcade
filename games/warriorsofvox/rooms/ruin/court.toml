@@ -93,7 +93,12 @@ at = [152, 104, 16]
 
 [[thing]]
 model = "decor/brazier.vvx"
-at = [104, 88, 16]
+at = [24, 72, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [184, 72, 16]
 light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
 
 [[thing]]

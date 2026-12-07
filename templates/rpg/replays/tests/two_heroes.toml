@@ -1,13 +1,13 @@
-# Voxcade replay: My Game, 900 ticks, quit, score 15
+# Voxcade replay: My Game, 900 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "e7c2b6dd0fa4d3ad"
+fingerprint = "4db67ebd738f201a"
 ticks = 900
 outcome = "quit"
-score = 15
+score = 0
 input = "right+up:20;right:10;right+up:110;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:532"
-checks = ["804928369aed0524", "1d02490bc67c3bee", "56efb5d8c344f15d", "5bb3d50851acc59d", "b365310d4289fd43", "5c4ea5a81a9db0bd", "b9957a06bddf32a0", "01c8a342fe2672f6", "7891fa1e888d9c6d", "440d5b432bd3b7d9", "dfd1301dd0359e69", "47defdf884273ea5", "2920f649bd371736", "e18338f49fb82c9f", "5bb7df60b7dce49d"]
-final_state = "5bb7df60b7dce49d"
+checks = ["804928369aed0524", "1d02490bc67c3bee", "d664bfc6b396707d", "fc9d20e19b49aaff", "4a5fefb4c30ffee4", "8d77e5a3662cd97d", "6e064a54c0a0d92b", "4adf7ae2592de2cd", "5a89f56664e77171", "b97abfc32391fa74", "0109ea6aafcb9a49", "48e4baa9a244ca85", "9ba984c44ce13a1e", "c948d7806d216286", "2f3b901a5a79ea69"]
+final_state = "2f3b901a5a79ea69"
 
 [fingerprint_parts]
 "arrow.vvx" = "f789fb4976c695f0"
@@ -15,7 +15,7 @@ final_state = "5bb7df60b7dce49d"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "chest.vvx" = "224dadca2cfa8ba2"
 "coin.vvx" = "0209ca3fdab37cab"
-"conf.lua" = "27da322b2b12c43f"
+"conf.lua" = "df3919bef87ad28f"
 "ember.vvx" = "8664db017765607e"
 "enchant.lua" = "5bbd7c3973c4fec9"
 "gear.lua" = "c05a0aa22c287274"
@@ -25,7 +25,7 @@ final_state = "5bb7df60b7dce49d"
 "hero3.vvx" = "2d8cd8338c03c32e"
 "hero4.vvx" = "712044a14d392277"
 "hexer.vvx" = "6eb16880ad27767a"
-"hud.lua" = "0043a6610d53e96d"
+"hud.lua" = "6a0e3205b928ee54"
 "items.lua" = "45cd0a19dafea24c"
 "items/bell.vvx" = "8e0f85983dbed941"
 "items/charm.vvx" = "366ec22fa50cde43"
@@ -35,7 +35,7 @@ final_state = "5bb7df60b7dce49d"
 "items/plate.vvx" = "78d8049bdb2a8ad1"
 "items/thornmail.vvx" = "806c7da1f15af6ff"
 "loot.lua" = "64979a096b25bf03"
-"main.lua" = "772c494e31555b04"
+"main.lua" = "be22f7bbff7f7ff0"
 "merchant.vvx" = "191f2aa945b88288"
 "mossback.vvx" = "51bd54f53a084b2d"
 music = "befd9563c4aa2039"

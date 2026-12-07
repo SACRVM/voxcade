@@ -1371,6 +1371,51 @@ impl Rpg {
         d
     }
 
+    /// The light a blade leaves as it cuts across (a weapon swung, `slash`
+    /// or `sweep`, by a figure with a rig): the part of its arc already
+    /// cut while it strikes, at the weapon's reach across its cone from
+    /// the figure's right to its left (the other way mirrored), then the
+    /// whole arc fading over the recovery's first third. Seen from above
+    /// a blade alone is a few voxels: the arc says where the blow goes
+    /// and how far it reaches. Only the picture.
+    fn blade_arc(&self, out: &mut Drawing, t: &crate::sim::things::Thing<Brain>, ticks: f32) {
+        use crate::session::Animation;
+        let Some(f) = t.brain.fight() else { return };
+        let Some(a) = &f.act else { return };
+        let w = &self.rules.weapons[a.weapon];
+        if !matches!(w.animation, Some(Animation::Slash | Animation::Sweep)) || w.rules.reach <= 0.0 {
+            return;
+        }
+        let through = ((a.length.max(1) as f32 - a.left as f32 + ticks.fract()) / a.length.max(1) as f32).clamp(0.0, 1.0);
+        let (cut, fade) = match a.phase {
+            Phase::Windup => return,
+            Phase::Strike => (1.0 - (1.0 - through) * (1.0 - through) * (1.0 - through), 1.0),
+            Phase::Recovery => (1.0, 1.0 - through * 3.0),
+        };
+        if fade <= 0.0 {
+            return;
+        }
+        let k = &self.rules.kinds[t.kind];
+        let span = w.rules.cone.clamp(60.0, 300.0).to_radians();
+        let ahead = math::atan2(f.way.y, f.way.x);
+        let radius = k.width * 0.5 + w.rules.reach * 0.8;
+        let middle = t.body.pos + Vec3::Z * k.height * 0.5;
+        let steps = (span * radius).ceil().max(1.0) as usize;
+        for i in 0..=((steps as f32 * cut) as usize) {
+            // From its right (clockwise of ahead) round to its left.
+            let along = i as f32 / steps as f32;
+            let side = if w.rules.mirror { 0.5 - along } else { along - 0.5 };
+            let (sin, cos) = math::sin_cos(ahead + side * span);
+            // Brightest at the blade, fading back along what it has cut.
+            let age = (cut - along).clamp(0.0, 1.0);
+            let opacity = fade * (1.0 - age * 0.8);
+            for r in [radius, radius - 1.0] {
+                let at = middle + Vec3::new(cos * r, sin * r, 0.0);
+                out.cube(at.floor(), [255, 250, 235, 255], 0.9, opacity);
+            }
+        }
+    }
+
     /// The model a figure holds and the part that holds it: its blow's
     /// weapon's while it attacks with one that has a model, else a hero's
     /// first action's first weapon with one (the actions in their order),
@@ -1668,6 +1713,7 @@ impl Game for Rpg {
                     if let Some((file, hand)) = self.held(t) {
                         let _ = out.held(t.id.raw(), hand, file, 0, Default::default());
                     }
+                    self.blade_arc(out, t, ticks);
                 }
                 None => {
                     let swung = crate::session::replacing(&laid, crate::session::swinging(&k.swing, &t.body, k.height));
