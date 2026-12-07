@@ -24,11 +24,12 @@ The songs are made to be heard for long:
 | Hot Pursuit | action | A minor | 144 | 2:13 | F G Em C / Am G C F |
 | Pulsar Drive | space, in layers | D minor | 120 | 2:40 | Dm Bb C Am / Am Dm Gm C |
 | Last Stand | action | E minor | 150 | 2:34 | Em G A B / E G D E |
+| Candlelight Study | calm | D minor | 70 | 3:39 | Bb Gm Dm Am / Edim Am Dm Gm |
 | Sunny Hills | bright | G major | 128 | 2:30 | G C D / Gmaj7 D7 Emadd9 Cmaj7 |
 
 Sokovox plays Crates at Dawn and Quiet Warehouse, BunnyFarm Sunny Hills
 by day and Quiet Warehouse by night, Voxkeep and the platformer template Under the Dunes, the shooter template
-Hot Pursuit, Pulsar Pulsar Drive, Voxdeep and the RPG template Night Patrol (each recipe's `out` writes the copies). Every recipe has
+Hot Pursuit, Pulsar Pulsar Drive, Voxdeep and the RPG template Night Patrol, Checkmate Candlelight Study (each recipe's `out` writes the copies). Every recipe has
 `variation = "most"`: the bars within a section vary.
 
 ## Making one

@@ -1,0 +1,9 @@
+# A piece taken: a deeper knock.
+wave = "noise"
+freq = 900
+sweep = -18
+attack = 0.002
+hold = 0.03
+decay = 0.12
+lowpass = 1400
+volume = 0.45

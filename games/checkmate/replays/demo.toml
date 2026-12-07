@@ -1,0 +1,42 @@
+# Voxcade replay: Checkmate, 843 ticks, quit, score 3000
+version = 1
+game = "Checkmate"
+fingerprint = "05610ca88c5e08a6"
+ticks = 843
+outcome = "quit"
+score = 3000
+input = "none:70;left:1;none:1;left:1;none:1;left:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:111;choose:1;none:76;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:111;choose:1;none:76;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;left:1;none:1;left:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:111;choose:1;none:6"
+checks = ["fd23b7fdc2c29e24", "066a4ff5d6141c2a", "9cf8117576753bd6", "5701ccfe867226f5", "689879eaf397d03a", "6fb0cddc3c983cfe", "8f9f0ea32c12888d", "2fa6ebe59e1887a4", "bfd83513fea52622", "106ea4785162bf9b", "972269d254691674", "4fc88b7df4304900", "482ec7c6e24b61b7", "af3cde64d7259139"]
+final_state = "e8ca9238511738d4"
+
+[fingerprint_parts]
+"black_bishop.vvx" = "449bf54fa0d3401f"
+"black_king.vvx" = "caa0354aa030ae8d"
+"black_knight.vvx" = "a3f0e91af581b890"
+"black_pawn.vvx" = "eb5aa69f537ab15b"
+"black_queen.vvx" = "81ba7e4b9e481671"
+"black_rook.vvx" = "747ed22ba37efab5"
+"conf.lua" = "4049e075131354e5"
+"main.lua" = "ab4125c6c6c69545"
+music = "ed8608ae718d8e4e"
+"puzzles.txt" = "3d8d250b0d1cdc8e"
+"white_bishop.vvx" = "8f1de241bf309169"
+"white_king.vvx" = "946ce9c0c38463f1"
+"white_knight.vvx" = "8cce708f52caac8c"
+"white_pawn.vvx" = "fccf27579418c38d"
+"white_queen.vvx" = "d38af35a9f8b2bf8"
+"white_rook.vvx" = "fd7cc2f67be8f0e7"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+choose = "SPACE"
+hint = "H"
+next = "N"
+pause = "ESCAPE"
+previous = "B"
+restart = "R"
+undo = "Z"

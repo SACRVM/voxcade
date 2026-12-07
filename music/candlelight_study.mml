@@ -1,0 +1,138 @@
+; Candlelight Study: made by Voxcade's composer (tools/compose.py in Voxcade's source)
+; from its recipe music/candlelight_study.compose.toml (calm, D minor, 70 bpm,
+; seed 5). Neither comes with a game: change the song here, by hand.
+; Chords from free-midi-chords by Ludovic Drolez (MIT).
+;
+; A: VI iv i v (minor): Bb Gm Dm Am
+; B: ii v i iv (minor): Edim Am Dm Gm
+; Form, 8 bars each: intro A | theme A | theme A | bridge B | bridge B | break A | theme A | turn B
+; Variation: most (every fourth bar walks and pushes, the broken chords turn, ghost notes on the hi-hat, later themes answer backwards).
+
+#title Candlelight Study
+#tempo 70
+
+@lead   triangle attack=0.02 decay=0.4 sustain=0.55 release=0.35 vibrato=0.008 vibrato_speed=5 vibrato_delay=0.3 volume=0.45
+@echo   triangle attack=0.02 decay=0.4 sustain=0.5 release=0.4 lowpass=1400 volume=0.45
+@pad    triangle attack=0.5 decay=0.8 sustain=0.75 release=0.9 lowpass=1600 volume=0.16
+@harp   triangle attack=0.005 decay=0.5 sustain=0.2 release=0.4 lowpass=2200 volume=0.2
+@bass   triangle attack=0.01 decay=0.3 sustain=0.7 release=0.2 volume=0.6
+
+; The melody, in some sections only, and its echo a little later.
+A: @lead v12 q7 l16 p-15 r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: o4 f4. g8 a+2 | f4 d4 c2 | d4. e8 f2 | d4 c4 d2
+A: d4 f4 g2 | f2 d4 r4 | c4. d8 e2 | a2. r4
+A: a+4. o5 c8 d2 | o4 a+4 g4 f2 | g4. a+8 o5 c2 | o4 g4 f4 e2
+A: f4 d4 c2 | d2 f4 r4 | a4. o5 c8 d2 | o4 a2. r4
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+A: f4. g8 a+2 | f4 d4 c2 | d2 e4 f4 | a+2 g8 f4.
+A: f4 g4 a2 | f2 d4 r4 | c4. d8 e2 | a2. r4
+A: r1 | r1 | r1 | r1
+A: r1 | r1 | r1 | r1
+E: @echo v4 q7 l16 p40 r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r4 o4 f4. g8 a+4& | a+4 f4 d4 c4& | c4 d4. e8 f4& | f4 d4 c4 d4&
+E: d4 d4 f4 g4& | g4 f2 d4 | r4 c4. d8 e4& | e4 a2.
+E: r4 a+4. o5 c8 d4& | d4 o4 a+4 g4 f4& | f4 g4. a+8 o5 c4& | c4 o4 g4 f4 e4&
+E: e4 f4 d4 c4& | c4 d2 f4 | r4 a4. o5 c8 d4& | d4 o4 a2.
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+E: r4 f4. g8 a+4& | a+4 f4 d4 c4& | c4 d2 e4 | f4 a+2 g8 f8&
+E: f4 f4 g4 a4& | a4 f2 d4 | r4 c4. d8 e4& | e4 a2.
+E: r1 | r1 | r1 | r1
+E: r1 | r1 | r1 | r1
+
+; The chords as a pad of three voices.
+P: @pad q8 l16 p-30 v8 o4 d1& | d1& | d1& | d1&
+P: d1& | d1 | c1& | c1
+P: v10 d1& | d1& | d1& | d1&
+P: d1& | d1 | c1& | c1
+P: d1& | d1& | d1& | d1&
+P: d1& | d1 | c1& | c1
+P: o3 a+1& | a+1 | o4 c1& | c1
+P: d1& | d1& | d1& | d1
+P: e1& | e1& | e1& | e1
+P: f1& | f1 | g1& | g1
+P: v11 f1& | f1 | g1& | g1
+P: f1& | f1 | e1& | e1
+P: v10 f1& | f1 | g1& | g1
+P: f1& | f1 | e1& | e1
+P: v9 e1& | e1& | e1& | e1
+P: f1& | f1 | g1& | g1
+Q: @pad q8 l16 p0 v8 o4 f1& | f1 | g1& | g1
+Q: f1& | f1 | e1& | e1
+Q: v10 f1& | f1 | g1& | g1
+Q: f1& | f1 | e1& | e1
+Q: f1& | f1 | g1& | g1
+Q: f1& | f1 | e1& | e1&
+Q: e1& | e1& | e1& | e1
+Q: f1& | f1 | g1& | g1&
+Q: g1& | g1 | a1& | a1&
+Q: a1& | a1 | a+1& | a+1
+Q: v11 a+1& | a+1& | a+1& | a+1
+Q: a1& | a1& | a1& | a1
+Q: v10 a+1& | a+1& | a+1& | a+1
+Q: a1& | a1& | a1& | a1
+Q: v9 g1& | g1 | a1& | a1&
+Q: a1& | a1 | a+1& | a+1
+R: @pad q8 l16 p30 v8 o4 a+1& | a+1& | a+1& | a+1
+R: a1& | a1& | a1& | a1
+R: v10 a+1& | a+1& | a+1& | a+1
+R: a1& | a1& | a1& | a1
+R: a+1& | a+1& | a+1& | a+1
+R: a1& | a1& | a1& | a1
+R: g1& | g1 | a1& | a1&
+R: a1& | a1 | a+1& | a+1&
+R: a+1& | a+1 | o5 c1& | c1
+R: d1& | d1& | d1& | d1
+R: v11 d1& | d1& | d1& | d1&
+R: d1& | d1 | c1& | c1
+R: v10 d1& | d1& | d1& | d1&
+R: d1& | d1 | c1& | c1
+R: v9 o4 a+1& | a+1 | o5 c1& | c1
+R: d1& | d1& | d1& | d1
+
+; The bass.
+B: @bass v12 q6 l16 o2 a+1 | a+1 | g1 | g1
+B: d1 | d1 | a1 | a1
+B: a+2 o3 f2 | o2 a+2 o3 f2 | o2 g2 o3 d2 | o2 g2 o3 d4 o2 c4
+B: d2 a2 | d2 a2 | a2 o3 e2 | o2 a2 o3 e4 o2 a4
+B: a+2 o3 f2 | o2 a+2 o3 f2 | o2 g2 o3 d2 | o2 g2 o3 d4 o2 c4
+B: d2 a2 | d2 a2 | a2 o3 e2 | o2 a2 o3 e4 o2 d4
+B: e2 b2 | e2 b2 | a2 o3 e2 | o2 a2 o3 e4 o2 c4
+B: d2 a2 | d2 a2 | g2 o3 d2 | o2 g2 o3 d4 o2 d4
+B: e2 b2 | e2 b2 | a2 o3 e2 | o2 a2 o3 e4 o2 c4
+B: d2 a2 | d2 a2 | g2 o3 d2 | o2 g2 o3 d4 o2 a4
+B: a+1 | a+1 | g1 | g1
+B: d1 | d1 | a1 | a1
+B: a+2 o3 f2 | o2 a+2 o3 f2 | o2 g2 o3 d2 | o2 g2 o3 d4 o2 c4
+B: d2 a2 | d2 a2 | a2 o3 e2 | o2 a2 o3 e4 o2 d4
+B: e2 b2 | e2 b2 | a2 o3 e2 | o2 a2 o3 e4 o2 c4
+B: d2 a2 | d2 a2 | g2 o3 d2 | o2 g2 o3 d4 o2 a4
+
+; The chords broken, in the bridges.
+C: v7 q8 l16 p-40 r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: @harp o3 g8 a+8 o4 e8 o3 a+8 g8 a+8 o4 e8 g8 | e8 o3 a+8 g8 a+8 o4 e8 g8 o3 g8 a+8 | a8 o4 c8 e8 a8 o3 a8 o4 c8 e8 c8 | e8 a8 o3 a8 o4 c8 e8 c8 o3 a8 o4 c8
+C: o3 a8 o4 d8 f8 d8 o3 a8 o4 d8 f8 a8 | f8 d8 o3 a8 o4 d8 f8 a8 o3 a8 o4 d8 | o3 g8 a+8 o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 | o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 g8 a+8
+C: g8 a+8 o4 e8 o3 a+8 g8 a+8 o4 e8 g8 | e8 o3 a+8 g8 a+8 o4 e8 g8 o3 g8 a+8 | a8 o4 c8 e8 a8 o3 a8 o4 c8 e8 c8 | e8 a8 o3 a8 o4 c8 e8 c8 o3 a8 o4 c8
+C: o3 a8 o4 d8 f8 d8 o3 a8 o4 d8 f8 a8 | f8 d8 o3 a8 o4 d8 f8 a8 o3 a8 o4 d8 | o3 g8 a+8 o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 | o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 g8 a+8
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: r1 | r1 | r1 | r1
+C: g8 a+8 o4 e8 o3 a+8 g8 a+8 o4 e8 g8 | e8 o3 a+8 g8 a+8 o4 e8 g8 o3 g8 a+8 | a8 o4 c8 e8 a8 o3 a8 o4 c8 e8 c8 | e8 a8 o3 a8 o4 c8 e8 c8 o3 a8 o4 c8
+C: o3 a8 o4 d8 f8 d8 o3 a8 o4 d8 f8 a8 | f8 d8 o3 a8 o4 d8 f8 a8 o3 a8 o4 d8 | o3 g8 a+8 o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 | o4 d8 g8 o3 g8 a+8 o4 d8 o3 a+8 g8 a+8

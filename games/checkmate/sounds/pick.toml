@@ -1,0 +1,7 @@
+# A piece picked: a soft tick.
+wave = "triangle"
+freq = 880
+attack = 0.002
+hold = 0.01
+decay = 0.04
+volume = 0.18

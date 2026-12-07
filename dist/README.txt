@@ -94,4 +94,5 @@ voxcade mcp (Claude Code: claude mcp add voxcade -- /path/to/voxcade mcp).
 Voxcade is free, under the zlib licence (LICENSE.txt): use it, make games
 with it, give them away or sell them. A game you make is yours.
 THIRD-PARTY-LICENSES.txt holds the licences of the libraries built into
-the program. Sokovox's puzzles are Microban by David W. Skinner.
+the program. Sokovox's puzzles are Microban by David W. Skinner; Checkmate's come from
+the Lichess puzzle database (CC0).

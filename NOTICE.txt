@@ -3,7 +3,7 @@ Voxcade: what its licence covers
 
 The licence in LICENSE.txt (the zlib licence, as LÖVE has it) covers the Voxcade
 program, the games that come with it (More Blood, Voxkeep, Sokovox,
-Pulsar, BunnyFarm, Voxdeep: their code, figures, levels, sounds and songs) and
+Pulsar, BunnyFarm, Voxdeep, Checkmate: their code, figures, levels, sounds and songs) and
 the templates new games begin from. In short: use it for free, make
 games with it, give them away or sell them, and pass the program on
 with them. A game you make with Voxcade is yours alone.
@@ -12,6 +12,8 @@ Not ours to license, and passed on under their own terms:
 
 - Sokovox's puzzles are Microban by David W. Skinner, free to pass on
   provided they remain properly credited (games/sokovox/levels/).
+- Checkmate's puzzles come from the Lichess puzzle database, released
+  into the public domain by lichess.org under CC0 (games/checkmate/README.txt).
 - Several songs are composed from chord progressions of free-midi-chords
   by Ludovic Drolez (MIT License).
 - The big letters of the games' titles are drawn from Fira Sans

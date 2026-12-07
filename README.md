@@ -31,6 +31,7 @@ LÖVE is: a game you make with it is yours, to give away or to sell.
 | **More Blood** (`games/moreblood`) | A desert run'n'gun at 8-bit sprite scale: soldiers, huts, hostages, a watchtower to bring down, a gunship guarding the helipad | the shooter kit |
 | **Voxkeep** (`games/voxkeep`) | A jump & run in a castle at night: six rooms of voxel blocks, bats to time, ferries over spikes, levers, a lift, a crate holding a hatch open | the platformer kit |
 | **Sokovox** (`games/sokovox`) | Sokoban in voxels, David W. Skinner's 155 Microban puzzles | Lua alone |
+| **Checkmate** (`games/checkmate`) | Chess puzzles in voxels: mate in two to five, 30 puzzles from the Lichess database, the rules of chess in full | Lua alone |
 | **Pulsar** (`games/pulsar`) | A space shooter scrolling up the screen, its waves coming on the song's bars | Lua alone |
 | **Voxdeep** (`games/voxdeep`) | An action RPG seen across the corner for one to four: a camp with a merchant, a crypt and a ruin over lava laid anew from pools of rooms every visit, gear, loot, enchanting and gold, the warden and the ember lord | the RPG kit |
 | **BunnyFarm** (`games/bunnyfarm`) | A farming game with a tamagotchi at its heart: crops, a market, a kitchen, orders by mail, a barn, a shy wolf, a farm year with its reckoning; German, English and French | Lua alone, over several files |
@@ -324,6 +325,8 @@ opens the launcher, which also fetches new versions (`src/update.rs`).
 
 - Sokovox's puzzles: Microban by David W. Skinner, "freely distributed
   provided they remain properly credited" (`games/sokovox/levels/README.txt`).
+- Checkmate's puzzles: the Lichess puzzle database, CC0, by lichess.org
+  (`games/checkmate/README.txt`).
 - `tools/compose.py`'s chord progressions: free-midi-chords by Ludovic
   Drolez, MIT (`tools/progressions.LICENSE`).
 - More Blood's big letters: Fira Sans Compressed Heavy, SIL Open Font

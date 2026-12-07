@@ -1,0 +1,11 @@
+# Checkmate: a rising chime.
+wave = "square"
+freq = 587
+duty = 0.3
+hold = 0.25
+decay = 0.8
+vibrato = 0.01
+jump = 7
+jump_at = 0.12
+lowpass = 3000
+volume = 0.25

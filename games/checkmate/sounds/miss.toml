@@ -1,0 +1,9 @@
+# Not the move: a low, soft no.
+wave = "square"
+freq = 196
+sweep = -3
+attack = 0.01
+hold = 0.12
+decay = 0.15
+lowpass = 900
+volume = 0.22

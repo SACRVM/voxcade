@@ -61,6 +61,9 @@ CARRIED = {
 GAMES = """Sokovox's puzzles are Microban by David W. Skinner, passed on with his
 credit as he asks (games/sokovox/levels/).
 
+Checkmate's puzzles come from the Lichess puzzle database (database.lichess.org),
+released into the public domain by lichess.org under CC0 (games/checkmate/).
+
 Several songs are composed from chord progressions of free-midi-chords by
 Ludovic Drolez (MIT License).
 

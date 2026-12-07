@@ -184,7 +184,13 @@ shooter's things stay in `src/shooter/`.
   ground PNGs, prefabs and actors into OUT: the game's are the user's)
 - Play More Blood: `cargo run --release -- run games/moreblood`; Sokovox:
   `-- run games/sokovox` (its models: `python3 tools/gen_sokovox.py`; a
-  `shot --input "next:1;none:1;..."` reaches any level); Voxkeep (a
+  `shot --input "next:1;none:1;..."` reaches any level); Checkmate (chess
+  puzzles, mate in two to five, Lua alone: `-- run games/checkmate`; 30
+  puzzles from the Lichess database, CC0, in `puzzles.txt`, the rules of
+  chess in `main.lua`, the other side answering by the puzzle's line, a
+  miss sliding back, any mate on the last move; the pieces from
+  `python3 tools/gen_checkmate.py`, which only makes what is missing; its
+  replay `tests/solve_all` solves all 30); Voxkeep (a
   castle at night, six rooms in
   `levels/`, a demo of going from level to level and of the jump & run
   kit's puzzles: bats to time, ferries over spikes, a lever and a lift,
@@ -2246,7 +2252,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   sections only (the user: "teils teils"), chords as soft pads (the
   C64 arpeggio a quiet accent in dark and action), everything low-passed,
   pulse at duty 0.5, the texture changing every 8 bars over two to three
-  minutes. The library `music/` (eight songs, for the editor's package
+  minutes. The library `music/` (nine songs, for the editor's package
   later) holds recipes and their songs; a game plays a copy in its own
   folder (the recipe's `out` writes both). Sokovox plays the two calm
   ones. Voxfox, a jump & run from the Sunny Land pack's Tiled map, was

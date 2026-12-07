@@ -1,0 +1,9 @@
+# A piece set down on wood: a short knock.
+wave = "noise"
+freq = 1800
+sweep = -12
+attack = 0.002
+hold = 0.01
+decay = 0.06
+lowpass = 2400
+volume = 0.35

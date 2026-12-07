@@ -1,0 +1,7 @@
+# Check: a small bell.
+wave = "sine"
+freq = 1175
+attack = 0.003
+hold = 0.03
+decay = 0.35
+volume = 0.18

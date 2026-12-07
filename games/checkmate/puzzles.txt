@@ -1,0 +1,36 @@
+# Checkmate's puzzles: from the Lichess puzzle database (database.lichess.org),
+# released under CC0 by lichess.org. Each line: the puzzle's id on Lichess
+# (lichess.org/training/ID), its rating there, mate in how many, the
+# position (FEN) before the opponent's move, then the moves (UCI): the
+# opponent's first, then the player's and the replies in turn.
+
+qmTdq;840;2;8/4R3/5k2/5pp1/8/6PK/r6P/8 w - - 4 58;e7c7 g5g4 h3h4 a2h2
+KjJUo;1047;2;8/8/8/5Q1b/8/6pk/4r3/5K2 b - - 3 77;h5g4 f5h7 g4h5 h7h5
+VowOs;1143;2;6k1/5R2/6KP/p1r5/8/8/P3p3/8 b - - 0 52;e2e1q h6h7 g8h8 f7f8
+ulnVY;1195;2;8/8/8/8/8/6QK/6p1/7k b - - 17 75;g2g1q g3f3 g1g2 f3g2
+gsAbp;1299;2;2r1k3/1R6/4K3/3p4/3P4/2P5/8/8 b - - 0 51;c8c3 b7b8 c3c8 b8c8
+vjojX;1379;2;5k2/1R6/P3p1K1/6B1/6r1/8/3p4/8 b - - 3 45;d2d1q b7b8 d1d8 b8d8
+W4Wqe;1455;2;8/kPK5/8/4N3/8/8/7p/8 b - - 1 68;h2h1q b7b8q a7a6 b8b6
+7xLX6;1538;2;8/6PR/8/6rP/8/5k2/8/7K w - - 5 80;h5h6 f3f2 g7g8q g5h5
+Qy05Z;1641;2;6r1/2Q5/4k3/4n3/2P5/3n2K1/P7/8 w - - 1 38;g3h2 e5f3 h2h3 d3f2
+nWR26;1817;2;4Q3/8/8/2P3k1/6p1/7P/6P1/2q3K1 w - - 6 63;g1h2 g4g3 h2g3 c1f4
+paqlF;946;3;8/8/6Q1/8/2B1p2P/PP5k/3r4/7K w - - 1 43;g6e4 d2d1 e4e1 d1e1 c4f1 e1f1
+Szkp7;1169;3;8/8/8/2R4p/4Bkp1/r4P1P/6PK/8 w - - 0 37;c5h5 g4g3 h2g1 a3a1 e4b1 a1b1
+QQpSw;1337;3;6k1/R5P1/2p2K2/8/p7/8/3p4/6r1 b - - 3 61;d2d1q a7a8 d1d8 a8d8 g8h7 d8h8
+FCvLQ;1410;3;6k1/R2P4/p7/4K3/8/8/7p/5r2 b - - 4 51;h2h1q d7d8q f1f8 d8g5 g8h8 g5g7
+zbXGJ;1471;3;2k5/3P2p1/4K3/4Pp2/8/6p1/8/8 b - - 0 64;c8d8 e6d6 g3g2 e5e6 f5f4 e6e7
+t2ZpZ;1551;3;8/2R3p1/5pk1/8/5P1R/6PK/1r5r/8 w - - 0 43;h3g4 f6f5 g4f3 b2b3 c7c3 b3c3
+3rdLU;1627;3;3R4/3P1Kpk/8/6p1/7n/8/8/4r3 b - - 3 48;g5g4 d8h8 h7h8 d7d8q h8h7 d8h4
+5aRvr;1722;3;6k1/6P1/p7/5N1K/1p5P/r7/3b4/8 b - - 0 46;b4b3 h5g6 d2g5 h4g5 b3b2 f5e7
+L8WC9;1844;3;8/5kpp/5n2/3N3K/6PP/8/8/8 w - - 11 50;d5f6 f7f6 g4g5 f6f5 g5g6 h7g6
+c9n2L;2019;3;8/8/5ppk/RP3r1p/2R4K/8/8/8 w - - 1 42;c4b4 f5f3 b5b6 g6g5 a5g5 f6g5
+ygTUm;1142;4;8/5P2/8/8/8/1p6/1K1k4/q7 w - - 0 57;b2a1 d2c2 f7f8q b3b2 a1a2 b2b1q a2a3 b1b3
+eNl5B;1490;4;6k1/5p2/5K2/5PP1/8/5r2/1p6/3R4 b - - 3 44;f3b3 d1d8 g8h7 g5g6 f7g6 f5g6 h7h6 d8h8
+DkCTB;1639;4;7k/7P/p3p2K/1p2P3/1Pp5/2P5/8/8 b - - 2 63;a6a5 b4a5 b5b4 a5a6 b4b3 a6a7 b3b2 a7a8q
+7Fj8d;1809;4;8/8/RP4p1/P7/5k2/6p1/1r6/5K2 w - - 2 48;a6a7 g3g2 f1g1 f4g3 a7c7 b2b1 c7c1 b1c1
+iWeQE;1941;4;8/4N3/8/2P2P2/6n1/1P3kPp/8/6K1 w - - 1 47;f5f6 h3h2 g1h1 f3g3 e7f5 g3h3 b3b4 g4f2
+SuCTb;2139;4;8/2Rk2r1/8/2Q3q1/3rp3/P7/5P2/5K2 b - - 7 48;d7d8 c7c8 d8d7 c5c6 d7e7 c8e8 e7f7 c6e6
+ondpv;1356;5;7k/2r3R1/1p3PK1/p5P1/8/7P/8/8 b - - 14 54;c7g7 f6g7 h8g8 h3h4 a5a4 h4h5 a4a3 h5h6 a3a2 h6h7
+JCIym;1790;5;8/8/7p/8/6P1/pK6/8/k7 b - - 7 50;a3a2 b3c2 h6h5 g4g5 h5h4 g5g6 h4h3 g6g7 h3h2 g7g8q h2h1q g8g7
+my8m4;1932;5;4Q3/6bk/3B4/p2bP3/8/7P/r7/6K1 w - - 4 44;e5e6 g7d4 g1f1 d5c4 f1e1 d4c3 e1d1 c4b3 d1c1 a2a1
+5g6Nf;2170;5;6k1/6P1/6K1/1p1p4/2p1p3/2P1P3/1P6/8 b - - 1 51;d5d4 c3d4 c4c3 b2c3 b5b4 d4d5 b4b3 d5d6 b3b2 d6d7 b2b1q d7d8q
