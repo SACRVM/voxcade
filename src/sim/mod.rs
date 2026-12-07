@@ -126,6 +126,10 @@ pub struct Body {
     /// only for the picture.
     last_motion: Motion,
     motion_ticks: u32,
+    /// What it did before that, and how far it had walked then (a walk
+    /// stopped): only for the picture, the step out of it eased.
+    motion_before: Motion,
+    walked_before: f32,
 }
 
 /// What a body does, as its frames show it.
@@ -152,6 +156,8 @@ impl Body {
             // (Not on the ground until it moves.)
             last_motion: Motion::Air,
             motion_ticks: 0,
+            motion_before: Motion::Air,
+            walked_before: 0.0,
         }
     }
 
@@ -215,6 +221,7 @@ impl Body {
         self.vel.z = (self.vel.z - physics.gravity * DT).max(-physics.max_fall);
         move_body_in(world, self, physics, half, ledges);
         self.fell = 0.0;
+        let walking = self.walked;
         if self.on_ground {
             if !was_on_ground {
                 self.fell = (self.ground_z - self.pos.z).max(0.0);
@@ -224,8 +231,25 @@ impl Body {
             self.walked = if moved > 0.05 { self.walked + moved } else { 0.0 };
         }
         let now = self.motion().0;
+        if now != self.last_motion {
+            (self.motion_before, self.walked_before) = (self.last_motion, walking);
+        }
         self.motion_ticks = if now == self.last_motion { self.motion_ticks.saturating_add(1) } else { 0 };
         self.last_motion = now;
+    }
+
+    /// What it did before what it does now, as the built-in movements
+    /// ease out of it (`session::humanoid`), and the ticks since it changed.
+    pub fn before(&self) -> (crate::session::Before, u32) {
+        let (now, ticks) = self.motion();
+        let before = if now != self.last_motion { self.last_motion } else { self.motion_before };
+        let walked = if now != self.last_motion { self.walked } else { self.walked_before };
+        let before = match before {
+            Motion::Still => crate::session::Before::Still,
+            Motion::Walking => crate::session::Before::Walking(walked),
+            Motion::Air => crate::session::Before::Air,
+        };
+        (before, ticks)
     }
 
     /// What it does, for its frames (`things::figure_frame`): standing,

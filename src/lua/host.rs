@@ -68,6 +68,8 @@ pub struct Kind {
     pub frames: std::collections::BTreeMap<String, crate::sim::things::Frames>,
     /// A figure of parts: the parts that swing as it walks (degrees).
     pub swing: std::collections::BTreeMap<String, f32>,
+    /// Moved by the engine's built-in movements (`rig`).
+    pub rig: Option<crate::session::Rig>,
 }
 
 /// A thing as the script sees it.

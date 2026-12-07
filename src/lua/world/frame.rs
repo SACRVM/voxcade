@@ -257,8 +257,9 @@ impl UserData for Frame {
             o.cmds.push(Cmd::Model { file, thing, frame, turn, pose: posed });
             Ok(())
         });
-        // A level's piece posed for this picture alone, over its state's
-        // pose (laid as the pieces are drawn, `LuaGame::draw_game`).
+        // A level's piece or a thing posed for this picture alone, over its
+        // state's pose, its kind's swing or `frame:model`'s pose (laid as
+        // they are drawn, `LuaGame::draw_game`).
         m.add_method_mut("pose", |lua, o, (thing, pose): (Value, Given)| {
             let what = "frame:pose";
             let thing = thing_id(&thing, what)?;
@@ -268,8 +269,11 @@ impl UserData for Frame {
                     None => Err(mlua::Error::runtime(format!("{what}: {} has no model to pose (a light alone)", piece_name(h, thing)))),
                 },
                 None => {
-                    let kind = h.kind_name(h.thing(thing)?.kind).unwrap_or("player");
-                    Err(mlua::Error::runtime(format!("{what}: only a level's piece (a [[thing]] of its file with a model) is posed for now, not a thing of the kind '{kind}'")))
+                    let kind = h.thing(thing)?.kind;
+                    match h.kinds.get(kind).and_then(|k| k.model.as_ref()) {
+                        Some(file) => pose_of(&pose, file, h.parts.get(file), what),
+                        None => Err(mlua::Error::runtime(format!("{what}: a thing of the kind '{}' has no model to pose", h.kind_name(kind).unwrap_or("player")))),
+                    }
                 }
             })?;
             o.cmds.push(Cmd::Pose { thing, pose });

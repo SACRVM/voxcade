@@ -131,7 +131,6 @@ function conf(c)
   c.light.sky = "#07060a"
   c.light.shadow_style = "voxel"
   c.light.model_shading = "edges"
-  c.effects.outline = 1
 
   c.title_screen.logo = { "VOXDEEP" }
   c.title_screen.logo_colors = { "#c9a14a", "#6b4a1e" }

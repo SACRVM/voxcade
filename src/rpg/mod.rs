@@ -1233,6 +1233,50 @@ impl Rpg {
 
     /// The frame a thing shows: what it does by name (its pose the game
     /// set over that), idle where its kind has no such set.
+    /// What a thing does as the built-in movements take it
+    /// (`session::humanoid`): its body's motion, its blow, dodge, hit,
+    /// stagger and whether it is down. `ticks` the game's, between two too.
+    fn doing(&self, t: &crate::sim::things::Thing<Brain>, ticks: f32) -> crate::session::Doing {
+        use crate::session::{Blow, Doing, Stroke};
+        let k = &self.rules.kinds[t.kind];
+        let full_speed = match &k.rules {
+            KindRules::Hero(r) => r.speed,
+            KindRules::Fighter(r) => r.speed,
+            _ => 0.0,
+        };
+        let mut d = Doing::of_body(&t.body, full_speed, k.height, ticks);
+        if t.flash > 0 {
+            d.hurt = Some(1.0 - t.flash as f32 / FLASH as f32);
+        }
+        if let Brain::Hero(h) = &t.brain
+            && h.down
+        {
+            d.down = true;
+            return d;
+        }
+        let Some(f) = t.brain.fight() else { return d };
+        if f.dodge > 0 {
+            if let KindRules::Hero(r) = &k.rules {
+                d.dodge = Some(1.0 - (f.dodge as f32 - ticks.fract()) / r.dodge_time.max(1) as f32);
+            }
+        } else if f.stagger > 0 {
+            d.stagger = Some(f.stagger as f32);
+        } else if let Some(a) = &f.act {
+            let w = &self.rules.weapons[a.weapon];
+            if let Some(animation) = w.animation {
+                let (stroke, length) = match a.phase {
+                    Phase::Windup => (Stroke::Windup, w.rules.windup),
+                    Phase::Strike => (Stroke::Strike, w.rules.strike),
+                    Phase::Recovery => (Stroke::Recovery, w.rules.recovery),
+                };
+                let length = length.max(1) as f32;
+                let ticks_in = length - a.left as f32 + ticks.fract();
+                d.blow = Some(Blow { animation, stroke, through: (ticks_in / length).clamp(0.0, 1.0), ticks_in, mirror: w.rules.mirror });
+            }
+        }
+        d
+    }
+
     fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
         let k = &self.rules.kinds[t.kind];
         if let Some((pose, from)) = &t.pose
@@ -1451,10 +1495,19 @@ impl Game for Rpg {
                     origin.z += (bob * 0.5 * (1.0 - math::cos(phase))).round();
                 }
             }
-            let swung = crate::session::swinging(&k.swing, &t.body, k.height);
             let turn = crate::session::facing(k.free_turn, &t.body) * crate::session::spinning(k.spin, ticks);
+            let tint = (t.flash > 0).then_some([255, 255, 255, 255]);
             out.of_thing(Some(t.id.raw()));
-            out.model_posed(model, self.frame(t), origin, t.body.look, turn, &swung, (t.flash > 0).then_some([255, 255, 255, 255]));
+            match k.rig {
+                Some(_) => {
+                    let moved = crate::session::humanoid(&self.doing(t, ticks), k.height);
+                    out.model_posed(model, 0, origin, t.body.look, turn, &moved, tint);
+                }
+                None => {
+                    let swung = crate::session::swinging(&k.swing, &t.body, k.height);
+                    out.model_posed(model, self.frame(t), origin, t.body.look, turn, &swung, tint);
+                }
+            }
         }
         out.of_thing(None);
     }

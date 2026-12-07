@@ -6,13 +6,26 @@ use super::*;
 
 impl<K: Kit> LuaGame<K> {
     /// `Game::draw`: the kits' things, the level's pieces with their lights, the
-    /// effects, then what `on_draw` asked for. `on_draw` runs before the
-    /// pieces are drawn (it only asks), so its `frame:pose` poses them.
+    /// effects, then what `on_draw` asked for. `on_draw` runs first (it only
+    /// asks), so its `frame:pose` poses the pieces and the things.
     pub(super) fn draw_game(&self, out: &mut Drawing) {
+        self.run_on_draw(out);
+        // The things `frame:pose` posed (not the pieces: those below), by
+        // the key each is drawn under, for the kits' figures and
+        // `frame:model`'s.
+        let mut posed: Vec<u32> = Vec::new();
+        for cmd in self.drawn.borrow().iter() {
+            if let Cmd::Pose { thing, .. } = cmd
+                && !self.stage.here.pieces.contains_key(thing)
+                && !posed.contains(thing)
+            {
+                posed.push(*thing);
+            }
+        }
+        out.pose_things(posed.into_iter().map(|id| (self.stage.drawn_key(id), self.picture_pose(id))).collect());
         if let Some(kit) = self.kit() {
             kit.draw(out);
         }
-        self.run_on_draw(out);
         // The pieces the level set down, each its model where its pivot
         // stands, facing its way, and its light as bright as its state says
         // (off at 0). The script draws nothing for them.
@@ -107,7 +120,8 @@ impl<K: Kit> LuaGame<K> {
                     // A figure of parts swings as its kind says, the
                     // script's pose on top.
                     let tall = out.model_of(file).map_or(1.0, |m| m.size.z as f32);
-                    let swung = crate::session::swinging(kind.map_or(&NO_SWING, |k| &k.swing), t.body, tall);
+                    let ticks = self.stage.host.sim().tick as f32 + out.alpha();
+                    let swung = crate::session::moving(kind.and_then(|k| k.rig), kind.map_or(&NO_SWING, |k| &k.swing), t.body, tall, ticks);
                     let posed = crate::session::posing(pose, swung);
                     out.of_thing(Some(self.stage.drawn_key(*thing)));
                     out.model_posed(file, frame, origin, t.body.look, turn, &posed, (t.flash > 0).then_some(FLASH));

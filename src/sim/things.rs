@@ -85,6 +85,9 @@ pub struct Def {
     /// how far, degrees forward and back (`session::swinging`; less than
     /// 0: back first).
     pub swing: BTreeMap<String, f32>,
+    /// A figure of parts moved by the engine's built-in movements (`rig =
+    /// "humanoid"`: `session::humanoid`), in place of its swing.
+    pub rig: Option<crate::session::Rig>,
     pub params: toml::Table,
 }
 
@@ -210,7 +213,7 @@ impl Effect {
 
 /// The keys every kind has besides `like`, `behavior`, `model` and `hp`
 /// (`Def`): a behavior's own numbers are the rest.
-pub const COMMON: [&str; 14] = ["props", "names", "family", "effect", "sound", "reach", "team", "immune", "rotates", "spin", "frames", "fps", "swing", "persistent"];
+pub const COMMON: [&str; 15] = ["props", "names", "family", "effect", "sound", "reach", "team", "immune", "rotates", "spin", "frames", "fps", "swing", "rig", "persistent"];
 
 /// The player's team (a kind's `team` names others).
 pub const PLAYER_TEAM: &str = "player";
@@ -285,6 +288,7 @@ fn piece() -> Def {
         frames: BTreeMap::new(),
         fps: FPS,
         swing: BTreeMap::new(),
+        rig: None,
         params: toml::Table::new(),
     }
 }
@@ -539,6 +543,14 @@ fn own_defs(cfg: &GameConfig, behaviors: &[&str]) -> Result<Vec<Def>> {
                     .collect::<Result<_>>()?,
                 Some(_) => bail!("{}: parts by name and how far they swing (swing = {{ leg_left = 30, leg_right = -30 }})", what("swing")),
             };
+            let rig = match params.remove("rig") {
+                None => None,
+                Some(toml::Value::String(r)) => Some(crate::session::Rig::from_name(&r).with_context(|| format!("{}: \"{r}\" is no rig (the engine's: {})", what("rig"), crate::session::Rig::NAMES.join(", ")))?),
+                Some(_) => bail!("{}: the name of a rig, rig = \"humanoid\" (a figure of parts the engine moves)", what("rig")),
+            };
+            if rig.is_some() && model.is_none() {
+                bail!("{}: a rig moves a figure of parts: give the kind a model (model = \"hero.vvx\")", what("rig"));
+            }
             if behavior.is_none()
                 && let Some(key) = params.keys().find(|k| !["width", "height"].contains(&k.as_str()))
             {
@@ -546,7 +558,7 @@ fn own_defs(cfg: &GameConfig, behaviors: &[&str]) -> Result<Vec<Def>> {
                 let near = crate::audio::words::near(key, known).map(|k| format!(" (did you mean `{k}`?)")).unwrap_or_default();
                 bail!("{}: not a setting of a kind without a behavior (the script's: model, hp, fixed, solid, width, height, facing and {}){near}", what(key), COMMON.join(", "));
             }
-            Ok(Def { name, behavior, model, hp, props, names, families, effect, sound, reach, team, immune, free_turn, facing, spin, fixed, solid, persistent, frames, fps, swing, params })
+            Ok(Def { name, behavior, model, hp, props, names, families, effect, sound, reach, team, immune, free_turn, facing, spin, fixed, solid, persistent, frames, fps, swing, rig, params })
         })
         .collect()
 }

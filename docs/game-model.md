@@ -532,6 +532,21 @@ settings. Several players: `player` is seat 1, the others are in
   of parts (`pose`: each part by its name, a rotation about its joint): only the
   picture, decided anew each frame from the states, as a kind's `swing`
   (parts swinging with its steps) is decided from its body.
+  A kind's `rig = "humanoid"` (the owner's yes, 2026-12-07, to
+  `shots/reviews/rpg-world-draft.md`) moves a figure of parts named
+  `body`, `head`, `arm_left`, `arm_right`, `leg_left`, `leg_right` by
+  the engine's built-in movements (`session::humanoid`): standing and
+  breathing, walking and running by the distance walked and the speed,
+  jumping and falling, out of what it did before over a few ticks
+  (`Body::before`, the picture's alone, in the snapshot, never hashed);
+  with the RPG kit a blow's wind-up, strike and recovery by its weapon's
+  `animation` (`slash`, `thrust`, `overhead`, `sweep`, `slam`, `bow`,
+  `throw`, `cast`; `mirror = true` the other way), the dodge's roll, a
+  hit, a stagger and lying down. A pure function of the simulation's
+  state and the time between two ticks: every picture of a moment is the
+  same. In place of the kind's `swing` and of its frames for what it
+  does; `frame:model`'s pose and `frame:pose` lie over it. A model with
+  none of the rig's parts is a mistake as the game loads.
   `frame:pose(thing, pose)` poses a level's piece for this picture only
   (the owner's, 2026-11-22), over its `thing.state.parts`: per part a
   rotation turned on top, an offset added, a glow in place of the
@@ -544,9 +559,12 @@ settings. Several players: `player` is seat 1, the others are in
   it, and `frame.pointer.part` is of the picture before: light the part
   under the pointer, move it from `on_tick` (a part moved could slip out
   from under the pointer and back). `on_draw` runs before the pieces are
-  drawn so that it can (it only asks; the drawing order is kept). Only a
-  level's piece for now: a thing of a kind is a mistake saying so (kinds
-  posed by state, then kits' figures, are a draft of their own).
+  drawn so that it can (it only asks; the drawing order is kept). A
+  thing of a kind with a model is posed so too, over what its kind moves
+  (its `swing`, its rig's built-in movements, its kit's), the kits'
+  figures included: `on_draw` runs before the kits draw (a mistake in
+  `on_draw` is so said before the figures show); a thing of a kind
+  without a model is a mistake saying so.
   A pose entry, wherever it is read (`frame:model`'s, `frame:pose`'s, a
   piece's `thing.state.parts`; the type `PoseEntry`), takes `rotation`,
   `pitch`, `roll`, `offset` and `glow`: 0 to 1, how much every voxel of

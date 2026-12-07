@@ -2643,7 +2643,11 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   models are frames); the biggest part
   is the root, each other hangs on the part it touches most and turns
   about the middle of where they meet (`parts_of`); a kind's `swing`
-  swings parts with its steps (`session::swinging`), `frame:model`'s pose
+  swings parts with its steps (`session::swinging`), a kind's `rig =
+  "humanoid"` moves them by the engine's built-in movements
+  (`src/session/moves.rs`, `humanoid`, `moving`: a pure function of the
+  body, `Body::before`, and with the RPG kit the blow's phase by its
+  weapon's `animation` and `mirror`; tests `src/lua/tests/rig.rs`), `frame:model`'s pose
   turns them by name (`Drawing::model_posed`, `part_chain`); a part may
   rest turned (`rotation`, `pitch`, `roll` on its `[[part]]`, the root's
   too: `vox::Part::rest`, the owner, 2026-11-12: "die grund figur muss

@@ -779,7 +779,7 @@ fn frame_pose_poses_a_piece_for_the_picture_alone() {
     assert_eq!(g.game.state_hash(), plain.game.state_hash(), "the run as never drawn");
     assert_eq!(g.game.inspect()["things"], plain.game.inspect()["things"]);
     for (call, says) in [
-        ("frame:pose(level.state.hero, { arm = { pitch = 9 } })", "frame:pose: only a level's piece (a [[thing]] of its file with a model) is posed for now, not a thing of the kind 'hero'"),
+        ("frame:pose(level.state.hero, { arm = { pitch = 9 } })", "frame:pose: a thing of the kind 'hero' has no model to pose"),
         ("frame:pose(level:thing('lamp'), { leaf = { glow = 1 } })", "frame:pose: 'lamp' has no model to pose (a light alone)"),
         ("frame:pose(level:thing('box'), { lid = { glow = 1 } })", "frame:pose: box.vvx is no figure of parts"),
         ("frame:pose(level:thing('door'), { leef = { glow = 1 } })", "frame:pose: door.vvx has no part 'leef' (its parts: frame, leaf, handle)"),

@@ -696,7 +696,7 @@ local Frame = {}
 ---Draws a model where a thing stands, facing its way. file is any model file of the game, by its path in the game folder ("sheet.vvx", "props/sheet.vvx"): loaded the first time it is drawn, let go when the level is left; a file that is not there is a mistake. The thing is a thing, never a point.
 ---- index: which of its frames, from 0. Without it, its kind's frames for what it does (c.things.NAME.frames: idle, walk, jump), else the model's own: 0 standing, 1 in the air, the rest walking, a frame every half its height walked.
 ---- rotation: turns it further, in degrees about its middle (the voxel at half its height over its pivot). { roll = 20 } banks a ship right, { rotation = 45 } faces a diagonal, { pitch = 10 } lifts its nose. Roll is taken first, then pitch, then rotation, as for a level's piece. Off the quarter turns its voxels leave the grid.
----- pose: moves a figure of parts (a model whose parts have names: head, body, arm_left ...), each part by its name, a rotation about its joint, what hangs on it moving along. { head = { rotation = 30 }, arm_right = { pitch = 90 } } raises the right arm forward. offset = { x, y, z } moves a part by voxels (fractions too) after its rotation: { bust = { pitch = 10, offset = { 0, 1, 0 } } }. glow = 1 makes every voxel of a part shine in its own color, glow = 0 puts out one that glows in the file (a PoseEntry). It goes over its kind's swing (c.things.NAME.swing).
+---- pose: moves a figure of parts (a model whose parts have names: head, body, arm_left ...), each part by its name, a rotation about its joint, what hangs on it moving along. { head = { rotation = 30 }, arm_right = { pitch = 90 } } raises the right arm forward. offset = { x, y, z } moves a part by voxels (fractions too) after its rotation: { bust = { pitch = 10, offset = { 0, 1, 0 } } }. glow = 1 makes every voxel of a part shine in its own color, glow = 0 puts out one that glows in the file (a PoseEntry). It goes over its kind's swing or rig (c.things.NAME.swing, rig).
 ---A kind with rotates = "free" faces exactly its way (a diagonal too), else the nearest quarter turn. A model's pivot is the middle cell of its size across and deep: of an even size one voxel off the middle, so facing -y or sideways it fills cells a voxel further on the flipped axis (use odd sizes where that matters).
 ---@param file string
 ---@param thing Thing
@@ -705,10 +705,10 @@ local Frame = {}
 ---@param pose? table<string, PoseEntry>
 function Frame:model(file, thing, index, rotation, pose) end
 
----Poses a level's piece for this picture only, each part by its name, over the pose its state holds (thing.state.parts): a rotation turned on top, an offset added, a glow in place of the state's. For what changes only for the eye: a lamp blinking, the part under the pointer lit. frame:pose(machine, { led_3 = { glow = 1 } }) lights a lamp.
+---Poses a level's piece or a thing of a kind with a model for this picture only, each part by its name, over the pose its state holds (a piece's thing.state.parts) or what its kind moves (its swing, its rig's built-in movements, its kit's): a rotation turned on top, an offset added, a glow in place of the state's. For what changes only for the eye: a lamp blinking, the part under the pointer lit. frame:pose(machine, { led_3 = { glow = 1 } }) lights a lamp.
 ---Called twice for one thing, each part keeps what both give: a glow from one and a rotation from the other; a key given twice, the later.
 ---The game's rules never see it: not in a state, a replay or a save. The pointer meets a part where this picture drew it. frame.pointer.part is of the picture before: light the part under the pointer, but move it from on_tick, or it can slip out from under the pointer and back.
----Only a level's piece for now, not a thing of a kind.
+---A thing of a kind without a model is a mistake saying so.
 ---@param thing Thing
 ---@param pose table<string, PoseEntry>
 function Frame:pose(thing, pose) end
@@ -1306,6 +1306,7 @@ In every game, kit or none, set down by a level's file or spawned. A thing's own
 ---@field frames? table Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }.
 ---@field fps? number How fast its frames go where a set does not say, frames a second (10).
 ---@field swing? table<string, number> A figure of parts: the parts that swing as it walks, degrees forward first: swing = { leg_left = 30, leg_right = -30 }.
+---@field rig? string A figure of parts the engine moves: rig = "humanoid" (parts body, head, arm_left, arm_right, leg_left, leg_right) stands and breathes, walks and runs by the distance walked, jumps and falls, and with the RPG kit winds up, strikes and recovers by its weapon's animation, rolls in a dodge, reels when hit and lies down. Only the picture; frame:model's pose and frame:pose lie over it. In place of swing and the frames of what it does.
 
 ---@class Kind.platformer.hero : Kind behavior = "hero" of the ready-made rules c.kit = "platformer": its keys besides every kind's, unset its defaults.
 ---@field speed? number Its running speed, in voxels a second. (150 unless set)

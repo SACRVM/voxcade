@@ -23,6 +23,7 @@ mod pointer;
 mod pieces;
 mod props;
 mod remember;
+mod rig;
 mod runs;
 mod sandbox;
 mod solid;

@@ -39,6 +39,8 @@ pub struct Kind {
     pub frames: BTreeMap<String, Frames>,
     pub fps: f32,
     pub swing: BTreeMap<String, f32>,
+    /// Moved by the engine's built-in movements (`rig`).
+    pub rig: Option<crate::session::Rig>,
     pub spin: f32,
     /// Touched within this on the ground, not by its box (a pickup).
     pub reach: Option<f32>,
@@ -329,6 +331,10 @@ pub struct WeaponRules {
     pub pierce: bool,
     pub aim_assist: f32,
     pub lunge: f32,
+    /// How a figure with a rig moves to it: slash, thrust, overhead, sweep, slam, bow, throw or cast.
+    pub animation: String,
+    /// The blow comes the other way (the second of a chain coming back).
+    pub mirror: bool,
 }
 
 impl Default for WeaponRules {
@@ -359,6 +365,8 @@ impl Default for WeaponRules {
             pierce: false,
             aim_assist: 0.0,
             lunge: 0.0,
+            animation: String::new(),
+            mirror: false,
         }
     }
 }
@@ -368,6 +376,8 @@ impl Default for WeaponRules {
 #[derive(Clone, Debug)]
 pub struct Weapon {
     pub rules: WeaponRules,
+    /// How a figure with a rig moves to it (`animation`).
+    pub animation: Option<crate::session::Animation>,
     pub combo: Option<usize>,
     pub projectile: Option<usize>,
 }
@@ -494,7 +504,11 @@ impl Rules {
                     Some(k)
                 }
             };
-            weapons.push(Weapon { rules, combo, projectile });
+            let animation = match rules.animation.as_str() {
+                "" => None,
+                a => Some(crate::session::Animation::from_name(a).with_context(|| format!("{} = \"{a}\": no such animation (the engine's: {})", what("animation"), crate::session::Animation::NAMES.join(", ")))?),
+            };
+            weapons.push(Weapon { rules, animation, combo, projectile });
         }
         let mut actions = attack_actions(cfg);
         for a in &cfg.actions {
@@ -601,6 +615,7 @@ impl Rules {
                     frames: def.frames.clone(),
                     fps: def.fps,
                     swing: def.swing.clone(),
+                    rig: def.rig,
                     spin: def.spin,
                     reach: def.reach,
                     facing: def.facing,

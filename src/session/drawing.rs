@@ -64,6 +64,9 @@ pub struct Drawing<'a> {
     pub(super) hud_models: Vec<ModelDraw>,
     pub(super) hud_depth: f32,
     pub(super) outline_color: [f32; 3],
+    /// This picture's poses of things (`frame:pose`) by the key they are
+    /// drawn under (`of_thing`), laid over what poses them otherwise.
+    pub(super) thing_poses: Vec<(u32, Vec<PoseEntry>)>,
 }
 
 /// How a model drawn whole on the HUD faces you unturned: its front (+y)
@@ -207,22 +210,42 @@ impl<'a> Drawing<'a> {
     pub fn model_posed(&mut self, name: &str, frame: usize, origin: Vec3, look: IVec2, turn: Quat, pose: &dyn Fn(&str) -> PartPose, tint: Option<[u8; 4]>) {
         let models = self.models;
         if let Some(m) = models.drawn(name) {
-            let turns: Vec<PartPose> = m.parts.iter().map(|p| pose(&p.name)).collect();
+            let turns = self.picture_turns(&m.parts, pose);
             self.picked(name, frame, origin, look, turn, &turns);
             self.put_posed(&m, frame, origin, look, turn, &turns, tint);
         }
     }
 
+    /// This picture's poses of things (`frame:pose`), by the key each is
+    /// drawn under; the kits' figures and `frame:model`'s take them over
+    /// their own pose.
+    pub fn pose_things(&mut self, poses: Vec<(u32, Vec<PoseEntry>)>) {
+        self.thing_poses = poses;
+    }
+
+    /// How each of `parts` is turned: as `pose` says, with this picture's
+    /// pose of the thing drawn now (`frame:pose`, `of_thing`) laid over it.
+    fn picture_turns(&self, parts: &[crate::vox::Part], pose: &dyn Fn(&str) -> PartPose) -> Vec<PartPose> {
+        match self.thing.and_then(|key| self.thing_poses.iter().find(|(k, _)| *k == key)) {
+            Some((_, laid)) => {
+                let over = posing(laid, pose);
+                parts.iter().map(|p| over(&p.name)).collect()
+            }
+            None => parts.iter().map(|p| pose(&p.name)).collect(),
+        }
+    }
+
     /// A figure as its kind animates it: the frame for what its body does
     /// (`sets`, `things::figure_frame`), its parts swinging with its steps
-    /// (`swing`), turned `turn`.
+    /// (`swing`), or moved by its rig's built-in movements (`rig`: its
+    /// first frame; `ticks` the game's, between two too), turned `turn`.
     #[allow(clippy::too_many_arguments)]
-    pub fn figure(&mut self, name: &str, sets: &BTreeMap<String, Frames>, swing: &BTreeMap<String, f32>, body: &Body, origin: Vec3, look: IVec2, turn: Quat, tint: Option<[u8; 4]>) {
+    pub fn figure(&mut self, name: &str, sets: &BTreeMap<String, Frames>, swing: &BTreeMap<String, f32>, rig: Option<super::Rig>, ticks: f32, body: &Body, origin: Vec3, look: IVec2, turn: Quat, tint: Option<[u8; 4]>) {
         let models = self.models;
         let Some(m) = models.drawn(name) else { return };
-        let frame = crate::sim::things::figure_frame(sets, body, m.frames.len(), m.size.z as f32);
-        let swung = swinging(swing, body, m.size.z as f32);
-        let turns: Vec<PartPose> = m.parts.iter().map(|p| swung(&p.name)).collect();
+        let frame = if rig.is_some() { 0 } else { crate::sim::things::figure_frame(sets, body, m.frames.len(), m.size.z as f32) };
+        let swung = super::moving(rig, swing, body, m.size.z as f32, ticks);
+        let turns = self.picture_turns(&m.parts, &swung);
         self.picked(name, frame, origin, look, turn, &turns);
         self.put_posed(&m, frame, origin, look, turn, &turns, tint);
     }

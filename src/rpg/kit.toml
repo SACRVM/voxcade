@@ -40,16 +40,19 @@ knockback = 70          # voxels a second, away from the attacker (or { back, up
 stagger = 12            # ticks the one hit stops; not again until it acted itself
 aim_assist = 30         # degrees: it turns to the nearest foe this near its way
 lunge = 30              # voxels a second forward while it strikes
+animation = "slash"     # a figure with rig = "humanoid" moves so: slash, thrust, overhead, sweep, slam, bow, throw, cast
 sound = "swing"
 
 [weapons.sword_2]
 like = "sword"
+mirror = true           # the second blow comes back the other way
 damage = 12
 recovery = 14
 combo = "sword_3"
 
 [weapons.sword_3]
 like = "sword"
+animation = "overhead"
 damage = 18
 cone = 200
 windup = 6
@@ -59,6 +62,7 @@ combo = ""              # the last of the chain
 
 [weapons.bow]
 label = "Bow"
+animation = "bow"
 projectile = "arrow"    # what it fires, a kind of behavior "projectile"
 speed = 220             # voxels a second
 life = 0.8              # seconds it flies
@@ -74,6 +78,7 @@ sound = "shoot"
 
 [weapons.club]
 label = "Club"
+animation = "overhead"
 reach = 8
 cone = 100
 damage = 6
@@ -86,6 +91,7 @@ sound = "swing"
 
 [weapons.enemy_bow]
 label = "Bow"
+animation = "bow"
 projectile = "arrow"
 speed = 140
 life = 1.2
@@ -99,6 +105,7 @@ sound = "shoot"
 
 [weapons.fire_bolt]
 label = "Fire bolt"
+animation = "cast"
 projectile = "fireball"
 speed = 110
 life = 1.5

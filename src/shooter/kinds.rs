@@ -95,6 +95,8 @@ pub struct Kind {
     pub frames: BTreeMap<String, Frames>,
     /// A figure of parts: the parts that swing as it walks (degrees).
     pub swing: BTreeMap<String, f32>,
+    /// Moved by the engine's built-in movements (`rig`).
+    pub rig: Option<crate::session::Rig>,
     pub rules: KindRules,
 }
 
@@ -641,7 +643,7 @@ impl Rules {
                     if let Some(key) = def.params.keys().next() {
                         bail!("c.things.{name}.{key}: a kind without a behavior (the script's) has a model and hp, nothing more");
                     }
-                    return Ok(Kind { name: name.clone(), model: def.model.clone(), hp: def.hp.unwrap_or(0), reach: def.reach, team, immune, free_turn: def.free_turn, facing: def.facing, spin: def.spin, frames: def.frames.clone(), swing: def.swing.clone(), rules: KindRules::Script });
+                    return Ok(Kind { name: name.clone(), model: def.model.clone(), hp: def.hp.unwrap_or(0), reach: def.reach, team, immune, free_turn: def.free_turn, facing: def.facing, spin: def.spin, frames: def.frames.clone(), swing: def.swing.clone(), rig: def.rig, rules: KindRules::Script });
                 };
                 let rules = match behavior {
                     "soldier" => {
@@ -703,7 +705,7 @@ impl Rules {
                     KindRules::Gunship(_) => 30,
                     _ => 0,
                 });
-                Ok(Kind { name: name.clone(), model: def.model.clone(), hp, reach: def.reach, team, immune, free_turn: def.free_turn, facing: def.facing, spin: def.spin, frames: def.frames.clone(), swing: def.swing.clone(), rules })
+                Ok(Kind { name: name.clone(), model: def.model.clone(), hp, reach: def.reach, team, immune, free_turn: def.free_turn, facing: def.facing, spin: def.spin, frames: def.frames.clone(), swing: def.swing.clone(), rig: def.rig, rules })
             })
             .collect::<Result<Vec<_>>>()?;
         let fps = own.player.fps.map_or(things::FPS, |f| f.max(0.1));

@@ -20,6 +20,7 @@ impl<K: Kit> LuaGame<K> {
         Self::check_players(cfg)?;
         Self::check_items(cfg)?;
         Self::check_kinds_sounds(cfg, &kinds)?;
+        check_rigs(&kinds, models)?;
         check_facings(&levels, &kinds)?;
         check_yaws(&levels, with::<K>(cfg) && K::sees_from_the_side(cfg))?;
         check_names(&levels, &kinds)?;
@@ -314,7 +315,7 @@ impl<K: Kit> LuaGame<K> {
                 let height = height(&d.name, d.model.as_deref());
                 let sound = d.sound.map(|s| crate::names::intern(&s));
                 let figure = figures.contains(&d.name);
-                Kind { name: d.name, model: d.model, height, hp: d.hp.unwrap_or(0), has_hp: d.hp.is_some() || d.behavior.is_some() || figure, scripted: d.behavior.is_none() && !figure, player: d.behavior.as_deref() == Some(things::PLAYER_BEHAVIOR), props: d.props, names: d.names, families: d.families, effect: d.effect, sound, reach: d.reach, team: d.team, free_turn: d.free_turn, facing: d.facing, spin: d.spin, fixed: d.fixed, solid: d.solid, persistent: d.persistent, frames: d.frames, swing: d.swing }
+                Kind { name: d.name, model: d.model, height, hp: d.hp.unwrap_or(0), has_hp: d.hp.is_some() || d.behavior.is_some() || figure, scripted: d.behavior.is_none() && !figure, player: d.behavior.as_deref() == Some(things::PLAYER_BEHAVIOR), props: d.props, names: d.names, families: d.families, effect: d.effect, sound, reach: d.reach, team: d.team, free_turn: d.free_turn, facing: d.facing, spin: d.spin, fixed: d.fixed, solid: d.solid, persistent: d.persistent, frames: d.frames, swing: d.swing, rig: d.rig }
             })
             .collect())
     }
@@ -507,4 +508,20 @@ impl<K: Kit> LuaGame<K> {
         }
         t.body.prev = t.body.pos;
     }
+}
+
+/// A kind with a rig (`rig = "humanoid"`) has a figure of parts that names
+/// the rig's parts: one with none of them is a mistake naming them (the
+/// built-in movements would move nothing).
+fn check_rigs(kinds: &[Kind], models: &crate::session::Models) -> Result<()> {
+    for k in kinds {
+        let (Some(rig), Some(file)) = (k.rig, &k.model) else { continue };
+        let Some(m) = models.get(file) else { continue };
+        let has: Vec<&str> = m.parts.iter().map(|p| p.name.as_str()).collect();
+        if !rig.parts().iter().any(|p| has.contains(p)) {
+            let parts = if has.is_empty() { "none, it is no figure of parts".to_string() } else { has.join(", ") };
+            anyhow::bail!("c.things.{}.rig: its model {file} has none of the rig's parts ({}); its parts: {parts}", k.name, rig.parts().join(", "));
+        }
+    }
+    Ok(())
 }

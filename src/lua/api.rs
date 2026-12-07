@@ -862,17 +862,18 @@ pub const API: &[Item] = &[
             what hangs on it moving along. { head = { rotation = 30 }, arm_right = { pitch = 90 } } raises the right arm forward. offset = { \
             x, y, z } moves a part by voxels (fractions too) after its rotation: { bust = { pitch = 10, offset = { 0, 1, 0 } } }. glow = 1 \
             makes every voxel of a part shine in its own color, glow = 0 puts out one that glows in the file (a PoseEntry). It goes \
-            over its kind's swing (c.things.NAME.swing).\nA kind with rotates = \"free\" faces exactly its way (a diagonal too), else the \
+            over its kind's swing or rig (c.things.NAME.swing, rig).\nA kind with rotates = \"free\" faces exactly its way (a diagonal too), else the \
             nearest quarter turn. A model's pivot is the middle cell of its size across and deep: of an even size one voxel off the middle, \
             so facing -y or sideways it fills cells a voxel further on the flipped axis (use odd sizes where that matters)." },
     Item { of: "frame", name: "pose", what: Method { params: &[("thing", "Thing"), ("pose", "table<string, PoseEntry>")], returns: "" },
-        doc: "Poses a level's piece for this picture only, each part by its name, over the pose its state holds (thing.state.parts): \
+        doc: "Poses a level's piece or a thing of a kind with a model for this picture only, each part by its name, over the pose its \
+            state holds (a piece's thing.state.parts) or what its kind moves (its swing, its rig's built-in movements, its kit's): \
             a rotation turned on top, an offset added, a glow in place of the state's. For what changes only for the eye: a lamp blinking, \
             the part under the pointer lit. frame:pose(machine, { led_3 = { glow = 1 } }) lights a lamp.\nCalled twice for one thing, \
             each part keeps what both give: a glow from one and a rotation from the other; a key given twice, the later.\nThe game's \
             rules never see it: not in a state, a replay or a save. The pointer meets a part where this picture drew it. \
             frame.pointer.part is of the picture before: light the part under the pointer, but move it from on_tick, or it can slip out \
-            from under the pointer and back.\nOnly a level's piece for now, not a thing of a kind." },
+            from under the pointer and back.\nA thing of a kind without a model is a mistake saying so." },
     Item { of: "frame", name: "cube", what: Method { params: &[("x", "number"), ("y", "number"), ("z", "number"), ("color?", "Color"), ("glow?", "number")], returns: "" },
         doc: "Draws one voxel in the level, at x, y, z in the level's voxels. Its color is a Color (white unless given), with a fourth value below 255 see-through. glow is 0 (none) to 1." },
     Item { of: "frame", name: "light", what: Method { params: &[("at", "Thing|Point|Light"), ("radius?", "number"), ("color?", "Color")], returns: "" },
@@ -1514,6 +1515,7 @@ pub const KIND_KEYS: &[(&str, &str, &str)] = &[
     ("frames", "table", "Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }."),
     ("fps", "number", "How fast its frames go where a set does not say, frames a second (10)."),
     ("swing", "table<string, number>", "A figure of parts: the parts that swing as it walks, degrees forward first: swing = { leg_left = 30, leg_right = -30 }."),
+    ("rig", "string", "A figure of parts the engine moves: rig = \"humanoid\" (parts body, head, arm_left, arm_right, leg_left, leg_right) stands and breathes, walks and runs by the distance walked, jumps and falls, and with the RPG kit winds up, strikes and recovers by its weapon's animation, rolls in a dodge, reels when hit and lies down. Only the picture; frame:model's pose and frame:pose lie over it. In place of swing and the frames of what it does."),
 ];
 
 /// The words of every key of a kit's behaviors, each a sentence that stands

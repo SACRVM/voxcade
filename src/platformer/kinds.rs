@@ -35,6 +35,8 @@ pub struct Kind {
     pub fps: f32,
     /// A figure of parts: the parts that swing as it walks (degrees).
     pub swing: BTreeMap<String, f32>,
+    /// Moved by the engine's built-in movements (`rig`).
+    pub rig: Option<crate::session::Rig>,
     /// How fast its model turns round as it is drawn, degrees a second.
     pub spin: f32,
     /// Touched within this on the ground, not by its box.
@@ -390,6 +392,7 @@ impl Rules {
                     frames: def.frames.clone(),
                     fps: def.fps,
                     swing: def.swing.clone(),
+                    rig: def.rig,
                     spin: def.spin,
                     facing: def.facing,
                     reach: def.reach,

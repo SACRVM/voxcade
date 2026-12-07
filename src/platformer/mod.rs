@@ -1138,9 +1138,10 @@ impl Game for Platformer {
             };
             // A kind that spins turns round (a gem), a figure of parts
             // swings its parts with its steps.
-            let swung = crate::session::swinging(&k.swing, &t.body, k.height);
+            let swung = crate::session::moving(k.rig, &k.swing, &t.body, k.height, ticks);
+            let frame = if k.rig.is_some() { 0 } else { self.frame(t) };
             out.of_thing(Some(t.id.raw()));
-            out.model_posed(model, self.frame(t), origin, look, crate::session::spinning(k.spin, ticks), &swung, None);
+            out.model_posed(model, frame, origin, look, crate::session::spinning(k.spin, ticks), &swung, None);
         }
         out.of_thing(None);
     }

@@ -26,7 +26,7 @@ impl Shooter {
             let origin = out.body_origin(&p.body);
             // (No thing of the level: known by the player's handle.)
             out.of_thing(Some(crate::lua::host::PLAYER));
-            out.figure("player", &self.rules.player_frames, &self.rules.player_swing, &p.body, origin, p.body.look, glam::Quat::IDENTITY, None);
+            out.figure("player", &self.rules.player_frames, &self.rules.player_swing, None, 0.0, &p.body, origin, p.body.look, glam::Quat::IDENTITY, None);
         }
         let model = |kind: usize| self.rules.kinds[kind].model.as_deref();
         let frames = |kind: usize| &self.rules.kinds[kind].frames;
@@ -49,20 +49,20 @@ impl Shooter {
             let (frames, swing) = if own { (&self.rules.player_frames, &self.rules.player_swing) } else { (frames(t.kind), swing(t.kind)) };
             let origin = out.body_origin(&t.body);
             out.of_thing(Some(t.id.raw()));
-            out.figure(file, frames, swing, &t.body, origin, t.body.look, turn(t.kind, &t.body), None);
+            out.figure(file, frames, swing, self.rules.kinds[t.kind].rig, ticks, &t.body, origin, t.body.look, turn(t.kind, &t.body), None);
         }
         for (t, _) in self.enemies() {
             let Some(file) = model(t.kind) else { continue };
             let origin = out.body_origin(&t.body);
             let tint = (t.flash > 0).then_some(FLASH);
             out.of_thing(Some(t.id.raw()));
-            out.figure(file, frames(t.kind), swing(t.kind), &t.body, origin, t.body.look, turn(t.kind, &t.body), tint);
+            out.figure(file, frames(t.kind), swing(t.kind), self.rules.kinds[t.kind].rig, ticks, &t.body, origin, t.body.look, turn(t.kind, &t.body), tint);
         }
         for t in self.things.iter().filter(|t| matches!(t.brain, Brain::Captive(_))) {
             let Some(file) = model(t.kind) else { continue };
             let origin = out.body_origin(&t.body);
             out.of_thing(Some(t.id.raw()));
-            out.figure(file, frames(t.kind), swing(t.kind), &t.body, origin, t.body.look, turn(t.kind, &t.body), None);
+            out.figure(file, frames(t.kind), swing(t.kind), self.rules.kinds[t.kind].rig, ticks, &t.body, origin, t.body.look, turn(t.kind, &t.body), None);
         }
         // The gunship: its kind's frames parked (idle) and flying (fly;
         // unset, every frame of its model turns the rotor, 30 a second),
