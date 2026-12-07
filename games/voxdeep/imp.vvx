@@ -1,0 +1,163 @@
+format = "voxcade voxel 1"
+size = [12, 12, 24]
+
+[palette]
+a = "#b03e26"
+b = { color = "#ff7820", glow = 1.0 }
+c = "#3a2c28"
+d = "#221c28"
+e = "#ece6ce"
+f = { color = "#ffd65a", glow = 1.0 }
+g = "#342828"
+
+[[part]]
+name = "body"
+at = [-3, -6, 6]
+layers = """
+...... *6
+..aa..
+..bb..
+
+cccccc *4
+..aa..
+..aa..
+......
+..bb..
+
+cccccc *4
+...... *4
+
+aaaaaa *3
+aaaaba
+...... *4
+
+aaaaaa *3
+abaaba
+...... *4
+
+aaaaaa *3
+abaaba
+...... *4
+
+aaaaaa *3
+abaaaa
+...... *4
+
+aaaaaa *4
+...... *4
+"""
+
+[[part]]
+name = "head"
+at = [-5, -3, 14]
+parent = "body"
+joint = [0, 0, 14]
+layers = """
+..aaaaaa.. *7
+
+..adeeda..
+..aaaaaa.. *6
+
+..aaaaaa.. *7
+
+..afaafa..
+..aaaaaa.. *6
+
+..agggga..
+..aaaaaa.. *6
+
+..aaaaaa.. *3
+.gaaaaaag.
+.gaaaaaag.
+..aaaaaa..
+..aaaaaa..
+
+..aaaaaa.. *3
+ggaaaaaagg
+ggaaaaaagg
+..aaaaaa..
+..aaaaaa..
+
+.......... *3
+g........g
+g........g
+..........
+..........
+
+.......... *3
+g........g
+g........g
+..........
+..........
+
+.......... *4
+g........g
+..........
+..........
+"""
+
+[[part]]
+name = "arm_left"
+at = [-6, -1, 6]
+parent = "body"
+joint = [-4.5, 0, 13]
+layers = """
+ggg *3
+
+ggg *3
+
+aaa *3
+*6
+"""
+
+[[part]]
+name = "arm_right"
+at = [3, -1, 6]
+parent = "body"
+joint = [4.5, 0, 13]
+layers = """
+ggg *3
+
+ggg *3
+
+aaa *3
+*6
+"""
+
+[[part]]
+name = "leg_left"
+at = [-3, -2, 0]
+parent = "body"
+joint = [-1.5, 0, 7]
+layers = """
+ggg *4
+
+aaa *4
+*6
+"""
+
+[[part]]
+name = "leg_right"
+at = [0, -2, 0]
+parent = "body"
+joint = [1.5, 0, 7]
+layers = """
+ggg *4
+
+aaa *4
+*6
+"""
+
+[[part]]
+name = "hand_left"
+at = [-5, 0, 7]
+parent = "arm_left"
+joint = [-4.5, 0.5, 7]
+pitch = -90
+
+[[part]]
+name = "hand_right"
+at = [4, 0, 7]
+parent = "arm_right"
+joint = [4.5, 0.5, 7]
+pitch = -90

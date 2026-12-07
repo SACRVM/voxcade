@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Makes the models of Voxdeep (games/voxdeep), a dungeon crawl seen from
-above for one to four, and of the RPG template (templates/rpg): the
-heroes, the goblins, the warden, the crypt, the pickups and props, and
-three blocks of the dungeon (blocks/), all as .vvx.
+"""Makes Voxdeep's small props (games/voxdeep: the coin, the potion, the
+quiver, the arrow, the sling's stone) and the older figures and props of
+the RPG template (templates/rpg), all as .vvx. Voxdeep's figures, blocks,
+levels and decor have generators of their own (tools/gen_voxdeep_*.py).
 
 It makes what is missing and keeps every file there: once made, the
 models are the user's, shaped in the voxel editor (a file deleted is
@@ -13,14 +13,12 @@ result: placeholders for the owner to reshape. Plain Python, no numpy.
 
     python3 tools/gen_voxdeep.py"""
 
-import random
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import figures  # noqa: E402
 from figures import Fig, face, metal, save  # noqa: E402
-from vvx import write_level  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "games" / "voxdeep"
@@ -317,91 +315,8 @@ def slinger(path):
 # eyes glowing through the helmet's slit, a great hammer. 21 across, 23
 # deep, 30 high (the hammer raised), the pivot (10, 11).
 
-WARDEN_SIZE = (21, 23, 30)
-
-
-def warden_frame(stride=0, lean=0, right=(14, 10), left=(13, 10), hammer=None):
-    f = Fig(WARDEN_SIZE)
-    # Legs: pillars of stone in iron boots.
-    for xs, s in (((6, 8), stride), ((12, 14), -stride)):
-        f.rbox((xs[0], 10 + s, 0), (xs[1], 13 + s, 3), IRON, axes=2)
-        f.box((xs[0], 10 + s // 2 if s else 10, 4), (xs[1], 12, 8), STONE)
-    f.rbox((5, 9, 9), (15, 13, 10), IRON, axes=2)               # the belt
-    y = 9 + lean
-    f.rbox((5, y - 1, 11), (15, y + 4, 19), STONE, axes=2)       # the chest
-    f.rbox((7, y + 5, 12), (13, y + 5, 18), IRON, axes=2)         # the breastplate
-    for xs in ((3, 6), (14, 17)):                                  # the shoulders
-        f.rbox((xs[0], y, 17), (xs[1], y + 4, 20), IRON)
-    hy = y + 1 + lean
-    f.rbox((7, hy, 20), (13, hy + 5, 25), STONE)                   # the head
-    def helmet(p, n):
-        x, yy, z = p
-        if z == 22 and yy == hy + 5 and 8 <= x <= 12:
-            return None
-        return IRON
-    f.rbox((7, hy - 1, 22), (13, hy + 5, 26), helmet)
-    for x in (8, 9, 11, 12):
-        f.put((x, hy + 5, 22), SLIT)
-    f.put((8, hy + 5, 22), EMBER)
-    f.put((12, hy + 5, 22), EMBER)
-    f.put((10, hy + 6, 23), IRON)                                  # the visor's nose
-    # Arms of stone 3 across, iron fists.
-    for xs, hand in (((2, 4), left), ((16, 18), right)):
-        f.limb(range(xs[0], xs[1] + 1), (y + 2.5, 17.5), (hand[0] + 0.5, hand[1] + 0.5), 3.0, STONE)
-        f.box((xs[0], hand[0] - 1, hand[1] - 1), (xs[1], hand[0] + 1, hand[1] + 1), IRON)
-    if hammer:
-        # The haft from the fist to the head; the head of iron 7 long and 3
-        # by 3, square to the haft.
-        ty, tz = hammer
-        f.beam((17.5, right[0] + 0.5, right[1] + 0.5), (17.5, ty + 0.5, tz + 0.5), 1.0, CLUB)
-        dy, dz = ty - right[0], tz - right[1]
-        n = (dy * dy + dz * dz) ** 0.5
-        ay, az = -dz / n * 3, dy / n * 3
-        f.beam((17.5, ty + 0.5 - ay, tz + 0.5 - az), (17.5, ty + 0.5 + ay, tz + 0.5 + az), 3.0, IRON)
-    f.tidy()
-    return f
-
-
-def warden(path):
-    frames = [
-        warden_frame(0, 0, (14, 10), (13, 10), (19, 4)),         # 0 idle: the hammer's head down before it
-        warden_frame(1, 0, (15, 10), (11, 10), (20, 5)),         # 1 walk
-        warden_frame(-1, 0, (12, 10), (15, 10), (18, 4)),        # 2 walk
-        warden_frame(0, -1, (8, 24), (13, 12), (5, 26)),         # 3 windup: raised high
-        warden_frame(1, 1, (17, 12), (15, 11), (20, 3)),         # 4 strike: down before it
-        warden_frame(-1, -1, (6, 15), (6, 15), (3, 20)),         # 5 stagger
-    ]
-    save(path, WARDEN_SIZE, frames)
-
 
 # ------------------------------------------------------------- the crypt
-
-MOSS = (78, 108, 52)
-DARK = (22, 20, 26)
-SOUL = glow((120, 230, 110), 0.6)
-
-
-def crypt(path):
-    """A small crypt of stone, 14 across, 10 deep, 12 high: a plinth, its
-    walls, a roof in steps with moss on it, a dark doorway (+y) between
-    two posts, sunk in, a green glow inside."""
-    f = Fig((14, 10, 12))
-    f.box((0, 0, 0), (13, 9, 0), STONE)
-    f.box((1, 1, 1), (12, 7, 7), STONE)
-    for z, (x0, y0, y1) in ((8, (0, 0, 8)), (9, (1, 1, 7)), (10, (3, 2, 6)), (11, (5, 3, 5))):
-        f.box((x0, y0, z), (13 - x0, y1, z), STONE)
-    f.box((4, 8, 1), (4, 8, 7), STONE)    # the doorway's posts
-    f.box((9, 8, 1), (9, 8, 7), STONE)
-    # The doorway: sunk two voxels, dark, a glow at its back.
-    for p in [p for p in f.v if 5 <= p[0] <= 8 and p[1] >= 6 and 1 <= p[2] <= 6]:
-        del f.v[p]
-    f.box((5, 5, 1), (8, 5, 6), DARK)
-    f.put((6, 5, 3), SOUL)
-    f.put((7, 5, 3), SOUL)
-    for p in ((2, 1, 9), (3, 1, 9), (10, 7, 9), (4, 2, 10), (9, 6, 10), (11, 8, 8), (0, 8, 8)):
-        if p in f.v:
-            f.v[p] = MOSS
-    save(path, (14, 10, 12), [f])
 
 
 # --------------------------------------------------------- pickups, props
@@ -452,18 +367,6 @@ def quiver(path):
     save(path, (5, 5, 8), [f])
 
 
-def axe(path):
-    """An axe standing on its haft, the blade of steel to one side, a spike
-    to the other."""
-    f = Fig((7, 3, 10))
-    f.box((3, 1, 0), (3, 1, 9), WOOD)
-    f.rbox((4, 1, 5), (6, 1, 9), STEEL, axes=1)
-    f.box((4, 1, 6), (6, 1, 8), STEEL)
-    f.box((1, 1, 7), (2, 1, 7), STEEL)
-    f.box((3, 0, 6), (3, 2, 8), IRON)
-    save(path, (7, 3, 10), [f])
-
-
 def chest(path):
     """A chest of wood bound in iron, 12 across: shut (0) and open (1),
     its lid stood up behind and gold inside."""
@@ -502,54 +405,6 @@ def chest(path):
     save(path, size, [shut, open_])
 
 
-def gate(path):
-    """The way out: an arch of stone 21 across with a portcullis of iron
-    bars, shut (0) and raised into the arch (1), only its spikes showing."""
-    size = (21, 4, 20)
-
-    def arch(f):
-        f.box((0, 0, 0), (3, 3, 19), STONE)
-        f.box((17, 0, 0), (20, 3, 19), STONE)
-        f.box((4, 0, 15), (16, 3, 19), STONE)
-        for x, z in ((4, 14), (16, 14), (4, 13), (16, 13), (5, 14), (15, 14)):
-            f.box((x, 0, z), (x, 3, z), STONE)
-        f.box((9, 0, 19), (11, 0, 19), None)    # the keystone stands out
-        for p in [p for p in f.v if f.v[p] is None]:
-            del f.v[p]
-        for z in range(0, 20, 5):               # courses of the pillars, a groove
-            for x in (0, 20):
-                f.v.pop((x, 0, z), None)
-
-    bars = (5, 7, 9, 11, 13, 15)
-    shut = Fig(size)
-    arch(shut)
-    for x in bars:
-        shut.box((x, 1, 0), (x, 2, 14), IRON)
-    for z in (4, 10):
-        shut.box((5, 1, z), (15, 1, z), IRON)
-    raised = Fig(size)
-    arch(raised)
-    for x in bars:
-        raised.box((x, 1, 12), (x, 2, 14), IRON)
-    save(path, size, [shut, raised])
-
-
-FLAME = glow((255, 140, 30))
-FLAME_TIP = glow((255, 228, 140))
-
-
-def torch(path):
-    """A brazier: an iron post, a bowl, a flame that glows."""
-    f = Fig((4, 4, 9))
-    f.box((1, 1, 0), (2, 2, 4), IRON)
-    f.box((0, 0, 0), (3, 3, 0), IRON)
-    f.rbox((0, 0, 5), (3, 3, 6), IRON, axes=2)
-    f.box((1, 1, 6), (2, 2, 7), FLAME)
-    f.put((1, 2, 8), FLAME_TIP)
-    f.put((2, 1, 8), FLAME_TIP)
-    save(path, (4, 4, 9), [f])
-
-
 def arrow(path):
     """An arrow flying +y: feathers, the shaft, a head of steel."""
     f = Fig((1, 7, 1))
@@ -565,224 +420,18 @@ def sling_stone(path):
     save(path, (2, 2, 2), [f])
 
 
-# ------------------------------------------------------------------ blocks
-# 10 each way, plain colours (a block takes no material). Stones a little
-# apart in colour as stones are; seams sunk a voxel, never painted.
-
-N = 10
-FLAGS = [(92, 90, 96), (102, 99, 104), (86, 84, 92)]
-FLOOR_CORE = (70, 68, 76)
-BRICKS = [(78, 74, 86), (88, 84, 94), (70, 67, 79)]
-WALL_CORE = (54, 52, 62)
-
-
-def floor(path):
-    """Flagstones: the top layer cut into stones by grooves a voxel deep,
-    the rows shifted by half a stone."""
-    f = Fig((N, N, N))
-    f.box((0, 0, 0), (N - 1, N - 1, N - 2), FLOOR_CORE)
-    for x in range(N):
-        for y in range(N):
-            row = y // 5
-            u = (x + 3 * row) % N
-            if y % 5 == 0 or u % 5 == 0:
-                continue
-            f.put((x, y, N - 1), FLAGS[(u // 5 + 2 * row) % 3])
-    save(path, (N, N, N), [f])
-
-
-def wall(path):
-    """Dungeon stone: courses of blocks 5 high and 5 long, each course
-    shifted, mortar sunk a voxel on every side and on top; each stone a
-    shade of stone by where it lies."""
-    f = Fig((N, N, N))
-    for x in range(N):
-        for y in range(N):
-            for z in range(N):
-                outer = [x == 0, x == N - 1, y == 0, y == N - 1, z == N - 1]
-                if not any(outer):
-                    f.put((x, y, z), WALL_CORE)
-                    continue
-                if z == N - 1:
-                    u, v = x, (y + 2 * (x // 5)) % N
-                    seam = u % 5 == 0 or v % 5 == 0
-                    stone = u // 5 + v // 5 * 2 + 1
-                else:
-                    u = y if x in (0, N - 1) else x
-                    course = z // 5
-                    w = (u + 2 + 3 * course) % N
-                    seam = z % 5 == 0 or w % 5 == 0
-                    stone = w // 5 + 2 * course + (x + y) % 2
-                if seam:
-                    continue
-                f.put((x, y, z), BRICKS[stone % 3])
-    save(path, (N, N, N), [f])
-
-
-def rubble(path):
-    """A low heap of fallen stones: a few blocks of stone, bevelled, the
-    biggest in the middle."""
-    f = Fig((N, N, N))
-    rng = random.Random(7)
-    f.rbox((2, 3, 0), (6, 6, 2), BRICKS[1], axes=2)
-    for lo, hi in (((6, 1, 0), (8, 3, 1)), ((1, 6, 0), (3, 8, 1)), ((5, 6, 0), (7, 8, 0)),
-                   ((3, 4, 3), (5, 5, 3)), ((7, 5, 0), (8, 6, 2))):
-        f.rbox(lo, hi, BRICKS[rng.randrange(3)], axes=2)
-    for p in ((1, 1, 0), (8, 8, 0), (4, 1, 0)):
-        f.put(p, FLAGS[rng.randrange(3)])
-    save(path, (N, N, N), [f])
-
-
 # --------------------------------------------------------------------- main
 
-# --- the rooms ---------------------------------------------------------------
-# Each room a map seen from above, the far (north) row first: # a wall two
-# blocks high, . floor, r rubble on the floor, and the things standing on a
-# floor cell: H the heroes' start, g a goblin, s a slinger, c a chest
-# (its props give), C a crypt, W the warden, G the gate (two cells, the
-# left one marked), t a torch, p a potion, q arrows.
-
-ROOMS = {
-    "01_gate": [
-        "##############GG##############",
-        "#.....t.............t........#",
-        "#............................#",
-        "#....g...........#####.......#",
-        "#................#####...g...#",
-        "#..rr........................#",
-        "#............................#",
-        "#..........s.................#",
-        "#.t......................c.t.#",
-        "#####....................#####",
-        "#####..........H.........#####",
-        "##############################",
-    ],
-    "02_hall": [
-        "##################################GG##",
-        "#........t...........t...........#..##",
-        "#....................................#",
-        "#..##....##....##....##....##........#",
-        "#..##....##....##....##....##....g...#",
-        "#...........g.................s......#",
-        "#..s.................g...............#",
-        "#..##....##....##....##....##........#",
-        "#..##....##....##....##....##...rr...#",
-        "#....................................#",
-        "#.H......t..............c....t.......#",
-        "######################################",
-    ],
-    "03_crypt": [
-        "##############GG##############",
-        "#....t.......#..#......t.....#",
-        "#............#..#............#",
-        "#..C......................C..#",
-        "#............................#",
-        "#.....####..........####.....#",
-        "#.....####....s.....####.....#",
-        "#............................#",
-        "#..rr.....................q..#",
-        "#.t.........................t#",
-        "#.c...........H..............#",
-        "##############################",
-    ],
-    "04_warden": [
-        "##############################",
-        "#.....t......#####.....t.....#",
-        "#............................#",
-        "#..##....................##..#",
-        "#..##.........W..........##..#",
-        "#............................#",
-        "#............................#",
-        "#..##....................##..#",
-        "#..##....................##..#",
-        "#.t..........................#",
-        "#.p...........H............q.#",
-        "##############################",
-    ],
-}
-
-NEXT = {"01_gate": "02_hall", "02_hall": "03_crypt", "03_crypt": "04_warden"}
-GIVES = {"01_gate": "potion", "02_hall": "axe_drop", "03_crypt": "quiver"}
-TORCH_LIGHT = 'light = { at = [0, 0, 8], radius = 60, color = "#ff9a40" }'
-
-
-def level(name, rows):
-    """A room as a level of blocks 10 each way, three layers: the floor,
-    and the walls two blocks high on it."""
-    path = GAME / "levels" / f"{name}.toml"
-    if path.exists():
-        print("kept", path)
-        return
-    w, d = len(rows[0]), len(rows)
-    assert all(len(r) == w for r in rows), f"{name}: rows of other widths"
-    blocks = [("floor", "solid"), ("wall", "solid"), ("rubble", "decor")]
-    cells, things, places, pieces = {}, [], [], []
-    for row_i, row in enumerate(rows):
-        y = d - 1 - row_i
-        for x, ch in enumerate(row):
-            cells[(x, y, 0)] = (1, 0)
-            if ch == "#":
-                cells[(x, y, 1)] = (2, 0)
-                cells[(x, y, 2)] = (2, 0)
-                continue
-            if ch == "r":
-                cells[(x, y, 1)] = (3, 0)
-            at = (x * 10 + 5, y * 10 + 5, 10)
-            if ch == "H":
-                things.append({"kind": "hero", "at": at})
-                places.append({"name": "start", "at": at, "facing": (0, 1)})
-            elif ch == "g":
-                things.append({"kind": "goblin", "at": at})
-            elif ch == "s":
-                things.append({"kind": "slinger", "at": at})
-            elif ch == "C":
-                things.append({"kind": "crypt", "at": at})
-            elif ch == "W":
-                things.append({"kind": "warden", "at": at})
-            elif ch == "c":
-                things.append({"kind": "chest", "at": at, "props": {"gives": GIVES.get(name, "potion")}})
-            elif ch == "p":
-                things.append({"kind": "potion", "at": at})
-            elif ch == "q":
-                things.append({"kind": "quiver", "at": at})
-            elif ch == "t":
-                pieces.append(at)
-            elif ch == "G" and row[x - 1] != "G":
-                things.append({"kind": "gate", "at": (x * 10 + 10, y * 10 + 5, 10), "props": {"to": NEXT.get(name, "")}})
-    write_level(path, 10, (w, d, 3), blocks, cells, things, places, view="above")
-    with open(path, "a") as f:
-        for at in pieces:
-            f.write('\n[[thing]]\nmodel = "torch.vvx"\nat = [%d, %d, %d]\n%s\n' % (*at, TORCH_LIGHT))
-    print("wrote", path)
-
-
-def levels():
-    (GAME / "levels").mkdir(parents=True, exist_ok=True)
-    for name, rows in ROOMS.items():
-        level(name, rows)
-
-
 def main():
-    (GAME / "blocks").mkdir(parents=True, exist_ok=True)
+    # Voxdeep's small props. Its figures are tools/gen_voxdeep_figures.py's,
+    # its blocks, camp and missions tools/gen_voxdeep_blocks.py's and
+    # tools/gen_voxdeep_levels.py's, its decor tools/gen_voxdeep_decor.py's.
     TEMPLATE.mkdir(parents=True, exist_ok=True)
-    for name, tunic in TUNICS.items():
-        hero(GAME / f"{name}.vvx", tunic)
-    goblin(GAME / "goblin.vvx")
-    slinger(GAME / "slinger.vvx")
-    warden(GAME / "warden.vvx")
-    crypt(GAME / "crypt.vvx")
     coin(GAME / "coin.vvx")
     potion(GAME / "potion.vvx")
     quiver(GAME / "quiver.vvx")
-    axe(GAME / "axe.vvx")
-    chest(GAME / "chest.vvx")
-    gate(GAME / "gate.vvx")
-    torch(GAME / "torch.vvx")
     arrow(GAME / "arrow.vvx")
     sling_stone(GAME / "stone.vvx")
-    floor(GAME / "blocks" / "floor.vvx")
-    wall(GAME / "blocks" / "wall.vvx")
-    rubble(GAME / "blocks" / "rubble.vvx")
     # The RPG template: the same figures and props.
     hero(TEMPLATE / "hero.vvx", TUNICS["hero"])
     hero(TEMPLATE / "hero2.vvx", TUNICS["hero2"])
@@ -793,7 +442,6 @@ def main():
     coin(TEMPLATE / "coin.vvx")
     arrow(TEMPLATE / "arrow.vvx")
     sling_stone(TEMPLATE / "stone.vvx")
-    levels()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,194 @@
+format = "voxcade level 1"
+block = 16            # a block is this many voxels each way
+size = [24, 18, 4]    # cells: across (x), deep (y, 0 in front), up (z)
+view = "above"        # each layer the grid seen from above, the bottom layer first, its far row first
+
+[light]
+sun = [0.4, 0.6, -1.0]
+sun_color = "#6f7fb0"
+ambient = 0.42
+shadow = 0.45
+sky = "#0b0d18"
+
+[blocks]              # blocks/NAME.vvx, each what it is to the game
+floor = "solid"
+moss = "solid"
+wall = "solid"
+rock = "solid"
+pillar = "solid"
+lava = "hazard"
+grass = "solid"
+path = "solid"
+stairs = "solid"
+
+[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
+g = "grass"
+p = "path"
+r = "rock"
+w = "wall"
+P = "pillar"
+f = "floor"
+s = "stairs"
+
+[cells]
+layers = """
+gggggggggggggggggggggggg
+gggggggggggggggggggggggg
+ggggggpppppggggpppgggggg
+ggggggggpppgggpppggggggg
+gggggggggppppppppggggggg
+gggggggggpppppppgggggggg
+ggggggggggppppgggggggggg
+ggggggggggppppgggggggggg
+gggggggggggpppgggggggggg
+gggggggggpppppgggggggggg
+ggggggggppppppgggggggggg
+ggggggpppppgppgggggggggg
+ggggggppppggppgggggggggg
+ggggggppggggppgggggggggg
+ggggggggggggppgggggggggg
+ggggggggggggppgggggggggg
+gggggggggggggggggggggggg
+gggggggggggggggggggggggg
+
+rrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrr
+rrrwww...wwwwww...wwwrrr
+rr...................rrr
+rr....................rr
+rr.P.................rrr
+rrr...................rr
+rr.................P.rrr
+rr.fffff.............rrr
+rrrfffff..............rr
+rr.fffff.............rrr
+rrrfffff..........P...rr
+rr.fffff.............rrr
+rr..sss...............rr
+rr.......P............rr
+rr.........r...rr..r..rr
+rrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrr
+
+rrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrrrrrrrrrrrrrrrrrrrr
+rr.www...wwwwww...www.rr
+rr....................rr
+rr....................rr
+rr.P..................rr
+rr....................rr
+rr....................rr
+rr....................rr
+rr....................rr
+rr....................rr
+rr................P...rr
+rr....................rr
+rr....................rr
+rr....................rr
+rr....................rr
+........................
+........................
+
+..r.r.r..rr...r..rrr.r..
+rr.....rr..r.r.r.rr..rr.
+........................
+r.......................
+......................r.
+.r......................
+.r......................
+rr......................
+.r......................
+........................
+........................
+rr....................r.
+.r......................
+rr.....................r
+r.......................
+........................
+........................
+........................
+"""
+
+[[thing]]
+kind = "stall"
+at = [88, 132, 32]
+facing = "south"
+
+[[thing]]
+kind = "merchant"
+at = [88, 108, 32]
+
+[[thing]]
+kind = "campfire"
+at = [208, 128, 16]
+
+[[thing]]
+kind = "gate"
+at = [120, 248, 16]
+facing = "south"
+props = { to = "crypt" }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [88, 234, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [152, 234, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+kind = "gate"
+at = [264, 248, 16]
+facing = "south"
+props = { to = "ruin" }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [232, 234, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [296, 234, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/barrels.vvx"
+at = [56, 152, 32]
+facing = "south"
+
+[[thing]]
+model = "decor/crates.vvx"
+at = [120, 152, 32]
+facing = "west"
+
+[[thing]]
+model = "decor/barrel.vvx"
+at = [120, 104, 32]
+facing = "south"
+
+[[thing]]
+model = "decor/banner.vvx"
+at = [200, 238, 20]
+facing = "north"
+
+[[place]]
+name = "start"
+at = [200, 72, 16]
+facing = [0, 1]
+
+[[place]]
+name = "home"
+at = [200, 200, 16]
+facing = [0, -1]
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/rubble.vvx"
+density = 2
+on = "grass"
+near = "rock"
+apart = 56
+seed = 31
+as = "voxels"

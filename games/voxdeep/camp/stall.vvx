@@ -1,0 +1,111 @@
+format = "voxcade voxel 1"
+size = [35, 21, 28]
+
+[palette]
+a = "#543822"
+b = "#7a5230"
+c = { color = "#d62838", glass = 0.35, rough = 0.1 }
+d = { color = "#4678dc", glass = 0.35, rough = 0.1 }
+e = { color = "#e8ba48", metal = 1.0, rough = 0.3 }
+f = "#845c38"
+g = "#b05c36"
+
+[[frame]]
+at = [-17, -9, 0]
+layers = """
+...................................
+...................................
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+................................... *12
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+*8
+
+...................................
+...................................
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+................................... *10
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.. *3
+.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+...................................
+
+...................................
+...................................
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+................................... *10
+....cc..dd..ee..cc..dd..ee..cc.....
+....cc..dd..ee..cc..dd..ee..cc.....
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+*3
+
+...................................
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..
+................................... *12
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+
+...................................
+...................................
+.a...ffff................eeee....a.
+.....ffff................eeee......
+................................... *13
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+
+...................................
+...................................
+.a...ffff........................a.
+.....ffff..........................
+................................... *13
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+
+...................................
+...................................
+.a...............................a.
+................................... *14
+..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..
+.abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbba.
+...................................
+
+...................................
+...................................
+.a...............................a.
+................................... *12
+..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.. *3
+.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.
+...................................
+
+...................................
+...................................
+.a...............................a.
+................................... *15
+.a...............................a.
+...................................
+*7
+
+ggggggggggggggggggggggggggggggggggg
+...................................
+.a...............................a.
+................................... *15
+.a...............................a.
+...................................
+*3
+
+ggggggggggggggggggggggggggggggggggg *20
+"""

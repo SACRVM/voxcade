@@ -1,0 +1,12 @@
+format = "voxcade level 1"
+block = 16
+
+[blocks]
+wall = "solid"
+
+[pool]
+rooms = "rooms/crypt"
+length = [5, 7]
+first = "start"
+last = "boss"
+closed_by = "wall"

@@ -1,0 +1,131 @@
+format = "voxcade voxel 1"
+size = [12, 13, 15]
+
+[palette]
+a = { color = "#3e4048", metal = 1.0, rough = 0.4 }
+b = "#7a5230"
+c = "#5c3c22"
+d = { color = "#d8a838", metal = 1.0, rough = 0.3 }
+e = "#241e1c"
+
+[[frame]]
+at = [-6, -3, 0]
+layers = """
+............
+ababbbbbbaba
+bbabbbbbbabb *7
+ababbbbbbaba
+
+............
+a.a......a.a
+.cccccccccc. *7
+a.a......a.a
+
+............
+acaccccccaca
+cccccccccccc
+cc........cc *5
+cccccccccccc
+acaccccccaca
+
+.....dd.....
+a.a......a.a
+.bbbbbbbbbb.
+.b........b. *5
+.bbbbbbbbbb.
+a.a......a.a
+
+.....ed.....
+ababbbbbbaba
+bbbbbbbbbbbb
+bb........bb *5
+bbbbbbbbbbbb
+ababbbbbbaba
+
+.....dd.....
+a.a......a.a
+.cccccccccc.
+.c........c. *5
+.cccccccccc.
+a.a......a.a
+
+.....dd.....
+ababbbbbbaba
+bbabbbbbbabb *7
+ababbbbbbaba
+
+............
+ababbbbbbaba
+bbabbbbbbabb *7
+ababbbbbbaba
+
+............
+............
+bbabbbbbbabb *7
+............
+"""
+
+[[frame]]
+layers = """
+............
+ababbbbbbaba
+bbabbbbbbabb *7
+ababbbbbbaba
+............ *3
+
+............
+a.a......a.a
+.cccccccccc. *7
+a.a......a.a
+............ *3
+
+............
+acaccccccaca
+cccccccccccc
+cc........cc *5
+cccccccccccc
+acaccccccaca
+............ *3
+
+.....dd.....
+a.a......a.a
+.bbbbbbbbbb.
+.bddddddddb. *5
+.bbbbbbbbbb.
+a.a......a.a
+............ *3
+
+.....dd.....
+ababbbbbbaba
+bbbbbbbbbbbb
+bb........bb
+bb.dddd...bb
+bb.dddddd.bb
+bb.dddddd.bb
+bb.....dd.bb
+bbbbbbbbbbbb
+ababbbbbbaba
+............ *3
+
+............
+a.a......a.a
+.cccccccccc.
+.c........c.
+.c........c.
+.c..d.....c.
+.c........c.
+.c........c.
+.cccccccccc.
+a.a......a.a
+............
+ababbbbbbaba
+ababbbbbbaba
+
+............ *10
+bbabbbbbbabb *3
+*7
+
+............ *11
+ababbbbbbaba
+ababbbbbbaba
+"""

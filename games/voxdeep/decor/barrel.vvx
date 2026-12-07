@@ -1,0 +1,107 @@
+format = "voxcade voxel 1"
+size = [9, 9, 10]
+
+[palette]
+a = "#7a5230"
+b = "#5c3c22"
+c = "#6b4729"
+d = { color = "#3e4048", metal = 1.0, rough = 0.4 }
+
+[[frame]]
+layers = """
+.........
+...abb...
+..babbc..
+.abbbccc.
+.aaacccc.
+.aacbaac.
+..ccbaa..
+...cbb...
+.........
+
+.........
+..aabbb..
+.bbabbcc.
+.abbbccc.
+.aaacccc.
+.aacbaac.
+.accbaaa.
+..ccbba..
+.........
+
+..ddddd..
+.ddddddd.
+ddbabbcdd
+ddbbbccdd
+ddaacccdd
+ddacbaadd
+ddccbaadd
+.ddddddd.
+..ddddd..
+
+....b....
+..aabbb..
+.bbabbcc.
+.abbbccc.
+aaaaccccc
+.aacbaac.
+.accbaaa.
+..ccbba..
+....b....
+
+...abb...
+..aabbb..
+.bbabbcc.
+aabbbcccc
+aaaaccccc
+aaacbaacc
+.accbaaa.
+..ccbba..
+...cbb...
+
+...abb...
+..aabbb..
+.bbabbcc.
+aabbbcccc
+aaaaccccc
+aaacbaacc
+.accbaaa.
+..ccbba..
+...cbb...
+
+....b....
+..aabbb..
+.bbabbcc.
+.abbbccc.
+aaaaccccc
+.aacbaac.
+.accbaaa.
+..ccbba..
+....b....
+
+..ddddd..
+.ddddddd.
+ddbabbcdd
+ddbbbccdd
+ddaacccdd
+ddacbaadd
+ddccbaadd
+.ddddddd.
+..ddddd..
+
+.........
+..aabbb..
+.bbcaacc.
+.accaacc. *3
+.accaaaa.
+..ccbba..
+.........
+
+.........
+...abb...
+..b...c..
+.a.....c. *3
+..c...a..
+...cbb...
+.........
+"""

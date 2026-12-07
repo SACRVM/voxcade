@@ -1,0 +1,79 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+weights = [3, 1]
+cap = "pillar_top"
+foot = "pillar_base"
+
+[palette]
+a = "#64616a"
+b = "#403d45"
+c = "#6f6c72"
+d = "#7b7779"
+e = "#736b6a"
+
+[[frame]]
+at = [-5, -5, 0]
+layers = """
+.aaaaaaaa.
+aaaaaaaaaa *8
+.aaaaaaaa.
+*5
+
+..........
+..bbbbbb..
+.bbbbbbbb. *6
+..bbbbbb..
+..........
+
+.cccccccc.
+cccccccccc *8
+.cccccccc.
+*5
+
+..........
+..bbbbbb..
+.bbbbbbbb. *6
+..bbbbbb..
+..........
+
+.dddddddd.
+dddddddddd *8
+.dddddddd.
+*4
+"""
+
+[[frame]]
+at = [-5, -5, 0]
+layers = """
+.dddddddd.
+dddddddddd *8
+.dddddddd.
+*4
+
+..........
+..bbbbbb..
+.bbbbbbbb. *6
+..bbbbbb..
+..........
+
+.dddddddd.
+dddddddddd *8
+.dddddddd.
+*3
+
+..........
+..bbbbbb..
+.bbbbbbbb. *6
+..bbbbbb..
+..........
+
+.eeeeeeee.
+eeeeeeeeee *8
+.eeeee....
+*3
+
+.eeeeeeee.
+eeeeeeeeee *8
+.eeeeeeee.
+*4
+"""

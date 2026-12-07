@@ -1,0 +1,71 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#6f6c72"
+b = "#403d45"
+c = "#64616a"
+d = "#7b7779"
+
+[[frame]]
+layers = """
+................ *3
+....aaaaaaaa....
+...aaaaaaaaaa... *8
+....aaaaaaaa....
+................ *3
+
+................ *3
+....aaaaaaaa....
+...aaaaaaaaaa... *8
+....aaaaaaaa....
+................ *3
+
+................ *4
+.....bbbbbb.....
+....bbbbbbbb.... *6
+.....bbbbbb.....
+................ *4
+
+................ *3
+....aaaaaaaa....
+...aaaaaaaaaa... *8
+....aaaaaaaa....
+................ *3
+
+................ *3
+....aaaaaaaa....
+...aaaaaaaaaa... *8
+....aaaaaaaa....
+................ *3
+
+................ *4
+.....bbbbbb.....
+....bbbbbbbb.... *6
+.....bbbbbb.....
+................ *4
+
+................ *3
+....cccccccc....
+...cccccccccc... *8
+....cccccccc....
+................ *3
+*5
+
+................
+..dddddddddddd..
+.dddddddddddddd. *12
+..dddddddddddd..
+................
+
+................
+..dddddddddddd..
+.dddddddddddddd. *12
+..dddddddddddd..
+................
+
+.aaaaaaaaaaaaaa.
+aaaaaaaaaaaaaaaa *14
+.aaaaaaaaaaaaaa.
+*3
+"""

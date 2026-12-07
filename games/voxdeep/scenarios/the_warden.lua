@@ -1,9 +1,15 @@
--- The last room, the warden waiting, without the three before it.
+-- At the door of the warden's vault, the crypt's lord awake ahead.
+local items = require("items")
+local gear = require("gear")
 return {
-  about = "The warden's chamber, a full bag",
-  level = "04_warden",
+  about = "The crypt's last room: the warden ahead, good gear worn",
+  level = "crypt",
+  place = "lair",
   setup = function()
-    player.state.inventory.bow = 40
-    player.state.inventory.potion = 3
+    gear.start(player)
+    gear.add(player, items.new("ember_blade", 4))
+    gear.equip(player, #player.state.bag)
+    gear.add(player, items.new("guard_plate", 4))
+    gear.equip(player, #player.state.bag)
   end,
 }

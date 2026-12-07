@@ -1,0 +1,228 @@
+format = "voxcade voxel 1"
+size = [16, 16, 35]
+
+[palette]
+a = "#baa078"
+b = "#46685a"
+c = "#7e6242"
+d = "#845c38"
+e = "#d6d2c8"
+f = "#e8b88c"
+g = "#964842"
+h = "#1e1a24"
+i = "#60462e"
+j = "#a0783c"
+k = "#403e4e"
+
+[[part]]
+name = "body"
+at = [-4, -8, 9]
+layers = """
+.aaaaaa.
+........ *10
+*3
+
+.aaaaaa.
+baaaaaab
+bbbbbbbb *3
+........ *6
+
+.aaaaaa.
+baaaaaab
+bbbbbbbb *3
+cccccccc *5
+........
+
+........
+baaaaaab
+bbbbbbbb *3
+cccccccc *5
+........
+
+........
+baaaaaab
+bbbbbbbb *3
+cccccccc *5
+.dddddd.
+*5
+
+........
+baaaaaab
+bbbbbbbb *3
+cccccccc *5
+........
+
+........
+baaaaaab
+bbbbbbbb *3
+cccccccc *5
+........
+
+........
+bbbbbbbb *4
+cccccccc *5
+........
+
+........
+bbbbbbbb *4
+cccccccc *5
+........
+
+........ *6
+d......d
+dddddddd *3
+........
+"""
+
+[[part]]
+name = "head"
+at = [-6, -6, 22]
+parent = "body"
+joint = [0, 0, 24]
+layers = """
+............
+....eeee....
+............ *10
+
+............
+....eeee....
+............ *10
+
+............
+...eeeeee...
+...eeeeee...
+..eeeeeeee..
+..eeeeeeee..
+..ffffffff.. *4
+...ffffff...
+............
+............
+
+............
+...eeeeee...
+...eeeeee...
+..eeeeeeee..
+..eeeeeeee..
+..ffffffff.. *4
+...ffffff...
+............
+............
+
+............
+............
+...eeggee...
+..eeeeeeee..
+..eeeeeeee..
+..ffffffff.. *4
+...ffffff...
+............
+............
+
+............
+.....ff.....
+...ffffff...
+..ffffffff.. *6
+...ffffff...
+............
+............
+
+............
+............
+...fhffhf...
+..ffffffff.. *6
+...ffffff...
+............
+............
+
+............
+............
+...ffffff...
+..ffffffff.. *6
+...ffffff...
+............
+............
+
+............
+............
+...ffffff...
+..ffffffff.. *6
+...ffffff...
+............
+............
+
+.iiiiiiiiii.
+iiiiiiiiiiii *10
+.iiiiiiiiii.
+
+............ *3
+...jjjjjj... *6
+............ *3
+
+............ *3
+...iiiiii... *6
+............ *3
+
+............ *3
+...iiiiii... *6
+............ *3
+"""
+
+[[part]]
+name = "arm_left"
+at = [-8, -2, 12]
+parent = "body"
+joint = [-6, 0, 23]
+layers = """
+ffff *4
+*4
+
+bbbb *4
+*8
+"""
+
+[[part]]
+name = "arm_right"
+at = [4, -2, 12]
+parent = "body"
+joint = [6, 0, 23]
+layers = """
+ffff *4
+*4
+
+bbbb *4
+*8
+"""
+
+[[part]]
+name = "leg_left"
+at = [-4, -2, 0]
+parent = "body"
+joint = [-2, 0, 12]
+layers = """
+kkkk *4
+*12
+"""
+
+[[part]]
+name = "leg_right"
+at = [0, -2, 0]
+parent = "body"
+joint = [2, 0, 12]
+layers = """
+kkkk *4
+*12
+"""
+
+[[part]]
+name = "hand_left"
+at = [-6, 0, 14]
+parent = "arm_left"
+joint = [-6, 0, 14]
+pitch = -90
+
+[[part]]
+name = "hand_right"
+at = [6, 0, 14]
+parent = "arm_right"
+joint = [6, 0, 14]
+pitch = -90

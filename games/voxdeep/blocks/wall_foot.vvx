@@ -1,0 +1,373 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#4f6e35"
+b = "#5d5a64"
+c = "#4a3b2d"
+d = "#55535d"
+e = "#4b4953"
+f = "#403d45"
+g = "#736b6a"
+h = "#7b7779"
+i = "#64616a"
+j = "#6f6c72"
+
+[[frame]]
+layers = """
+ababaabbaacddadc
+befeeeeeefeeeefa
+afeeeeeeeeeeeeed
+deeeeeeeeeeeeeed *4
+aeeeeeeeeeeeeeec
+ceeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+beeeeeeeeeeeeeed
+beeeeeeeeeeeeeed
+ceeeeeeeeeeeeeed
+aeeeeeeeeeeeeeec
+.fefeeefeeefeeed
+bbb.ddc.bbb.cddd
+
+bb.bbbbbb.ddddd.
+befeeeeeefeeeefd
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed *5
+deeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+beeeeeeeeeeeeeed *4
+.fefeeefeeefeeed
+bbb.ddd.bbb.dddd
+
+bb.bbbbbb.ddddd.
+befeeeeeefeeeefd
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed *5
+deeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+beeeeeeeeeeeeeed *4
+.fefeeefeeefeeed
+bbb.ddd.bbb.dddd
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+g.hhhh.hh.iii.jj
+gfeeeefeefeeeff.
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeeei
+.feeeeeeeeeeeeei
+heeeeeeeeeeeeeei
+heeeeeeeeeeeeeei
+.feeeeeeeeeeeef.
+jeeeeeeeeeeeeeei *4
+.feeeeeeeeeeeeei
+jeeeeeeeeeeeeeei
+jeeffeeeeefeeef.
+jjj..hhhhh.ggggg
+*3
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+ii.iii.iiiii.gg.
+jefeeefeeeeefefg
+jeeeeeeeeeeeeeeg
+jeeeeeeeeeeeeeeg
+jeeeeeeeeeeeeef.
+jeeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+.jeeeeeeeeeeeef.
+.jeeeeeeeeeeeeeh *4
+.jeeeeeeeeeeeef.
+.feeeeeeeeeeeeg.
+ieefeeeefeefeeg.
+iii.gggg.hh.jj..
+
+ii.iii.iiiii.gg.
+jefeeefeeeeefefg
+jeeeeeeeeeeeeeeg
+jeeeeeeeeeeeeeeg
+jeeeeeeeeeeeeef.
+jeeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+.jeeeeeeeeeeeef.
+.jeeeeeeeeeeeeeh *4
+.jeeeeeeeeeeeef.
+.feeeeeeeeeeeeg.
+ieefeeeefeefeeg.
+iii.gggg.hh.jj..
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+h.ggggg.ggggg.hh
+.feeeeefeeeeefeh
+.geeeeeeeeeeeeeh
+.geeeeeeeeeeeeeh
+.feeeeeeeeeeeef.
+ieeeeeeeeeeeeeeh *4
+.feeeeeeeeeeeeeh
+heeeeeeeeeeeeeeh
+heeeeeeeeeeeeeeh
+heeeeeeeeeeeeef.
+heeeeeeeeeeeeeeg
+heefeeeefeefeeeg
+ggg.hhhh.hh.gggg
+*5
+"""
+
+[[frame]]
+layers = """
+cbb.dcaddd.cddda
+aeefeeeeeefeeef.
+beeeeeeeeeeeeeeb
+aeeeeeeeeeeeeeea
+afeeeeeeeeeeeeeb
+aeeeeeeeeeeeeeeb
+deeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeefa
+ceeeeeeeeeeeeeeb
+deeeeeeeeeeeeeec
+deeeeeeeeeeeeeea
+deeeeeeeeeeeeefa
+deefeefeeeefeeea
+dda.cc.dacdaddcd
+
+bbb.dddddd.ddddd
+beefeeeeeefeeef.
+beeeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+.feeeeeeeeeeeeeb
+deeeeeeeeeeeeeeb
+deeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeef.
+deeeeeeeeeeeeeeb *3
+deeeeeeeeeeeeef.
+deefeefeeeefeeed
+ddd.bb.dddd.dddd
+
+bbb.dddddd.ddddd
+beefeeeeeefeeef.
+beeeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+.feeeeeeeeeeeeeb
+deeeeeeeeeeeeeeb
+deeeeeeeeeeeeef.
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeef.
+deeeeeeeeeeeeeeb *3
+deeeeeeeeeeeeef.
+deefeefeeeefeeed
+ddd.bb.dddd.dddd
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+.hhhhh.hhhhhh.i.
+gfeeeefeeeeeeffi
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeef.
+.feeeeeeeeeeeeej
+ieeeeeeeeeeeeeej *4
+ieeeeeeeeeeeeef.
+ieeeeeeeeeeeeeeh
+ieeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+geeeeeeeeeeeeef.
+geefeefeeeeeeeg.
+ggg.gg.ggggggg..
+*3
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+iiiii.ggggggg.ii
+geeeefeeeeeeefei
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeeei
+.feeeeeeeeeeeef.
+ieeeeeeeeeeeeeei *6
+ieeeeeeeeeeeeef.
+.feeeeeeeeeeeeej
+ieeeeeeeeeeeeeej
+ieefeeefeeeefeej
+iii.ggg.iiii.jjj
+
+iiiii.ggggggg.ii
+geeeefeeeeeeefei
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeeei
+.feeeeeeeeeeeef.
+ieeeeeeeeeeeeeei *6
+ieeeeeeeeeeeeef.
+.feeeeeeeeeeeeej
+ieeeeeeeeeeeeeej
+ieefeeefeeeefeej
+iii.ggg.iiii.jjj
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+iii.iiiiii.ggggg
+ieefeeeeeefeeef.
+ieeeeeeeeeeeeeej
+.feeeeeeeeeeeeej
+heeeeeeeeeeeeeej *5
+.feeeeeeeeeeeef.
+heeeeeeeeeeeeeei *4
+heefeeeefeeeeefi
+hhh.jjjj.hhhhh.i
+*5
+"""
+
+[[frame]]
+layers = """
+.ddddd.cbbabbbbb
+bfeeeefeeefeeef.
+.feeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+aeeeeeeeeeeeeeea
+afeeeeeeeeeeeeec
+deeeeeeeeeeeeeeb
+aeeeeeeeeeeeeeeb
+ceeeeeeeeeeeeeeb
+ceeeeeeeeeeeeef.
+aeeeeeeeeeeeeeed
+afeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+aeefeeeeeefeeeed
+dda.bbbbcaaddddd
+
+.ddddd.bbb.bbbbb
+bfeeeefeeefeeef.
+.feeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+.feeeeeeeeeeeeeb
+deeeeeeeeeeeeeeb *3
+deeeeeeeeeeeeef.
+deeeeeeeeeeeeeed
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deefeeeeeefeeeed
+ddd.bbbbbb.ddddd
+
+.ddddd.bbb.bbbbb
+bfeeeefeeefeeef.
+.feeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+beeeeeeeeeeeeeeb
+.feeeeeeeeeeeeeb
+deeeeeeeeeeeeeeb *3
+deeeeeeeeeeeeef.
+deeeeeeeeeeeeeed
+.feeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deeeeeeeeeeeeeed
+deefeeeeeefeeeed
+ddd.bbbbbb.ddddd
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+hhh.iiii.jjjjjj.
+heefeeeefeeeeefg
+heeeeeeeeeeeeeeg
+.feeeeeeeeeeeeeg
+geeeeeeeeeeeeeeg *3
+geeeeeeeeeeeeef.
+.feeeeeeeeeeeeei
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeeei
+geeeeeeeeeeeeef.
+geeeeeeeeeeeeeeg
+geeeeeeeeeeeeeeg
+.fefeeeeefeeeff.
+iii.jjjjj.ggg.ii
+*3
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+ggg.........hhh.
+geefiiiiiiifeefi
+geeeeeeeeeeeeeei
+.feeeeeeeeeeeeei
+jeeeeeeeeeeeeeei
+jeeeeeeeeeeeeef.
+jeeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+heeeeeeeeeeeeeeh *3
+heeeeeeeeeeeeef.
+heeeeeeeeeeeeeei
+heeeeeeeeeeeeeei
+hggfeeeefeeefeei
+....jjjj.hhh.iii
+
+ggg.........hhh.
+geefiiiiiiifeefi
+geeeeeeeeeeeeeei
+.feeeeeeeeeeeeei
+jeeeeeeeeeeeeeei
+jeeeeeeeeeeeeef.
+jeeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+heeeeeeeeeeeeeeh *3
+heeeeeeeeeeeeef.
+heeeeeeeeeeeeeei
+heeeeeeeeeeeeeei
+hggfeeeefeeefeei
+....jjjj.hhh.iii
+
+................
+.ffffffffffffff.
+.feeeeeeeeeeeef. *12
+.ffffffffffffff.
+................
+
+.hhhhhhh.jjjj.gg
+gfeeeeeefeeeefeg
+geeeeeeeeeeeeef.
+geeeeeeeeeeeeeeh
+geeeeeeeeeeeeeeh
+.feeeeeeeeeeeeeh
+jeeeeeeeeeeeeef.
+jeeeeeeeeeeeeeeg *5
+.feeeeeeeeeeeeeg
+geeeeeeeeeeeeef.
+geefeeeeeefeeeeh
+ggg.iiiiii.hhhhh
+*5
+"""

@@ -1,0 +1,127 @@
+format = "voxcade level 1"
+block = 16            # a block is this many voxels each way
+size = [13, 11, 3]    # cells: across (x), deep (y, 0 in front), up (z)
+view = "above"        # each layer the grid seen from above, the bottom layer first, its far row first
+
+[blocks]              # blocks/NAME.vvx, each what it is to the game
+floor = "solid"
+moss = "solid"
+wall = "solid"
+rock = "solid"
+pillar = "solid"
+lava = "hazard"
+grass = "solid"
+path = "solid"
+stairs = "solid"
+
+[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
+r = "rock"
+m = "moss"
+l = "lava"
+
+[cells]
+layers = """
+rrrrrmmmrrrrr
+rllllmmmllllr
+rlllmmmmmlllr
+rllmmmmmllllr
+mmmmlllmmmmmr
+mmmmlllmmmmmr
+mmmmlllmmmmmr
+rmmmmllmmmmmr
+rllmmmmmllllr
+rlllmmmmmmllr
+rrrrrrrrrrrrr
+
+rrrrr...rrrrr
+r...........r
+r...........r
+r...........r
+............r
+............r
+............r
+r...........r
+r...........r
+r...........r
+rrrrrrrrrrrrr
+
+rrrrr...rrrrr
+r...........r
+r...........r
+r...........r
+............r
+............r
+............r
+r...........r
+r...........r
+r...........r
+rrrrrrrrrrrrr
+"""
+
+[[doorway]]
+at = [0, 4, 1]
+facing = "west"
+width = 3
+height = 2
+
+[[doorway]]
+at = [5, 10, 1]
+facing = "north"
+width = 3
+height = 2
+
+[[thing]]
+kind = "slinger"
+at = [120, 136, 16]
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [152, 104, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+kind = "goblin"
+at = [40, 88, 16]
+
+[[thing]]
+kind = "imp"
+at = [152, 88, 16]
+
+[[thing]]
+model = "decor/brazier.vvx"
+at = [40, 56, 16]
+light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/rubble.vvx"
+at = [152, 56, 16]
+facing = "east"
+
+[[thing]]
+kind = "chest"
+at = [152, 24, 16]
+facing = "south"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/rubble.vvx"
+density = 3
+on = "moss"
+apart = 48
+seed = 21
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/lava_rock.vvx"
+density = 2.5
+on = "lava"
+apart = 56
+seed = 22
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/bones.vvx"
+density = 1
+on = "moss"
+apart = 64
+seed = 23
+as = "voxels"

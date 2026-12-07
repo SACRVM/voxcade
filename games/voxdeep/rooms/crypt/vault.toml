@@ -1,0 +1,209 @@
+format = "voxcade level 1"
+block = 16            # a block is this many voxels each way
+size = [21, 15, 3]    # cells: across (x), deep (y, 0 in front), up (z)
+view = "above"        # each layer the grid seen from above, the bottom layer first, its far row first
+tags = ["boss"]
+
+[blocks]              # blocks/NAME.vvx, each what it is to the game
+floor = "solid"
+moss = "solid"
+wall = "solid"
+rock = "solid"
+pillar = "solid"
+lava = "hazard"
+grass = "solid"
+path = "solid"
+stairs = "solid"
+
+[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
+f = "floor"
+w = "wall"
+p = "pillar"
+
+[cells]
+layers = """
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+fffffffffffffffffffff
+
+wwwwwwwwwwwwwwwwwwwww
+wwwwwwwww...wwwwwwwww
+w...................w
+w.p...p.......p...p.w
+w...................w
+w...................w
+w.p...............p.w
+w...................w
+w...................w
+w.p...............p.w
+w...................w
+w...................w
+w.p...p.......p...p.w
+w...................w
+wwwwwwwww...wwwwwwwww
+
+wwwwwwwwwwwwwwwwwwwww
+wwwwwwwww...wwwwwwwww
+w...................w
+w.p...p.......p...p.w
+w...................w
+w...................w
+w.p...............p.w
+w...................w
+w...................w
+w.p...............p.w
+w...................w
+w...................w
+w.p...p.......p...p.w
+w...................w
+wwwwwwwww...wwwwwwwww
+"""
+
+[[doorway]]
+at = [9, 0, 1]
+facing = "south"
+width = 3
+height = 2
+
+[[thing]]
+model = "decor/coffin.vvx"
+at = [152, 152, 16]
+facing = "east"
+solid = true
+
+[[thing]]
+model = "decor/coffin.vvx"
+at = [184, 152, 16]
+facing = "east"
+solid = true
+
+[[thing]]
+kind = "warden"
+at = [168, 120, 16]
+
+[[thing]]
+kind = "chest"
+at = [104, 56, 16]
+facing = "south"
+
+[[thing]]
+kind = "chest"
+at = [232, 56, 16]
+facing = "south"
+
+[[thing]]
+kind = "waygate"
+at = [168, 216, 16]
+facing = "north"
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [317, 104, 28]
+facing = "east"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [18, 56, 28]
+facing = "west"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [72, 205, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [317, 40, 28]
+facing = "east"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [120, 18, 28]
+facing = "south"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [312, 205, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [216, 18, 28]
+facing = "south"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [18, 168, 28]
+facing = "west"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [216, 205, 28]
+facing = "north"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[thing]]
+model = "decor/sconce.vvx"
+at = [56, 18, 28]
+facing = "south"
+light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+
+[[place]]
+name = "lair"
+at = [168, 40, 16]
+facing = [0, 1]
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/candles.vvx"
+density = 4
+on = "floor"
+near = "wall"
+apart = 40
+seed = 11
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/bones.vvx"
+density = 2
+on = "floor"
+apart = 48
+seed = 12
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/cobweb.vvx"
+density = 3
+on = "wall"
+face = "side"
+apart = 56
+seed = 13
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+model = "decor/rubble.vvx"
+density = 1.5
+on = "floor"
+near = ["wall", "pillar"]
+apart = 64
+seed = 14
+as = "voxels"

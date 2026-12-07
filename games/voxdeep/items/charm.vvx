@@ -1,0 +1,39 @@
+format = "voxcade voxel 1"
+size = [9, 2, 10]
+
+[palette]
+a = { color = "#e64654", glow = 0.6 }
+b = { color = "#e8ba48", metal = 1.0, rough = 0.3 }
+
+[[frame]]
+layers = """
+....a....
+....a....
+
+...aaa...
+...aaa...
+
+..aaaaa..
+..aaaaa..
+
+.aaaaaaa.
+.aaaaaaa.
+
+aaaaaaaaa
+aaaaaaaaa
+
+aaaa.aaaa
+aaaa.aaaa
+
+.aa...aa.
+.aa...aa.
+
+....b....
+....b....
+
+...b.b...
+...b.b...
+
+..b...b..
+..b...b..
+"""

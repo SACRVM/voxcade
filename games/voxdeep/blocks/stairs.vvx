@@ -1,0 +1,146 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#4b4953"
+b = "#6f6c72"
+c = "#736b6a"
+d = "#403d45"
+e = "#7b7779"
+f = "#64616a"
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+
+aaaaaaaaaaaaaaaa *14
+bbbbbbbbcccccccc
+bbbbbbbdcccccccc
+
+aaaaaaaaaaaaaaaa *14
+................
+................
+
+aaaaaaaaaaaaaaaa *12
+bbbbbeeeeeeeeeee
+bbbbdeeedeeeeeee
+................
+................
+
+aaaaaaaaaaaaaaaa *12
+................ *4
+
+aaaaaaaaaaaaaaaa *10
+ffffffffffffffff
+fffffdffffffffff
+................ *4
+
+aaaaaaaaaaaaaaaa *10
+................ *6
+
+aaaaaaaaaaaaaaaa *8
+ffffffffbbbbcccc
+fffffffdbbbdcccc
+................ *6
+
+aaaaaaaaaaaaaaaa *8
+................ *8
+
+aaaaaaaaaaaaaaaa *6
+bbbbbbbbcccccccc
+bbbbbbbdcccccccc
+................ *8
+
+aaaaaaaaaaaaaaaa *6
+................ *10
+
+aaaaaaaaaaaaaaaa *4
+cccccceeeeeeeeee
+cccccdeeedeeeeee
+................ *10
+
+aaaaaaaaaaaaaaaa *4
+................ *12
+
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbb
+bbbbbbbbdbbbbbbb
+................ *12
+
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+................ *14
+
+eeeeebbbbbcccccc
+eeeedbbbbdcccccc
+................ *14
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+
+aaaaaaaaaaaaaaaa *14
+fffffffffccccccc
+ffffffffdccccccc
+
+aaaaaaaaaaaaaaaa *14
+................
+................
+
+aaaaaaaaaaaaaaaa *12
+ccccccccceeeeeee
+ccccccccdeeeeeee
+................
+................
+
+aaaaaaaaaaaaaaaa *12
+................ *4
+
+aaaaaaaaaaaaaaaa *10
+eeeeeeeeeeffffff
+eeeeedeeedffffff
+................ *4
+
+aaaaaaaaaaaaaaaa *10
+................ *6
+
+aaaaaaaaaaaaaaaa *8
+bbbbbbbbbbbbbbbb
+bbbbbbbbdbbbbbbb
+................ *6
+
+aaaaaaaaaaaaaaaa *8
+................ *8
+
+aaaaaaaaaaaaaaaa *6
+cccccceeeeebbbbb
+cccccdeeeedbbbbb
+................ *8
+
+aaaaaaaaaaaaaaaa *6
+................ *10
+
+aaaaaaaaaaaaaaaa *4
+cccccbbbbbeeeeee
+ccccdbbbbdeeeeee
+................ *10
+
+aaaaaaaaaaaaaaaa *4
+................ *12
+
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+bbbbbbbbbbbbbbbb
+bbbbdbbbbbbbbbbb
+................ *12
+
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+................ *14
+
+eeeeeeeeeeefffff
+eeeeeedeeedfffff
+................ *14
+"""

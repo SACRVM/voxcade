@@ -1,0 +1,115 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#4a3b2d"
+b = "#8a7d68"
+c = "#998b73"
+d = "#776b58"
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bbbbbbbbbbbbbbbb
+abbbbbbbbabbcbbb
+bbbbbbbbbbbcbbbb
+bbbbbbdbbbbbbbbb
+adbbbbbbcbdbcbbb
+cbbbbbbbabbababc
+bbbbbbbbcbbbbbdb
+bdbbbbbabbcbbbbb
+abbbcdbbdbbbcabb
+bbbbabbbbbbbbbcb
+bbbbbbabbbbdbbbb
+bbabbbdbccbacbbb
+dbbbbbbbbbbbbbbb
+bbbbbbbbbbcbbbbb
+bcbabcbbbbbbbbab
+bbbbbcbbbbbbbbbb
+
+................
+b...............
+................
+................
+.....d.cc.......
+.....dc.........
+................
+................
+......dd........
+................
+................
+........dd......
+........dd......
+........b.......
+........b.......
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bbbdbbbbbbbbbabb
+cbbbbadbabbdbbbb
+bbbbbbbbdbbbbbbb
+abbdcbcbadbbcbbb
+abbbcbbadbbbcdbb
+dbbbbbbbbbbbbbbc
+bbbbbbbabbabbbbb
+bbabbbbbbbbbccbb
+bbbbbbbbbbabbbba
+bbbbbbbbbcbbbdbb
+babbbbbbbbbdbbab
+bbbbbbbbbbabbdbb
+bdbbbbbbbbbcbbbb
+bbbbabbbbbbbbbbb
+bacbddbbcbbbbbcb
+bbdabbbabbbbbbbb
+
+................
+.............c..
+................ *8
+.......b........
+................
+................
+....c...........
+....c...........
+......bb....ddc.
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bccbbbbdbbbbbbdb
+bdbbbbbbbbcbbbab
+bcbbabbbbcbbbbbb
+bbbbcbbbabbbcdbb
+bcbbbbcbbbbaddbb
+bbabbbbabbbbdcbb
+bbbbbcbbbbbbbbbc
+bbbbddbbbbbbbbbb
+bbbbbbbbbbbbbcbb
+bbbbbbbbbbbbbbbb
+bbbbbdbbdbbbbbac
+bbbbbbbbbbbbbbbb
+bbbbabbbabbbbbbb
+bbbbbbbbbdbbbdbc
+bbbdbbbbbabbbbbb
+bbbbdbbabbbbbbbb
+
+.....c..........
+.....c..........
+................ *7
+.........c......
+.........c......
+..........b.....
+..............c.
+..............c.
+................
+d...............
+"""

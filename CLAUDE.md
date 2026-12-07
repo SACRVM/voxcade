@@ -195,15 +195,20 @@ shooter's things stay in `src/shooter/`.
   figures and the rooms first made by `python3 tools/gen_voxkeep.py`,
   which now only makes what is
   missing: the files there are the user's, shaped in the editors; never
-  regenerate over them); Voxdeep (a dungeon crawl seen from above for
-  one to four, on the RPG kit: four rooms of blocks in `levels/`, the
-  gate opening once a room is cleared, chests on INTERACT, potions, gold
-  as the score, a friend down raised by one standing beside it holding
-  INTERACT, the warden's slam with a ring on the floor that fills from
-  `thing.phase_left`): `-- run games/voxdeep` (figures, blocks and rooms
-  first made by `python3 tools/gen_voxdeep.py`, which only makes what is
-  missing: placeholders the owner reshapes; its scenarios `the_warden`,
-  `the_crypt`, `the_axe`, `last_life`, its replays `tests/`); Pulsar (a space shooter scrolling up,
+  regenerate over them); Voxdeep (an action RPG seen across the corner,
+  `c.camera.yaw = 45`, for one to four, on the RPG kit: a camp of blocks
+  (`levels/camp.toml`) with a merchant and two gates, the crypt and the
+  ruin over lava pool levels (`levels/crypt.toml`, `levels/ruin.toml`,
+  their rooms in `rooms/crypt/`, `rooms/ruin/`) laid anew every visit,
+  the warden and the ember lord, gear, loot, enchanting and the shop from
+  the RPG template's library, gold as the score, lava that bites; blocks
+  of 16 with variants, crowns and feet, glowing lava, scattered decor):
+  `-- run games/voxdeep` (blocks from `python3 tools/gen_voxdeep_blocks.py`,
+  the camp and rooms from `tools/gen_voxdeep_levels.py`, figures and
+  weapons from `tools/gen_voxdeep_figures.py`, decor from
+  `tools/gen_voxdeep_decor.py`, small things from `tools/gen_voxdeep.py`:
+  placeholders the owner reshapes; its scenarios `camp`, `the_warden`,
+  `the_ember_lord`, `full_bag`, `last_life`, its replays `tests/`); Pulsar (a space shooter scrolling up,
   in Lua alone): `-- run games/pulsar` (models, stars, asteroids and
   stations from `python3 tools/gen_pulsar.py`; its song from
   `music/pulsar_drive.compose.toml`; keys the arrows, fire, bomb; two

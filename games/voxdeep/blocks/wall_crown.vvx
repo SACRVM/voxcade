@@ -1,0 +1,398 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#64616a"
+b = "#736b6a"
+c = "#6f6c72"
+d = "#4b4953"
+e = "#403d45"
+f = "#7b7779"
+g = "#4f6e35"
+
+[[frame]]
+layers = """
+aa.bbbbbbb.bbbbc
+adedddddddeddddc
+addddddddddddddc
+.edddddddddddddc
+cddddddddddddddc
+cddddddddddddde.
+cdddddddddddddda *5
+.eddddddddddddda
+addddddddddddde.
+addddddddddddddc
+addedddeddeddddc
+bbb.bbb.bb.aaaaa
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+cccc.ccccccc.aaa
+fdddedddddddede.
+fddddddddddddddc
+fddddddddddddddc
+.edddddddddddddc
+fddddddddddddddc
+fddddddddddddddc
+fddddddddddddde.
+fddddddddddddddf *4
+.edddddddddddddf
+fddddddddddddde.
+fddedddedddddedf
+fff.bbb.bbbbb.ff
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+bb.......bb.....
+bdeccccceddeccc.
+bddddddddddddde.
+bddddddddddddddc
+.edddddddddddddc
+fddddddddddddddc *3
+.edddddddddddde.
+addddddddddddddb *5
+aedeaaaaedddeddb
+.ff......aaa.ccc
+
+bb.......bb.....
+bdeccccceddeccc.
+bddddddddddddde.
+bddddddddddddddc
+.edddddddddddddc
+fddddddddddddddc *3
+.edddddddddddde.
+addddddddddddddb *5
+aedeaaaaedddeddb
+.ff......aaa.ccc
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+c.bbbbbb.aaaaaaf
+ceddddddeddddddf
+cddddddddddddddf
+cddddddddddddddf
+.edddddddddddddf
+cddddddddddddddf
+cddddddddddddddf
+cddddddddddddde.
+cddddddddddddddc
+.edddddddddddddc
+bddddddddddddddc *4
+bddedddeddefffe.
+bbb.aaa.cc......
+
+c.bbbbbb.aaaaaaf
+ceddddddeddddddf
+cddddddddddddddf
+cddddddddddddddf
+.edddddddddddddf
+cddddddddddddddf
+cddddddddddddddf
+cddddddddddddde.
+cddddddddddddddc
+.edddddddddddddc
+bddddddddddddddc *4
+bddedddeddefffe.
+bbb.aaa.cc......
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+aaaaaafffffccccc *4
+.aaaaafffffccccc
+.bbbbgfffffgg.g.
+bbbbbbfffff.g...
+bbbbbbfffff.ggg.
+bbbbbbfffffg.g..
+bbbbbbfffffgggg.
+bbbbbbbbbbb.ggg.
+.bbbbgbbbbbg.gg.
+ffffffbbbbbggg..
+ffffffbbbbbgggg.
+ffffffbbbbb..gg.
+ffffff.bbb......
+
+......ffff.cccc.
+......fffffccccc *3
+......fffff.cccc
+......fffff..... *4
+......ffff......
+................
+................
+.fffff..........
+ffffff..........
+ffffff..........
+.fffff..........
+"""
+
+[[frame]]
+layers = """
+.bbbbbb.cccccccf
+fedddddedddddddf
+fddddddddddddddf
+.edddddddddddde.
+addddddddddddddf *6
+.edddddddddddde.
+addddddddddddddb *3
+.ededddddedddedb
+fff.ccccc.fff.cc
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+ccc......ffff.aa
+cddebbbbeddddeda
+.eddddddddddddda
+adddddddddddddda
+addddddddddddde.
+adddddddddddddda *4
+.eddddddddddddda
+cdddddddddddddda
+cddddddddddddde.
+cddddddddddddddc
+cddddddddddddddc
+cedededddddddedc
+.cc.b.bbbbbbb.cc
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+cccc.ccc.bbbbb.c
+cdddedddedddddec
+.edddddddddddddc
+addddddddddddddc *3
+addddddddddddde.
+adddddddddddddda
+adddddddddddddda
+.eddddddddddddda
+fdddddddddddddda
+fdddddddddddddda
+fddddddddddddde.
+fddddddddddddddf
+fddedeaaedddeddf
+aaa.f....aaa.fff
+
+cccc.ccc.bbbbb.c
+cdddedddedddddec
+.edddddddddddddc
+addddddddddddddc *3
+addddddddddddde.
+adddddddddddddda
+adddddddddddddda
+.eddddddddddddda
+fdddddddddddddda
+fdddddddddddddda
+fddddddddddddde.
+fddddddddddddddf
+fddedeaaedddeddf
+aaa.f....aaa.fff
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+aaaaaa.fff.aaaa.
+cdddddedddedddeb
+cddddddddddddddb
+.edddddddddddddb
+.cdddddddddddddb *3
+.cdddddddddddde.
+.cdddddddddddda.
+.cdddddddddddda.
+.edddddddddddde.
+.addddddddddddb. *3
+.ededddddedddeb.
+fff.bbbbb.ccc...
+
+aaaaaa.fff.aaaa.
+cdddddedddedddeb
+cddddddddddddddb
+.edddddddddddddb
+.cdddddddddddddb *3
+.cdddddddddddde.
+.cdddddddddddda.
+.cdddddddddddda.
+.edddddddddddde.
+.addddddddddddb. *3
+.ededddddedddeb.
+fff.bbbbb.ccc...
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+aaaaaaaabbbbbbbb *3
+aaaaaaaa.bbbbbb.
+aaaaaaaaffffffff *3
+.bbbbbbbffffffff
+bbbbbbbbffffffff *4
+bbbbbbbbbbbbbbbb *4
+
+.aaaaaaa........
+aaaaaaaa........ *3
+aaaaaaaafffffff.
+aaaaaaaaffffffff
+.aaaaaaaffffffff
+........ffffffff *4
+........fffffff.
+.........bbbbbbb
+........bbbbbbbb *3
+"""
+
+[[frame]]
+layers = """
+bbb.ffffff.ccccc
+bddeddddddeddde.
+bddddddddddddddf
+bddddddddddddddf
+.edddddddddddddf
+bddddddddddddddf
+bddddddddddddde.
+bddddddddddddddc *5
+.edddddddddddde.
+cddddddddddddddf
+cddedddddedddddf
+ccc.bbbbb.cccccc
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+ff.bbbb.ffffff.a
+fdeddddeddddddea
+fdddddddddddddda
+fdddddddddddddda
+.eddddddddddddda
+bdddddddddddddda
+bddddddddddddde.
+bddddddddddddddf
+.edddddddddddddf
+.adddddddddddddf *4
+.adddddddddddde.
+.edededdddefffef
+fff.f.cccc.....f
+*3
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+ff.aaaaaa.......
+.eeddddddebbbbb.
+fddddddddddddddf *3
+fddddddddddddde.
+fdddddddddddddb.
+.eddddddddddddb.
+cdddddddddddddb.
+cdddddddddddddb.
+cddddddddddddde.
+cdddddddddddddc.
+cdddddddddddddc.
+.eddddddddddddc.
+.cdedddedddedde.
+.cc.aaa.fff.bbbb
+
+ff.aaaaaa.......
+.eeddddddebbbbb.
+fddddddddddddddf *3
+fddddddddddddde.
+fdddddddddddddb.
+.eddddddddddddb.
+cdddddddddddddb.
+cdddddddddddddb.
+cddddddddddddde.
+cdddddddddddddc.
+cdddddddddddddc.
+.eddddddddddddc.
+.cdedddedddedde.
+.cc.aaa.fff.bbbb
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+....bbbbbb.fffff
+.bbeddddddeddddf
+.edddddddddddde.
+addddddddddddddf
+addddddddddddddf
+addddddddddddde.
+addddddddddddddb
+.edddddddddddddb
+fddddddddddddddb
+fddddddddddddde.
+fddddddddddddddf
+fddddddddddddddf
+fddddddddddddde.
+fddddddddddddddf
+fddedddedddeddef
+fff.ccc.ccc.aa.f
+
+....bbbbbb.fffff
+.bbeddddddeddddf
+.edddddddddddde.
+addddddddddddddf
+addddddddddddddf
+addddddddddddde.
+addddddddddddddb
+.edddddddddddddb
+fddddddddddddddb
+fddddddddddddde.
+fddddddddddddddf
+fddddddddddddddf
+fddddddddddddde.
+fddddddddddddddf
+fddedddedddeddef
+fff.ccc.ccc.aa.f
+
+................
+.eeeeeeeeeeeeee.
+.edddddddddddde. *12
+.eeeeeeeeeeeeee.
+................
+
+ffffffffaaaaaaaa *7
+ffffffffgaaaaaaa
+cccccfffffbbbbbb *8
+
+ffffffff........ *7
+.ffffff.........
+.ccccffff..bbbb.
+cccccfffffbbbbbb *7
+"""
