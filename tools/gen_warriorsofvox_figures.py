@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Voxdeep's figures as figures of parts: the four heroes, the goblin, the
+"""Warriors of Vox's figures as figures of parts: the four heroes, the goblin, the
 slinger and the warden, blocky humanoids of box limbs turned about their
 joints (the dungeon-crawler way the owner named: a head, a body, two arms
 and two legs, no walk frames; the kinds' `swing` and the script's poses
 turn them). Built on the proportions of a blocky player model (the heroes
 32 voxels tall: head 8 by 8 by 8, body 8 wide, 12 high, 4 deep, arms and
-legs 4 by 12 by 4), everything else Voxdeep's own: faces, clothes, the
+legs 4 by 12 by 4), everything else Warriors of Vox's own: faces, clothes, the
 goblins, the warden.
 
 Every figure faces +y. Its parts are the engine's humanoid rig's: `body`
@@ -25,11 +25,11 @@ length up +z.
 One colour a material (the engine lights and shades); the game draws no
 outline, so the forms read by colour and light alone.
 
-    python3 tools/gen_voxdeep_figures.py [GAME]
+    python3 tools/gen_warriorsofvox_figures.py [GAME]
 
 Writes over GAME/{hero,hero2,hero3,hero4,goblin,slinger,warden,ghoul,imp,
 ember_lord}.vvx and
-GAME/weapons/*.vvx, GAME games/voxdeep unless given (it makes them anew:
+GAME/weapons/*.vvx, GAME games/warriorsofvox unless given (it makes them anew:
 they are placeholders; once the owner has shaped one in the editor, run it
 no more over that file)."""
 
@@ -42,7 +42,7 @@ import vvx  # noqa: E402
 from figures import RigPart as Part, rig_hand as hand, save_rig  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "voxdeep"
+GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "warriorsofvox"
 
 MATERIALS = {}
 

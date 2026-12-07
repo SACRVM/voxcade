@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voxdeep's blocks (games/voxdeep/blocks/), 16 voxels each way: the
+"""Warriors of Vox's blocks (games/warriorsofvox/blocks/), 16 voxels each way: the
 crypt's floor slabs, its wall with a crown and a foot of their own (the
 wall's `cap` and `foot`), a pillar with its top and base, stairs, the
 ruin's mossy floor, rock, lava that glows, the camp's grass and its
@@ -20,7 +20,7 @@ upright joints fall anywhere. Seeded: the same files every run.
 Placeholders, a first result: the owner shapes blocks by hand in the
 level editor; once one is reshaped, run this no more over that file.
 
-    python3 tools/gen_voxdeep_blocks.py [GAME]"""
+    python3 tools/gen_warriorsofvox_blocks.py [GAME]"""
 
 import random
 import sys
@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vvx  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "voxdeep"
+GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "warriorsofvox"
 OUT = GAME / "blocks"
 N = 16
 

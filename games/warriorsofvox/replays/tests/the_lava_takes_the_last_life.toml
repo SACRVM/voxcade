@@ -1,14 +1,14 @@
-# Voxcade replay: Voxdeep, 500 ticks, quit, score 0
+# Voxcade replay: Warriors of Vox, 420 ticks, game over, score 0
 version = 1
-game = "Voxdeep"
-fingerprint = "f712e4fb4e55c217"
-ticks = 500
-outcome = "quit"
+game = "Warriors of Vox"
+fingerprint = "3d3c3505bee9ef0a"
+ticks = 420
+outcome = "game over"
 score = 0
-input = "none:20;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;down+dodge:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:94"
-checks = ["de4b4de9aaaefde9", "5136f31f4bf7c3f1", "d4756e271fb29e60", "1ac5b3c7e7e61ee9", "a1a2c01185764bf8", "cd4a3709751fb81c", "e4ae35d5c208dd9a", "635a1a357999ff22"]
-final_state = "81833b2e3befc345"
-scenario = "the_ember_lord"
+input = "down:400;none:20"
+checks = ["00fa736a68b67c7f", "9e6cbe66dccd1c26", "c1824e6a326e733b", "e2d1048b0c0a2690", "21b54e343a4fa20b", "ec5c509fc4521a27", "e9b4f05351be5c27"]
+final_state = "e9b4f05351be5c27"
+scenario = "last_life"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -72,7 +72,7 @@ music = "befd9563c4aa2039"
 "rooms/ruin/forge.toml" = "1d4aadf385fa16ba"
 "rooms/ruin/islands.toml" = "303abee9a20b4d61"
 "rooms/ruin/landing.toml" = "5467eddbbdbe5438"
-"scenarios/the_ember_lord.lua" = "090efba86b722873"
+"scenarios/last_life.lua" = "f751cc9bc03331b8"
 "screens.lua" = "a3c018dc09b0b4eb"
 "slinger.vvx" = "93bc33845aba0b0f"
 "stone.vvx" = "7b01237a71cd9f87"
@@ -96,7 +96,3 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
-
-[[evals]]
-at = 0
-code = 'level:things("ember_lord")[1].state.hp = 60'

@@ -29,7 +29,7 @@ The songs are made to be heard for long:
 
 Sokovox plays Crates at Dawn and Quiet Warehouse, BunnyFarm Sunny Hills
 by day and Quiet Warehouse by night, Voxkeep and the platformer template Under the Dunes, the shooter template
-Hot Pursuit, Pulsar Pulsar Drive, Voxdeep and the RPG template Night Patrol, Checkmate Candlelight Study (each recipe's `out` writes the copies). Every recipe has
+Hot Pursuit, Pulsar Pulsar Drive, Warriors of Vox and the RPG template Night Patrol, Checkmate Candlelight Study (each recipe's `out` writes the copies). Every recipe has
 `variation = "most"`: the bars within a section vary.
 
 ## Making one

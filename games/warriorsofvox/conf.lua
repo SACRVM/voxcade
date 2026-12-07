@@ -1,4 +1,4 @@
--- Voxdeep: an action RPG seen from above across a corner, for one to
+-- Warriors of Vox: an action RPG seen from above across a corner, for one to
 -- four, on the RPG kit (c.kit = "rpg"). The heroes set out from their
 -- camp in a hollow of the hills (levels/camp.toml): the merchant sells
 -- gear for gold, two gates lead to the missions. The crypt under the hill
@@ -11,7 +11,7 @@
 -- voxels a second, times ticks (60 a second).
 function conf(c)
   c.voxcade = "0.8.0"   -- the Voxcade its files are for
-  c.title = "Voxdeep"
+  c.title = "Warriors of Vox"
   c.languages = { "en", "de", "fr" }
   c.kit = "rpg"
   c.players = 4                                          -- up to four, each with START or Return
@@ -230,7 +230,7 @@ function conf(c)
   c.light.fog_glow = 2
   c.light.model_shading = "edges"
 
-  c.title_screen.logo = { "VOXDEEP" }
+  c.title_screen.logo = { "WARRIORS", "OF VOX" }
   c.title_screen.at = { 205, 150 }               -- the camp's fire, the heroes round it
   c.title_screen.view_width = 300
   c.title_screen.props = {
@@ -238,7 +238,8 @@ function conf(c)
     { model = "hero3.vvx", at = { 230, 112 }, rotation = 270 },
     { model = "hero2.vvx", at = { 206, 150 }, rotation = 180 },
   }
-  c.title_screen.logo_colors = { "#c9a14a", "#6b4a1e" }
+  c.title_screen.logo_heights = { 26, 26 }   -- capitals, in UI voxels
+  c.title_screen.logo_colors = { "#e0b85a", "#e0b85a" }
   c.title_screen.light_menu = true
   c.audio.music = { "music/night_patrol.mml" }
   c.title_screen.music = "music/night_patrol.mml"

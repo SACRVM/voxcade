@@ -1,14 +1,14 @@
-# Voxcade replay: Voxdeep, 200 ticks, quit, score 0
+# Voxcade replay: Warriors of Vox, 500 ticks, quit, score 0
 version = 1
-game = "Voxdeep"
-fingerprint = "81a3de276ad07c08"
-ticks = 200
+game = "Warriors of Vox"
+fingerprint = "f712e4fb4e55c217"
+ticks = 500
 outcome = "quit"
 score = 0
-input = "none:20;right+down:60;none:120"
-checks = ["26369fb9dd67c4fc", "000d50e07ce549e3", "1f6d2324d17fb8ba"]
-final_state = "82d9e240b8a88869"
-scenario = "the_warden"
+input = "none:20;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;down+dodge:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:94"
+checks = ["de4b4de9aaaefde9", "5136f31f4bf7c3f1", "d4756e271fb29e60", "1ac5b3c7e7e61ee9", "a1a2c01185764bf8", "cd4a3709751fb81c", "e4ae35d5c208dd9a", "635a1a357999ff22"]
+final_state = "81833b2e3befc345"
+scenario = "the_ember_lord"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -72,7 +72,7 @@ music = "befd9563c4aa2039"
 "rooms/ruin/forge.toml" = "1d4aadf385fa16ba"
 "rooms/ruin/islands.toml" = "303abee9a20b4d61"
 "rooms/ruin/landing.toml" = "5467eddbbdbe5438"
-"scenarios/the_warden.lua" = "a7fc29d91a90a499"
+"scenarios/the_ember_lord.lua" = "090efba86b722873"
 "screens.lua" = "a3c018dc09b0b4eb"
 "slinger.vvx" = "93bc33845aba0b0f"
 "stone.vvx" = "7b01237a71cd9f87"
@@ -99,8 +99,4 @@ shoot = "X"
 
 [[evals]]
 at = 0
-code = 'level:things("warden")[1]:hurt(5000, player)'
-
-[[evals]]
-at = 0
-code = 'local g = level:things("waygate")[1]; player:place(g.x, g.y + 40)'
+code = 'level:things("ember_lord")[1].state.hp = 60'

@@ -1,13 +1,14 @@
-# Voxcade replay: Voxdeep, 400 ticks, quit, score 0
+# Voxcade replay: Warriors of Vox, 200 ticks, quit, score 0
 version = 1
-game = "Voxdeep"
-fingerprint = "03dc3fa50dfdbc3b"
-ticks = 400
+game = "Warriors of Vox"
+fingerprint = "f5e50bc2170b1d00"
+ticks = 200
 outcome = "quit"
 score = 0
-input = "none:30;up:40;left:30;attack:2;none:30;shoot:2;none:30;right:40;none:196"
-checks = ["6dbd23002a65179e", "df4917a203784d3b", "b48bdc0f90c3b95e", "cf19915e2320962e", "2cf99c258ad64c45", "b5891b72f5908d6e"]
-final_state = "1288f8e59e876731"
+input = "none:10;dodge:2;none:10;down:2;none:6;down:2;none:6;dodge:2;none:10;interact:2;none:10;bag:2;none:10;dodge:2;none:10;dodge:2;none:20;bag:2;none:90"
+checks = ["93754c4d2b62b7e9", "2cf231988754af45", "e6b9d4c13fbb6edc"]
+final_state = "112c80f8337fe9e2"
+scenario = "camp"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -71,6 +72,7 @@ music = "befd9563c4aa2039"
 "rooms/ruin/forge.toml" = "1d4aadf385fa16ba"
 "rooms/ruin/islands.toml" = "303abee9a20b4d61"
 "rooms/ruin/landing.toml" = "5467eddbbdbe5438"
+"scenarios/camp.lua" = "19dbfe81e514ea90"
 "screens.lua" = "a3c018dc09b0b4eb"
 "slinger.vvx" = "93bc33845aba0b0f"
 "stone.vvx" = "7b01237a71cd9f87"
@@ -82,29 +84,6 @@ device = "keyboard"
 language = "en"
 
 [controls.keys]
-artifact1 = "1"
-artifact2 = "2"
-artifact3 = "3"
-attack = "Z"
-back = "MOUSE RIGHT"
-bag = "TAB"
-click = "MOUSE LEFT"
-dodge = "SPACE"
-interact = "E"
-pause = "ESCAPE"
-potion = "Q"
-shoot = "X"
-
-[[seats]]
-seat = 2
-input = "none:60;up:40;right:40;attack:2;none:20;dodge:2;none:40;left:60;none:136"
-
-[[seats.controls]]
-at = 0
-device = "keyboard"
-language = "en"
-
-[seats.controls.keys]
 artifact1 = "1"
 artifact2 = "2"
 artifact3 = "3"

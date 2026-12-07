@@ -33,7 +33,7 @@ LÖVE is: a game you make with it is yours, to give away or to sell.
 | **Sokovox** (`games/sokovox`) | Sokoban in voxels, David W. Skinner's 155 Microban puzzles | Lua alone |
 | **Checkmate** (`games/checkmate`) | Chess puzzles in voxels: mate in two to five, 30 puzzles from the Lichess database, the rules of chess in full | Lua alone |
 | **Pulsar** (`games/pulsar`) | A space shooter scrolling up the screen, its waves coming on the song's bars | Lua alone |
-| **Voxdeep** (`games/voxdeep`) | An action RPG seen across the corner for one to four: a camp with a merchant, a crypt and a ruin over lava laid anew from pools of rooms every visit, gear, loot, enchanting and gold, the warden and the ember lord | the RPG kit |
+| **Warriors of Vox** (`games/warriorsofvox`) | An action RPG seen across the corner for one to four: a camp with a merchant, a crypt and a ruin over lava laid anew from pools of rooms every visit, gear, loot, enchanting and gold, the warden and the ember lord | the RPG kit |
 | **BunnyFarm** (`games/bunnyfarm`) | A farming game with a tamagotchi at its heart: crops, a market, a kitchen, orders by mail, a barn, a shy wolf, a farm year with its reckoning; German, English and French | Lua alone, over several files |
 | **The Arena** (`games/arena`) | The shooter kit's playground: a yard to blow apart | the shooter kit, no code |
 | **Rust Digger** (`examples/rust_digger`) | A game in Rust on the engine alone | Rust |

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes Voxdeep's decor (games/voxdeep/decor/): barrels, crates, a
+"""Makes Warriors of Vox's decor (games/warriorsofvox/decor/): barrels, crates, a
 banner, a wall torch, chains, a cobweb, bones, candles, pillars, the
 room's gate and a chest, all as .vvx.
 
@@ -16,7 +16,7 @@ chains, cobweb) have their back at +y: set them with `rotation = 0`
 (north) against a wall's south face. A first result for the owner to
 reshape in the voxel editor. Plain Python, no numpy.
 
-    python3 tools/gen_voxdeep_decor.py"""
+    python3 tools/gen_warriorsofvox_decor.py"""
 
 import math
 import random
@@ -28,7 +28,7 @@ import figures  # noqa: E402
 from figures import Fig, metal, save  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "games" / "voxdeep" / "decor"
+OUT = ROOT / "games" / "warriorsofvox" / "decor"
 figures.KEEP_EXISTING = False
 
 

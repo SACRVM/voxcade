@@ -1,14 +1,14 @@
-# Voxcade replay: Voxdeep, 420 ticks, game over, score 0
+# Voxcade replay: Warriors of Vox, 200 ticks, quit, score 0
 version = 1
-game = "Voxdeep"
-fingerprint = "3d3c3505bee9ef0a"
-ticks = 420
-outcome = "game over"
+game = "Warriors of Vox"
+fingerprint = "81a3de276ad07c08"
+ticks = 200
+outcome = "quit"
 score = 0
-input = "down:400;none:20"
-checks = ["00fa736a68b67c7f", "9e6cbe66dccd1c26", "c1824e6a326e733b", "e2d1048b0c0a2690", "21b54e343a4fa20b", "ec5c509fc4521a27", "e9b4f05351be5c27"]
-final_state = "e9b4f05351be5c27"
-scenario = "last_life"
+input = "none:20;right+down:60;none:120"
+checks = ["26369fb9dd67c4fc", "000d50e07ce549e3", "1f6d2324d17fb8ba"]
+final_state = "82d9e240b8a88869"
+scenario = "the_warden"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -72,7 +72,7 @@ music = "befd9563c4aa2039"
 "rooms/ruin/forge.toml" = "1d4aadf385fa16ba"
 "rooms/ruin/islands.toml" = "303abee9a20b4d61"
 "rooms/ruin/landing.toml" = "5467eddbbdbe5438"
-"scenarios/last_life.lua" = "f751cc9bc03331b8"
+"scenarios/the_warden.lua" = "a7fc29d91a90a499"
 "screens.lua" = "a3c018dc09b0b4eb"
 "slinger.vvx" = "93bc33845aba0b0f"
 "stone.vvx" = "7b01237a71cd9f87"
@@ -96,3 +96,11 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
+
+[[evals]]
+at = 0
+code = 'level:things("warden")[1]:hurt(5000, player)'
+
+[[evals]]
+at = 0
+code = 'local g = level:things("waygate")[1]; player:place(g.x, g.y + 40)'

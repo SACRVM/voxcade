@@ -323,7 +323,7 @@ c.things.crate = { model = "crate.vvx" }           -- no behavior: main.lua move
   or a crate).
   A body's `width` is also its depth: in a 16-voxel lane it must stay
   under 16, or the kit lifts it out of the world into the sky.
-- The RPG kit (`c.kit = "rpg"`, action RPGs seen from above; Voxdeep and
+- The RPG kit (`c.kit = "rpg"`, action RPGs seen from above; Warriors of Vox and
   the RPG template are built on it; its library `src/rpg/kit.toml`):
   hero (walks any way at the stick's lean, `attacks = { attack = "sword",
   shoot = "bow" }`, a list taking the first that can; the action `dodge`
@@ -352,7 +352,7 @@ c.things.crate = { model = "crate.vvx" }           -- no behavior: main.lua move
   fighter switched off, `thing:enable("fighter", false)`). A target is
   the nearest standing thing of another team: a fighter of team
   `"player"` is a companion. Drops, chests, potions, gold and raising a
-  friend are the game's code (Voxdeep's `main.lua`, the template's).
+  friend are the game's code (Warriors of Vox's `main.lua`, the template's).
 - Making the models themselves (sizes, faces, shading, frames or parts,
   judging them with `voxcade sheet`): the voxcade-models skill.
 - Models face +y as made; figures turn to where they go, everything else

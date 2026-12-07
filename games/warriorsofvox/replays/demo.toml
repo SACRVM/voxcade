@@ -1,13 +1,14 @@
-# Voxcade replay: Voxdeep, 600 ticks, quit, score 0
+# Voxcade replay: Warriors of Vox, 1500 ticks, quit, score 20
 version = 1
-game = "Voxdeep"
-fingerprint = "03dc3fa50dfdbc3b"
-ticks = 600
+game = "Warriors of Vox"
+fingerprint = "81a3de276ad07c08"
+ticks = 1500
 outcome = "quit"
-score = 0
-input = "left:50;left+up:60;left:25;none:40;up:30;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:13"
-checks = ["7952c2255cd2b5aa", "dddfd816c74d2af9", "5217619f98755542", "be44477690f1d7af", "9360d9348f9884f9", "58a9881572f0aa2a", "b81b443e42c8e53d", "2e69b116aaa7da81", "d8606b77f8dc944b", "954fd79f8e9a22b7"]
-final_state = "954fd79f8e9a22b7"
+score = 20
+input = "none:30;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:4"
+checks = ["2246f0f6f9e3d8f3", "6bfefbc15e76929a", "6dc8175c4712b55b", "df3b4daf17a8813f", "9c1089afdee5bdd3", "f57ebe01e6d9efe8", "1ba7318ee00a8cfc", "0bb2cb568a0f7737", "f36cabc98820e65a", "5bddeff98706c47d", "a0e1e6b2669ca4eb", "bab2e68f0e0c3b63", "8c15894055bf8bff", "c2252a2c0dd040b3", "c5bf125ef08a1128", "aa5825c990791b50", "4b14f4fb89aa6573", "534746c6ecae4888", "1d728063ffadccd0", "22a1fdff7ccccedf", "7895cb9d8defafb9", "037ba8ad3550bc55", "3483f2e3d61921b4", "54b4729b6f7272fc", "a74c11ebb6a0c8f3"]
+final_state = "a74c11ebb6a0c8f3"
+scenario = "the_warden"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -71,6 +72,7 @@ music = "befd9563c4aa2039"
 "rooms/ruin/forge.toml" = "1d4aadf385fa16ba"
 "rooms/ruin/islands.toml" = "303abee9a20b4d61"
 "rooms/ruin/landing.toml" = "5467eddbbdbe5438"
+"scenarios/the_warden.lua" = "a7fc29d91a90a499"
 "screens.lua" = "a3c018dc09b0b4eb"
 "slinger.vvx" = "93bc33845aba0b0f"
 "stone.vvx" = "7b01237a71cd9f87"

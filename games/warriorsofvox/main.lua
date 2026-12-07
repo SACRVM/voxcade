@@ -1,4 +1,4 @@
--- Voxdeep's rules. The RPG kit (c.kit in conf.lua) walks the heroes,
+-- Warriors of Vox's rules. The RPG kit (c.kit in conf.lua) walks the heroes,
 -- swings their weapons, flies the arrows and moves the foes; this file
 -- says what it all means and wires the game's own files together:
 --   items.lua    every piece of gear: weapons, armour, artifacts

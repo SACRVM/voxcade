@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Voxdeep's camp and its two missions as levels of blocks 16 each way
-(games/voxdeep/levels/, games/voxdeep/rooms/; docs/tiles.md):
+"""Warriors of Vox's camp and its two missions as levels of blocks 16 each way
+(games/warriorsofvox/levels/, games/warriorsofvox/rooms/; docs/tiles.md):
 
 - levels/camp.toml, the heroes' camp in a hollow of rock at night: the
   merchant on his stone platform, the fire, two gates in the cliff, one to
@@ -32,14 +32,14 @@ about a dozen a room. Seeded: the same files every run. A first result:
 the owner reshapes the rooms in the level editor; run this no more over
 a room once it is reshaped.
 
-    python3 tools/gen_voxdeep_levels.py [GAME]"""
+    python3 tools/gen_warriorsofvox_levels.py [GAME]"""
 
 import random
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "voxdeep"
+GAME = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / "games" / "warriorsofvox"
 N = 16
 SIGNS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 

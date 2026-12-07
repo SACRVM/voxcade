@@ -121,7 +121,7 @@ hopper, flyer as systems over its `Brain`s in that order, pickups and props stan
 the game sets, `thing.state.pose`), its kinds to copy in its `kit.toml`,
 tests in `tests.rs`; it moves things, what a touch means is the game's
 `main.lua`, the platformer template's has the classic rules written
-out), `games/voxdeep` (a dungeon crawl seen from above for one to four)
+out), `games/warriorsofvox` (a dungeon crawl seen from above for one to four)
 with `c.kit = "rpg"` (`src/rpg/`, the owner's "bau es" to
 `shots/reviews/rpg-kit-draft.md`, 2026-12-06: the action RPG kit, hero,
 fighter, spawner, pickup, projectile as systems in that order; a blow's
@@ -201,7 +201,7 @@ shooter's things stay in `src/shooter/`.
   figures and the rooms first made by `python3 tools/gen_voxkeep.py`,
   which now only makes what is
   missing: the files there are the user's, shaped in the editors; never
-  regenerate over them); Voxdeep (an action RPG seen across the corner,
+  regenerate over them); Warriors of Vox (an action RPG seen across the corner,
   `c.camera.yaw = 45`, for one to four, on the RPG kit: a camp of blocks
   (`levels/camp.toml`) with a merchant and two gates, the crypt and the
   ruin over lava pool levels (`levels/crypt.toml`, `levels/ruin.toml`,
@@ -209,10 +209,10 @@ shooter's things stay in `src/shooter/`.
   the warden and the ember lord, gear, loot, enchanting and the shop from
   the RPG template's library, gold as the score, lava that bites; blocks
   of 16 with variants, crowns and feet, glowing lava, scattered decor):
-  `-- run games/voxdeep` (blocks from `python3 tools/gen_voxdeep_blocks.py`,
-  the camp and rooms from `tools/gen_voxdeep_levels.py`, figures and
-  weapons from `tools/gen_voxdeep_figures.py`, decor from
-  `tools/gen_voxdeep_decor.py`, small things from `tools/gen_voxdeep.py`:
+  `-- run games/warriorsofvox` (blocks from `python3 tools/gen_warriorsofvox_blocks.py`,
+  the camp and rooms from `tools/gen_warriorsofvox_levels.py`, figures and
+  weapons from `tools/gen_warriorsofvox_figures.py`, decor from
+  `tools/gen_warriorsofvox_decor.py`, small things from `tools/gen_warriorsofvox.py`:
   placeholders the owner reshapes; its scenarios `camp`, `the_warden`,
   `the_ember_lord`, `full_bag`, `last_life`, its replays `tests/`); Pulsar (a space shooter scrolling up,
   in Lua alone): `-- run games/pulsar` (models, stars, asteroids and
@@ -2675,7 +2675,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   (`Sim::body_facing`, every host's and kit's spawn) > the rest facing;
   a kind with a behavior starts so and turns as its rules do (tests in
   `src/lua/tests/facing.rs`). A game's camera across a corner
-  (`c.camera.yaw` off the quarter turns, 45: Voxdeep; the RPG world
+  (`c.camera.yaw` off the quarter turns, 45: Warriors of Vox; the RPG world
   draft §2, Voxcade 0.8): what nothing turns rests facing the camera, its
   model the quarter turn clockwise of that (`Sim::rest_way`, `Sim::body`),
   `c.camera.hold` measured along the screen (`LuaGame::hold_players`),

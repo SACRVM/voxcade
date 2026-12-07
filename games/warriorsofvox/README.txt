@@ -1,4 +1,4 @@
-Voxdeep
+Warriors of Vox
 =======
 
 An action RPG seen from above across a corner, for one to four players,
@@ -26,9 +26,9 @@ Keys
   Return / START         a second, third or fourth player joins
 
 Made with
-  The figures (tools/gen_voxdeep_figures.py), the blocks
-  (tools/gen_voxdeep_blocks.py), the camp and the rooms
-  (tools/gen_voxdeep_levels.py) and the decor (tools/gen_voxdeep_decor.py)
+  The figures (tools/gen_warriorsofvox_figures.py), the blocks
+  (tools/gen_warriorsofvox_blocks.py), the camp and the rooms
+  (tools/gen_warriorsofvox_levels.py) and the decor (tools/gen_warriorsofvox_decor.py)
   were first made by those generators and are placeholders to reshape in
   the editors. The gear's models (items/, weapons/ but the generator's),
   the merchant, his stall, the camp fire, the glint and the ember, and

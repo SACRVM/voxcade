@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Makes Voxdeep's small props (games/voxdeep: the coin, the potion, the
+"""Makes Warriors of Vox's small props (games/warriorsofvox: the coin, the potion, the
 quiver, the arrow, the sling's stone) and the older figures and props of
-the RPG template (templates/rpg), all as .vvx. Voxdeep's figures, blocks,
-levels and decor have generators of their own (tools/gen_voxdeep_*.py).
+the RPG template (templates/rpg), all as .vvx. Warriors of Vox's figures, blocks,
+levels and decor have generators of their own (tools/gen_warriorsofvox_*.py).
 
 It makes what is missing and keeps every file there: once made, the
 models are the user's, shaped in the voxel editor (a file deleted is
@@ -11,7 +11,7 @@ clean boxes (tools/figures.py): the hero 16 voxels tall in blocks of 10,
 facing +y, one colour a material (the engine lights them). A first
 result: placeholders for the owner to reshape. Plain Python, no numpy.
 
-    python3 tools/gen_voxdeep.py"""
+    python3 tools/gen_warriorsofvox.py"""
 
 import sys
 from pathlib import Path
@@ -21,7 +21,7 @@ import figures  # noqa: E402
 from figures import Fig, face, metal, save  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-GAME = ROOT / "games" / "voxdeep"
+GAME = ROOT / "games" / "warriorsofvox"
 TEMPLATE = ROOT / "templates" / "rpg"
 figures.KEEP_EXISTING = True
 
@@ -423,9 +423,9 @@ def sling_stone(path):
 # --------------------------------------------------------------------- main
 
 def main():
-    # Voxdeep's small props. Its figures are tools/gen_voxdeep_figures.py's,
-    # its blocks, camp and missions tools/gen_voxdeep_blocks.py's and
-    # tools/gen_voxdeep_levels.py's, its decor tools/gen_voxdeep_decor.py's.
+    # Warriors of Vox's small props. Its figures are tools/gen_warriorsofvox_figures.py's,
+    # its blocks, camp and missions tools/gen_warriorsofvox_blocks.py's and
+    # tools/gen_warriorsofvox_levels.py's, its decor tools/gen_warriorsofvox_decor.py's.
     TEMPLATE.mkdir(parents=True, exist_ok=True)
     coin(GAME / "coin.vvx")
     potion(GAME / "potion.vvx")
