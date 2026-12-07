@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 600 ticks, won, score 0
 version = 1
 game = "My Game"
-fingerprint = "1b6f7208e5794e4d"
+fingerprint = "9597b6f17e182cbd"
 ticks = 600
 outcome = "won"
 score = 0
@@ -26,7 +26,7 @@ scenario = "last_foe"
 "hero3.vvx" = "2d8cd8338c03c32e"
 "hero4.vvx" = "712044a14d392277"
 "hexer.vvx" = "6eb16880ad27767a"
-"hud.lua" = "6a0e3205b928ee54"
+"hud.lua" = "7ec3346df5b12c33"
 "items.lua" = "45cd0a19dafea24c"
 "items/bell.vvx" = "8e0f85983dbed941"
 "items/charm.vvx" = "366ec22fa50cde43"

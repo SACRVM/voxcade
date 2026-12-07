@@ -14,7 +14,7 @@ hud.POTION_HEAL = 50            -- percent of the most health a potion gives bac
 local TEXT, DIM, GOLD = { 236, 230, 214 }, { 190, 184, 170 }, { 240, 196, 72 }
 local RED, DARK = { 214, 52, 52 }, { 52, 26, 28 }
 -- The engine's own plate, as the bag's and the merchant's (frame:grid).
-local PLATE, EDGE, SLOT = { 26, 22, 20 }, { 92, 82, 68 }, { 38, 33, 30 }
+local PLATE, EDGE, SLOT = { 26, 22, 20 }, { 92, 82, 68 }, { 30, 26, 24, 215 }
 local WAIT = { 0, 0, 0, 170 }    -- over a slot that cools down
 local SHADE = { 0, 0, 0, 150 }   -- under words and bars that lie on the game
 
@@ -55,8 +55,9 @@ local function plate(frame, x, y, w, h)
 end
 hud.plate = plate
 
--- A slot at x, y: its item in the middle, darkened from the top down by
--- what is left of its cooldown, framed in the item's rarity.
+-- A slot at x, y: a plain dark square, its item in the middle, darkened
+-- from the top down by what is left of its cooldown, framed only in an
+-- item's rarity.
 local function slot(frame, x, y, cell, left, whole)
   if cell then
     if left > 0 and whole > 0 then
@@ -66,12 +67,16 @@ local function slot(frame, x, y, cell, left, whole)
     local w, h = size_of(cell.model)
     frame:draw(cell.model, x + (CELL - w) // 2, y + (CELL - h) // 2)
   end
-  local edge = cell and cell.border or EDGE
-  frame:box(x, y, CELL, 1, edge)
-  frame:box(x, y + CELL - 1, CELL, 1, edge)
-  frame:box(x, y + 1, 1, CELL - 2, edge)
-  frame:box(x + CELL - 1, y + 1, 1, CELL - 2, edge)
-  frame:box(x + 1, y + 1, CELL - 2, CELL - 2, SLOT)
+  -- An edge only where an item's rarity gives one; else the plain square.
+  if cell and cell.border then
+    frame:box(x, y, CELL, 1, cell.border)
+    frame:box(x, y + CELL - 1, CELL, 1, cell.border)
+    frame:box(x, y + 1, 1, CELL - 2, cell.border)
+    frame:box(x + CELL - 1, y + 1, 1, CELL - 2, cell.border)
+    frame:box(x + 1, y + 1, CELL - 2, CELL - 2, SLOT)
+  else
+    frame:box(x, y, CELL, CELL, SLOT)
+  end
 end
 
 -- The potion and the three artifacts: what each slot shows, its cooldown
@@ -132,7 +137,8 @@ local function hotbar(frame, p, x, y)
   for i = 1, 4 do
     local sx = x + (i - 1) * (CELL + GAP)
     slot(frame, sx, y, cells[i], cools[i][1], cools[i][2])
-    local key = "{" .. cools[i][3] .. "}"
+    -- A key by its plain name (1, 2 ...), a pad's button by its sign.
+    local key = "{" .. cools[i][3] .. (p.controls.device == "keyboard" and ":name}" or "}")
     words(frame, key, sx + (CELL - frame:text_width(key)) // 2, y + CELL + 2, DIM)
   end
 end

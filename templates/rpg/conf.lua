@@ -34,7 +34,7 @@ function conf(c)
   c.actions = { "dodge", "interact", "potion", "artifact1", "artifact2", "artifact3", "bag", "click", "back" }
   c.keys = {
     attack = { "Z", "J" }, shoot = { "X", "K" }, dodge = { "Space", "L" }, interact = { "E", "O" },
-    potion = { "Q", "U" }, artifact1 = { "1", "7" }, artifact2 = { "2", "8" }, artifact3 = { "3", "9" },
+    potion = { "1", "7" }, artifact1 = { "2", "8" }, artifact2 = { "3", "9" }, artifact3 = { "4", "0" },
     bag = { "Tab", "I" }, click = { "mouse_left" }, back = { "mouse_right" },
   }
   c.pad = {

@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 400 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "4011f58d59cdded1"
+fingerprint = "2e8d4ad4f6b2cf50"
 ticks = 400
 outcome = "quit"
 score = 0
@@ -26,7 +26,7 @@ scenario = "full_bag"
 "hero3.vvx" = "2d8cd8338c03c32e"
 "hero4.vvx" = "712044a14d392277"
 "hexer.vvx" = "6eb16880ad27767a"
-"hud.lua" = "6a0e3205b928ee54"
+"hud.lua" = "7ec3346df5b12c33"
 "items.lua" = "45cd0a19dafea24c"
 "items/bell.vvx" = "8e0f85983dbed941"
 "items/charm.vvx" = "366ec22fa50cde43"
