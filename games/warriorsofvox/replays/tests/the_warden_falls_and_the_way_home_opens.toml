@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 200 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "943920baae2e3b59"
+fingerprint = "e41428aaf330c2c9"
 ticks = 200
 outcome = "quit"
 score = 0
 input = "none:20;right+down:60;none:120"
-checks = ["77a527e509016b90", "7c71839f4661cf66", "4f0a6f8c3b0a943b"]
-final_state = "1a81d991ad0220eb"
+checks = ["b5af447f0f88c13a", "d26fff8245921aa4", "2d56dd33d06ec82f"]
+final_state = "6d52e513a3a4e7f7"
 scenario = "the_warden"
 
 [fingerprint_parts]
@@ -25,7 +25,7 @@ scenario = "the_warden"
 "camp/campfire.vvx" = "8a39c53f81874ddc"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "033a60c3424c9588"
+"conf.lua" = "a1dc19cad095c545"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -33,7 +33,8 @@ scenario = "the_warden"
 "decor/chest.vvx" = "443a58cc598e1863"
 "decor/coffin.vvx" = "2a0c97c087ead035"
 "decor/crates.vvx" = "1999107d4dfe1aa6"
-"decor/gate.vvx" = "eb1087b33ac2d8f5"
+"decor/gate.vvx" = "84729a8783eb983d"
+"decor/gate_arch.vvx" = "1561a00b6f952371"
 "decor/rubble.vvx" = "820cf6e00687f323"
 "decor/sconce.vvx" = "a6dd81c481e71622"
 "decor/waygate.vvx" = "b9ce50ff969eb2f5"
@@ -59,7 +60,7 @@ scenario = "the_warden"
 "items/orb.vvx" = "c2b8ba37e571e7cd"
 "items/plate.vvx" = "78d8049bdb2a8ad1"
 "items/thornmail.vvx" = "806c7da1f15af6ff"
-"levels/camp.toml" = "c8eaeb4ddf5d39d2"
+"levels/camp.toml" = "fe19f6864f4d8b07"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "f5952cae7a64a0c6"

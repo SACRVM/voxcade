@@ -1,12 +1,12 @@
 # Voxcade replay: Warriors of Vox, 600 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "a9f59e32ca844505"
+fingerprint = "f7c44c1b102afb34"
 ticks = 600
 outcome = "quit"
 score = 0
 input = "left:50;left+up:60;left:25;none:40;up:30;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:13"
-checks = ["5d2749a5821113d8", "5bdec8ffd0eb7d1a", "b755888b0ffedc3f", "c5ae9ed590062a18", "095ce8ae46575dc7", "39ac8e4d0b898ac8", "60e7e7cb95407328", "cd7fd875ee759d91", "e3da27f13c588649", "8e5f9cebe07b6af8"]
+checks = ["cd06f55a1d012675", "01ffe2bacbeb84f2", "b755888b0ffedc3f", "c5ae9ed590062a18", "095ce8ae46575dc7", "39ac8e4d0b898ac8", "60e7e7cb95407328", "cd7fd875ee759d91", "e3da27f13c588649", "8e5f9cebe07b6af8"]
 final_state = "8e5f9cebe07b6af8"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ final_state = "8e5f9cebe07b6af8"
 "camp/campfire.vvx" = "8a39c53f81874ddc"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "033a60c3424c9588"
+"conf.lua" = "a1dc19cad095c545"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -32,7 +32,8 @@ final_state = "8e5f9cebe07b6af8"
 "decor/chest.vvx" = "443a58cc598e1863"
 "decor/coffin.vvx" = "2a0c97c087ead035"
 "decor/crates.vvx" = "1999107d4dfe1aa6"
-"decor/gate.vvx" = "eb1087b33ac2d8f5"
+"decor/gate.vvx" = "84729a8783eb983d"
+"decor/gate_arch.vvx" = "1561a00b6f952371"
 "decor/rubble.vvx" = "820cf6e00687f323"
 "decor/sconce.vvx" = "a6dd81c481e71622"
 "decor/waygate.vvx" = "b9ce50ff969eb2f5"
@@ -58,7 +59,7 @@ final_state = "8e5f9cebe07b6af8"
 "items/orb.vvx" = "c2b8ba37e571e7cd"
 "items/plate.vvx" = "78d8049bdb2a8ad1"
 "items/thornmail.vvx" = "806c7da1f15af6ff"
-"levels/camp.toml" = "c8eaeb4ddf5d39d2"
+"levels/camp.toml" = "fe19f6864f4d8b07"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "f5952cae7a64a0c6"

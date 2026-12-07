@@ -205,7 +205,11 @@ function conf(c)
   c.things.merchant = { model = "merchant.vvx", rig = "humanoid", fixed = true, reach = 30 }
   c.things.stall = { model = "camp/stall.vvx", fixed = true, solid = true }
   c.things.campfire = { model = "camp/campfire.vvx", fixed = true }
-  c.things.gate = { model = "decor/gate.vvx", fixed = true, reach = 24, props = { to = "" }, names = { to = "level" } }
+  -- (The gate is the portcullis in the arch, which is the level's own
+  -- voxels: its body fits the opening under the arch, or it would stand
+  -- in the stone and be lifted onto the wall.)
+  c.things.gate = { model = "decor/gate.vvx", fixed = true, width = 20, height = 12, reach = 24, props = { to = "" },
+                    names = { to = "level" } }
   c.things.waygate = { model = "decor/waygate.vvx", fixed = true, reach = 26 }
 
   -- Seen from above across a corner, the camera holding the heroes together.

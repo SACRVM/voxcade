@@ -114,7 +114,7 @@ class Level:
             out += '\n[[doorway]]\nat = [%d, %d, %d]\nfacing = "%s"\nwidth = %d\nheight = %d\n' % (*d["at"], d["facing"], d["width"], d["height"])
         for t in self.things:
             out += "\n[[thing]]\n"
-            for k in ("kind", "model", "at", "facing", "solid", "props", "light"):
+            for k in ("kind", "model", "at", "facing", "solid", "baked", "props", "light"):
                 if k not in t:
                     continue
                 v = t[k]
@@ -124,8 +124,8 @@ class Level:
                     out += v + "\n"
                 elif k == "props":
                     out += "props = { %s }\n" % ", ".join(f'{a} = "{b}"' for a, b in v.items())
-                elif k == "solid":
-                    out += "solid = true\n"
+                elif k in ("solid", "baked"):
+                    out += f"{k} = true\n"
                 else:
                     out += f'{k} = "{v}"\n'
         for p in self.places:
@@ -535,7 +535,13 @@ def camp():
     lv.thing(kind="campfire", at=[fire[0] * N + 16, fire[1] * N + 16, N - 1])   # on the path, a voxel under the lawn
     for to, xs in gates.items():
         cx = (xs.start + 1) * N + 8
-        lv.thing(kind="gate", at=[cx, (D - 3) * N + 8, N], facing="south", props={"to": to})
+        # The arch is the level's own voxels (baked: lit and shaded as the
+        # wall it stands in, which a model is not); the gate itself is the
+        # portcullis in it.
+        # (Facing north, as their models lie: a model of an even size
+        # turned round lies a voxel off, and the courses would not meet.)
+        lv.thing(model="decor/gate_arch.vvx", at=[cx, (D - 3) * N + 8, N], facing="north", baked=True)
+        lv.thing(kind="gate", at=[cx, (D - 3) * N + 8, N], facing="north", props={"to": to})
         # A torch on the wall either side of it (never a lamp on the way).
         for bx in (xs.start - 1, xs.stop):
             lv.thing(model="decor/sconce.vvx", at=[bx * N + 8, (D - 3) * N - 3, N + 12], facing="north", light=TORCH)

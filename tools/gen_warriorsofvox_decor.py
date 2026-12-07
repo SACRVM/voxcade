@@ -578,9 +578,13 @@ JOINT = hexc("#55535b")
 COURSE_FROM = (0, 5, 10)              # where a course begins, in every 16 up
 
 
-def wall_stone(f, rng, cells, own=None):
+PLINTH = [hexc("#5f574b"), hexc("#685f51")]
+
+
+def wall_stone(f, rng, cells, own=None, plinth=False):
     """Paints `cells` of f as the wall is built. `own(p)` gives a stone of
-    its own for a cell (a wedge of an arch's ring) or None."""
+    its own for a cell (a wedge of an arch's ring) or None; `plinth`: its
+    lowest course of the wall's foot's dark stones."""
     solid = set(f.v)
     cuts, tones, worn = {}, {}, {}
 
@@ -627,7 +631,7 @@ def wall_stone(f, rng, cells, own=None):
             f.v[p] = MORTAR
         else:
             if key + (i,) not in tones:
-                tones[key + (i,)] = rng.choice(WALL_STONE)
+                tones[key + (i,)] = rng.choice(PLINTH if plinth and z0 == 0 else WALL_STONE)
             f.v[p] = grain(tones[key + (i,)], p)
 
 
@@ -646,8 +650,13 @@ def coping(f, z):
                 f.v.pop((x, y, z + 1), None)
 
 
-def gate_model(path):
-    """The camp's way out: the wall itself with an arch in it. As wide as
+def gate_model(path, arch_path):
+    """The camp's way out, in two files: the arch (`arch_path`), which a
+    level sets down baked, so it is the level's voxels and lit as the wall
+    round it; and the portcullis in it (`path`), the gate's own model, in a
+    box of the same size so both stand on the same spot.
+
+    The arch is the wall itself with an arch in it. As wide as
     the gap of three cells it stands in (48), as deep as the wall (16) and
     as high (32), built as the wall is, its courses and its coping running
     on from the wall's on both sides; its opening 24 wide and 26 high, a
@@ -685,7 +694,7 @@ def gate_model(path):
         if ring(x, z):
             return ("ring", segment(cuts, math.atan2(z + 0.5 - spring, x + 0.5 - mid)))
         return None
-    wall_stone(wall, rng, set(wall.v), wedge)
+    wall_stone(wall, rng, set(wall.v), wedge, plinth=True)
     coping(wall, H - 2)
     # The keystone, of the coping's lighter stone.
     for x in range(int(mid) - 2, int(mid) + 2):
@@ -712,11 +721,10 @@ def gate_model(path):
                 f.put((x, slot + 3, z), IRON, under)
                 f.put((x + 1, slot + 3, z), IRON, under)
 
+    save(arch_path, size, [wall])
     shut = Fig(size)
-    shut.v = dict(wall.v)
     portcullis(shut, 0, True)
     raised = Fig(size)
-    raised.v = dict(wall.v)
     portcullis(raised, 21, True)
     save(path, size, [shut, raised])
 
@@ -961,7 +969,7 @@ def main():
     candles_model(OUT / "candles.vvx")
     pillar_model(OUT / "pillar.vvx")
     pillar_broken_model(OUT / "pillar_broken.vvx")
-    gate_model(OUT / "gate.vvx")
+    gate_model(OUT / "gate.vvx", OUT / "gate_arch.vvx")
     chest_model(OUT / "chest.vvx")
     waystone_model(OUT / "waystone.vvx")
     waygate_model(OUT / "waygate.vvx")

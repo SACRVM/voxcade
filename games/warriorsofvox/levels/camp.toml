@@ -132,9 +132,15 @@ kind = "campfire"
 at = [208, 128, 15]
 
 [[thing]]
+model = "decor/gate_arch.vvx"
+at = [120, 248, 16]
+facing = "north"
+baked = true
+
+[[thing]]
 kind = "gate"
 at = [120, 248, 16]
-facing = "south"
+facing = "north"
 props = { to = "crypt" }
 
 [[thing]]
@@ -150,9 +156,15 @@ facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
 
 [[thing]]
+model = "decor/gate_arch.vvx"
+at = [264, 248, 16]
+facing = "north"
+baked = true
+
+[[thing]]
 kind = "gate"
 at = [264, 248, 16]
-facing = "south"
+facing = "north"
 props = { to = "ruin" }
 
 [[thing]]
