@@ -352,7 +352,7 @@ impl<K: Kit> LuaGame<K> {
             return Ok(Vec::new());
         }
         let model = self.stage.here.pieces.get(&id).and_then(|p| p.model.as_deref());
-        Ok(world::piece_pose(&v, model, &self.stage.parts, &world::piece_name(&self.stage, id))?)
+        Ok(world::piece_pose(&v, model, &self.stage.parts, &self.stage.rigs, &world::piece_name(&self.stage, id))?)
     }
 
     fn registry(&self, name: &str) -> Result<Table> {

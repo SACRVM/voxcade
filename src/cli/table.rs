@@ -363,7 +363,10 @@ pub(super) const COMMANDS: &[Command] = &[
         line: "draw one of a game's models alone, as the game draws it",
         making: false,
         text: "draws one of the game's models (any model file of the game by its path, or a kind's model by its name) alone as the game draws it, its light, camera angle and shading, into one PNG: five sides close up, every frame from the side, the five sides at the game's size.",
-        opts: &[opt("--out", "FILE", "where the sheet goes (default shots/<model>_sheet.png)")],
+        opts: &[
+            opt("--out", "FILE", "where the sheet goes (default shots/<model>_sheet.png)"),
+            opt("--state", "NAME", "a figure of parts moved by the humanoid rig's built-in movements: idle, walk, run, jump, slash, thrust, overhead, sweep, slam, bow, throw, cast, roll, hurt, stagger or down, in eight steps"),
+        ],
     },
     Command {
         name: "film",

@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_sokovox import write_parts, write_vox  # noqa: E402
+import vvx  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -347,3 +348,104 @@ def ik(s, h, l1, l2, pole):
     along = sum(pole[i] * u[i] for i in range(3))
     n = norm(tuple(pole[i] - along * u[i] for i in range(3)))
     return tuple(s[i] + u[i] * l1 * a + n[i] * l1 * math.sqrt(1 - a * a) for i in range(3))
+
+
+# ------------------------------------------------- figures of the humanoid rig
+
+class RigPart:
+    """A part's voxels by place in the figure (z up, the front +y)."""
+
+    def __init__(self, name, parent=None, joint=None, pitch=0):
+        self.name, self.parent, self.joint, self.pitch = name, parent, joint, pitch
+        self.v = {}
+
+    def box(self, lo, hi, c):
+        for x in range(lo[0], hi[0] + 1):
+            for y in range(lo[1], hi[1] + 1):
+                for z in range(lo[2], hi[2] + 1):
+                    self.v[(x, y, z)] = c
+
+    def paint(self, lo, hi, c):
+        """Recolours the voxels the part has in lo..hi."""
+        for p in self.v:
+            if all(lo[a] <= p[a] <= hi[a] for a in range(3)):
+                self.v[p] = c
+
+    def cut(self, lo, hi):
+        for p in [p for p in self.v if all(lo[a] <= p[a] <= hi[a] for a in range(3))]:
+            del self.v[p]
+
+
+def _number(v):
+    return str(int(v)) if float(v).is_integer() else str(v)
+
+
+def rig_hand(name, arm, joint):
+    """An empty part at the fist (`joint`, in the figure), hanging on
+    `arm`: what the figure holds points forward while the arm hangs."""
+    return RigPart(name, arm, joint, pitch=-90)
+
+
+def save_rig(path, materials, parts, middle):
+    """The parts into `path`, the box laid symmetric about `middle` (x, y:
+    a voxel's edge), so the pivot is the figure's middle; each part but the
+    root with its parent and joint stated, a part without voxels an empty
+    one standing at its joint."""
+    every = [p for part in parts for p in part.v]
+    assert min(p[2] for p in every) == 0, f"{path}: stands on z 0"
+    half = []
+    for a in range(2):
+        reach = max(max(middle[a] - p[a], p[a] + 1 - middle[a]) for p in every)
+        half.append(int(math.ceil(reach)))
+    low = (middle[0] - half[0], middle[1] - half[1], 0)
+    size = (2 * half[0], 2 * half[1], max(p[2] for p in every) + 1)
+    pivot = (low[0] + size[0] // 2, low[1] + size[1] // 2, 0)
+    assert pivot[:2] == tuple(middle), (pivot, middle)
+    owner = {}
+    for part in parts:
+        for p, c in part.v.items():
+            owner[p] = (part.name, c)
+    blocks = []
+    for part in parts:
+        if not part.v:
+            j = tuple(part.joint[a] - pivot[a] for a in range(3))
+            head = [f'name = "{part.name}"\n', f'parent = "{part.parent}"\n', "joint = [%s]\n" % ", ".join(_number(k) for k in j)]
+            if part.pitch:
+                head.append(f"pitch = {_number(part.pitch)}\n")
+            blocks.append((head, {}, False, tuple(math.floor(k) for k in j)))
+            continue
+        cells = {}
+        for p, (n, c) in owner.items():
+            if n == part.name:
+                cells[tuple(p[a] - low[a] for a in range(3))] = vvx._material(c, materials.get(c))
+        head = [f'name = "{part.name}"\n']
+        if part.parent:
+            head.append(f'parent = "{part.parent}"\n')
+            j = tuple(part.joint[a] - pivot[a] for a in range(3))
+            head.append("joint = [%s]\n" % ", ".join(_number(k) for k in j))
+            if part.pitch:
+                head.append(f"pitch = {_number(part.pitch)}\n")
+        blocks.append((head, cells))
+    vvx._write(path, size, blocks)
+    colours = len({c for part in parts for c in part.v.values()})
+    print(f"{path.name}: size {list(size)}, {len(parts)} parts, {colours} colours")
+
+
+def humanoid(u=4, skin=(224, 180, 140), shirt=(74, 120, 176), trousers=(60, 60, 80)):
+    """The humanoid rig's parts as the voxel editor's HUMANOID makes them
+    (`editor::frames::ModelFile::humanoid`), a figure 8 * u tall (u even;
+    4: 32) standing about (2u, u/2), to shape further and `save_rig`: a
+    body, a head, arms and legs of blocks, the joints, the empty hands."""
+    h = u // 2
+    body, head = RigPart("body"), RigPart("head", "body", (2 * u, h, 6 * u))
+    arm_l, arm_r = RigPart("arm_left", "body", (u // 2, h, 6 * u - 1)), RigPart("arm_right", "body", (3 * u + u // 2, h, 6 * u - 1))
+    leg_l, leg_r = RigPart("leg_left", "body", (u + h, h, 3 * u)), RigPart("leg_right", "body", (2 * u + h, h, 3 * u))
+    body.box((u, 0, 3 * u), (3 * u - 1, u - 1, 6 * u - 1), shirt)
+    head.box((u, h - u, 6 * u), (3 * u - 1, h + u - 1, 8 * u - 1), skin)
+    for arm, x0 in ((arm_l, 0), (arm_r, 3 * u)):
+        arm.box((x0, 0, 3 * u), (x0 + u - 1, u - 1, 6 * u - 1), shirt)
+        arm.paint((x0, 0, 3 * u), (x0 + u - 1, u - 1, 4 * u - 1), skin)
+    leg_l.box((u, 0, 0), (2 * u - 1, u - 1, 3 * u - 1), trousers)
+    leg_r.box((2 * u, 0, 0), (3 * u - 1, u - 1, 3 * u - 1), trousers)
+    hands = rig_hand("hand_left", "arm_left", (u // 2, h, 3 * u + h)), rig_hand("hand_right", "arm_right", (3 * u + u // 2, h, 3 * u + h))
+    return [body, head, arm_l, arm_r, leg_l, leg_r, *hands]

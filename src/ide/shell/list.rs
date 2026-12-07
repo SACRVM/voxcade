@@ -200,6 +200,19 @@ impl Shell {
                                     }
                                 });
                             }
+                            // A new model: a cube to shape, or a figure of the
+                            // humanoid rig with its joints and hands.
+                            if sort == "Models" {
+                                ui.horizontal(|ui| {
+                                    ui.add_space(INSET);
+                                    for (humanoid, word, tip) in [(false, "MODEL", "A cube to shape"), (true, "HUMANOID", "A figure of the humanoid rig, 32 tall: body, head, arms, legs and empty hands, its joints set (rig = \"humanoid\")")] {
+                                        if ui.selectable_label(naming.blocks == humanoid, RichText::new(word).small()).on_hover_text(tip).clicked() {
+                                            naming.blocks = humanoid;
+                                            naming.fresh = true;
+                                        }
+                                    }
+                                });
+                            }
                             if let Some(problem) = &naming.problem {
                                 ui.label(RichText::new(problem).small().color(ERROR));
                             }

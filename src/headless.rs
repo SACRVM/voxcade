@@ -1454,6 +1454,9 @@ pub struct SheetOptions {
     /// One of the game's models: its name or its file.
     pub model: String,
     pub out: PathBuf,
+    /// A state of the humanoid rig (`session::SHOWN_STATES`) its built-in
+    /// movements play, in eight steps from the front three-quarter.
+    pub state: Option<String>,
 }
 
 /// The sides a model sheet shows, each a quarter turn (the way it faces,
@@ -1503,6 +1506,9 @@ pub fn sheet<G: Game>(dir: &Path, opts: &SheetOptions) -> Result<()> {
         .ok()
         .and_then(|defs| defs.into_iter().find(|d| d.model.as_deref() == Some(opts.model.as_str()) && !d.swing.is_empty()).map(|d| d.swing))
         .filter(|_| !m.parts.is_empty());
+    if opts.state.is_some() && !crate::session::Rig::Humanoid.parts().iter().any(|p| m.parts.iter().any(|q| q.name == *p)) {
+        bail!("--state: model '{}' has none of the humanoid rig's parts ({}), which the built-in movements move", opts.model, crate::session::Rig::Humanoid.parts().join(", "));
+    }
     let mut row = |w: u32, h: u32, width: f32, cells: &[(usize, glam::IVec2, f32, f32)]| -> Result<()> {
         let mut canvas = Canvas::new(w, h, false).with_context(|| format!("model '{}' is {} by {} by {} voxels, too big for a sheet", opts.model, m.size.x, m.size.y, m.size.z))?;
         let mut drawn = Vec::new();
@@ -1510,7 +1516,12 @@ pub fn sheet<G: Game>(dir: &Path, opts: &SheetOptions) -> Result<()> {
             let mut body = crate::sim::Body::new(glam::Vec3::ZERO, size.z);
             body.walked = walked;
             let none = std::collections::BTreeMap::new();
-            let swung = crate::session::swinging(swing.as_ref().unwrap_or(&none), &body, size.z);
+            // A state of the rig: `walked` the ticks into it.
+            let swung: Box<dyn Fn(&str) -> crate::session::PartPose> = match opts.state.as_deref().and_then(|s| crate::session::shown(s, size.z, walked).map(|d| (s, d))) {
+                Some((_, doing)) if frame == usize::MAX => Box::new(crate::session::humanoid(&doing, size.z)),
+                _ => Box::new(crate::session::swinging(swing.as_ref().unwrap_or(&none), &body, size.z)),
+            };
+            let frame = if frame == usize::MAX { 0 } else { frame };
             let still = game.still(&opts.model, frame, look, crate::session::turning(turn, 0.0, 0.0), &swung, width, w as f32 / h as f32).expect("the model is there");
             drawn.push(canvas.draw(&still)?);
         }
@@ -1519,9 +1530,15 @@ pub fn sheet<G: Game>(dir: &Path, opts: &SheetOptions) -> Result<()> {
     };
     let sides: Vec<_> = SIDES.iter().map(|&((x, y), turn)| (0, glam::IVec2::new(x, y), turn, 0.0)).collect();
     row(360, 480, close(360, 480), &sides)?;
-    let frames: Vec<_> = match swing {
-        Some(_) => (0..8).map(|k| (0, glam::IVec2::X, 0.0, k as f32 * size.z / 8.0)).collect(),
-        None => (0..count).map(|f| (f, glam::IVec2::X, 0.0, 0.0)).collect(),
+    // (A state's cells: frame usize::MAX, its ticks where a walk's
+    // distance goes, a blow's 26 ticks and a step's across the loop.)
+    let frames: Vec<_> = match (&opts.state, &swing) {
+        (Some(state), _) => {
+            let span = if matches!(state.as_str(), "walk" | "run" | "idle" | "down") { 36.0 } else { 26.0 };
+            (0..8).map(|k| (usize::MAX, glam::IVec2::NEG_Y, -45.0, k as f32 * span / 8.0)).collect()
+        }
+        (None, Some(_)) => (0..8).map(|k| (0, glam::IVec2::X, 0.0, k as f32 * size.z / 8.0)).collect(),
+        (None, None) => (0..count).map(|f| (f, glam::IVec2::X, 0.0, 0.0)).collect(),
     };
     row(240, 320, close(240, 320), &frames)?;
     row(small, small, small as f32 / per_voxel, &sides)?;
@@ -1550,7 +1567,7 @@ pub fn sheet<G: Game>(dir: &Path, opts: &SheetOptions) -> Result<()> {
         m.size.y,
         m.size.z,
         colours.len(),
-        if m.parts.is_empty() { "every frame from the side".to_string() } else if frames.len() == 8 { format!("{} parts, its walk from the side in eight steps", m.parts.len()) } else { format!("{} parts (no kind swings them)", m.parts.len()) }
+        if let Some(state) = &opts.state { format!("{} parts, the rig's {state} in eight steps from the front three-quarter", m.parts.len()) } else if m.parts.is_empty() { "every frame from the side".to_string() } else if frames.len() == 8 { format!("{} parts, its walk from the side in eight steps", m.parts.len()) } else { format!("{} parts (no kind swings them)", m.parts.len()) }
     );
     // The parts that show another's voxels (`like`), as the file says.
     let text = game.files.read(dir.join(&opts.model)).ok().and_then(|b| String::from_utf8(b).ok());

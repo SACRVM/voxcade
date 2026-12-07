@@ -584,8 +584,8 @@ pub const API: &[Item] = &[
             the shooter kit (c.kit = \"shooter\"):\n- freed: for a captive. Set true: the cage bursts, it runs off.\n- flying: for a \
             gunship, up in the air fighting. Only to read.\nFor a piece of a level's file:\n- light: a lamp's brightness, all its lights \
             together, 0 (off) to 1 (the start). Their colors, places and reach are the file's.\n- parts: a figure of parts posed, as \
-            frame:model's pose: { leaf = { rotation = 90 } } swings a door's leaf open, { lamp = { glow = 0 } } puts a lamp out; nil at \
-            rest. Drawn so every picture, for this visit of the level: keep what must stay open in world.state and set it again in \
+            frame:model's pose: { leaf = { rotation = 90 } } swings a door's leaf open, { lamp = { glow = 0 } } puts a lamp out; the name \
+            of a pose its figure keeps ([pose.NAME] in its file, SAVE POSE in the voxel editor): \"open\"; nil at rest. Drawn so every picture, for this visit of the level: keep what must stay open in world.state and set it again in \
             on_level_start. A solid piece still blocks where its model stands at rest. Only a level's piece is posed by its state for now, \
             not a thing of a kind. What changes only for the eye (a lamp blinking, the part under the pointer lit) is frame:pose's." },
     Item { of: "thing", name: "x", what: Field { ty: "number", set: false }, doc: "Where it stands: the middle of its feet. A piece's is the \
@@ -1515,7 +1515,7 @@ pub const KIND_KEYS: &[(&str, &str, &str)] = &[
     ("immune", "string[]", "What does not hurt it: \"round\" (what flies), \"melee\" (a blow), \"blast\"; and \"stagger\": a hit does not stop what it does (the RPG kit's, a boss)."),
     ("rotates", "string", "\"free\": it faces exactly its way, a diagonal too; \"quarter\" (unless set): the nearest quarter turn."),
     ("spin", "number", "Its model turns round as it is drawn, degrees a second (a gem)."),
-    ("frames", "table", "Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }."),
+    ("frames", "table", "Its model's frames for what it does, by name, first to last: frames = { walk = { 1, 4 } }; a set may say { first =, last =, fps =, stride =, loop = false }. A figure of parts names the poses it keeps ([pose.NAME] in its file) in place of frames: frames = { idle = \"guard\", walk = { poses = { \"step_a\", \"step_b\" }, stride = 8 } }, going from one to the next; a set it names lies over its rig's or swing's movement for the parts the pose names."),
     ("fps", "number", "How fast its frames go where a set does not say, frames a second (10)."),
     ("swing", "table<string, number>", "A figure of parts: the parts that swing as it walks, degrees forward first: swing = { leg_left = 30, leg_right = -30 }."),
     ("rig", "string", "A figure of parts the engine moves: rig = \"humanoid\" (parts body, head, arm_left, arm_right, leg_left, leg_right) stands and breathes, walks and runs by the distance walked, jumps and falls, and with the RPG kit winds up, strikes and recovers by its weapon's animation, rolls in a dodge, reels when hit and lies down. Only the picture; frame:model's pose and frame:pose lie over it. In place of swing and the frames of what it does."),

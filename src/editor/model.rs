@@ -718,6 +718,9 @@ pub struct Rigging {
     /// figure's box until it is let go).
     in_drag: bool,
     pub pose: std::collections::BTreeMap<String, parts::Posed>,
+    /// A state of the humanoid rig played on the figure over and over
+    /// (`session::SHOWN_STATES`), and since when: only looked at.
+    pub playing: Option<(&'static str, std::time::Instant)>,
     /// The figure of the model as it is now, made by `pin_rig` at a step's
     /// end: `follow_figure` takes it rather than making it again.
     made_figure: Option<Figure>,

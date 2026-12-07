@@ -71,7 +71,7 @@ impl Shooter {
             let Some(file) = model(t.kind) else { continue };
             let rotor = out.model_of(file).map_or(1, |m| m.frames.len());
             let (name, own, since) = match h.flying() {
-                true => ("fly", Frames { first: 0, last: rotor - 1, fps: 30.0, stride: None, looped: true }, h.flown as u64),
+                true => ("fly", Frames { first: 0, last: rotor - 1, fps: 30.0, stride: None, looped: true, poses: &[] }, h.flown as u64),
                 false => ("idle", Frames::held(0), tick),
             };
             let frame = frames(t.kind).get(name).unwrap_or(&own).at(since, 0.0).min(rotor - 1);

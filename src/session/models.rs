@@ -71,7 +71,7 @@ pub fn rig_of(m: &VoxModel) -> Option<crate::sim::rig::Rig> {
             }
         })
         .collect();
-    Some(crate::sim::rig::Rig { parts, centre: crate::render::turn_centre(m.size).z })
+    Some(crate::sim::rig::Rig { parts, poses: m.poses.clone(), centre: crate::render::turn_centre(m.size).z })
 }
 
 /// A model as the picture finds it: one kept for the run, or one loaded

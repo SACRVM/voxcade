@@ -886,6 +886,50 @@ fn pose(ui: &mut egui::Ui, ed: &Editor, shown: &mut PanelsDrawn) {
             shown.clicked.push(Action::PoseReset);
         }
     });
+    // SAVE POSE: the pose kept in the figure's file under a name.
+    row(ui, "SAVE", "Keep the pose in the figure's file under a name", |ui| {
+        let id = egui::Id::unique("pose name");
+        let mut text: String = ui.data(|d| d.get_temp(id)).unwrap_or_default();
+        ui.add(egui::TextEdit::singleline(&mut text).hint_text("name").desired_width(90.0));
+        ui.data_mut(|d| d.insert_temp(id, text.clone()));
+        let r = ui.add_enabled(!ed.rigging.pose.is_empty() && !text.trim().is_empty(), egui::Button::new(RichText::new("SAVE POSE").small()));
+        if r.on_hover_text("Keep the pose in the figure's file under this name: a kind's frames and a piece's state.parts name it").on_disabled_hover_text("Turn a part and type a name").clicked() {
+            shown.pose_saved = Some(text);
+        }
+    });
+    // The poses the figure keeps: a click shows one, × takes it out.
+    let kept = ed.model.as_ref().map_or(&[][..], |m| &m.poses[..]);
+    if !kept.is_empty() {
+        row(ui, "POSES", "The poses the figure keeps: a kind's frames and a piece's state.parts name them", |ui| {
+            ui.horizontal_wrapped(|ui| {
+                for (k, pose) in kept.iter().enumerate() {
+                    if ui.add(egui::Button::new(RichText::new(pose.name.to_uppercase()).small())).on_hover_text(format!("Show {} (frames = {{ idle = \"{}\" }}, thing.state.parts = \"{}\")", pose.name, pose.name, pose.name)).clicked() {
+                        shown.clicked.push(Action::ShowPose(k as u16));
+                    }
+                    if ui.add(egui::Button::new(RichText::new("×").small())).on_hover_text(format!("Take {} out of the file", pose.name)).clicked() {
+                        shown.clicked.push(Action::RemovePose(k as u16));
+                    }
+                }
+            });
+        });
+    }
+    // The humanoid rig's built-in movements, played on the figure.
+    if ed.figure.as_ref().is_some_and(|f| crate::session::Rig::Humanoid.parts().iter().any(|p| f.parts().iter().any(|q| q.name == *p))) {
+        row(ui, "RIG", "The humanoid rig's built-in movements (a kind's rig = \"humanoid\"), played on the figure", |ui| {
+            let now = ed.rigging.playing.map(|(s, _)| s);
+            ui.menu_button(RichText::new(format!("{} ▾", now.unwrap_or("PLAY").to_uppercase())).small(), |ui| {
+                for (k, state) in crate::session::SHOWN_STATES.iter().enumerate() {
+                    if ui.add(egui::Button::new(state.to_uppercase()).selected(now == Some(*state))).clicked() {
+                        shown.clicked.push(Action::PlayState(k as u8));
+                        ui.close();
+                    }
+                }
+            });
+            if ui.add_enabled(now.is_some(), egui::Button::new(RichText::new("STOP").small())).clicked() {
+                shown.clicked.push(Action::PlayState(u8::MAX));
+            }
+        });
+    }
     ui.separator();
 }
 

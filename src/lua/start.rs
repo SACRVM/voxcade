@@ -514,6 +514,21 @@ impl<K: Kit> LuaGame<K> {
 /// the rig's parts: one with none of them is a mistake naming them (the
 /// built-in movements would move nothing).
 fn check_rigs(kinds: &[Kind], models: &crate::session::Models) -> Result<()> {
+    // A set of frames naming poses: of a figure of parts keeping them.
+    for k in kinds {
+        let Some(file) = &k.model else { continue };
+        let Some(m) = models.get(file) else { continue };
+        for (set, f) in &k.frames {
+            for pose in f.poses {
+                if m.parts.is_empty() {
+                    anyhow::bail!("c.things.{}.frames.{set}: \"{pose}\" names a pose, which a figure of parts keeps ([pose.NAME] in its file); its model {file} is frames: their numbers ({{ 2, 5 }})", k.name);
+                }
+                if !m.poses.iter().any(|p| p.name == *pose) {
+                    anyhow::bail!("c.things.{}.frames.{set}: its model {file} keeps no pose called \"{pose}\" ({})", k.name, crate::lua::world::named_poses(&m.poses));
+                }
+            }
+        }
+    }
     for k in kinds {
         let (Some(rig), Some(file)) = (k.rig, &k.model) else { continue };
         let Some(m) = models.get(file) else { continue };

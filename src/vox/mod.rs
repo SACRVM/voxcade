@@ -57,6 +57,8 @@ pub struct VoxModel {
     /// of its one frame, turned about its joint when posed (`Part`); none
     /// for a model of frames.
     pub parts: Vec<Part>,
+    /// A figure's named poses (`[pose.NAME]` in its `.vvx`).
+    pub poses: Vec<crate::vvx::NamedPose>,
     /// Per part (a figure's) or frame: its opaque visible voxels as bits,
     /// made the first time a pointer looks at them (`pick_cells`).
     pick: std::sync::OnceLock<Vec<std::sync::OnceLock<Cells>>>,
@@ -553,7 +555,7 @@ impl VoxModel {
         let glass = visible.iter().zip(&frames).map(|(seen, frame)| seen.iter().copied().filter(|&k| frame[k as usize].1[3] < 255).collect()).collect();
         let smooth_glass = |m: &u8| *m != 0 && *m >> 4 == 0;
         let facets = if metal.iter().flatten().any(smooth_glass) { frames.iter().zip(&metal).map(|(frame, m)| facets(frame, m)).collect() } else { Vec::new() };
-        Self { size, frames, metal, glow: Vec::new(), shade: Vec::new(), facets, visible, glass, covered, bank: Vec::new(), baked: Vec::new(), parts: Vec::new(), pick: Default::default() }
+        Self { size, frames, metal, glow: Vec::new(), shade: Vec::new(), facets, visible, glass, covered, bank: Vec::new(), baked: Vec::new(), parts: Vec::new(), poses: Vec::new(), pick: Default::default() }
     }
 
     /// The opaque visible voxels of part `piece` of a figure, or of frame

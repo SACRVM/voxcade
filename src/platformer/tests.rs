@@ -790,8 +790,8 @@ fn each_set_of_frames_has_its_own_speed() {
     assert_eq!(seen, [5, 6, 6, 6, 6, 6], "once, the last frame held");
     for (frames, says) in [
         ("{ idle = [0] }", "frames.idle: the first and the last frame"),
-        ("{ idle = { first = 0 } }", "frames.idle (first, last, fps, stride, loop)"),
-        ("{ idle = { first = 0, last = 1, speed = 2 } }", "frames.idle (first, last, fps, stride, loop)"),
+        ("{ idle = { first = 0 } }", "frames.idle: the first and the last frame ({ 2, 5 }), or { first = 2, last = 5"),
+        ("{ idle = { first = 0, last = 1, speed = 2 } }", "frames.idle (first, last, poses, fps, stride, loop)"),
     ] {
         let cfg = config(&[("torch", &format!("behavior = \"prop\"\nframes = {frames}"))]);
         let err = format!("{:#}", Rules::from_game(&cfg, |_| None).unwrap_err());

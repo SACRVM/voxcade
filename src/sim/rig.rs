@@ -19,6 +19,9 @@ const ONE: Mat = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
 #[derive(Clone, Debug, PartialEq)]
 pub struct Rig {
     pub parts: Vec<RigPart>,
+    /// The figure's named poses (`[pose.NAME]`), which a piece's
+    /// `thing.state.parts` may name.
+    pub poses: Vec<crate::vvx::NamedPose>,
     /// The height of the point the whole model turns about, over its feet
     /// (`render::turn_centre`).
     pub centre: f32,

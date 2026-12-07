@@ -1226,7 +1226,7 @@ pub(crate) mod tests {
             b.prev = b.pos;
             b.advance_in(&world, &PhysicsConfig::default(), 1.5, &[]);
         };
-        let set = |first, last, fps, stride, looped| Frames { first, last, fps, stride, looped };
+        let set = |first, last, fps, stride, looped| Frames { first, last, fps, stride, looped, poses: &[] };
         let none = std::collections::BTreeMap::new();
         let sets = std::collections::BTreeMap::from([
             ("idle".to_string(), set(7, 8, 60.0, None, true)),

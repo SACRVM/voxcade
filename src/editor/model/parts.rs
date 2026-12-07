@@ -130,6 +130,65 @@ impl Editor {
         self.follow_figure();
     }
 
+    /// SAVE POSE: the pose as the figure's own under `name` (`[pose.NAME]`
+    /// in its file: what a kind's `frames` and a piece's
+    /// `thing.state.parts` name), in place of one of that name; a step.
+    pub fn save_pose(&mut self, name: &str) -> Result<(), String> {
+        let name = name.trim().to_string();
+        if !is_word(&name) {
+            return Err("A pose's name is a word: letters, digits and _, a letter first".into());
+        }
+        if self.rigging.pose.is_empty() {
+            return Err("Nothing to save: turn a part first (POSE)".into());
+        }
+        let order: Vec<String> = self.figure.as_ref().map_or_else(Vec::new, |f| f.tree.iter().map(|&(p, _)| f.parts()[p].name.clone()).collect());
+        let parts: Vec<crate::session::PoseEntry> = order
+            .iter()
+            .filter_map(|part| {
+                let posed = self.rigging.pose.get(part)?;
+                let turn = (posed.turn != [0.0; 3]).then_some(posed.turn);
+                let offset = (posed.offset != [0.0; 3]).then_some(posed.offset);
+                (turn.is_some() || offset.is_some()).then(|| crate::session::PoseEntry { part: part.clone(), turn, offset, glow: None })
+            })
+            .collect();
+        self.change_model_file(move |m| {
+            let pose = crate::vvx::NamedPose { name: name.clone(), parts: parts.clone() };
+            match m.poses.iter_mut().find(|p| p.name == name) {
+                Some(kept) => *kept = pose,
+                None => m.poses.push(pose),
+            }
+        });
+        self.follow_figure();
+        Ok(())
+    }
+
+    /// One of the figure's kept poses (by its place) shown in POSE, to look
+    /// at and change (a glow it keeps is not shown).
+    pub fn show_pose(&mut self, k: usize) {
+        let Some(pose) = self.model.as_ref().and_then(|m| m.poses.get(k)).cloned() else { return };
+        self.rigging.pose = pose.parts.iter().map(|e| (e.part.clone(), Posed { turn: e.turn.unwrap_or_default(), offset: e.offset.unwrap_or_default() })).collect();
+        self.rigging.playing = None;
+        self.set_posing(true);
+    }
+
+    /// One of the figure's kept poses (by its place) taken out of its file;
+    /// a step.
+    pub fn remove_pose(&mut self, k: usize) {
+        if self.model.as_ref().is_some_and(|m| k < m.poses.len()) {
+            self.change_model_file(move |m| {
+                m.poses.remove(k);
+            });
+            self.follow_figure();
+        }
+    }
+
+    /// A state of the humanoid rig played on the figure over and over, or
+    /// none (only looked at).
+    pub fn play_state(&mut self, state: Option<&'static str>) {
+        self.rigging.playing = state.map(|s| (s, std::time::Instant::now()));
+        self.follow_figure();
+    }
+
     /// The pose as Lua, `frame:model`'s pose table to copy into a game's
     /// code: the parts posed, in the figure's order, each its turns (0s
     /// left out), whole degrees as whole numbers.
@@ -587,6 +646,7 @@ impl Editor {
             // source now.
             let name = m.parts[k].name.clone();
             m.hand_down(&name);
+            m.pose_forget(&name);
             let gone = m.parts.remove(k);
             m.frames.remove(gone.frame);
             for o in &mut m.parts {
@@ -671,6 +731,7 @@ impl Editor {
             // shows as its own: a clone is no clone any more.
             let name = m.parts[a].name.clone();
             m.hand_down(&name);
+            m.pose_forget(&name);
             (m.parts[b].like, m.parts[b].mirror) = (None, None);
             let (from, to) = (m.parts[a].clone(), m.parts[b].clone());
             let (fb, tb) = (&m.frames[from.frame], &m.frames[to.frame]);
@@ -929,6 +990,11 @@ impl Editor {
         self.acting_on(all);
         self.change_model_file(move |m| {
             m.parts[k].name = new.clone();
+            for e in m.poses.iter_mut().flat_map(|p| &mut p.parts) {
+                if e.part == old {
+                    e.part = new.clone();
+                }
+            }
             for o in &mut m.parts {
                 if o.parent.as_deref() == Some(old.as_str()) {
                     o.parent = Some(new.clone());
@@ -2199,5 +2265,51 @@ pub(crate) mod tests {
         assert_eq!((f.tree[0].0, f.selected), (part(&ed, "group"), Some(part(&ed, "group"))));
         ed.undo();
         assert_eq!(std::fs::read_to_string(dir.join("car.vvx")).unwrap(), before);
+    }
+
+    /// SAVE POSE keeps the pose in the figure's file by name (one step,
+    /// written as the engine reads it), a kept pose is shown in POSE again,
+    /// RENAME of a part renames it in the poses, REMOVE of the pose takes it
+    /// out; a pose with nothing turned or a name that is no word is refused.
+    #[test]
+    fn a_pose_is_saved_shown_renamed_and_removed() {
+        let (mut ed, mut view, dir) = figure("pose-save");
+        let head = part(&ed, "head");
+        assert!(ed.save_pose("wave").is_err(), "nothing turned");
+        act(&mut ed, &mut view, Action::Pose);
+        act(&mut ed, &mut view, Action::Part(head));
+        act(&mut ed, &mut view, Action::PoseValue(1, 20.0));
+        assert!(ed.save_pose("two words").is_err());
+        let steps = ed.steps();
+        ed.save_pose("nod").unwrap();
+        assert_eq!(ed.steps(), steps + 1, "one step");
+        assert!(text(&dir).ends_with("\n[pose.nod]\nhead = { pitch = 20 }\n"), "{}", text(&dir));
+        crate::vvx::read(&text(&dir)).unwrap();
+        act(&mut ed, &mut view, Action::PoseReset);
+        act(&mut ed, &mut view, Action::ShowPose(0));
+        assert_eq!(ed.chosen_pose(), Some([0.0, 20.0, 0.0]), "shown again");
+        ed.rename_part(head, "skull").unwrap();
+        assert!(text(&dir).ends_with("[pose.nod]\nskull = { pitch = 20 }\n"), "{}", text(&dir));
+        act(&mut ed, &mut view, Action::RemovePose(0));
+        assert!(!text(&dir).contains("[pose"), "{}", text(&dir));
+    }
+
+    /// A state of the humanoid rig played turns the figure's parts by the
+    /// built-in movements; STOP puts it back.
+    #[test]
+    fn the_rigs_states_play_on_the_figure() {
+        let (mut ed, mut view, _dir) = figure("pose-play");
+        ed.rename_part(part(&ed, "arm"), "arm_right").unwrap();
+        let slash = crate::session::SHOWN_STATES.iter().position(|s| *s == "slash").unwrap() as u8;
+        act(&mut ed, &mut view, Action::PlayState(slash));
+        if let Some((_, since)) = &mut ed.rigging.playing {
+            *since -= std::time::Duration::from_millis(150);
+        }
+        ed.play_on();
+        let arm = part(&ed, "arm_right");
+        let turn = ed.figure.as_ref().unwrap().pose.get(arm).map(|p| p.turn).unwrap_or_default();
+        assert!(turn.dot(glam::Quat::IDENTITY).abs() < 0.99, "the arm swings: {turn}");
+        act(&mut ed, &mut view, Action::PlayState(u8::MAX));
+        assert!(ed.figure.as_ref().unwrap().pose.is_empty(), "stopped: at rest");
     }
 }

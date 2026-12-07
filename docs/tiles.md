@@ -178,6 +178,22 @@ at = [3, -3, 0]
   why; MOVE, ROTATE, JOINT (an empty root's too), RENAME, REMOVE work as
   for any part. `voxcade edit GAME --model FILE --shot OUT --add-empty
   [NAME]`.
+- Named poses (2026-12-07, the owner's yes to the RPG world draft, §1.3):
+  a figure keeps poses after its parts, a table each,
+  `[pose.victory]` with a line a part as a pose entry (`rotation`,
+  `pitch`, `roll`, `offset`, `glow`): `arm_right = { pitch = -150 }`. A
+  part the figure lacks is a mistake with its line, a model of frames
+  keeps none. A kind's `frames` names them (`idle = "guard"`, `walk = {
+  poses = { "step_a", "step_b" }, stride = 8 }`, the figure going from
+  one to the next) and a level's piece's `thing.state.parts = "open"`
+  takes one by its name. In the voxel editor POSE has SAVE (a name typed,
+  SAVE POSE: one step), POSES (a click shows one, × takes it out) and RIG
+  (the humanoid rig's built-in movements played on the figure); RENAME,
+  REMOVE and MERGE of a part rewrite the poses in the same step.
+  `voxcade sheet GAME MODEL --state slash` draws a rig's state in eight
+  steps; HUMANOID beside the plus at MODELS makes a figure of the rig's
+  parts, 32 tall, its joints set and its hands empty (`tools/figures.py`'s
+  `humanoid` the same).
 
 ```toml
 format = "voxcade voxel 1"

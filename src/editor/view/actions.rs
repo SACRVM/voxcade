@@ -46,6 +46,12 @@ pub enum Action {
     Pose,
     PoseValue(u8, f32),
     PoseReset,
+    /// One of the figure's kept poses (by its place) shown in POSE, or
+    /// taken out of its file; a state of the rig played (by its place in
+    /// `session::SHOWN_STATES`), or none (`u8::MAX`).
+    ShowPose(u16),
+    RemovePose(u16),
+    PlayState(u8),
     /// MIRROR: a part's partner of its pair made or made anew.
     MirrorPart(usize),
     /// MOVE at a turned part: along the figure's axes (GLOBAL) or its own.
@@ -427,6 +433,9 @@ pub fn act(ed: &mut Editor, view: &mut View, action: Action) {
         Action::Pose => ed.set_posing(!ed.rigging.posing),
         Action::PoseValue(axis, v) => ed.set_pose(axis as usize, v),
         Action::PoseReset => ed.reset_pose(),
+        Action::ShowPose(k) => ed.show_pose(k.into()),
+        Action::RemovePose(k) => ed.remove_pose(k.into()),
+        Action::PlayState(k) => ed.play_state(crate::session::SHOWN_STATES.get(k as usize).copied()),
         Action::SelRemove => ed.selection_step(crate::editor::model::selection::SelOp::Remove),
         Action::SelPaint => ed.selection_step(crate::editor::model::selection::SelOp::Paint(ed.colour)),
         Action::SelFlip(a) => ed.selection_step(crate::editor::model::selection::SelOp::Flip(a.min(2) as usize)),

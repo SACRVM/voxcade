@@ -188,6 +188,16 @@ impl<'a> Drawing<'a> {
         self.models.drawn(name).map_or(0, |m| crate::sim::things::figure_frame(sets, body, m.frames.len(), m.size.z as f32))
     }
 
+    /// The pose a set of a kind's frames gives the model `name`, a figure
+    /// of parts keeping the poses it names (`set_pose`; `set` with its time
+    /// and the distance walked since it began): empty where there is none.
+    pub fn set_pose(&self, name: &str, set: Option<(&Frames, f32, f32)>) -> Vec<PoseEntry> {
+        match (set.filter(|(f, ..)| !f.poses.is_empty()), self.models.drawn(name)) {
+            (Some((f, ticks, walked)), Some(m)) => super::set_pose(&m, f, ticks, walked),
+            _ => Vec::new(),
+        }
+    }
+
     /// One frame of the game's model `name` with its feet at `origin`,
     /// turned to `look` (quarter turns; the model's forward is +y),
     /// whitened by `tint`.
@@ -297,6 +307,13 @@ impl<'a> Drawing<'a> {
         let Some(m) = models.drawn(name) else { return };
         let frame = if rig.is_some() { 0 } else { crate::sim::things::figure_frame(sets, body, m.frames.len(), m.size.z as f32) };
         let swung = super::moving(rig, swing, body, m.size.z as f32, ticks);
+        // A set of its kind's frames naming the figure's poses, for what
+        // its body does, in place of what moves those parts otherwise.
+        let laid = match crate::sim::things::figure_set(sets, body) {
+            Some((f, age)) if !f.poses.is_empty() => super::set_pose(&m, f, age as f32 + self.alpha, body.walked),
+            _ => Vec::new(),
+        };
+        let swung = super::replacing(&laid, swung);
         let turns = self.picture_turns(&m.parts, &swung);
         self.picked(name, frame, origin, look, turn, &turns);
         self.keep_figure(name, &m, origin, look, turn, &turns, tint);

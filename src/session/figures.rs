@@ -116,6 +116,54 @@ pub fn posing_alone(pose: &[PoseEntry]) -> impl Fn(&str) -> PartPose + '_ {
     posing(pose, |_| PartPose::REST)
 }
 
+/// A set of a kind's frames that names a figure's kept poses
+/// (`Frames::poses`, `[pose.NAME]` in `model`) as it stands `ticks` after
+/// it began, `walked` voxels walked since: the pose it is at going over
+/// into the next (each part's rotation, offset and glow mixed); empty for
+/// a set of frames, or poses the model does not keep (the load said so).
+pub fn set_pose(model: &VoxModel, set: &crate::sim::things::Frames, ticks: f32, walked: f32) -> Vec<PoseEntry> {
+    let Some((a, b, t)) = set.pose_at(ticks, walked) else { return Vec::new() };
+    let kept = |name: &str| model.poses.iter().find(|p| p.name == name).map_or(&[][..], |p| &p.parts[..]);
+    let (a, b) = (kept(a), kept(b));
+    if t <= 0.0 || std::ptr::eq(a, b) {
+        return a.to_vec();
+    }
+    let mix = |x: Option<[f32; 3]>, y: Option<[f32; 3]>| -> Option<[f32; 3]> {
+        if x.is_none() && y.is_none() {
+            return None;
+        }
+        let (x, y) = (x.unwrap_or_default(), y.unwrap_or_default());
+        Some(std::array::from_fn(|i| x[i] + (y[i] - x[i]) * t))
+    };
+    let mut parts: Vec<&str> = a.iter().map(|e| e.part.as_str()).collect();
+    parts.extend(b.iter().map(|e| e.part.as_str()).filter(|p| !a.iter().any(|e| e.part == *p)));
+    parts
+        .into_iter()
+        .map(|part| {
+            let (x, y) = (a.iter().find(|e| e.part == part), b.iter().find(|e| e.part == part));
+            let glow = match (x.and_then(|e| e.glow), y.and_then(|e| e.glow)) {
+                (None, None) => None,
+                (g, h) => Some(g.unwrap_or(0.0) + (h.unwrap_or(0.0) - g.unwrap_or(0.0)) * t),
+            };
+            PoseEntry { part: part.to_string(), turn: mix(x.and_then(|e| e.turn), y.and_then(|e| e.turn)), offset: mix(x.and_then(|e| e.offset), y.and_then(|e| e.offset)), glow }
+        })
+        .collect()
+}
+
+/// A kept pose (`set_pose`) in place of what moves a figure otherwise
+/// (`under`: its rig, its swing) for the parts it names; the rest as
+/// `under` has them.
+pub fn replacing<'a>(laid: &'a [PoseEntry], under: impl Fn(&str) -> PartPose + 'a) -> impl Fn(&str) -> PartPose + 'a {
+    move |part| match laid.iter().find(|e| e.part == part) {
+        Some(e) => PartPose {
+            turn: e.turn.map_or(Quat::IDENTITY, |[round, pitch, roll]| turning(round, pitch, roll)),
+            offset: Vec3::from(e.offset.unwrap_or_default()),
+            glow: e.glow,
+        },
+        None => under(part),
+    }
+}
+
 /// What `draw` hands over for each voxel it draws as a cube: its corner,
 /// colour, metal, glow, the way it is lit and its free turn.
 pub(super) type Put<'a> = dyn FnMut(Vec3, [u8; 4], u8, u8, [i8; 4], [i8; 4], u8) + 'a;

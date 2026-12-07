@@ -700,9 +700,14 @@ impl EditorWindow {
                 crate::gui::marker::paint(ui.ctx(), tip);
             }
         });
-        let acted = !drawn.clicked.is_empty() || drawn.renamed.is_some() || drawn.renamed_part.is_some() || drawn.prop.is_some() || drawn.grouped.is_some() || drawn.group_renamed.is_some() || drawn.located.is_some();
+        let acted = !drawn.clicked.is_empty() || drawn.renamed.is_some() || drawn.renamed_part.is_some() || drawn.pose_saved.is_some() || drawn.prop.is_some() || drawn.grouped.is_some() || drawn.group_renamed.is_some() || drawn.located.is_some();
         if let Some((key, value)) = drawn.prop.take() {
             ed.set_prop(&key, value);
+        }
+        if let Some(typed) = drawn.pose_saved.take()
+            && let Err(problem) = ed.save_pose(&typed)
+        {
+            ed.message = Some(problem);
         }
         if let Some(typed) = drawn.grouped.take()
             && let Err(problem) = ed.set_group(&typed)
@@ -751,6 +756,11 @@ impl EditorWindow {
         let capture = self.capture.is_some_and(|late| late || (!acted && !delay.is_zero()));
         // A click changes what the panels show: once more at once.
         self.repaint_at = if acted { Some(Instant::now()) } else { Instant::now().checked_add(delay) };
+        // A state of the rig played: drawn anew every picture.
+        if ed.rigging.playing.is_some() {
+            ed.play_on();
+            self.repaint_at = Some(self.repaint_at.map_or(Instant::now(), |at| at.min(Instant::now() + Duration::from_millis(16))));
+        }
 
         // The world brought up to the editor, the frame drawn.
         let rebuilt = shown.update(ed);

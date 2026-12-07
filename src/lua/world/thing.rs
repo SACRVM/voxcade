@@ -442,7 +442,19 @@ fn part_placed(lua: &Lua, h: &Stage, id: u32, name: &str) -> mlua::Result<crate:
                 posed[n] = crate::sim::rig::Posed { turn: e.turn.unwrap_or_default(), offset: Vec3::from(e.offset.unwrap_or_default()) };
             }
         }
-        other => return Err(mlua::Error::runtime(format!("thing.state.parts of {}: a pose is parts by name, not a {}", piece_name(h, id), other.type_name()))),
+        // A pose the figure keeps by name: its entries of the chain.
+        Value::String(s) => {
+            let pose = s.to_str()?;
+            let Some(named) = rig.poses.iter().find(|p| p.name == *pose) else {
+                return Err(mlua::Error::runtime(format!("thing.state.parts of {}: {file} keeps no pose called \"{}\" ({})", piece_name(h, id), &*pose, super::pose::named_poses(&rig.poses))));
+            };
+            for e in &named.parts {
+                if let Some(n) = chain.iter().position(|&k| rig.parts[k].name == e.part) {
+                    posed[n] = crate::sim::rig::Posed { turn: e.turn.unwrap_or_default(), offset: Vec3::from(e.offset.unwrap_or_default()) };
+                }
+            }
+        }
+        other => return Err(mlua::Error::runtime(format!("thing.state.parts of {}: a pose is parts by name, or the name of a pose its figure keeps, not a {}", piece_name(h, id), other.type_name()))),
     }
     let way = crate::sim::rig::way(seen.body.look, seen.body.facing, piece.pitch, piece.roll);
     let at = seen.body.pos.floor().as_ivec3();

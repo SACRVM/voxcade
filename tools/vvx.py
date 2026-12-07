@@ -126,12 +126,44 @@ def _layers(cells, signs):
     return text + '"""\n'
 
 
-def _write(path, size, blocks, kept=None):
+def _pose_num(v):
+    """A number as the engine writes a pose's (Rust's shortest: -150, 0.5)."""
+    return str(int(v)) if float(v).is_integer() else repr(float(v))
+
+
+def _pose_key(name):
+    return name if name and all(c.isascii() and (c.isalnum() or c in "_-") for c in name) else _quoted(name)
+
+
+def _poses_text(poses):
+    """A figure's named poses as the engine writes them: [(name, [(part,
+    {rotation, pitch, roll, offset, glow})])], each word only when given
+    (a rotation's words only when not 0)."""
+    out = ""
+    for name, parts in poses or ():
+        out += f"\n[pose.{_pose_key(name)}]\n"
+        for part, e in parts:
+            words = []
+            turned = [k for k in ("rotation", "pitch", "roll") if k in e]
+            if turned:
+                words += [f"{k} = {_pose_num(e[k])}" for k in ("rotation", "pitch", "roll") if e.get(k, 0)]
+                if not words:
+                    words.append("rotation = 0")
+            if "offset" in e:
+                words.append("offset = [" + ", ".join(_pose_num(v) for v in e["offset"]) + "]")
+            if "glow" in e:
+                words.append(f"glow = {_pose_num(e['glow'])}")
+            out += f"{_pose_key(part)} = {{ {', '.join(words)} }}\n"
+    return out
+
+
+def _write(path, size, blocks, kept=None, poses=None):
     """blocks: (header lines, {(x, y, z): entry} in the model's box) a frame
     or part each, a third True for a clone (a part `like` another: its
     `at`, no layers), a fourth for an empty part (no layers, no like) where
     it stands from the pivot (its `at`, written unless the pivot); a
-    frame's header None."""
+    frame's header None. A figure's named poses after its parts (`poses`,
+    as `_poses_text` takes them)."""
     count = len({e for block in blocks for e in block[1].values()})
     signs = _Signs(count, kept)
     pivot = (size[0] // 2, size[1] // 2, 0)
@@ -157,6 +189,7 @@ def _write(path, size, blocks, kept=None):
             body += "".join(head[1:])
         if not linked and empty is None:
             body += _layers(own, signs)
+    body += _poses_text(poses)
     text = f'format = "{FORMAT}"\nsize = [{size[0]}, {size[1]}, {size[2]}]\n\n[palette]\n' + signs.lines() + body
     with open(path, "w") as f:
         f.write(text)
@@ -197,7 +230,7 @@ def _offset_line(offset):
     return "offset = [" + ", ".join(number(v) for v in offset) + "]\n"
 
 
-def write_parts(path, parts, colours, materials=None):
+def write_parts(path, parts, colours, materials=None, poses=None):
     """A figure of parts: each (name, size, its voxels as (x, y, z, colour
     index) in its own box, where its box's low corner stands in the figure),
     as gen_sokovox.write_parts takes them, and optionally its rest rotation
@@ -222,14 +255,14 @@ def write_parts(path, parts, colours, materials=None):
     for name, cells, rest, offset in placed:
         shifted = {tuple(p[a] - lo[a] for a in range(3)): e for p, e in cells.items()}
         blocks.append(([f'name = "{name}"\n', _offset_line(offset), _rest_lines(*rest)], shifted))
-    _write(path, size, blocks)
+    _write(path, size, blocks, poses=poses)
 
 
 def read(path):
     """A model file as {"size", "palette": {sign: entry text}, "colours":
     {sign: (r, g, b)}, "frames": [{(x, y, z): sign}], "parts": [(name,
     {(x, y, z): sign}, extra lines)], "links": {name: (source, mirror)},
-    "empties": {name: (x, y, z)}},
+    "empties": {name: (x, y, z)}, "poses": [(name, [(part, {word: value})])]},
     places in the model's box from 0. A clone (`like`, perhaps `mirror` =
     "x", "y" or "z") has its source's cells, mirrored within the source's
     box so, its box's low corner at its `at`. An empty part (neither
@@ -314,7 +347,8 @@ def read(path):
                     d[a] = hi[a] - lo[a] - d[a]
                 out[(at[0] + pivot[0] + d[0], at[1] + pivot[1] + d[1], at[2] + d[2])] = s
         parts[k] = (name, out, extra)
-    return {"size": size, "palette": palette, "colours": colours, "markers": markers, "frames": frames, "parts": parts, "links": links, "empties": empties}
+    poses = [(name, list(pose.items())) for name, pose in data.get("pose", {}).items()]
+    return {"size": size, "palette": palette, "colours": colours, "markers": markers, "frames": frames, "parts": parts, "links": links, "empties": empties, "poses": poses}
 
 
 def write_model(path, model, kept=None):
@@ -336,7 +370,7 @@ def write_model(path, model, kept=None):
         blocks = [([head(name), extra], entries(cells), name in model.get("links", {}), empties.get(name)) for name, cells, extra in model["parts"]]
     else:
         blocks = [(None, entries(cells)) for cells in model["frames"]]
-    _write(path, model["size"], blocks, kept)
+    _write(path, model["size"], blocks, kept, model.get("poses"))
 
 
 def write_world(path, model, signs):

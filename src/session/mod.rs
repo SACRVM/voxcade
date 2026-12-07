@@ -53,7 +53,7 @@ mod tests;
 pub use drawing::*;
 pub use figures::*;
 pub use models::*;
-pub use moves::{Animation, Before, Blow, Doing, Rig, Stroke, humanoid, moving};
+pub use moves::{Animation, Before, Blow, Doing, Rig, SHOWN_STATES, Stroke, humanoid, moving, shown};
 pub use pick::{Pick, PickScene};
 use sound::*;
 pub use sound::NewMusic;

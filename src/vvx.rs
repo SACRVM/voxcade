@@ -180,6 +180,54 @@ pub struct Shape {
     /// A figure of parts (`[[part]]`), else frames.
     pub parted: bool,
     pub pieces: Vec<Piece>,
+    /// A figure's named poses (`[pose.NAME]`), in the file's order.
+    pub poses: Vec<NamedPose>,
+}
+
+/// A pose a figure of parts keeps by name (`[pose.victory]`, each line a
+/// part as a pose entry: `arm_right = { pitch = -150 }`): what a kind's
+/// `frames` and a piece's `thing.state.parts` name.
+#[derive(Clone, Debug, PartialEq)]
+pub struct NamedPose {
+    pub name: String,
+    pub parts: Vec<crate::session::PoseEntry>,
+}
+
+/// A pose entry's keys, as a pose in Lua writes them.
+const POSE_KEYS: [&str; 5] = ["rotation", "pitch", "roll", "offset", "glow"];
+
+/// A key as TOML writes it: bare where it can be, else quoted.
+fn key_text(key: &str) -> String {
+    if !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') { key.to_string() } else { quoted(key) }
+}
+
+/// A figure's named poses as their tables (`[pose.NAME]`).
+fn poses_text(poses: &[NamedPose]) -> String {
+    let mut out = String::new();
+    for pose in poses {
+        out += &format!("\n[pose.{}]\n", key_text(&pose.name));
+        for e in &pose.parts {
+            let mut words: Vec<String> = Vec::new();
+            if let Some(turn) = e.turn {
+                for (key, degrees) in ROTATION.iter().zip(turn) {
+                    if degrees != 0.0 {
+                        words.push(format!("{key} = {degrees}"));
+                    }
+                }
+                if words.is_empty() {
+                    words.push("rotation = 0".into());
+                }
+            }
+            if let Some(o) = e.offset {
+                words.push(format!("offset = {}", triple_text(Vec3::from(o))));
+            }
+            if let Some(g) = e.glow {
+                words.push(format!("glow = {g}"));
+            }
+            out += &format!("{} = {{ {} }}\n", key_text(&e.part), words.join(", "));
+        }
+    }
+    out
 }
 
 /// A frame or a part of a `Shape`.
@@ -464,7 +512,7 @@ fn shape_of(model: &VoxModel, rig: &[Rig]) -> Shape {
             })
             .collect()
     };
-    Shape { size: model.size, parted: !model.parts.is_empty(), pieces }
+    Shape { size: model.size, parted: !model.parts.is_empty(), pieces, poses: model.poses.clone() }
 }
 
 /// The text of a `Shape`, keeping the signs of `kept`; with `all` every
@@ -525,6 +573,9 @@ pub fn write_shape(shape: &Shape, kept: &Palette, all: bool) -> String {
             Some((_, layers)) => body += &layers_text(&layers),
             None => body += "layers = \"\"\n",
         }
+    }
+    if shape.parted {
+        body += &poses_text(&shape.poses);
     }
     let s = shape.size;
     format!("format = \"{FORMAT}\"\nsize = [{}, {}, {}]\n\n[palette]\n{}{body}", s.x, s.y, s.z, signs.lines(all))
@@ -860,6 +911,40 @@ impl Reader<'_> {
         Ok(())
     }
 
+    /// A figure's named poses (`[pose.NAME]`, `pose`'s table), each line a
+    /// part of `parts` as a pose entry; every mistake with its line.
+    fn poses(&self, item: &Item, parts: &[&str]) -> Result<Vec<NamedPose>> {
+        let table = item.as_table_like().ok_or_else(|| self.fail(item.span(), "pose must be tables of their own: [pose.NAME]"))?;
+        let mut poses = Vec::new();
+        for (name, pose) in table.iter() {
+            if name.trim().is_empty() {
+                return Err(self.fail(pose.span(), "a pose's name must not be empty"));
+            }
+            let lines = pose.as_table_like().ok_or_else(|| self.fail(pose.span(), format!("pose '{name}' must be a table of parts: [pose.{name}] with arm_right = {{ pitch = 90 }}")))?;
+            let mut entries = Vec::new();
+            for (part, e) in lines.iter() {
+                if !parts.contains(&part) {
+                    let near = crate::audio::words::near(part, parts.iter().copied()).map_or(String::new(), |n| format!(" (did you mean '{n}'?)"));
+                    return Err(self.fail(e.span(), format!("pose '{name}': no part is called '{part}'{near} (the parts are {})", parts.join(", "))));
+                }
+                let what = format!("pose '{name}', {part}");
+                let words = e.as_table_like().ok_or_else(|| self.fail(e.span(), format!("{what}: a table of rotation, pitch, roll, offset and glow, {{ pitch = 90 }}")))?;
+                self.only(words, &POSE_KEYS, &what)?;
+                let mut turn = None;
+                for (i, key) in ROTATION.iter().enumerate() {
+                    if let Some(v) = words.get(key) {
+                        turn.get_or_insert([0.0; 3])[i] = self.number(v, &format!("{what}: {key}"))?;
+                    }
+                }
+                let offset = words.get("offset").map(|v| self.triple(v, &format!("{what}: offset"))).transpose()?;
+                let glow = words.get("glow").map(|v| self.fraction(v, &format!("{what}: glow"))).transpose()?;
+                entries.push(crate::session::PoseEntry { part: part.to_string(), turn, offset, glow });
+            }
+            poses.push(NamedPose { name: name.to_string(), parts: entries });
+        }
+        Ok(poses)
+    }
+
     /// Only the fields `allowed` may be in `table`, `what` named in the
     /// mistake.
     pub fn only(&self, table: &dyn TableLike, allowed: &[&str], what: &str) -> Result<()> {
@@ -999,6 +1084,7 @@ pub fn model_of(shape: &Shape) -> VoxModel {
         model
     };
     model.size = size;
+    model.poses = shape.poses.clone();
     model
 }
 
@@ -1010,7 +1096,7 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
     let r = Reader { src };
     let top = doc.as_table();
     check_format(&r, top)?;
-    r.only(top, &["format", "size", "palette", "frame", "part"], "a model")?;
+    r.only(top, &["format", "size", "palette", "frame", "part", "pose"], "a model")?;
     let (size, size_item) = r.size(top, "the model's box, in voxels", "size must be at least one voxel each way")?;
     let volume = size.as_i64vec3().element_product();
     if volume > MOST_VOXELS {
@@ -1068,7 +1154,10 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
             if pieces.is_empty() {
                 bail!("the model has no frame: [[frame]] with its layers");
             }
-            Shape { size, parted: false, pieces }
+            if let Some(p) = top.get("pose") {
+                return Err(r.fail(p.span(), "a model of frames has no poses: a figure of parts does ([[part]]s, then [pose.NAME])"));
+            }
+            Shape { size, parted: false, pieces, poses: Vec::new() }
         }
         (None, Some(p)) => {
             let list = tables(p).ok_or_else(|| r.fail(p.span(), "parts must be tables: [[part]] with a name"))?;
@@ -1191,7 +1280,11 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
             if let Some(why) = crate::vox::ring_mistake(&parents, &names, "parent") {
                 bail!(why);
             }
-            Shape { size, parted: true, pieces }
+            let poses = match top.get("pose") {
+                Some(item) => r.poses(item, &names)?,
+                None => Vec::new(),
+            };
+            Shape { size, parted: true, pieces, poses }
         }
         (Some(f), Some(_)) => return Err(r.fail(f.span(), "a model is frames ([[frame]]) or the parts of a figure ([[part]]), not both")),
         (None, None) => bail!("the model has no [[frame]] and no [[part]]"),
@@ -2022,5 +2115,45 @@ for name, cells, _ in m["parts"]:
             }
         }
         std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// A figure with named poses, as the engine writes it.
+    const POSED: &str = "format = \"voxcade voxel 1\"\nsize = [2, 1, 2]\n\n[palette]\na = \"#808080\"\n\n[[part]]\nname = \"body\"\nat = [-1, 0, 0]\nlayers = \"\"\"\na\n\"\"\"\n\n[[part]]\nname = \"arm right\"\nat = [0, 0, 1]\nparent = \"body\"\nlayers = \"\"\"\na\n\"\"\"\n\n[pose.victory]\n\"arm right\" = { pitch = -150 }\nbody = { rotation = 0, offset = [0, 0.5, 0], glow = 1 }\n\n[pose.\"at rest\"]\nbody = { roll = 2.5 }\n";
+
+    /// A figure's named poses are read and written back to the byte, by
+    /// the engine and by tools/vvx.py, and come into the model.
+    #[test]
+    fn a_figures_poses_are_kept_by_name() {
+        let (shape, palette) = read_shape(POSED).unwrap();
+        assert_eq!(write_shape(&shape, &palette, false), POSED);
+        let model = read(POSED).unwrap();
+        let names: Vec<&str> = model.poses.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["victory", "at rest"]);
+        assert_eq!(model.poses[0].parts[0], crate::session::PoseEntry { part: "arm right".into(), turn: Some([0.0, -150.0, 0.0]), offset: None, glow: None });
+        assert_eq!(model.poses[0].parts[1], crate::session::PoseEntry { part: "body".into(), turn: Some([0.0; 3]), offset: Some([0.0, 0.5, 0.0]), glow: Some(1.0) });
+        if std::process::Command::new("python3").arg("--version").output().is_err() {
+            eprintln!("SKIPPED a_figures_poses_are_kept_by_name's Python half: no python3 on this machine");
+            return;
+        }
+        let dir = crate::scratch::Scratch::new("vvx-poses");
+        std::fs::write(dir.join("in.vvx"), POSED).unwrap();
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let run = std::process::Command::new("python3").arg("-B").arg("-c").arg("import sys; sys.path.insert(0, sys.argv[1]); import vvx; vvx.write_model(sys.argv[3], vvx.read(sys.argv[2]))").arg(root.join("tools")).arg(dir.join("in.vvx")).arg(dir.join("out.vvx")).output().unwrap();
+        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+        assert_eq!(std::fs::read_to_string(dir.join("out.vvx")).unwrap(), POSED);
+    }
+
+    /// A pose naming a part the figure lacks, a model of frames with poses
+    /// and a glow past 1 are mistakes with their line.
+    #[test]
+    fn a_poses_mistakes_say_their_line() {
+        let e = read_shape(&POSED.replace("\"arm right\" = { pitch", "arm_rigth = { pitch")).unwrap_err().to_string();
+        assert!(e.contains("line 23") && e.contains("pose 'victory': no part is called 'arm_rigth'") && e.contains("(the parts are body, arm right)"), "{e}");
+        let e = read_shape(&POSED.replace("glow = 1", "glow = 2")).unwrap_err().to_string();
+        assert!(e.contains("pose 'victory', body: glow must be between 0 and 1"), "{e}");
+        let e = read_shape(&POSED.replace("{ roll = 2.5 }", "{ yaw = 2.5 }")).unwrap_err().to_string();
+        assert!(e.contains("'yaw' is no field of pose 'at rest', body"), "{e}");
+        let frames = "format = \"voxcade voxel 1\"\nsize = [1, 1, 1]\n\n[palette]\na = \"#808080\"\n\n[[frame]]\nlayers = \"\"\"\na\n\"\"\"\n\n[pose.up]\n";
+        assert!(read_shape(frames).unwrap_err().to_string().contains("a model of frames has no poses"), "{}", read_shape(frames).unwrap_err());
     }
 }

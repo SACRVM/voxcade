@@ -548,6 +548,27 @@ fn a_part_is_where_its_state_poses_it() {
     assert_eq!(asking.game.inspect()["things"], quiet.game.inspect()["things"]);
 }
 
+/// A piece's `thing.state.parts` may name a pose its figure keeps
+/// (`[pose.NAME]`): drawn and answered by `thing:part` as the same pose
+/// written out; a name it does not keep is a mistake naming those it does.
+#[test]
+fn a_piece_takes_a_pose_its_figure_keeps_by_name() {
+    let kept = format!("{DOOR}\n[pose.open]\nleaf = {{ rotation = -90 }}\nhandle = {{ offset = [0, 0, 2] }}\n");
+    let dir = pieces_folder("part-named", "", DOORWAY, SHOW_PART);
+    std::fs::write(dir.join("door.vvx"), &kept).unwrap();
+    let mut g = game_in(&dir);
+    assert_eq!(halted(&g), "");
+    said(&mut g, "level:thing('door').state.parts = 'open'");
+    assert_eq!(part_said(&mut g, "door", "handle"), "35.0,27.0,7.5 34.5,26.5,7.0 35.5,27.5,8.0 35.5,27.0,7.5", "as the pose written out");
+    let named = door_draws(&g);
+    said(&mut g, "level:thing('door').state.parts = { leaf = { rotation = -90 }, handle = { offset = { 0, 0, 2 } } }");
+    let written: Vec<_> = door_draws(&g);
+    assert_eq!(named.iter().map(|d| (d.rot, d.shift)).collect::<Vec<_>>(), written.iter().map(|d| (d.rot, d.shift)).collect::<Vec<_>>(), "drawn the same");
+    let answer = said(&mut g, "level:thing('door').state.parts = 'shut'");
+    steps(&mut g, 1);
+    assert!(format!("{answer}{}", halted(&g)).contains("thing.state.parts of 'door': door.vvx keeps no pose called \"shut\" (its poses: open)"), "{answer} {}", halted(&g));
+}
+
 /// On the quarter turns every answer is exact: a door facing each of the
 /// four ways (one tipped over too) gives wholes and halves, never 9.9999995;
 /// turned freely, its joint lies where the turn takes it.
@@ -705,7 +726,8 @@ fn a_pieces_pose_is_checked() {
         ("level:thing('door').state.parts = { leaf = { rotation = 'open' } }", "thing.state.parts of 'door', part 'leaf': the rotation's rotation is a number of degrees"),
         ("level:thing('door').state.parts = { leaf = { turn = 90 } }", "thing.state.parts of 'door', part 'leaf': 'turn' is called 'rotation' now"),
         ("level:thing('door').state.parts = { leaf = 90 }", "thing.state.parts of 'door': a pose is parts by name, each a rotation"),
-        ("level:thing('door').state.parts = 'open'", "thing.state.parts of 'door': a pose is parts by name, each a rotation ({ leaf = { rotation = 90 } }), or nil for at rest, not a string"),
+        ("level:thing('door').state.parts = 'open'", "thing.state.parts of 'door': door.vvx keeps no pose called \"open\" (it keeps none: [pose.NAME] in its file)"),
+        ("level:thing('door').state.parts = true", "thing.state.parts of 'door': a pose is parts by name, each a rotation ({ leaf = { rotation = 90 } }), the name of a pose its figure keeps (\"open\"), or nil for at rest, not a boolean"),
     ] {
         let mut g = doorway("pose-wrong", &format!("function on_tick()\n  {line}\nend\n"));
         steps(&mut g, 1);

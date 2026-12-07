@@ -153,3 +153,51 @@ fn a_model_held_on_a_part_the_figure_lacks_is_a_mistake() {
     let _ = legs(&g);
     assert!(halted(&g).contains("frame:model: the third is a frame or { on = part, frame = n }; no key at"), "{}", halted(&g));
 }
+
+/// The figure with two kept poses.
+fn posed_man() -> String {
+    format!("{MAN}\n[pose.kick]\nleg_left = {{ pitch = 40 }}\n\n[pose.back]\nleg_left = {{ pitch = -40 }}\n")
+}
+
+fn conf_frames(frames: &str) -> String {
+    format!("function conf(c)\n  c.world.size = {{ 64, 64, 8 }}\n  c.things.man = {{ model = \"man.vvx\", rig = \"humanoid\", frames = {frames} }}\nend\n")
+}
+
+/// A kind's frames may name the poses its figure keeps: standing, its
+/// idle pose in place of the rig's for the parts it names; walking, a set
+/// of two goes from one to the other by the distance walked.
+#[test]
+fn a_kinds_frames_name_the_poses_its_figure_keeps() {
+    let dir = code_world("rig-poses", MAIN, &[("conf.lua", &conf_frames("{ idle = 'kick', walk = { poses = { 'kick', 'back' }, stride = 4 } }")), ("man.vvx", &posed_man())]);
+    let mut g = game_in(&dir);
+    steps(&mut g, 20);
+    assert_eq!(halted(&g), "");
+    let still = legs(&g);
+    // (Seen facing the camera: the kick's turn about the leg's x as the
+    // world sees it.)
+    let (axis, angle) = still[1].to_axis_angle();
+    assert!((angle.to_degrees() - 40.0).abs() < 0.01 && axis.x.abs() > 0.9999, "standing, the kick: {axis} {}", angle.to_degrees());
+    said(&mut g, "world.state.go = true");
+    let mut seen = Vec::new();
+    for _ in 0..12 {
+        steps(&mut g, 1);
+        seen.push(legs(&g)[1]);
+    }
+    // (Facing east now: how far it is turned, either way.)
+    let angles: Vec<f32> = seen.iter().map(|q| q.to_axis_angle().1.to_degrees()).collect();
+    let (kicks, between) = (angles.iter().filter(|a| (**a - 40.0).abs() < 1.0).count(), angles.iter().filter(|a| **a < 30.0).count());
+    assert!(kicks > 0 && between > 0, "walking, from the kick to the back and on through what lies between: {angles:?}");
+}
+
+/// A set naming a pose the figure does not keep, or a pose for a model of
+/// frames, is a mistake as the game loads.
+#[test]
+fn a_set_of_poses_the_figure_lacks_is_a_mistake() {
+    let dir = code_world("rig-pose-none", MAIN, &[("conf.lua", &conf_frames("{ idle = 'wave' }")), ("man.vvx", &posed_man())]);
+    let e = start_error(&dir);
+    assert!(e.contains("c.things.man.frames.idle: its model man.vvx keeps no pose called \"wave\" (its poses: kick, back)"), "{e}");
+    let frames = "function conf(c)\n  c.world.size = { 64, 64, 8 }\n  c.things.man = { model = \"box.vvx\", frames = { idle = 'wave' } }\nend\n".to_string();
+    let dir = code_world("rig-pose-frames", MAIN, &[("conf.lua", &frames), ("box.vvx", BOX)]);
+    let e = start_error(&dir);
+    assert!(e.contains("c.things.man.frames.idle: \"wave\" names a pose, which a figure of parts keeps"), "{e}");
+}

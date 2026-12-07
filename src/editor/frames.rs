@@ -36,6 +36,9 @@ pub struct ModelFile {
     /// A figure's parts, each made of the frame of its place (none for a
     /// model of frames).
     pub parts: Vec<Placed>,
+    /// A figure's named poses (`[pose.NAME]`), kept as the file has them
+    /// and renamed with their parts.
+    pub poses: Vec<vvx::NamedPose>,
     /// A MagicaVoxel file, shown only (the IDE's picture): never saved.
     pub foreign: bool,
     /// The text as it was read, and the model as it came of it: saved as
@@ -95,6 +98,7 @@ pub struct Shaped {
     pub parts: Vec<Placed>,
     pub size: IVec3,
     pub palette: Vec<Colour>,
+    pub poses: Vec<vvx::NamedPose>,
 }
 
 /// A material plain: the colour alone.
@@ -159,7 +163,7 @@ impl ModelFile {
         let pivot = vvx::pivot(scene.size);
         let mat = |[r, g, b]: [u8; 3]| Mat { rgba: [r, g, b, 255], metal: 0, glow: 0 };
         let voxels = scene.cells.iter().enumerate().filter(|(_, v)| **v != 0 && (**v as usize) <= scene.colours.len()).map(|(i, v)| (scene.position(i) - pivot, mat(scene.colours[*v as usize - 1]))).collect();
-        let shape = Shape { size: scene.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }] };
+        let shape = Shape { size: scene.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }], poses: Vec::new() };
         Ok(Self::of(path, &shape, &Palette::default(), String::new(), true))
     }
 
@@ -216,8 +220,8 @@ impl ModelFile {
                 parts.push(Placed { name: piece.name.clone(), frame: i, low, parent: piece.parent.clone(), joint: piece.joint, rotation: piece.rotation, offset: piece.offset, like: piece.like.clone(), mirror: piece.mirror, empty: piece.empty.is_some() });
             }
         }
-        let loaded = Shaped { frames: frames.clone(), parts: parts.clone(), size: shape.size, palette: colours.clone() };
-        Self { path: path.to_path_buf(), palette: colours, size: shape.size, frames, parts, foreign, signs: Palette::of_text(&text), text, loaded, read_back: Default::default() }
+        let loaded = Shaped { frames: frames.clone(), parts: parts.clone(), size: shape.size, palette: colours.clone(), poses: shape.poses.clone() };
+        Self { path: path.to_path_buf(), palette: colours, size: shape.size, frames, parts, poses: shape.poses.clone(), foreign, signs: Palette::of_text(&text), text, loaded, read_back: Default::default() }
     }
 
     /// A new model to begin with (the IDE's NEW MODEL): one frame, 8 voxels
@@ -234,12 +238,61 @@ impl ModelFile {
         }
         let palette = vec![Colour { key: [204, 112, 72], sign: None, mat: plain([204, 112, 72]) }];
         let loaded = Shaped::default();
-        Self { path: path.to_path_buf(), palette, size: frame.size, frames: vec![frame], parts: Vec::new(), foreign: false, text: String::new(), loaded, signs: Palette::default(), read_back: Default::default() }
+        Self { path: path.to_path_buf(), palette, size: frame.size, frames: vec![frame], parts: Vec::new(), poses: Vec::new(), foreign: false, text: String::new(), loaded, signs: Palette::default(), read_back: Default::default() }
+    }
+
+    /// A new figure of the humanoid rig's parts to begin with (the IDE's
+    /// HUMANOID beside NEW MODEL): blocky, in the proportions of a figure
+    /// `8 * u` voxels tall (u 4: 32, a head 8 each way, a body 8 wide, 12
+    /// high and 4 deep, arms and legs 4 by 12 by 4), standing on its pivot
+    /// facing +y; the joints set (the neck, the shoulders a voxel under the
+    /// arms' tops, the hips) and the empty hands `hand_left`, `hand_right`
+    /// in the fists, pitched -90 so what they hold points forward. Plain
+    /// colours, one a material: skin, a shirt, trousers. Not saved until
+    /// `save`.
+    pub fn humanoid(path: &Path, u: i32) -> Self {
+        let u = u.max(2) & !1;
+        let (skin, shirt, trousers) = ([224, 180, 140], [74, 120, 176], [60, 60, 80]);
+        let mat = |c: [u8; 3]| Mat { rgba: [c[0], c[1], c[2], 255], metal: 0, glow: 0 };
+        let cube = |lo: IVec3, hi: IVec3, colour: &dyn Fn(IVec3) -> [u8; 3]| -> Vec<(IVec3, Mat)> {
+            let mut out = Vec::new();
+            for z in lo.z..=hi.z {
+                for y in lo.y..=hi.y {
+                    for x in lo.x..=hi.x {
+                        let v = IVec3::new(x, y, z);
+                        out.push((v, mat(colour(v))));
+                    }
+                }
+            }
+            out
+        };
+        let half = u / 2;
+        let piece = |name: &str, parent: Option<&str>, joint: Option<Vec3>, voxels: Vec<(IVec3, Mat)>| Piece { name: name.into(), voxels, parent: parent.map(str::to_string), joint, ..Piece::default() };
+        let arm = |x0: i32| cube(IVec3::new(x0, -half, 3 * u), IVec3::new(x0 + u - 1, half - 1, 6 * u - 1), &|v| if v.z < 3 * u + u { skin } else { shirt });
+        let shoulder = 6 * u - 1;
+        let hand = |name: &str, arm: &str, x: f32| {
+            let joint = Vec3::new(x, 0.0, (3 * u + half) as f32);
+            Piece { name: name.into(), parent: Some(arm.into()), joint: Some(joint), rotation: [0.0, -90.0, 0.0], empty: Some(joint.floor().as_ivec3()), ..Piece::default() }
+        };
+        let pieces = vec![
+            piece("body", None, None, cube(IVec3::new(-u, -half, 3 * u), IVec3::new(u - 1, half - 1, 6 * u - 1), &|_| shirt)),
+            piece("head", Some("body"), Some(Vec3::new(0.0, 0.0, (6 * u) as f32)), cube(IVec3::new(-u, -u, 6 * u), IVec3::new(u - 1, u - 1, 8 * u - 1), &|_| skin)),
+            piece("arm_left", Some("body"), Some(Vec3::new(-1.5 * u as f32, 0.0, shoulder as f32)), arm(-2 * u)),
+            piece("arm_right", Some("body"), Some(Vec3::new(1.5 * u as f32, 0.0, shoulder as f32)), arm(u)),
+            piece("leg_left", Some("body"), Some(Vec3::new(-half as f32, 0.0, (3 * u) as f32)), cube(IVec3::new(-u, -half, 0), IVec3::new(-1, half - 1, 3 * u - 1), &|_| trousers)),
+            piece("leg_right", Some("body"), Some(Vec3::new(half as f32, 0.0, (3 * u) as f32)), cube(IVec3::new(0, -half, 0), IVec3::new(u - 1, half - 1, 3 * u - 1), &|_| trousers)),
+            hand("hand_left", "arm_left", -1.5 * u as f32),
+            hand("hand_right", "arm_right", 1.5 * u as f32),
+        ];
+        let shape = Shape { size: IVec3::new(4 * u, 2 * u, 8 * u), parted: true, pieces, poses: Vec::new() };
+        let mut made = Self::of(path, &shape, &Palette::default(), String::new(), false);
+        made.loaded = Shaped::default();
+        made
     }
 
     /// Its frames, parts, box and palette as a step keeps them.
     pub fn shaped(&self) -> Shaped {
-        Shaped { frames: self.frames.clone(), parts: self.parts.clone(), size: self.size, palette: self.palette.clone() }
+        Shaped { frames: self.frames.clone(), parts: self.parts.clone(), size: self.size, palette: self.palette.clone(), poses: self.poses.clone() }
     }
 
     /// Its frames, parts, box and palette as a step gives them back.
@@ -248,11 +301,12 @@ impl ModelFile {
         self.parts = to.parts.clone();
         self.size = to.size;
         self.palette = to.palette.clone();
+        self.poses = to.poses.clone();
     }
 
     /// Whether it is as `shaped` holds it.
     pub fn is(&self, shaped: &Shaped) -> bool {
-        self.frames == shaped.frames && self.parts == shaped.parts && self.size == shaped.size && self.palette == shaped.palette
+        self.frames == shaped.frames && self.parts == shaped.parts && self.size == shaped.size && self.palette == shaped.palette && self.poses == shaped.poses
     }
 
     /// It is a figure of parts: its frames are its parts, not frames of a
@@ -319,6 +373,14 @@ impl ModelFile {
         }
     }
 
+    /// Part `name` taken out of every named pose (the part removed or
+    /// merged away).
+    pub fn pose_forget(&mut self, name: &str) {
+        for pose in &mut self.poses {
+            pose.parts.retain(|e| e.part != name);
+        }
+    }
+
     /// What the file says now (`Shape`): a figure's box grown to hold
     /// every part about the same pivot (raised, every part alike, when one
     /// reaches under the floor), the voxels in the text's reading order.
@@ -327,7 +389,7 @@ impl ModelFile {
             let size = self.frames.iter().map(|f| f.size).fold(IVec3::ONE, IVec3::max);
             let pivot = vvx::pivot(size);
             let pieces = self.frames.iter().map(|f| Piece { voxels: self.reading(f, -pivot), ..Piece::default() }).collect();
-            return Shape { size, parted: false, pieces };
+            return Shape { size, parted: false, pieces, poses: Vec::new() };
         }
         let (raise, size) = self.fitted();
         let pieces = self
@@ -339,7 +401,7 @@ impl ModelFile {
                 Piece { name: p.name.clone(), voxels, parent: p.parent.clone(), joint: p.joint.map(|j| j + raise.as_vec3()), rotation: p.rotation, offset: p.offset, like: p.like.clone(), mirror: p.mirror, empty: p.empty.then_some(p.low + raise) }
             })
             .collect();
-        Shape { size, parted: true, pieces }
+        Shape { size, parted: true, pieces, poses: self.poses.clone() }
     }
 
     /// A figure's box as tight as its parts allow, about its pivot (as it
@@ -1010,6 +1072,43 @@ pub(crate) fn free_key(colours: &[Colour], want: [u8; 3]) -> [u8; 3] {
 
 #[cfg(test)]
 mod tests {
+    /// HUMANOID's figure: the humanoid rig's parts, 32 tall and standing on
+    /// its pivot, the joints set, the hands empty and pitched -90; the
+    /// engine reads it and the rig check finds every part.
+    #[test]
+    fn a_humanoid_begins_with_the_rigs_parts_and_joints() {
+        let dir = crate::scratch::Scratch::new("humanoid");
+        let path = dir.join("man.vvx");
+        ModelFile::humanoid(&path, 4).save().unwrap();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let model = crate::vvx::read(&text).unwrap();
+        assert_eq!(model.size, IVec3::new(16, 8, 32));
+        let names: Vec<&str> = model.parts.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["body", "head", "arm_left", "arm_right", "leg_left", "leg_right", "hand_left", "hand_right"]);
+        for p in crate::session::Rig::Humanoid.parts() {
+            assert!(names.contains(p), "{p}");
+        }
+        assert!(text.contains("name = \"arm_right\"\nat = [4, -2, 12]\nparent = \"body\"\njoint = [6, 0, 23]\n"), "{text}");
+        assert!(text.contains("name = \"hand_right\"\nat = [6, 0, 14]\nparent = \"arm_right\"\njoint = [6, 0, 14]\npitch = -90\n"), "{text}");
+        let hand = model.parts.iter().find(|p| p.name == "hand_left").unwrap();
+        assert!(hand.voxels.is_empty() && hand.rest == [0.0, -90.0, 0.0]);
+        // tools/figures.py's humanoid makes the same figure.
+        if std::process::Command::new("python3").arg("--version").output().is_err() {
+            eprintln!("SKIPPED a_humanoid_begins_with_the_rigs_parts_and_joints' Python half: no python3 on this machine");
+            return;
+        }
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let py = dir.join("py.vvx");
+        let run = std::process::Command::new("python3").arg("-B").arg("-c").arg("import sys; sys.path.insert(0, sys.argv[1]); import figures; figures.save_rig(__import__('pathlib').Path(sys.argv[2]), {}, figures.humanoid(4), (8, 2))").arg(root.join("tools")).arg(&py).output().unwrap();
+        assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
+        let theirs = crate::vvx::read(&std::fs::read_to_string(&py).unwrap()).unwrap();
+        assert_eq!(theirs.size, model.size);
+        for (a, b) in model.parts.iter().zip(&theirs.parts) {
+            let cells = |m: &crate::vox::VoxModel, p: &crate::vox::Part| p.voxels.iter().map(|&k| (m.frames[0][k as usize].0.to_array(), m.frames[0][k as usize].1)).collect::<std::collections::BTreeSet<_>>();
+            assert_eq!((&a.name, a.parent, a.joint, a.rest, cells(&model, a)), (&b.name, b.parent, b.joint, b.rest, cells(&theirs, b)));
+        }
+    }
+
     use super::*;
 
     /// Every model and block of every game and template, opened in the

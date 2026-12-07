@@ -122,6 +122,12 @@ impl<K: Kit> LuaGame<K> {
                     let tall = out.model_of(file).map_or(1.0, |m| m.size.z as f32);
                     let ticks = self.stage.host.sim().tick as f32 + out.alpha();
                     let swung = crate::session::moving(kind.and_then(|k| k.rig), kind.map_or(&NO_SWING, |k| &k.swing), t.body, tall, ticks);
+                    // A set of its kind's frames naming the figure's poses,
+                    // for what its body does, in place of the rig's or the
+                    // swing's for those parts.
+                    let set = kind.and_then(|k| crate::sim::things::figure_set(&k.frames, t.body));
+                    let laid = out.set_pose(file, set.map(|(f, age)| (f, age as f32 + out.alpha(), t.body.walked)));
+                    let swung = crate::session::replacing(&laid, swung);
                     let posed = crate::session::posing(pose, swung);
                     out.of_thing(Some(self.stage.drawn_key(*thing)));
                     out.model_posed(file, frame, origin, t.body.look, turn, &posed, (t.flash > 0).then_some(FLASH));

@@ -559,6 +559,15 @@ settings. Several players: `player` is seat 1, the others are in
   hero's first action's first weapon with one, a fighter's first; a
   figure with a rig lacking that hand is a mistake as the game loads.
   Only the picture.
+  A figure's named poses (`[pose.NAME]` in its file, `docs/tiles.md`):
+  a kind's `frames` names them for what it does (`idle = "guard"`, a list
+  going from one to the next by its `fps` or `stride`, mixed between),
+  in place of the rig's or the swing's movement for the parts each pose
+  names (`session::set_pose`, `replacing`; a change of what it does cuts
+  over, no blend between sets yet); a piece's `thing.state.parts =
+  "open"` takes one by name, in the picture and in `thing:part` alike. A
+  set naming a pose its figure lacks is a mistake as the game loads. A
+  weapon's own `frames` (the draft's) is not built.
   `frame:pose(thing, pose)` poses a level's piece for this picture only
   (the owner's, 2026-11-22), over its `thing.state.parts`: per part a
   rotation turned on top, an offset added, a glow in place of the

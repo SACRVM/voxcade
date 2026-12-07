@@ -735,12 +735,15 @@ impl Platformer {
     /// The frame a thing shows: its kind's frames for what it does (or
     /// the pose the game set, from when it was set), each set at its own
     /// speed, round and round or once (the names: `HERO_PLAYS`).
-    fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
+    /// The set of its kind's frames for what a thing does now (its pose
+    /// over all), the ticks since it began and the voxels walked; None
+    /// where the kind names none.
+    fn chosen(&self, t: &crate::sim::things::Thing<Brain>) -> Option<(&crate::sim::things::Frames, u64, f32)> {
         let k = &self.rules.kinds[t.kind];
         if let Some((pose, from)) = &t.pose
             && let Some(f) = k.frames.get(pose)
         {
-            return f.at(self.sim.tick - from, t.body.walked);
+            return Some((f, self.sim.tick - from, t.body.walked));
         }
         let (name, age) = match &t.brain {
             Brain::Hero(h) => (h.anim.name(), h.age),
@@ -751,7 +754,11 @@ impl Platformer {
             Brain::Prop { pose, since } if !pose.is_empty() => (pose.as_str(), (self.sim.tick - since) as u32),
             _ => ("idle", self.sim.tick as u32),
         };
-        k.frames.get(name).map_or(0, |f| f.at(age as u64, t.body.walked))
+        k.frames.get(name).map(|f| (f, age as u64, t.body.walked))
+    }
+
+    fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
+        self.chosen(t).map_or(0, |(f, age, walked)| f.at(age, walked))
     }
 }
 
@@ -1139,6 +1146,10 @@ impl Game for Platformer {
             // A kind that spins turns round (a gem), a figure of parts
             // swings its parts with its steps.
             let swung = crate::session::moving(k.rig, &k.swing, &t.body, k.height, ticks);
+            // A set of its kind's frames naming the figure's poses, in place
+            // of what moves those parts otherwise.
+            let laid = out.set_pose(model, self.chosen(t).map(|(f, age, walked)| (f, age as f32 + out.alpha(), walked)));
+            let swung = crate::session::replacing(&laid, swung);
             let frame = if k.rig.is_some() { 0 } else { self.frame(t) };
             out.of_thing(Some(t.id.raw()));
             out.model_posed(model, frame, origin, look, crate::session::spinning(k.spin, ticks), &swung, None);

@@ -105,12 +105,16 @@ pub struct Frames {
     pub fps: f32,
     pub stride: Option<f32>,
     pub looped: bool,
+    /// A figure of parts' named poses (`[pose.NAME]` in its file) in place
+    /// of frames, `first` to `last` their places in this list; empty for
+    /// frames.
+    pub poses: &'static [&'static str],
 }
 
 impl Frames {
     /// Always the one frame.
     pub fn held(frame: usize) -> Self {
-        Self { first: frame, last: frame, fps: FPS, stride: None, looped: true }
+        Self { first: frame, last: frame, fps: FPS, stride: None, looped: true, poses: &[] }
     }
 
     /// The frame shown `ticks` after it began, `walked` voxels walked since.
@@ -121,14 +125,32 @@ impl Frames {
         };
         if self.looped { self.first + step % (self.last - self.first + 1) } else { self.first + step.min(self.last - self.first) }
     }
+
+    /// A set of poses at `ticks` after it began, `walked` voxels walked
+    /// since: the pose it is at, the next and how far towards it (0 to 1),
+    /// so that a figure goes smoothly from one to the next; None for frames.
+    pub fn pose_at(&self, ticks: f32, walked: f32) -> Option<(&'static str, &'static str, f32)> {
+        let n = self.poses.len();
+        if n == 0 {
+            return None;
+        }
+        let step = match self.stride {
+            Some(stride) => walked / stride,
+            None => ticks * self.fps / 60.0,
+        }
+        .max(0.0);
+        let (i, t) = (step as usize, step.fract());
+        Some(if self.looped { (self.poses[i % n], self.poses[(i + 1) % n], t) } else if i + 1 >= n { (self.poses[n - 1], self.poses[n - 1], 0.0) } else { (self.poses[i], self.poses[i + 1], t) })
+    }
 }
 
 /// A set of frames as `frames.NAME` writes it in full.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FramesTable {
-    first: usize,
-    last: usize,
+    first: Option<usize>,
+    last: Option<usize>,
+    poses: Option<Vec<String>>,
     fps: Option<f32>,
     stride: Option<f32>,
     #[serde(rename = "loop", default = "round")]
@@ -146,22 +168,33 @@ pub fn frame_sets(what: &str, sets: toml::Table, fps: f32) -> Result<BTreeMap<St
     sets.into_iter()
         .map(|(name, v)| {
             let what = format!("{what}.{name}");
-            let full = "the first and the last frame ({ 2, 5 }), or { first = 2, last = 5, fps = 8, stride = 6, loop = false }";
-            let (first, last, own, stride, looped) = match v {
+            let full = "the first and the last frame ({ 2, 5 }), or { first = 2, last = 5, fps = 8, stride = 6, loop = false }; a figure of parts its poses by name (\"wave\", { \"step_a\", \"step_b\" }, { poses = { \"step_a\", \"step_b\" }, stride = 8 })";
+            let names = |list: &[toml::Value]| -> Option<Vec<String>> { list.iter().map(|v| v.as_str().map(str::to_string)).collect() };
+            let (first, last, own, stride, looped, poses) = match v {
+                toml::Value::String(pose) => (0, 0, None, None, true, vec![pose]),
+                toml::Value::Array(list) if !list.is_empty() && list.iter().all(toml::Value::is_str) => (0, list.len() - 1, None, None, true, names(&list).unwrap_or_default()),
                 toml::Value::Array(pair) => match pair.as_slice() {
                     [a, b] => match (a.as_integer(), b.as_integer()) {
-                        (Some(a), Some(b)) if a >= 0 && b >= 0 => (a as usize, b as usize, None, None, true),
+                        (Some(a), Some(b)) if a >= 0 && b >= 0 => (a as usize, b as usize, None, None, true, Vec::new()),
                         _ => bail!("{what}: the first and the last frame, from 0 ({{ 2, 5 }})"),
                     },
                     _ => bail!("{what}: {full}"),
                 },
                 toml::Value::Table(_) => {
-                    let t: FramesTable = v.try_into().with_context(|| format!("{what} (first, last, fps, stride, loop)"))?;
-                    (t.first, t.last, t.fps, t.stride, t.looped)
+                    let t: FramesTable = v.try_into().with_context(|| format!("{what} (first, last, poses, fps, stride, loop)"))?;
+                    match (t.first, t.last, t.poses) {
+                        (None, None, Some(poses)) if !poses.is_empty() => (0, poses.len() - 1, t.fps, t.stride, t.looped, poses),
+                        (Some(first), Some(last), None) => (first, last, t.fps, t.stride, t.looped, Vec::new()),
+                        _ => bail!("{what}: {full}"),
+                    }
                 }
                 _ => bail!("{what}: {full}"),
             };
-            let frames = Frames { first: first.min(last), last: first.max(last), fps: own.map_or(fps, |f| f.max(0.1)), stride: stride.map(|s| s.max(0.1)), looped };
+            if poses.iter().any(|p| p.trim().is_empty()) {
+                bail!("{what}: a pose's name, not empty");
+            }
+            let poses = if poses.is_empty() { &[][..] } else { crate::names::intern_list(&poses.iter().map(String::as_str).collect::<Vec<_>>()) };
+            let frames = Frames { first: first.min(last), last: first.max(last), fps: own.map_or(fps, |f| f.max(0.1)), stride: stride.map(|s| s.max(0.1)), looped, poses };
             Ok((name, frames))
         })
         .collect()
@@ -180,10 +213,23 @@ pub fn figure_frame(sets: &BTreeMap<String, Frames>, body: &Body, count: usize, 
     let (motion, ticks) = body.motion();
     let (name, own) = match motion {
         Motion::Still => ("idle", Frames::held(0)),
-        Motion::Walking => ("walk", Frames { first: 1, last: count - 1, fps: FPS, stride: Some((tall * 0.5).max(1.0)), looped: true }),
+        Motion::Walking => ("walk", Frames { first: 1, last: count - 1, fps: FPS, stride: Some((tall * 0.5).max(1.0)), looped: true, poses: &[] }),
         Motion::Air => ("jump", Frames::held(1)),
     };
     sets.get(name).unwrap_or(&own).at(ticks as u64, body.walked).min(count - 1)
+}
+
+/// The set of `sets` for what a body does (`idle`, `walk`, `jump`, as
+/// `figure_frame` chooses) and the ticks since that began; None where the
+/// kind names none.
+pub fn figure_set<'a>(sets: &'a BTreeMap<String, Frames>, body: &Body) -> Option<(&'a Frames, u64)> {
+    let (motion, ticks) = body.motion();
+    let name = match motion {
+        Motion::Still => "idle",
+        Motion::Walking => "walk",
+        Motion::Air => "jump",
+    };
+    sets.get(name).map(|f| (f, ticks as u64))
 }
 
 /// A model played once where one of a kind's things goes, its frames

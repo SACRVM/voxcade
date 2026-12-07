@@ -945,7 +945,7 @@ fn thing_state(lua: &Lua, id: u32) -> mlua::Result<Value> {
         // Checked as it is set (the line that set it named), and again at
         // the tick's end (a part changed inside it); kept as it is.
         if key == PARTS {
-            look(lua, |h| piece_pose(&v, h.here.pieces.get(&id).and_then(|p| p.model.as_deref()), &h.parts, &piece_name(h, id)).map(|_| ()))?;
+            look(lua, |h| piece_pose(&v, h.here.pieces.get(&id).and_then(|p| p.model.as_deref()), &h.parts, &h.rigs, &piece_name(h, id)).map(|_| ()))?;
             return own_state(lua, id)?.raw_set(PARTS, v);
         }
         let value = match to_kept(&v)? {

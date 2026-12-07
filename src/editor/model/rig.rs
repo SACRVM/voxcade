@@ -45,18 +45,30 @@ impl Editor {
         self.sync_choice();
     }
 
+    /// The figure's pose drawn anew (a state of the rig played: every
+    /// picture).
+    pub fn play_on(&mut self) {
+        self.sync_choice();
+    }
+
     /// The part chosen in the figure's list as the scope says: the frame
     /// shaped is that part's.
     pub(super) fn sync_choice(&mut self) {
         let scope = self.scope;
-        let (posing, pose) = (self.rigging.posing, &self.rigging.pose);
+        let (posing, pose, playing) = (self.rigging.posing, &self.rigging.pose, self.rigging.playing);
         if let Some(f) = &mut self.figure {
             f.selected = match scope {
                 Scope::Frame(k) => f.frames.iter().position(|&m| m == k),
                 _ => None,
             };
-            // The pose drawn while POSE is lit.
-            f.pose = if posing && !pose.is_empty() {
+            // A state of the rig played, else the pose drawn while POSE is
+            // lit.
+            let tall = f.model.size.z as f32;
+            let played = playing.and_then(|(state, since)| crate::session::shown(state, tall, since.elapsed().as_secs_f32() * 60.0));
+            f.pose = if let Some(doing) = played {
+                let moved = crate::session::humanoid(&doing, tall);
+                f.model.parts.iter().map(|o| moved(&o.name)).collect()
+            } else if posing && !pose.is_empty() {
                 f.model.parts.iter().map(|o| pose.get(&o.name).map_or(crate::session::PartPose::REST, |q| crate::session::PartPose { turn: crate::session::turning(q.turn[0], q.turn[1], q.turn[2]), offset: Vec3::from(q.offset), glow: None })).collect()
             } else {
                 Vec::new()

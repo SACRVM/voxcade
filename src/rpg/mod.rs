@@ -1297,15 +1297,11 @@ impl Rpg {
         }
     }
 
-    fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
-        let k = &self.rules.kinds[t.kind];
-        if let Some((pose, from)) = &t.pose
-            && let Some(f) = k.frames.get(pose)
-        {
-            return f.at(self.sim.tick - from, t.body.walked);
-        }
+    /// What a thing does now as its kind's frames name it (its pose over
+    /// all: None then), and the ticks since it began.
+    fn doing_name(&self, t: &crate::sim::things::Thing<Brain>) -> (&str, u64) {
         let tick = self.sim.tick;
-        let (name, age): (&str, u64) = match &t.brain {
+        match &t.brain {
             Brain::Hero(h) if h.down => ("downed", tick),
             Brain::Pickup { age } => ("spin", *age as u64),
             b => match b.fight().and_then(|f| f.phase()) {
@@ -1313,7 +1309,31 @@ impl Rpg {
                 None if t.body.walked > 0.0 => ("walk", tick),
                 None => ("idle", tick),
             },
-        };
+        }
+    }
+
+    /// The set of its kind's frames for what a thing does now (its pose
+    /// over all), the ticks since it began and the voxels walked; None
+    /// where the kind names none.
+    fn chosen(&self, t: &crate::sim::things::Thing<Brain>) -> Option<(&crate::sim::things::Frames, u64, f32)> {
+        let k = &self.rules.kinds[t.kind];
+        if let Some((pose, from)) = &t.pose
+            && let Some(f) = k.frames.get(pose)
+        {
+            return Some((f, self.sim.tick - from, t.body.walked));
+        }
+        let (name, age) = self.doing_name(t);
+        k.frames.get(name).map(|f| (f, age, t.body.walked))
+    }
+
+    fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
+        let k = &self.rules.kinds[t.kind];
+        if let Some((pose, from)) = &t.pose
+            && let Some(f) = k.frames.get(pose)
+        {
+            return f.at(self.sim.tick - from, t.body.walked);
+        }
+        let (name, age) = self.doing_name(t);
         k.frames.get(name).or_else(|| k.frames.get("idle")).map_or(0, |f| f.at(age, t.body.walked))
     }
 }
@@ -1527,9 +1547,12 @@ impl Game for Rpg {
             let turn = crate::session::facing(k.free_turn, &t.body) * crate::session::spinning(k.spin, ticks);
             let tint = (t.flash > 0).then_some([255, 255, 255, 255]);
             out.of_thing(Some(t.id.raw()));
+            // A set of its kind's frames naming the figure's poses, in place
+            // of what moves those parts otherwise.
+            let laid = out.set_pose(model, self.chosen(t).map(|(f, age, walked)| (f, age as f32 + out.alpha(), walked)));
             match k.rig {
                 Some(_) => {
-                    let moved = crate::session::humanoid(&self.doing(t, ticks), k.height);
+                    let moved = crate::session::replacing(&laid, crate::session::humanoid(&self.doing(t, ticks), k.height));
                     out.model_posed(model, 0, origin, t.body.look, turn, &moved, tint);
                     // What it holds: a figure without the hand draws it not
                     // (`check_held` says so as the game loads).
@@ -1538,7 +1561,7 @@ impl Game for Rpg {
                     }
                 }
                 None => {
-                    let swung = crate::session::swinging(&k.swing, &t.body, k.height);
+                    let swung = crate::session::replacing(&laid, crate::session::swinging(&k.swing, &t.body, k.height));
                     out.model_posed(model, self.frame(t), origin, t.body.look, turn, &swung, tint);
                 }
             }

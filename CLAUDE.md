@@ -2652,7 +2652,16 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   weapon's `model` and `hand`: `figures::draw_held`, `Drawing::held`, its
   pivot at the part's joint; the rig's empty `hand_left`/`hand_right`;
   tests `a_model_held_on_a_part_turns_with_it`,
-  `a_hero_holds_its_blows_weapon_and_else_its_first`), `frame:model`'s pose
+  `a_hero_holds_its_blows_weapon_and_else_its_first`), named poses
+  (`[pose.NAME]` after the parts, `vvx::NamedPose`, `VoxModel::poses`,
+  `tools/vvx.py` alike: a kind's `frames` names them, `Frames::poses`,
+  `session::set_pose`, `replacing`; a piece's `thing.state.parts =
+  "open"`; the voxel editor's SAVE POSE, POSES, RIG; `sheet --state`;
+  HUMANOID at MODELS' plus, `ModelFile::humanoid`, `tools/figures.py`'s
+  `humanoid`, `save_rig`; tests `a_figures_poses_are_kept_by_name`,
+  `a_kinds_frames_name_the_poses_its_figure_keeps`,
+  `a_piece_takes_a_pose_its_figure_keeps_by_name`,
+  `a_pose_is_saved_shown_renamed_and_removed`), `frame:model`'s pose
   turns them by name (`Drawing::model_posed`, `part_chain`); a part may
   rest turned (`rotation`, `pitch`, `roll` on its `[[part]]`, the root's
   too: `vox::Part::rest`, the owner, 2026-11-12: "die grund figur muss

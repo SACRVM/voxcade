@@ -163,6 +163,56 @@ pub fn moving<'a>(rig: Option<Rig>, swing: &'a std::collections::BTreeMap<String
     }
 }
 
+/// The states of a rig one can watch it play alone (the voxel editor's
+/// row of them, `voxcade sheet --state`): standing, walking, running, a
+/// jump, each blow's animation, the dodge's roll, a hit, a stagger, lying.
+pub const SHOWN_STATES: [&str; 16] = ["idle", "walk", "run", "jump", "slash", "thrust", "overhead", "sweep", "slam", "bow", "throw", "cast", "roll", "hurt", "stagger", "down"];
+
+/// What a figure `tall` voxels high does `ticks` into the state `state`
+/// of `SHOWN_STATES` played over and over: a walk at half its full speed,
+/// a run at the full, a jump up and down, a blow's wind-up, strike and
+/// recovery (8, 4 and 14 ticks, a pause between), a roll of 18 ticks; None
+/// for a name that is none of them.
+pub fn shown(state: &str, tall: f32, ticks: f32) -> Option<Doing> {
+    let full = tall * 3.4;
+    let still = Doing { full_speed: full, settled: ticks, ticks, ..Doing::default() };
+    let round = |length: f32| ticks.rem_euclid(length);
+    Some(match state {
+        "idle" => still,
+        "walk" | "run" => {
+            let speed = if state == "walk" { full * 0.5 } else { full };
+            Doing { walked: speed * ticks / 60.0, speed, before: Before::Still, ..still }
+        }
+        "jump" => {
+            // Up and down in 40 ticks, then 20 on the ground.
+            let t = round(60.0);
+            if t < 40.0 { Doing { air: true, rising: (20.0 - t) * 6.0, settled: t, before: Before::Still, ..still } } else { Doing { settled: t - 40.0, before: Before::Air, ..still } }
+        }
+        "roll" => {
+            let t = round(48.0);
+            if t < 18.0 { Doing { dodge: Some(t / 18.0), ..still } } else { still }
+        }
+        "hurt" => {
+            let t = round(48.0);
+            if t < 12.0 { Doing { hurt: Some(t / 12.0), ..still } } else { still }
+        }
+        "stagger" => Doing { stagger: Some(round(48.0)), ..still },
+        "down" => Doing { down: true, ..still },
+        _ => {
+            let animation = Animation::from_name(state)?;
+            let t = round(48.0);
+            let (stroke, from, length) = match t {
+                t if t < 8.0 => (Stroke::Windup, 0.0, 8.0),
+                t if t < 12.0 => (Stroke::Strike, 8.0, 4.0),
+                t if t < 26.0 => (Stroke::Recovery, 12.0, 14.0),
+                _ => return Some(still),
+            };
+            let ticks_in = t - from;
+            Doing { blow: Some(Blow { animation, stroke, through: (ticks_in / length).clamp(0.0, 1.0), ticks_in, mirror: false }), ..still }
+        }
+    })
+}
+
 /// What a body did before what it does now, and how it was then.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Before {

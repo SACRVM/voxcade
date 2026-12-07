@@ -18,6 +18,21 @@ pub fn intern(name: &str) -> &'static str {
     kept
 }
 
+static LISTS: Mutex<BTreeSet<&'static [&'static str]>> = Mutex::new(BTreeSet::new());
+
+/// A list of names for as long as the program runs (a set of poses a
+/// kind's `frames` names), each distinct list kept once.
+pub fn intern_list(names: &[&str]) -> &'static [&'static str] {
+    let names: Vec<&'static str> = names.iter().map(|n| intern(n)).collect();
+    let mut lists = LISTS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(&kept) = lists.get(&names[..]) {
+        return kept;
+    }
+    let kept: &'static [&'static str] = Box::leak(names.into_boxed_slice());
+    lists.insert(kept);
+    kept
+}
+
 /// A name read from the config (`sound = "pew"`), kept for the program's
 /// life: `.0` is the name.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

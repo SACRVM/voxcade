@@ -255,15 +255,22 @@ pub(super) fn parse(args: &[String]) -> Result<Call> {
             let model = args.get(2).filter(|a| !a.starts_with("--")).context("voxcade sheet <game-dir> <model>")?.clone();
             let stem = Path::new(&model).file_stem().map_or("model".into(), |s| s.to_string_lossy().to_string());
             let mut out = PathBuf::from(format!("shots/{stem}_sheet.png"));
+            let mut state = None;
             let mut f = Flags::new("sheet", tail(args, 3));
             while let Some((flag, _)) = f.next()? {
                 let value = f.value(flag)?;
                 match flag {
                     "--out" => out = PathBuf::from(value),
+                    "--state" => {
+                        if !crate::session::SHOWN_STATES.contains(&value.as_str()) {
+                            bail!("--state {value}: a state of the rig, one of {}", crate::session::SHOWN_STATES.join(", "));
+                        }
+                        state = Some(value.to_string());
+                    }
                     other => bail!("unknown option {other}"),
                 }
             }
-            Call::Sheet { dir, opts: headless::SheetOptions { model, out } }
+            Call::Sheet { dir, opts: headless::SheetOptions { model, out, state } }
         }
         "film" => parse_film(args)?,
         "sounds" => {

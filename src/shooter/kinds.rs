@@ -987,7 +987,7 @@ mod tests {
         let walker = &r.kinds[r.find("walker").unwrap()].frames;
         assert_eq!((walker["idle"].fps, walker["walk"].stride), (4.0, Some(6.0)), "the kind's speed, its own stride");
         assert_eq!(r.soldier(r.find("walker").unwrap()).steps, Steps { stride: Some(7.0), step_dust: 0, ..Steps::default() }, "its dust");
-        assert_eq!(r.player_frames["jump"], Frames { first: 6, last: 7, fps: things::FPS, stride: None, looped: false });
+        assert_eq!(r.player_frames["jump"], Frames { first: 6, last: 7, fps: things::FPS, stride: None, looped: false, poses: &[] });
         let bob = |name: &str| (r.pickup(r.find(name).unwrap()).bob, r.pickup(r.find(name).unwrap()).bob_ticks);
         assert_eq!((bob("crate"), bob("still")), ((3, 20), (0, 8)), "a fifth of its height unset");
         cfg.player.game.insert("frames".into(), toml::from_str::<toml::Table>("walk = [1]").unwrap().into());

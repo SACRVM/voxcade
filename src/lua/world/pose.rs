@@ -100,7 +100,7 @@ pub fn pose_of(pose: &Table, file: &str, parts: Option<&Vec<String>>, what: &str
 /// A piece's pose as its state holds it (`thing.state.parts`, `v`): none
 /// for nil; `model` its model (none: a light alone), `name` what a mistake
 /// calls it (its name, or "thing N").
-pub fn piece_pose(v: &Value, model: Option<&str>, parts: &std::collections::BTreeMap<String, Vec<String>>, name: &str) -> mlua::Result<Vec<crate::session::PoseEntry>> {
+pub fn piece_pose(v: &Value, model: Option<&str>, parts: &std::collections::BTreeMap<String, Vec<String>>, rigs: &std::collections::BTreeMap<String, crate::sim::rig::Rig>, name: &str) -> mlua::Result<Vec<crate::session::PoseEntry>> {
     let what = format!("thing.state.parts of {name}");
     match v {
         Value::Nil => Ok(Vec::new()),
@@ -109,7 +109,26 @@ pub fn piece_pose(v: &Value, model: Option<&str>, parts: &std::collections::BTre
             None if t.is_empty() => Ok(Vec::new()),
             None => Err(mlua::Error::runtime(format!("{what}: it has no model to pose (a light alone)"))),
         },
-        other => Err(mlua::Error::runtime(format!("{what}: a pose is parts by name, each a rotation ({{ leaf = {{ rotation = 90 }} }}), or nil for at rest, not a {}", other.type_name()))),
+        // A pose the figure keeps by name (`[pose.NAME]` in its file).
+        Value::String(s) => {
+            let pose = s.to_str()?;
+            let Some(file) = model else { return Err(mlua::Error::runtime(format!("{what}: it has no model to pose (a light alone)"))) };
+            let named = rigs.get(file).map_or(&[][..], |r| &r.poses[..]);
+            match named.iter().find(|p| p.name == *pose) {
+                Some(p) => Ok(p.parts.clone()),
+                None => Err(mlua::Error::runtime(format!("{what}: {file} keeps no pose called \"{}\" ({})", &*pose, named_poses(named)))),
+            }
+        }
+        other => Err(mlua::Error::runtime(format!("{what}: a pose is parts by name, each a rotation ({{ leaf = {{ rotation = 90 }} }}), the name of a pose its figure keeps (\"open\"), or nil for at rest, not a {}", other.type_name()))),
+    }
+}
+
+/// The poses a figure keeps, said: their names, or that it keeps none.
+pub(crate) fn named_poses(poses: &[crate::vvx::NamedPose]) -> String {
+    if poses.is_empty() {
+        "it keeps none: [pose.NAME] in its file".to_string()
+    } else {
+        format!("its poses: {}", poses.iter().map(|p| p.name.as_str()).collect::<Vec<_>>().join(", "))
     }
 }
 

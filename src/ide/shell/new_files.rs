@@ -18,6 +18,8 @@ impl Shell {
             "Scenarios" => Ok(std::fs::write(&full, NEW_SCENARIO)?),
             "Music" => Ok(std::fs::write(&full, NEW_SONG.replace("NAME", name))?),
             "Sounds" => Ok(std::fs::write(&full, new_sound(name))?),
+            // A figure of the humanoid rig (HUMANOID), 32 tall.
+            _ if self.managing.naming.as_ref().is_some_and(|n| n.blocks) => crate::editor::frames::ModelFile::humanoid(&full, 4).save().map(drop),
             _ => crate::editor::frames::ModelFile::begun(&full).save().map(drop),
         });
         made.map_err(|e| format!("{path}: {e:#}"))?;
@@ -115,7 +117,8 @@ pub(super) fn new_sound(name: &str) -> String {
 pub(super) struct Naming {
     pub(super) sort: String,
     pub(super) text: String,
-    /// A new level: of blocks (else a room of pieces).
+    /// A new level: of blocks (else a room of pieces); a new model: a
+    /// figure of the humanoid rig (else a cube to shape).
     pub(super) blocks: bool,
     /// Why the last Enter made nothing.
     pub(super) problem: Option<String>,
