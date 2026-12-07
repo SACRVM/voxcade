@@ -4,81 +4,81 @@ size = [16, 16, 16]
 [palette]
 a = "#4a3b2d"
 b = "#91836d"
-c = "#837763"
-d = "#8a7d68"
+c = "#8a7d68"
+d = "#837763"
 e = "#7b6f5d"
 f = "#7c705a"
 g = "#82765f"
 h = "#9b8d73"
-i = "#a39479"
-j = "#897c64"
+i = "#897c64"
+j = "#a39479"
 k = "#ab9b7f"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bbbcdcbedcddddcb
-dddddcdddeddcdcd
-dddcddbddedbdbbb
-bedbddbdbcdcddbb
-bcdbfgdfbcdchdeb
-bbdcgggddbdcddbd
-didcdgeddbdddddd
-cddbcddddbdbdddd
-cddbdchddddbbbbb
-dddddddcdddcddbb
-dddcddbcddbdddbd
-cddccccbcccdbedd
-ccdccccdcddcdddc
-cccceeccccbbbdcd
-cccddbddddbddddb
-cccbddbbbdbddccb
+bbccdddccdddcdcc
+cbcbdddcccddcdcd
+bcddbbbbdcdccbcc
+bcddbcbbccddcbcc
+cccefgcgcccdhbbe
+cbccfggcccbddcbc
+dhcccfccccbccdcb
+ddcbcdccccbcbdcc
+cdeecchcddcbcccc
+cdcccbdcddcdcccc
+dcecdddbcdcbcdcd
+dcdcdddbcddbcccd
+dcddddcdecccbbcd
+ccddddedddccbbcd
+cdcdbbbbbcccdccc
+cdddbcbbbcccdcdc
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-dcdcdddbbdccdccd
-dddcccddeddddddc
-dddceedddddedggf
-cddcdcddddbddggg
-dbddbddcccbbgjgj
-didbdbdbccdbggjd
-ccddcddbedbbccdd
-bddbccdbbdbbbedd
-dddbcddbbdbbbbdc
-ddcbddddeddddkbd
-ddcbbbddcddddddd
-dcbdedbbcdcddedd
-debcchbbdbdbbdbd
-cdeddcdbbbbedbdb
-dddhdcddbdddddcd
-cdccdcdddbcddebd
+cccccccccdddcccb
+ccccccdcccddcccc
+cccddccccccdcggg
+cccdddcccccdcggg
+ccccbbbdcdcciggg
+cjccbbbccddciigc
+cdccbcdcbbcccdcc
+bdccbcdcbbccbdcc
+dccdbcbbcecccecd
+dccdbdbbccccckbd
+cbccecedccbccddd
+cbccccccccccccdd
+cccddhccbccbccbc
+dccbdddcbccbccbb
+ccchdcdecdbccced
+cccddcdccdbcccbd
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bddccdebbddbbcbd
-dcecdccdbbbbdcdd
-dedcdidhdebbccec
-bbbcddcecbdddddc
-dbbdbbddcddddbdd
-ccdddbdbccdcdbdd
-dggcedcdccddcdcc
-gfggcdcccddddddd
-gggdcbddcdddebdd
-gbjbbdddecccbbdc
-dbbbddhdddddbdde
-bbbdbddcbdbddddb
-bbbcddddbcdddddb
-bedddcdbbbbdbdbd
-bdccdbbbbbbdbddd
-bbdcdcbbbceddddb
+cddcddcbecccbcdc
+cddbdddbccccbcdc
+bbcddhcjbbbccccd
+bbbdddcccbbbcccd
+ddcccebcccdcdcec
+ddccccbbccdcdcbc
+bgfddccddcccddcd
+igfgdccdddcccdcd
+iiicbcccdddbcbcd
+ibicbccccddccbbd
+bcbcddjbcbcccbcb
+bebccdeecbcccbcb
+cbcdddbbbcbbbccc
+cbccdddbbcbbcccc
+bccddbcbccdccccb
+bcbddccbbcdccccb
 """

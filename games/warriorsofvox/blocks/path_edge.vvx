@@ -3,362 +3,565 @@ size = [16, 16, 16]
 
 [palette]
 a = "#4a3b2d"
-b = "#4f7a34"
-c = "#4a7331"
-d = "#548137"
-e = "#517a35"
-f = "#5b8a3b"
-g = "#568238"
-h = "#837763"
-i = "#7c705a"
-j = "#82765f"
-k = "#91836d"
-l = "#8a7d68"
-m = "#746955"
-n = "#7b6f5d"
-o = "#897c64"
+b = "#837763"
+c = "#8a7d68"
+d = "#7c705a"
+e = "#82765f"
+f = "#897c64"
+g = "#91836d"
+h = "#7b6f5d"
+i = "#746955"
+j = "#4f7a34"
+k = "#4a7331"
+l = "#548137"
+m = "#517a35"
+n = "#5b8a3b"
+o = "#568238"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bbbcbcbdbbbbddde
-ddbdccbdbdbbbbbf
-bccbcbddbdbbbbcg
-hbccbcddbdbbbbdh
-ijijjbbdbdhcegkl
-hijmhhhhdkklnhkk
-jjolhhhllklkhlll
-llkolhllhllllhhl
-kllhlnllnkllllhl
-kllhhhlllkkllhll
-kllllhlllllnlhll
-lklkllhhllllhlhl
-hlhlhlhlllnkhlll
-lhlllhlhlhkkknhk
-lhkkkhhhklkkkkhk
-lhkkllnhhkklllkl
+aaaaaaaaaaaaaaaa *3
+baaaaaaaaaaaaaac
+deefdaaaaacaaacg
+beefccbbacghcbcg
+efebccbbcggcccbc
+cgciccbbccgcccbc
+cgbcbcbcgggbbcbb
+cgccbbbccggcbcbb
+gcggcccbbbcccccb
+gcggghcbbbcccbcb
+cbbccbbbbgccgcgc
+cbbccbbbbcccgcgc
+ccchgbbbcgggccgc
+ccbggcbbbgggcccc
+
+jjjkjkjljjjjlllm
+lljlkkjljljjjjjn
+jkkjkjlljljjjjko
+.jkkjklljljjjjl.
+.....jjljl.kmo..
+........l.......
+................ *10
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-kkkhlhllllllkgfc
-llklhllllhhllddf
-hhklllllnhhkldbg
-llhnllhlllllldde
-lklllhlkkkllllgb
-llkkklkllklllleb
-hlllllkllklklheb
-lhlhkllklkkkkhge
-lhklkhlkkkljjggg
-hhllkkllhlojjggf
-llkllklkljojjcbb
-llkknlllljkoodbb
-hhlklklllhlllbbb
-lhlllllhlkhhlegb
-lhllllllknllkggd
-lhlllhklklkkkgfb
+gccbbccbcccggaaa
+gcccbccbcbcgcaaa
+cbgccgbgccccgaaa
+cbcccgbgcccbgaaa
+bgghccccgccbccaa
+bcgcgcccgcgbccaa
+bbbcccbcggghccaa
+bbbbccccgggggcaa
+bbcccbgccgceeaaa
+bbbcccgccgeeeaaa
+cccccchggfeifaaa
+ccccgccggfcffaaa
+hbbgcgccbbcbbaaa
+cbbccgccbccbbaaa
+ccbccchgcgchgaaa
+ccbccccgcgcggaaa
+
+.............onk
+.............lln
+.............ljo
+.............llm
+..............oj
+..............mj
+..............mj
+..............om
+.............ooo
+.............oon
+.............kjj
+.............ljj
+.............jjj
+.............moj
+.............ool
+.............onj
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bbbdbbddbgeebbcf
-cbbbbbdbdbcbbccb
-cbbbbcbcdbbddbcd
-lhhldbbcbdbddbdd
-lhnhkldclbbddccg
-lklhhlkkljbdbdbe
-lllhhllklkddbddg
-lllhllllkogfdbbb
-llhhhlllllegcccc
-llllhlklllgebbbb
-khhllnkllkddfffd
-llhhlklllkddgfgd
-hhhlkklllkldgfgd
-lhllklllkkllggfd
-khkkkllllllllgfd
-kllllkkkllhhlggc
+aaaaaaaaaaaaaaaa *3
+bbbcaaaaaaaaaaaa
+chcccgaacaaaaaaa
+cgccbgcgcdaaaaaa
+bcccbchgccaaaaaa
+bcccbccgceaaaaaa
+bbbbccggbbaaaaaa
+bbcbcbggcbaaaaaa
+cbbbccgccgaaaaaa
+ccbbbcgccgaaaaaa
+ccbcggcgcccaaaaa
+ccbbggcgcgcbaaaa
+cccgccggcbccbaaa
+cccgccgggbccbaaa
+
+jjjljjlljommjjkn
+kjjjjjljljkjjkkj
+kjjjjkjkljjlljkl
+....ljjkjljlljll
+......lk.jjllkko
+..........jljljm
+..........lljllo
+..........onljjj
+..........mokkkk
+..........omjjjj
+..........llnnnl
+..........llonol
+...........lonol
+............oonl
+.............onl
+.............ook
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-lkkhlllllhlhkkkl
-lllkhlnlnnhhlnlk
-lhlkllknllhknllk
-hlllhllklklllllk
-llhhhhhllllllhhl
-klhllhnlllhlllhl
-nhhkklkkklhlnhhl
-llhlklllklhllhhh
-lklklhhhliillllh
-lklllllhljjillkh
-hkhhllkijjojokkl
-hhhlllkgebibddll
-lbbblbfggdbbbdcl
-egggggeffggfbdbg
-ggggggeffggfbdce
-fffgggfgfgggbddg
+cccbcccccbbbggcc
+bcccccccccbbbgcc
+bccgcgggcbggcgcc
+bccgcggggbggcgcc
+ccbccbbccccccbbc
+cgbccbbcccccccbc
+bbcgggccccbcccbg
+cbccggcccgbcccbb
+gcgcchccbeehcccb
+gcgcccccbeeecccb
+bccccgcediffeggc
+bccccgcaaaeaaagc
+caaacaaaaaaaaaac
+aaaaaaaaaaaaaaaa *3
+
+................ *11
+.......omj.jll..
+.jjj.jnooljjjlk.
+mooooomnnoonjljo
+oooooomnnoonjlkm
+nnnooononooojllo
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-dbbbcbbcbcbbgeeb
-ggffgecbbbbbbdcc
-ggfgfgbbddlbcbcc
-lheglflllkllhhll
-hhhhlknkkkllllkl
-llhhhlhlkkklllkk
-kklhlllklllhllkh
-llllhhknkllnhllk
-lhkklhlllhlkllkk
-hhhkllhlllhlklll
-lllklhllllhllllk
-lhlkkhlhlllihhkk
-kcbkdlklkijiiilk
-dcbbcbhffjicegec
-bcddbdgffbbcegec
-cbcddbgfgdddefgc
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaagaaaaa
+ccaacagcccgccbbc
+cbcbbbcggccgcgch
+cbcbbbcggcghcccg
+cccccbcggcbcggcc
+bccccbbghgbccgcc
+bbhcgcbccccggcch
+bbbcggbcccccghcg
+ggcgchbcbcbbbgcc
+gccggcbcbccibccc
+baacahccgiiddecc
+aaaaaacaaedaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+
+ljjjkjjkjkjjommj
+oonnomkjjjjjjlkk
+oononojjll.jkjkk
+..mo.n..........
+................ *8
+.kj.l...........
+lkjjkj.nn..kmomk
+jklljlonnjjkmomk
+kjklljonolllmnok
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-lhllnlllllijjbbb
-hhlhklkkkjoojbbb
-hhklkhlllijolbcb
-hhhllkhlljhjjldc
-hhhllklllklllhbe
-llllllllklllklce
-lkkklhlhllllklbe
-lllkhlhlllllldbg
-llhlhlhlkklhcbbg
-llklhhhlllllhcce
-hhlkhchggbbcbccc
-nllbbbggfdbbbdbc
-ldbbddgegdbbcbcc
-bbbbdbfggbbbggeg
-bbbddbgffbbcefgg
-bbcdbdfggcbbfegg
+cbbgcgcggceefaaa
+cbbbcgcggfeefaaa
+cccccccbceeecaaa
+ccbcccchcecdegaa
+cccbggccccgchcaa
+cccbcgcccccccgaa
+cccggccbcggcccaa
+cccggccbccgccaaa
+cgbcccbccccbaaaa
+cgccccbcccccbaaa
+ccgcbacaaaaaaaaa
+ccgaaaaaaaaaaaaa
+caaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa *3
+
+.............jjj
+.............jjj
+.............jkj
+..............lk
+..............jm
+..............km
+..............jm
+.............ljo
+............kjjo
+.............kkm
+.....k.oojjkjkkk
+...jjjoonljjjljk
+.ljjllomoljjkjkk
+jjjjljnoojjjoomo
+jjjlljonnjjkmnoo
+jjkljlnookjjnmoo
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-eegbdbbbbbcbbbbb
-geebbbbbbbbcgffd
-fggbbcccbcbbffgb
-lfllcbbbbbcdfffc
-hkllhhgggbcbggfb
-llllklllkbdbgegb
-llllllllllbbgeed
-lllklhllhhbbgggb
-hhhlnlkkllbdffgb
-llhllhklkllbgggb
-llhllhljokkbbbbf
-llllhhiijolddbbg
-lbldlbljcbbbdbbg
-bbcfgfddbgeggggd
-cbcfgfddbggggegd
-bccfgfddbfgggeed
+aaaaaaaaaaaaaaaa *3
+gagcaaaaaaaaaaaa
+chcgccaaaaaaaaaa
+cbcgcccccaaaaaaa
+hcccgcbccbaaaaaa
+cccggcbccbaaaaaa
+bccbcgccbcaaaaaa
+bccbcbchcccaaaaa
+bhcbccbffggaaaaa
+bccbccidffgaaaaa
+cacagagfaaaaaaaa
+aaaaaaaaaaaaaaaa *3
+
+mmojljjjjjkjjjjj
+ommjjjjjjjjkonnl
+noojjkkkjkjjnnoj
+.n..kjjjjjklnnnk
+......ooojkjoonj
+.........jljomoj
+..........jjomml
+..........jjoooj
+..........jlnnoj
+...........joooj
+...........jjjjn
+...........lljjo
+.j.l.j..kjjjljjo
+jjknonlljomooool
+kjknonlljoooomol
+jkknonlljnooomml
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-dcbnkhlkkhhhllhl
-bcbdlllkkkllhhhk
-dbbkkhllhllknllk
-bbdlkkhlhlhhhllk
-bbdekllklkhlhllk
-ddbehlllkkllllll
-cbbgllhhlnlkkkll
-cbbbklnlhhkklklk
-cbcclhhlllklhlll
-bcbcclllhhllhhhh
-fegcbkkllilolhhh
-gggbbkkllmjkokhh
-eegblllhljjjllll
-bcbbllllljkjllnh
-bbbllllklkkkllll
-bbblhklllllhlllh
+aaachccggcccccbc
+aaaagccgggccccbc
+aaagcbbccbcccccg
+aaagccbccbcbcccg
+aaaacgcgcgcbchgg
+aaaabgcgcggbcbgg
+aaaacgbcccccgggc
+aaaacgcccbccgggc
+aaaabbccgcbbbbbc
+aaaaabccccbbbbbc
+aaaaacgbbeceghbc
+aaaaacgcbeecfgbc
+aaaaccbbcifecccg
+aaaacccbcdgecccc
+aaacccgccccgccbc
+aaachcgccccgcchc
+
+lkj.............
+jkjl............
+ljj.............
+jjl.............
+jjlm............
+lljm............
+kjjo............
+kjjj............
+kjkk............
+jkjkk...........
+nmokj...........
+ooojj...........
+mmoj............
+jkjj............
+jjj.............
+jjj.............
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-gfgbbbbdbbbbgggb
-bbdddbdbdbddbbbb
-bbbbbbbcdcbdbdbc
-cbcccbhbbdbhbbdh
-bbcbhlhlkklmhlkl
-ddbhlhlhkijljllk
-dddhlhkloiijllll
-ggllllllooijjkkk
-eellkllhjjhjhlll
-egllllhhllhhhlhl
-bbkhhhhllklhlnll
-bbhllhlhkkklllhh
-dbllllklklklllhl
-cddkklkklklhllln
-cdblllkklllhkklh
-bbdhlhklllllkllh
+aaaaaaaaaaaaaaaa *3
+aaaaaacaaaabaaac
+aaaabcbcccbechcg
+aaabbcbbcedciccg
+aaacbcgceeeegbgg
+aacgbcccefeeebgg
+aagcccbcdecdhbcb
+aacccgbcbccbbbcb
+aacbbbbccbcccbcc
+aacbcbbbcbgccbcc
+aagggccggcccbbcc
+aaaggccgggccbbcb
+aaacbgcgcgcgcgbh
+aaacbgcgcgcccgcc
+
+onojjjjljjjjoooj
+jjllljljljlljjjj
+jjjjjjjklkjljljk
+kjkkkj.jjlj.jjl.
+jjkj............
+llj.............
+lll.............
+oo..............
+mm..............
+mo..............
+jj..............
+jj..............
+lj..............
+kll.............
+klj.............
+jjl.............
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-gfflhlkkllhlnbbe
-bdbbhllkkkhllffg
-bbcchkkkkklllgfg
-bbbclhkkkklklefg
-cbdblhllllhlllfd
-ccbbblhlllllhefb
-cccccblllklllgfc
-bcbcblllhlhlddbg
-bbbbdolllklkddbg
-bdbbookklllldbdg
-bbccdkkklkhhlege
-dbbbilkklklheeee
-dbddklkkllhhlggg
-dbbbkkkklkhllggc
-dcdkkkkkllhllgec
-ccbkkkllkhlnnggb
+aaacbbcggccbcaaa
+aaaabbcggccbcaaa
+aaaabccggggccaaa
+aaaabbcggggccaaa
+aaaabbccccgcccaa
+aaaaabcbcccccaaa
+aaaaaacbcbccgaaa
+aaaaaccbcbccaaaa
+aaaaaecggcccaaaa
+aaaaeecggcccaaaa
+aaaaagcgggbcbaaa
+aaaaigcggggcaaaa
+aaaagcccgghccaaa
+aaaagcgchgcccaaa
+aaaggghcbhbccaaa
+aaaggggcccbccaaa
+
+onn..........jjm
+jljj.........nno
+jjkk.........ono
+jjjk.........mno
+kjlj..........nl
+kkjjj........mnj
+kkkkkj.......onk
+jkjkj.......lljo
+jjjjl.......lljo
+jljj........ljlo
+jjkkl........mom
+ljjj........mmmm
+ljll.........ooo
+ljjj.........ook
+lkl..........omk
+kkj..........ooj
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-fggbbbbccggedddc
-ddbgfgeeecbccbbb
-ddcegfgggbdcccbb
-dddgehkkkbdbbbcb
-ddbdklkkkllcbddb
-bbclllnklklhlbbd
-cccllhllllhhbbcb
-bclllhkllllbbbcg
-bchllnkllhlbdbcf
-cblhllllkllddddg
-bclhllhlkllgbbdb
-bbblllhlhlllbccc
-bbdlkklklllllccc
-ffglklllklkkkgec
-geglklllllkkffgb
-geelklklklklkgfb
+aaaaaaaaaaaaaaaa *3
+aaaaaccchaaaaaaa
+aaaacgcggcbaaaaa
+aaaccgcggchcbaaa
+aaacccchccbcaaaa
+aabhccbbccbaaaaa
+aabbbggccbcaaaaa
+aacbbcgccbcaaaaa
+aaccbcccggbaaaaa
+aaachccbggccaaaa
+aaagcgcccgcccaaa
+aaagcgccccccgaaa
+aaagcgcccbccaaaa
+aaagcgcccbcchaaa
+
+noojjjjkkoomlllk
+lljonommmkjkkjjj
+llkmonooojlkkkjj
+lllom....jljjjkj
+lljl.......kjllj
+jjk..........jjl
+kkk.........jjkj
+jk.........jjjko
+jk.........jljkn
+kj.........llllo
+jk.........ojjlj
+jjj.........jkkk
+jjl..........kkk
+nno..........omk
+omo.........nnoj
+omm..........onj
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bbclllkkkllhllkk
-dbcchnllklllllhh
-ddcchkklhhhlllll
-bbddbhkklhhhkhlk
-ccbbbcllhhhhlhll
-bbbcchlhhhlhlhll
-bbbbchlllhllkllk
-geebbhllklllllkh
-fggddllhlllhhhlh
-gggdbklllklkhhhl
-gffdhllkkkhlhllk
-fffddllcddbbclkl
-gggbddbbbdbdcbbh
-bbcbbbbddgggdbbe
-cbcbbddddggebbbe
-ccccbbdbdgggbbcg
+aaacbcgccgbgcccg
+aaaahccccgbgcccc
+aaaaghcgcbbbcccg
+aaaaaccggbbbccbg
+aaaaaabcbcbcbgcc
+aaaaabbgbcbcbccc
+aaaaaccccbcbhccc
+aaaaacbccccbhccc
+aaaaabccchgbcbbc
+aaaaacccccgbcbbc
+aaaacccgggbbchgc
+aaaaaccaaaaaabgc
+aaaaaaaaaaaaaaab
+aaaaaaaaaaaaaaaa *3
+
+jjk.............
+ljkk............
+llkk............
+jjllj...........
+kkjjjk..........
+jjjkk...........
+jjjjk...........
+ommjj...........
+nooll...........
+ooolj...........
+onnl............
+nnnll..klljjk...
+ooojlljjjljlkjj.
+jjkjjjjlloooljjm
+kjkjjlllloomjjjm
+kkkkjjljlooojjko
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-bbbbddcbbbbdgegg
-bbccddbcbccdfeec
-bbccdcchklldfggb
-bbbbcdhhhlkklhgl
-geeblkllhhllhllk
-gfglhlllklllhllk
-gfghhhlhllhlllll
-ddllhlhllllhllkl
-bbblhlhlkkklklkl
-ccclhlnhhnklnlnn
-eeengfdbcklbhkkl
-ggegggdbcbbcclll
-ggefffbccbbbcbcl
-bccbbdbccbbbdbcb
-dbcbcbccddbcbbbd
-dddbcccdbbbbbbcb
+aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+aaaaaaabchcaaaaa
+aaaaaacbhgccccac
+aaaacgcgcccccggc
+aaaccgcgccccccgc
+aaacbbccchcbcccb
+aaggbbcccccbbccc
+aaaccbcccgggcggc
+aaacccccbgggcgcc
+aaacaaaaacbabggg
+aaaaaaaaaaaaacgg
+aaaaaaaaaaaaaaac
+aaaaaaaaaaaaaaaa *3
+
+jjjjllkjjjjlomoo
+jjkklljkjkklnmmk
+jjkklkk....lnooj
+jjjjkl........o.
+ommj............
+ono.............
+ono.............
+ll..............
+jjj.............
+kkk.............
+mmm.onljk..j....
+oomoooljkjjkk...
+oomnnnjkkjjjkjk.
+jkkjjljkkjjjljkj
+ljkjkjkklljkjjjl
+llljkkkljjjjjjkj
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-cbckkkllllllkbdb
-fgghlkkllllkkgfb
-fffklllhhhhllegc
-gglllkllhjjihggc
-cbllhhllhmjhhkgg
-bclllhhlhiilhegg
-bchnllllhllkhggg
-bbclllllnlkkkbcb
-bbbkllllhllllbbd
-bbbkklllkkhllccc
-eeglllklkklkkggc
-eegdlllkklhkffgd
-eggbcclkkhhbggeb
-ggggeggggbbcbbbb
-eggggffgecbcbbcb
-egefgfffgbccdcbc
+aaacgcgccccggaaa
+aaabgcgccccggaaa
+aaachbbccbcbbaaa
+aaccccbccdedbaaa
+aaccbbbbcedbccaa
+aacccbbbcedbcaaa
+aacggcbccggccaaa
+aaacgccccbgcgaaa
+aaaggcbcccgccaaa
+aaaggcbcccgccaaa
+aaagggccccccgaaa
+aaaaggcghcccaaaa
+aaaaaaccchbaaaaa
+aaaaaaaaaaaaaaaa *3
+
+kjk..........jlj
+noo..........onj
+nnn..........mok
+oo...........ook
+kj............oo
+jk...........moo
+jk...........ooo
+jjk..........jkj
+jjj..........jjl
+jjj..........kkk
+mmo..........ook
+mmol........nnol
+moojkk.....joomj
+oooomoooojjkjjjj
+moooonnomkjkjjkj
+momnonnnojkklkjk
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*15
+*14
 
-gfeddbgggbbbbbdb
-efgbdbbdbbbbcbbd
-gfgbbbbdbbddbbbb
-fggbblklkkkddbbd
-ggegggklklkkfgfd
-gggeglllllklfgfb
-ggggfkhhhlllkgfc
-fffbklnhhhllkkff
-ggfbklkllllnkleg
-ggedlllnjjkolffe
-bccbllllljmlhbbc
-cbbbhkklljjjcbbc
-bdbdbklhhnjfcbbd
-ggecdbbbceggdcbb
-eeebdcbbbgggbbbb
-eeebdbbbcgggbbbb
+aaaaaaaaaaaaaaaa *3
+aaaaaccgcggaaaaa
+aaaaaacbcccgaaaa
+aaaaaccbcccgaaaa
+aaaaacbbbgbcgaaa
+aaaacccbbcbccgaa
+aaaaggcchgccgcaa
+aaaaggccffcegaaa
+aaaagcgccedccaaa
+aaaaccgcceeeaaaa
+aaaaacbbcgeaaaaa
+aaaaaaaaaaaaaaaa *3
+
+onmlljooojjjjjlj
+mnojljjljjjjkjjl
+onojjjjljjlljjjj
+noojj......lljjl
+oomooo......nonl
+ooomo.......nonj
+oooon........onk
+nnnj..........nn
+oonj..........mo
+ooml.........nnm
+jkkj.........jjk
+kjjj........kjjk
+jljlj......nkjjl
+oomkljjjkmoolkjj
+mmmjlkjjjooojjjj
+mmmjljjjkooojjjj
 """

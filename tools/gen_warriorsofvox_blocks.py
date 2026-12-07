@@ -273,18 +273,22 @@ def grass():
     save("grass", frames, weights=[4, 3, 3, 1])
 
 
+PATH_TOP = 14
+
+
 def path():
     """A trodden path: flat earth-coloured gravel in two close tones in
-    soft patches, a few pebbles lying in it."""
+    soft patches, a few pebbles lying in it. Trodden down: a voxel lower
+    than the lawn, which stands over its edge (PATH_TOP)."""
     frames = []
     for k in range(3):
         rng = random.Random(1900 + k)
         b = Block()
-        b.fill((0, 0, 0), (15, 15, 14), DIRT)
-        b.fill((0, 0, 15), (15, 15, 15), GRAVEL[0])
-        patches(b, rng, 15, GRAVEL[2], rng.randint(1, 2), 1.5, 3.0)
+        b.fill((0, 0, 0), (15, 15, PATH_TOP - 1), DIRT)
+        b.fill((0, 0, PATH_TOP), (15, 15, PATH_TOP), GRAVEL[0])
+        patches(b, rng, PATH_TOP, GRAVEL[2], rng.randint(1, 2), 1.5, 3.0)
         for _ in range(rng.randint(2, 4)):
-            b.v[(rng.randint(1, 14), rng.randint(1, 14), 15)] = GRAVEL[1]
+            b.v[(rng.randint(1, 14), rng.randint(1, 14), PATH_TOP)] = GRAVEL[1]
         frames.append(b)
     save("path", frames)
 
@@ -294,7 +298,8 @@ RING = 4 * N
 def path_edge():
     """A path's cell beside the lawn: the grass grows in over its edge, a
     ragged line and no block's straight one. A frame for every way the
-    lawn can lie round the cell (north 1, east 2, south 4, west 8, added:
+    lawn can lie round the cell, the lawn a voxel higher than the trodden
+    gravel, as grass grows over a path's edge (north 1, east 2, south 4, west 8, added:
     frame 5 has it north and south), which the level pins (`variant`): the
     levels' generator does, a level drawn by hand picks them one by one.
     The grass comes in 3 voxels at a cell's corners, so the line runs on
@@ -304,9 +309,9 @@ def path_edge():
     for mask in range(1, 16):
         rng = random.Random(1950 + mask)
         b = Block()
-        b.fill((0, 0, 0), (15, 15, 14), DIRT)
-        b.fill((0, 0, 15), (15, 15, 15), GRAVEL[0])
-        patches(b, rng, 15, GRAVEL[2], 1, 1.5, 3.0)
+        b.fill((0, 0, 0), (15, 15, PATH_TOP - 1), DIRT)
+        b.fill((0, 0, PATH_TOP), (15, 15, PATH_TOP), GRAVEL[0])
+        patches(b, rng, PATH_TOP, GRAVEL[2], 1, 1.5, 3.0)
 
         def wander():
             """How far the grass comes in along a side: 3 at both ends."""
@@ -325,6 +330,8 @@ def path_edge():
                     if a and c and da < 7 and dc < 7 and (7 - da) ** 2 + (7 - dc) ** 2 > 20:
                         grass = True
                 if grass:
+                    # The lawn a voxel over the path, its earth under it.
+                    b.v[(x, y, PATH_TOP)] = DIRT
                     b.v[(x, y, 15)] = GRASS
         # The lawn's lighter patches reach into its rim.
         for (x, y, z), c in list(b.v.items()):

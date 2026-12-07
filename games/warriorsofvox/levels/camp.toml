@@ -27,36 +27,36 @@ g = "grass"
 p = { block = "path_edge", variant = 8 }
 P = "path"
 a = { block = "path_edge", variant = 2 }
-b = { block = "path_edge", variant = 12 }
-c = { block = "path_edge", variant = 4 }
-d = { block = "path_edge", variant = 1 }
-e = { block = "path_edge", variant = 3 }
-f = { block = "path_edge", variant = 6 }
-h = { block = "path_edge", variant = 9 }
+f = "floor"
+b = { block = "path_edge", variant = 1 }
+c = { block = "path_edge", variant = 3 }
+d = { block = "path_edge", variant = 12 }
+e = { block = "path_edge", variant = 9 }
+h = { block = "path_edge", variant = 6 }
+i = { block = "path_edge", variant = 4 }
 r = "rock"
 w = "wall"
-i = "pillar"
-F = "floor"
+j = "pillar"
 s = "stairs"
 
 [cells]
 layers = """
 ggggggpPaggggggpPagggggg
 ggggggpPaggggggpPagggggg
-ggggggbcPdeggggpPfgggggg
-ggggggggbPaggghPaggggggg
-gggggggggpPdddPPfggggggg
-gggggggggbPPPPcfgggggggg
+ggggggfffbcggggfffgggggg
+ggggggggdPagggePaggggggg
+gggggggggpPbbbPPhggggggg
+gggggggggdPPPPihgggggggg
 ggggggggggpPPagggggggggg
-ggggggggggbPPagggggggggg
+ggggggggggdPPagggggggggg
 gggggggggggpPagggggggggg
-ggggggggghdPPagggggggggg
-gggggggghPPcPagggggggggg
-gggggghdPPfgpagggggggggg
-ggggggpPcfggpagggggggggg
-ggggggbfggggpagggggggggg
+gggggggggebPPagggggggggg
+ggggggggePPiPagggggggggg
+ggggggebPPhgpagggggggggg
+ggggggpPihggpagggggggggg
+ggggggdhggggpagggggggggg
 ggggggggggggpagggggggggg
-ggggggggggggbfgggggggggg
+ggggggggggggdhgggggggggg
 gggggggggggggggggggggggg
 gggggggggggggggggggggggg
 
@@ -65,16 +65,16 @@ rrrrrr...rrrrrr...rrrrrr
 rrrwww...wwwwww...wwwrrr
 rr...................rrr
 rr....................rr
-rr.i.................rrr
+rr.j.................rrr
 rrr...................rr
-rr.................i.rrr
-rr.FFFFF.............rrr
-rrrFFFFF..............rr
-rr.FFFFF.............rrr
-rrrFFFFF..........i...rr
-rr.FFFFF.............rrr
+rr.................j.rrr
+rr.fffff.............rrr
+rrrfffff..............rr
+rr.fffff.............rrr
+rrrfffff..........j...rr
+rr.fffff.............rrr
 rr..sss...............rr
-rr.......i............rr
+rr.......j............rr
 rr.........r...rr..r..rr
 rrrrrrrrrrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrrrrrr
@@ -84,13 +84,13 @@ rrrrrr...rrrrrr...rrrrrr
 rr.www...wwwwww...www.rr
 rr....................rr
 rr....................rr
-rr.i..................rr
+rr.j..................rr
 rr....................rr
 rr....................rr
 rr....................rr
 rr....................rr
 rr....................rr
-rr................i...rr
+rr................j...rr
 rr....................rr
 rr....................rr
 rr....................rr
@@ -129,7 +129,7 @@ at = [88, 108, 32]
 
 [[thing]]
 kind = "campfire"
-at = [208, 128, 16]
+at = [208, 128, 15]
 
 [[thing]]
 kind = "gate"
@@ -204,4 +204,22 @@ on = "grass"
 near = "rock"
 apart = 56
 seed = 31
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+models = ["decor/tuft_1.vvx", "decor/tuft_2.vvx", "decor/tuft_3.vvx"]
+density = 28
+on = "grass"
+near = "path_edge"
+apart = 8
+seed = 32
+as = "voxels"
+
+[[scatter]]           # models over the blocks: on their tops, sides or undersides
+models = ["decor/fieldstone_1.vvx", "decor/fieldstone_2.vvx"]
+density = 3
+on = "grass"
+near = "path_edge"
+apart = 34
+seed = 33
 as = "voxels"

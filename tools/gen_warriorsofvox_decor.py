@@ -891,6 +891,43 @@ def rubble_model(path):
     save(path, size, [f])
 
 
+GRASS_BLADES = [hexc("#5d8c3b"), hexc("#6a9a42"), hexc("#4f7a34")]
+
+
+def tuft_model(path, seed):
+    """Longer grass where the lawn meets a path: a handful of blades one
+    or two voxels tall, no two tufts alike."""
+    rng = random.Random(seed)
+    size = (5, 5, 2)
+    f = Fig(size)
+    for _ in range(rng.randint(4, 6)):
+        x, y = rng.randint(0, 4), rng.randint(0, 4)
+        c = rng.choice(GRASS_BLADES)
+        f.put((x, y, 0), c)
+        if rng.random() < 0.45:
+            f.put((x, y, 1), c)
+    save(path, size, [f])
+
+
+def fieldstone_model(path, seed):
+    """A stone lying at a path's edge: a low lump, a smaller one on it or
+    beside it, of the walls' stone."""
+    rng = random.Random(seed)
+    size = (5, 4, 2)
+    f = Fig(size)
+    c = rng.choice(WALL)
+    w, d = rng.randint(3, 4), rng.randint(2, 3)
+    for x in range(w):
+        for y in range(d):
+            if (x, y) not in ((0, 0), (w - 1, d - 1)) or rng.random() < 0.4:
+                f.put((x, y, 0), grain(c, (x, y, seed)))
+    for x in range(1, w - 1):
+        f.put((x, rng.randint(0, d - 1), 1), grain(c, (x, 1, seed + 1)))
+    if rng.random() < 0.6:
+        f.put((4, 3, 0), grain(rng.choice(WALL), (4, 3, seed)))
+    save(path, size, [f])
+
+
 def lava_rock_model(path):
     """A crag of black basalt, cracks of glowing rock down it."""
     size = (12, 12, 18)
@@ -931,6 +968,10 @@ def main():
     coffin_model(OUT / "coffin.vvx")
     brazier_model(OUT / "brazier.vvx")
     rubble_model(OUT / "rubble.vvx")
+    for k in range(3):
+        tuft_model(OUT / f"tuft_{k + 1}.vvx", 61 + k)
+    for k in range(2):
+        fieldstone_model(OUT / f"fieldstone_{k + 1}.vvx", 67 + k)
     lava_rock_model(OUT / "lava_rock.vvx")
 
 

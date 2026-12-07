@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 400 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "5c75790a961ee306"
+fingerprint = "a9f59e32ca844505"
 ticks = 400
 outcome = "quit"
 score = 0
 input = "none:30;up:40;left:30;attack:2;none:30;shoot:2;none:30;right:40;none:196"
-checks = ["4d179438e9275164", "45bcb89018bdeb8d", "5d3c71960b1a07e3", "ec0d1a77243b9db9", "ed2fbf87ff1b2f08", "aa22cbf8f7ccb54d"]
-final_state = "30132e2e7b7cf838"
+checks = ["4b69502975581715", "f01b68045f4ac3d5", "4e32fce23f1c4ed0", "2a89ad92a12b72f3", "ebb9cf0ab841727b", "223a41b1bdb8cbd1"]
+final_state = "cdde6257b826165b"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -15,8 +15,8 @@ final_state = "30132e2e7b7cf838"
 "blocks/grass.vvx" = "6bf815662c3841ae"
 "blocks/lava.vvx" = "6c65304a323455a9"
 "blocks/moss.vvx" = "b1d8c0eadbbe1b57"
-"blocks/path.vvx" = "cf9dd8479457808c"
-"blocks/path_edge.vvx" = "e96108ab5bb984f5"
+"blocks/path.vvx" = "45987b2cf022b0fc"
+"blocks/path_edge.vvx" = "8d88a5dd885235fd"
 "blocks/pillar.vvx" = "2540276b16643c21"
 "blocks/rock.vvx" = "c5b960aae54a4b9e"
 "blocks/stairs.vvx" = "7261bbc5299e0c87"
@@ -58,7 +58,7 @@ final_state = "30132e2e7b7cf838"
 "items/orb.vvx" = "c2b8ba37e571e7cd"
 "items/plate.vvx" = "78d8049bdb2a8ad1"
 "items/thornmail.vvx" = "806c7da1f15af6ff"
-"levels/camp.toml" = "6cb961062241779a"
+"levels/camp.toml" = "c8eaeb4ddf5d39d2"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "f5952cae7a64a0c6"

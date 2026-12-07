@@ -502,9 +502,11 @@ def camp():
     walk((16, D - 3), fire)
     walk((fire[0], 2), fire)
     walk((6, 4), fire)
+    # Under each gate a threshold of stone slabs (the path lies a voxel
+    # lower than the lawn; the gate stands on the slabs).
     for g in gates.values():
         for x in g:
-            lv.set(x, D - 3, 0, "path")
+            lv.set(x, D - 3, 0, "floor")
     # Where a path's cell has lawn beside it the grass grows in over its
     # edge (blocks/path_edge.vvx: a frame for every way the lawn lies round).
     def ground(x, y):
@@ -530,7 +532,7 @@ def camp():
     # The things.
     lv.thing(kind="stall", at=[5 * N + 8, 8 * N + 4, 2 * N], facing="south")
     lv.thing(kind="merchant", at=[5 * N + 8, 6 * N + 12, 2 * N])
-    lv.thing(kind="campfire", at=[fire[0] * N + 16, fire[1] * N + 16, N])
+    lv.thing(kind="campfire", at=[fire[0] * N + 16, fire[1] * N + 16, N - 1])   # on the path, a voxel under the lawn
     for to, xs in gates.items():
         cx = (xs.start + 1) * N + 8
         lv.thing(kind="gate", at=[cx, (D - 3) * N + 8, N], facing="south", props={"to": to})
@@ -545,7 +547,10 @@ def camp():
         lv.thing(model=model, at=at, facing=facing)
     lv.places.append({"name": "start", "at": middle(fire[0], 4), "facing": (0, 1)})
     lv.places.append({"name": "home", "at": middle(12, D - 6), "facing": (0, -1)})
-    scatter = ['model = "decor/rubble.vvx"\ndensity = 2\non = "grass"\nnear = "rock"\napart = 56\nseed = 31\nas = "voxels"\n']
+    # Rubble under the cliff; where the lawn meets a path longer grass, and a stone now and then.
+    scatter = ['model = "decor/rubble.vvx"\ndensity = 2\non = "grass"\nnear = "rock"\napart = 56\nseed = 31\nas = "voxels"\n',
+               'models = ["decor/tuft_1.vvx", "decor/tuft_2.vvx", "decor/tuft_3.vvx"]\ndensity = 28\non = "grass"\nnear = "path_edge"\napart = 8\nseed = 32\nas = "voxels"\n',
+               'models = ["decor/fieldstone_1.vvx", "decor/fieldstone_2.vvx"]\ndensity = 3\non = "grass"\nnear = "path_edge"\napart = 34\nseed = 33\nas = "voxels"\n']
     light = 'sun = [0.4, 0.6, -1.0]\nsun_color = "#6f7fb0"\nambient = 0.42\nshadow = 0.45\nsky = "#0b0d18"\n'
     (GAME / "levels" / "camp.toml").write_text(lv.text(scatter=scatter, light=light))
     print(f"levels/camp.toml: {W} by {D}, {sum(1 for t in lv.things if 'light' in t)} lamps")
