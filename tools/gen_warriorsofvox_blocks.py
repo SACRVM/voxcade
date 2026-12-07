@@ -42,10 +42,13 @@ def hexc(s):
 # ---------------------------------------------------------------- colours
 # One colour a material; a stone's few tones are stones that differ.
 
-STONE = [hexc("#6f6c72"), hexc("#7b7779"), hexc("#64616a"), hexc("#736b6a")]
+# Old walls of warm stone from more than one bed: sand, brown, a grey, an
+# olive; the floors are cool slate, so wall and floor part.
+STONE = [hexc("#857a68"), hexc("#93866f"), hexc("#74695a"), hexc("#7d7767"), hexc("#8a7660")]
 MORTAR = hexc("#403d45")
 CORE = hexc("#4b4953")
-PLINTH = [hexc("#55535d"), hexc("#5d5a64")]
+PLINTH = [hexc("#5f574b"), hexc("#685f51")]
+WALL_MORTAR = hexc("#4a4238")
 MOSS = hexc("#4f6e35")
 MOSS_LIGHT = hexc("#62833d")
 DIRT = hexc("#4a3b2d")
@@ -251,13 +254,17 @@ def ring(x, y):
     return 3 * N + (N - 1 - y)
 
 
-def masonry(b, rng, courses, tones):
+def masonry(b, rng, courses, tones, mortar=None):
     """The block's four sides in courses of stones of uneven length, each
-    a tone by chance, laid flush: no joint sunk, no stone set back (the
-    owner, 2026-12-07: relief on a stone wall turns restless at this
-    size). The stones read by their tones alone."""
+    a tone by chance, laid flush with a line of mortar between them: under
+    every course and between two stones, a voxel wide, level with the
+    stones (no joint sunk, no stone set back: relief on a wall turns
+    restless at this size, and without any joint the stones are only
+    blots). The courses lie at the same heights in every block, so they
+    run on along a wall."""
+    mortar = mortar or WALL_MORTAR
     for z0, z1 in courses:
-        stones = split(rng, rng.randint(0, 3), 4 * N + 3, 4, 9)
+        stones = split(rng, rng.randint(0, 3), 4 * N + 3, 5, 9)
         stone_of = {}
         for i, (s0, s1) in enumerate(stones):
             for s in range(s0, s1 + 1):
@@ -267,7 +274,12 @@ def masonry(b, rng, courses, tones):
             for y in range(N):
                 outer = x in (0, N - 1) or y in (0, N - 1)
                 for z in range(z0, z1 + 1):
-                    b.v[(x, y, z)] = tone[stone_of[ring(x, y)]] if outer else CORE
+                    if not outer:
+                        b.v[(x, y, z)] = CORE
+                        continue
+                    s = ring(x, y)
+                    joint = z == z0 or stone_of[(s + 1) % (4 * N)] != stone_of[s]
+                    b.v[(x, y, z)] = mortar if joint else tone[stone_of[s]]
 
 
 # What age does to a wall, all of it flush but a stone fallen out: damp
@@ -275,9 +287,9 @@ def masonry(b, rng, courses, tones):
 # down, ivy climbing up or hanging from the crown, a crack, a stone gone.
 # A wall's variants carry them, so an old wall differs from cell to cell.
 
-DAMP = {STONE[0]: hexc("#59575e"), STONE[1]: hexc("#625f63"), STONE[2]: hexc("#514f58"), STONE[3]: hexc("#5c5656")}
-LICHEN = hexc("#7c8258")
-RUSTY = hexc("#7c6a5c")                # a stone of another quarry, now and then
+DAMP = {c: tuple(int(v * 0.74) for v in c) for c in STONE + PLINTH}   # each stone wet: darker
+LICHEN = hexc("#a39a52")
+RUSTY = hexc("#9a6f52")                # a stone of red sandstone, now and then
 VINE = hexc("#3b3226")
 IVY = [hexc("#3f6a2e"), hexc("#4f7f36")]
 GAP = hexc("#2f2d33")                  # the dark behind a stone fallen out
@@ -423,7 +435,7 @@ def wall():
     save("wall", frames, weights=[4, 3, 2, 2, 1, 2], cap="wall_crown", foot="wall_foot")
 
 
-COPING = [hexc("#807c80"), hexc("#858185"), hexc("#7a767b")]
+COPING = [hexc("#9a917f"), hexc("#a39a86"), hexc("#8f8674")]
 
 
 def wall_crown():

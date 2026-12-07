@@ -5,11 +5,11 @@ cap = "pillar_top"
 foot = "pillar_base"
 
 [palette]
-a = "#64616a"
+a = "#74695a"
 b = "#403d45"
-c = "#6f6c72"
-d = "#7b7779"
-e = "#736b6a"
+c = "#857a68"
+d = "#93866f"
+e = "#8a7660"
 
 [[frame]]
 at = [-5, -5, 0]
@@ -69,8 +69,15 @@ dddddddddd *8
 
 .eeeeeeee.
 eeeeeeeeee *8
-.eeeee....
-*3
+.eeeeeeee.
+
+.eeeeeeee.
+eeeeeeeeee *8
+.eee...ee.
+
+.eeeeeeee.
+eeeeeeeeee *8
+.eee...ee.
 
 .eeeeeeee.
 eeeeeeeeee *8

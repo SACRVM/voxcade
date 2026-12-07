@@ -2,10 +2,11 @@ format = "voxcade voxel 1"
 size = [16, 16, 16]
 
 [palette]
-a = "#6f6c72"
+a = "#857a68"
 b = "#403d45"
-c = "#64616a"
-d = "#7b7779"
+c = "#74695a"
+d = "#8a7660"
+e = "#93866f"
 
 [[frame]]
 layers = """
@@ -64,8 +65,8 @@ layers = """
 ..dddddddddddd..
 ................
 
-.aaaaaaaaaaaaaa.
-aaaaaaaaaaaaaaaa *14
-.aaaaaaaaaaaaaa.
+.eeeeeeeeeeeeee.
+eeeeeeeeeeeeeeee *14
+.eeeeeeeeeeeeee.
 *3
 """

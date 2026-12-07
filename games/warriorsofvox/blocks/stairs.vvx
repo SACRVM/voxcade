@@ -3,11 +3,12 @@ size = [16, 16, 16]
 
 [palette]
 a = "#4b4953"
-b = "#6f6c72"
-c = "#736b6a"
+b = "#857a68"
+c = "#7d7767"
 d = "#403d45"
-e = "#7b7779"
-f = "#64616a"
+e = "#93866f"
+f = "#8a7660"
+g = "#74695a"
 
 [[frame]]
 layers = """
@@ -31,16 +32,16 @@ aaaaaaaaaaaaaaaa *12
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
-ffffffffffffffff
-fffffdffffffffff
+ffffffgggggggggg
+fffffdgggggggggg
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
-ffffffffbbbbcccc
-fffffffdbbbdcccc
+bbbbbbgggggggggg
+bbbbbdgggggggggg
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
@@ -55,8 +56,8 @@ aaaaaaaaaaaaaaaa *6
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
-cccccceeeeeeeeee
-cccccdeeedeeeeee
+bbbbbbbbcccccccc
+bbbbbbbdcccccccc
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
@@ -64,16 +65,16 @@ aaaaaaaaaaaaaaaa *4
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-bbbbbbbbbbbbbbbb
-bbbbbbbbdbbbbbbb
+cccccceeeeeeeeee
+cccccdeeedeeeeee
 ................ *12
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 ................ *14
 
-eeeeebbbbbcccccc
-eeeedbbbbdcccccc
+bbbbbbbbbfffffff
+bbbbbbbbdfffffff
 ................ *14
 """
 
@@ -82,16 +83,16 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 
 aaaaaaaaaaaaaaaa *14
-fffffffffccccccc
-ffffffffdccccccc
+gggggggggfffffff
+ggggggggdfffffff
 
 aaaaaaaaaaaaaaaa *14
 ................
 ................
 
 aaaaaaaaaaaaaaaa *12
-ccccccccceeeeeee
-ccccccccdeeeeeee
+eeeeeeefffffffff
+eeeeeedfffffffff
 ................
 ................
 
@@ -99,32 +100,32 @@ aaaaaaaaaaaaaaaa *12
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
-eeeeeeeeeeffffff
-eeeeedeeedffffff
+bbbbbbbfffffeeee
+bbbbbbdffffdeeee
 ................ *4
 
 aaaaaaaaaaaaaaaa *10
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
-bbbbbbbbbbbbbbbb
-bbbbbbbbdbbbbbbb
+gggggfffffffffff
+ggggdfffffffffff
 ................ *6
 
 aaaaaaaaaaaaaaaa *8
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
-cccccceeeeebbbbb
-cccccdeeeedbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbdbbbbbbb
 ................ *8
 
 aaaaaaaaaaaaaaaa *6
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
-cccccbbbbbeeeeee
-ccccdbbbbdeeeeee
+cccccceeeeebbbbb
+cccccdeeeedbbbbb
 ................ *10
 
 aaaaaaaaaaaaaaaa *4
@@ -132,15 +133,15 @@ aaaaaaaaaaaaaaaa *4
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
-bbbbbbbbbbbbbbbb
-bbbbdbbbbbbbbbbb
+cccccbbbbbeeeeee
+ccccdbbbbdeeeeee
 ................ *12
 
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
 ................ *14
 
-eeeeeeeeeeefffff
-eeeeeedeeedfffff
+bbbbbbbbbbbbbbbb
+bbbbdbbbbbbbbbbb
 ................ *14
 """

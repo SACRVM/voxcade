@@ -2,43 +2,57 @@ format = "voxcade voxel 1"
 size = [14, 24, 9]
 
 [palette]
-a = "#5b5f6b"
-b = "#666a76"
-c = "#50535e"
-d = "#b8ab8c"
+a = "#93866f"
+b = "#4a4238"
+c = "#74695a"
+d = "#857a68"
+e = "#7d7767"
+f = "#b8ab8c"
 
 [[frame]]
 at = [-7, -11, 0]
 layers = """
 .............
-.aaaaaabbbbbb *8
-.bbbbbbaaaaaa *9
-.cccccccccccc *5
-*5
+.aaaaabcccccc *8
+.bbbbbbbbbbbb
+.cccccbaaaaaa *8
+.bbbbbbbbbbbb
+.dddddbcccccc *4
+*4
 
 .............
-.ccccbbbbbbbb *5
-.aaaabbbbbccc *7
-.ccccaaaaabbb *5
-.bbbbaaaaaaaa *5
+.bbbbbbbbbbbb *22
 
 .............
-.ccccbbbbbbbb
-.ccccbbbbbbbb
-.ccddddddddbb *3
-.aaddddddddcc *7
-.ccddddddddbb *5
-.bbddddddddaa *3
-.bbbbaaaaaaaa
-.bbbbaaaaaaaa
+.dddbccccbaaa *5
+.bbbbbbbbbbbb
+.dddbaaaabccc *6
+.bbbbbbbbbbbb
+.aaabccccbccc *4
+.bbbbbbbbbbbb
+.cccbeeeebddd *4
 
-.bbbbbbbbbb..
-bbbbbbbbbbbb. *18
-.bbbbbbbbbb..
+.............
+.dddbccccbaaa
+.dddbccccbaaa
+.ddffffffffaa *3
+.bbffffffffbb
+.ddffffffffcc *6
+.bbffffffffbb
+.aaffffffffcc *4
+.bbffffffffbb
+.ccffffffffdd
+.ccffffffffdd
+.cccbeeeebddd
+.cccbeeeebddd
+
+.aaaaaaaaaa..
+aaaaaaaaaaaa. *18
+.aaaaaaaaaa..
 ............. *3
 
-.bbbbbbbbbb..
-bbbbbbbbbbbb. *18
-.bbbbbbbbbb..
+.aaaaaaaaaa..
+aaaaaaaaaaaa. *18
+.aaaaaaaaaa..
 ............. *3
 """

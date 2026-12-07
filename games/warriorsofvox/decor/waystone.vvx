@@ -2,10 +2,11 @@ format = "voxcade voxel 1"
 size = [10, 8, 22]
 
 [palette]
-a = "#50535e"
-b = { color = "#7fd0ff", glow = 1.0 }
-c = "#666a76"
-d = "#5b5f6b"
+a = "#74695a"
+b = "#4a4238"
+c = "#857a68"
+d = { color = "#7fd0ff", glow = 1.0 }
+e = "#93866f"
 
 [[frame]]
 at = [-4, -3, 0]
@@ -28,98 +29,98 @@ aaaaaaaa *4
 
 ........
 ........
-..aaaa..
-..aaaa..
+..bccc..
+..bccc..
 ........
 ........
 
 ........
+..bccc..
+.cbcccc.
+.cbcccc.
+..bccc..
+........
+*3
+
+....d...
+..bccc..
+.cbcccc.
+.cbcccc.
+..bccc..
+........
+
+...d....
+..bccc..
+.cbcccc.
+.cbcccc.
+..bccc..
+........
+
+...d....
+..bbbb..
+.bbbbbb.
+.bbbbbb.
+..bbbb..
+........
+
+...d....
 ..aaaa..
-.aaaaaa.
+.aaaabe.
+.aaaabe.
+..aaaa..
+........
+
+....d...
+..aaaa..
+.aaaabe.
+.aaaabe.
+..aaaa..
+........
+
+...d....
+..aaaa..
+.aaaabe.
+.aaaabe.
+..aaaa..
+........
+
+..dd....
+..aaaa..
+.aaaabe.
+.aaaabe.
+..aaaa..
+........
+
+...d....
+..aaaa..
+.aaaabe.
+.aaaabe.
+..aaaa..
+........
+
+....d...
+..bbbb..
+.bbbbbb.
+.bbbbbb.
+..bbbb..
+........
+
+........
+..eeee..
+.abbbba.
 .aaaaaa.
 ..aaaa..
 ........
 *3
 
-....b...
-..aaaa..
-.aaaaaa.
-.aaaaaa.
-..aaaa..
-........
-
-...b....
-..aaaa..
-.aaaaaa.
-.aaaaaa.
-..aaaa..
-........
-
-...b....
-..aaaa..
-.aaaaaa.
-.aaaaaa.
-..aaaa..
-........
-
-...b....
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-....b...
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-...b....
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-..bb....
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-...b....
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-....b...
-..aaaa..
-.aaaaac.
-.aaaaac.
-..aaaa..
-........
-
-........
-..cccc..
-.dddddd.
-.dddddd.
-..dddd..
-........
-*3
-
 ........
 ........
-..dddd..
-..dddd..
+..aaaa..
+..aaaa..
 ........
 ........
 
 ........ *4
-...dd...
+...cc...
 ........
 """

@@ -2,392 +2,497 @@ format = "voxcade voxel 1"
 size = [48, 16, 40]
 
 [palette]
-a = "#5b5f6b"
-b = "#666a76"
-c = "#50535e"
-d = { color = "#3e4048", metal = 1.0, rough = 0.4 }
+a = "#74695a"
+b = "#4a4238"
+c = "#857a68"
+d = "#93866f"
+e = "#7d7767"
+f = { color = "#3e4048", metal = 1.0, rough = 0.4 }
 
 [[frame]]
 layers = """
-aaaabbbbbb............................aaaaaaaaaa
-aaaacccccccc........................bbbbbbbaaaaa *6
-aaaacccccccc..d....d....d....d....d.bbbbbbbaaaaa
-aaaacccccccc.d....d....d....d....d..bbbbbbbaaaaa
-cccccccccccc........................aaaaaaaccccc *6
-cccccccccc............................aaaaaccccc
+aaabcccccc............................ddddbeeeee
+bbbbbbbbbbdd........................ddbbbbbbbbbb
+dddbaaaaabdd........................ddddddbccccc *5
+dddbaaaaabdd..f....f....f....f....f.ddddddbccccc
+dddbaaaaabdd.f....f....f....f....f..ddddddbccccc
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+aaabeeeeebdd........................ddddddbccccc *5
+aaabeeeeee............................ddddbccccc
 
-aaaabbbbbb............................aaaaaaaaaa
-aaaacccccccc........................bbbbbbbaaaaa *6
-aaaacccccccc.dd...dd...dd...dd...dd.bbbbbbbaaaaa
-aaaacccccccc.dd...dd...dd...dd...dd.bbbbbbbaaaaa
-cccccccccccc........................aaaaaaaccccc *6
-cccccccccc............................aaaaaccccc
-*4
-
-ccbbbbbbbb............................cccccccccb
-ccbbbbbbbbbb........................cccccccccccb
-bbbbbbbbbbbb........................aaaaaaaaaaab *5
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb........................caaaaaaaaaab *6
-ccbbbbbbbb............................aaaaaaaaab
-
-ccbbbbbbbb............................cccccccccb
-ccbbbbbbbbbb........................cccccccccccb
-bbbbbbbbbbbb........................aaaaaaaaaaab *3
-bbbbbbbbbbbb.dd...dd...dd...dd...dd.aaaaaaaaaaab
-bbbbbbbbbbbbddddddddddddddddddddddddaaaaaaaaaaab
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb........................caaaaaaaaaab *6
-ccbbbbbbbb............................aaaaaaaaab
-
-ccbbbbbbbb............................cccccccccb
-ccbbbbbbbbbb........................cccccccccccb
-bbbbbbbbbbbb........................aaaaaaaaaaab *5
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb........................caaaaaaaaaab *6
-ccbbbbbbbb............................aaaaaaaaab
-
-ccbbbbbbbb............................cccccccccb
-ccbbbbbbbbbb........................cccccccccccb
-bbbbbbbbbbbb........................aaaaaaaaaaab *5
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb.dd...dd...dd...dd...dd.caaaaaaaaaab
-ccbbbbbbbbbb........................caaaaaaaaaab *6
-ccbbbbbbbb............................aaaaaaaaab
-
-cccccbbbbb............................bbbbbbcccc
-cccccbbbbbbb........................bbbbbbbbcccc *6
-cccccbbbbbbb.dd...dd...dd...dd...dd.bbbbbbbbcccc
-cccccbbbbbbb.dd...dd...dd...dd...dd.bbbbbbbbcccc
-cccccbbbbbbb........................bbbbbbbbcccc
-bbbbbaaaaabb........................aaaaaaaaaaaa *5
-bbbbbaaaaa............................aaaaaaaaaa
-*4
-
-cccccbbbbb............................bbbbbbcccc
-cccccbbbbbbb........................bbbbbbbbcccc *4
-cccccbbbbbbb.dd...dd...dd...dd...dd.bbbbbbbbcccc
-cccccbbbbbbbddddddddddddddddddddddddbbbbbbbbcccc
-cccccbbbbbbb.dd...dd...dd...dd...dd.bbbbbbbbcccc
-cccccbbbbbbb.dd...dd...dd...dd...dd.bbbbbbbbcccc
-cccccbbbbbbb........................bbbbbbbbcccc
-bbbbbaaaaabb........................aaaaaaaaaaaa *5
-bbbbbaaaaa............................aaaaaaaaaa
-
-cccccbbbbbbb........................ccccbbbbcccc *7
-cccccbbbbbbb.dd...dd...dd...dd...dd.ccccbbbbcccc
-cccccbbbbbbb.dd...dd...dd...dd...dd.ccccbbbbcccc
-cccccbbbbbbb........................ccccbbbbcccc
-bbbbbaaabbbb........................ccccaaaaaaaa *6
-
-ccccccbbbbbb........................ccccccccaaaa *5
-ccccccbbbbbb........................ccccaaaacccc
-ccccccbbbbbb........................ccccaaaacccc
-ccccccbbbbbb.dd...dd...dd...dd...dd.ccccaaaacccc
-ccccccbbbbbb.dd...dd...dd...dd...dd.ccccaaaacccc
-ccccccbbbbbb........................ccccaaaacccc *4
-aaaaaaccbbbb........................ccccbbbbaaaa *3
-
-ccccccbbbbaa........................aaaaccccaaaa *5
-ccccccbbbbaa........................aaaaaaaacccc
-ccccccbbbbaa........................aaaaaaaacccc
-ccccccbbbbaa.dd...dd...dd...dd...dd.aaaaaaaacccc
-ccccccbbbbaa.dd...dd...dd...dd...dd.aaaaaaaacccc
-ccccccbbbbaa........................aaaaaaaacccc *4
-aaaaaaccbbaa........................aaaabbbbaaaa *3
-
-ccccccbbaaaaa......................aaaaaccccaaaa *5
-ccccccbbaaaaa......................aaaaaaaaacccc
-ccccccbbaaaaa......................aaaaaaaaacccc
-ccccccbbaaaaadd...dd...dd...dd...ddaaaaaaaaacccc
-ccccccbbaaaaadd...dd...dd...dd...ddaaaaaaaaacccc
-ccccccbbaaaaa......................aaaaaaaaacccc *4
-aaaaaaccaaaaa......................aaaaabbbbaaaa *3
-
-ccccccbbaaaaa......................baaaaccccaaaa *5
-ccccccbbaaaaa......................baaaaaaaacccc
-ccccccbbaaaaa......................baaaaaaaacccc
-ccccccbbaaaaadd...dd...dd...dd...ddbaaaaaaaacccc
-ccccccbbaaaaadd...dd...dd...dd...ddbaaaaaaaacccc
-ccccccbbaaaaa......................baaaaaaaacccc *4
-aaaaaaccaaaaa......................baaaabbbbaaaa *3
-
-ccccccbbaaaab......................bbbbaccccaaaa *5
-ccccccbbaaaab......................bbbbaaaaacccc
-ccccccbbaaaab......................bbbbaaaaacccc
-ccccccbbaaaabdd...dd...dd...dd...ddbbbbaaaaacccc
-ccccccbbaaaabdd...dd...dd...dd...ddbbbbaaaaacccc
-ccccccbbaaaab......................bbbbaaaaacccc *4
-aaaaaaccaaaab......................bbbbabbbbaaaa *3
-
-cccccccccabbbb....................bbbbbaaaaaaaab *3
-cccccccccabbbb....................bbbbbccccccccc
-cccccccccabbbb....................bbbbbccccccccc
-cccccccccabbbbd...dd...dd...dd...dbbbbbccccccccc
-cccccccccabbbbddddddddddddddddddddbbbbbccccccccc
-cccccccccabbbbd...dd...dd...dd...dbbbbbccccccccc
-cccccccccabbbbd...dd...dd...dd...dbbbbbccccccccc
-cccccccccabbbb....................bbbbbccccccccc
-cccccccccabbbb....................bbbbbccccccccc
-bbbbbbbbbabbbb....................bbbbbbbbbbbbbb *5
-
-cccccccccbbbbbb..................cccbbbaaaaaaaab *3
-cccccccccbbbbbb..................cccbbbccccccccc *4
-cccccccccbbbbbb...dd...dd...dd...cccbbbccccccccc
-cccccccccbbbbbb...dd...dd...dd...cccbbbccccccccc
-cccccccccbbbbbb..................cccbbbccccccccc
-cccccccccbbbbbb..................cccbbbccccccccc
-bbbbbbbbbbbbbbb..................cccbbbbbbbbbbbb *5
-
-ccccccccccbbbbbb................cccccbaaaaaaaaab *3
-ccccccccccbbbbbb................cccccbcccccccccc *4
-ccccccccccbbbbbb..dd...dd...dd..cccccbcccccccccc
-ccccccccccbbbbbb..dd...dd...dd..cccccbcccccccccc
-ccccccccccbbbbbb................cccccbcccccccccc
-ccccccccccbbbbbb................cccccbcccccccccc
-bbbbbbbbbcbbbbbb................cccccbbbbbbbbbbb *5
-
-cccccccccc.bbbbbb..............bccccc.aaaaaaaaab
-cccccccccccbbbbbb..............bcccccaaaaaaaaaab
-cccccccccccbbbbbb..............bcccccaaaaaaaaaab
-cccccccccccbbbbbb..............bcccccccccccccccc *4
-cccccccccccbbbbbb.dd...dd...dd.bcccccccccccccccc
-cccccccccccbbbbbb.dd...dd...dd.bcccccccccccccccc
-cccccccccccbbbbbb..............bcccccccccccccccc
-cccccccccccbbbbbb..............bcccccccccccccccc
-bbbbbbbbbccbbbbbb..............bcccccbbbbbbbbbbb *4
-bbbbbbbbbc.bbbbbb..............bccccc.bbbbbbbbbb
-
-cccccaaaaa.bbbbbba............bbbcccc.ccccccccbb
-cccccaaaaaabbbbbba............bbbccccbccccccccbb *4
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbccccccbbbbbbadd...dd...ddbbbccccabbbbbbbbcc
-bbbbbccccccbbbbbbadd...dd...ddbbbccccabbbbbbbbcc
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbbbbbbbbbbbbba............bbbccccaaaaaaaaaaa *5
-bbbbbbbbbb.bbbbbba............bbbcccc.aaaaaaaaaa
-
-cccccaaaaa..bbbbaaaaa......ccbbbbbcc..ccccccccbb
-cccccaaaaaaabbbbaaaaa......ccbbbbbccbbccccccccbb *4
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa..dd..ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa..dd..ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbbbbbbbbbbbbaaaaa......ccbbbbbccaaaaaaaaaaaa *5
-bbbbbbbbbb..bbbbaaaaa......ccbbbbbcc..aaaaaaaaaa
-
-cccccaaaaa...bbbaaaaaabbbbccccbbbbb...ccccccccbb
-cccccaaaaaaaabbbaaaaaabbbbccccbbbbbbbbccccccccbb *4
-bbbbbccccccccbbbaaaaaabbbbccccbbbbbaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbbaaaaaabbbbccccbbbbbaaaaaaaaaaaaa *5
-bbbbbbbbbb...bbbaaaaaabbbbccccbbbbb...aaaaaaaaaa
-
-cccccaaaaa.....aaaaaaabbbbccccbbb.....ccccccccbb
-cccccaaaaaaaaaaaaaaaaabbbbccccbbbbbbbbccccccccbb *4
-bbbbbccccccccaaaaaaaaabbbbccccbbbaaaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbaaaaaaabbbbccccbbbaaaaaaaaaaaaaaa *5
-bbbbbbbbbb.....aaaaaaabbbbccccbbb.....aaaaaaaaaa
-
-cccccaaaaa......aaaaaabbbbcccccb......ccccccccbb
-cccccaaaaaaaaaaaaaaaaabbbbcccccbbbbbbbccccccccbb *4
-bbbbbccccccccaaaaaaaaabbbbcccccbaaaaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbbaaaaaabbbbcccccbaaaaaaaaaaaaaaaa *5
-bbbbbbbbbb......aaaaaabbbbcccccb......aaaaaaaaaa
-
-bbbbbbbbbb........aaaabbbbcccc........aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaabbbbcccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaabbbbccccaaacccccbbbbbbbbbb *9
-aaaaaabbbb........aaaabbbbcccc........bbbbbbbbbb
-
-bbbbbbbbbb............bbbb............aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaabbbbcccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaabbbbaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb............bbbb............bbbbbbbbbb
-
-bbbbbbbbbb.............bb.............aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaaabbccccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaaabbaaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb.............bb.............bbbbbbbbbb
-
-bbbbbbbbbb............................aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaaaccccccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaaaaaaaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb............................bbbbbbbbbb
+aaabcccccc............................ddddbeeeee
+bbbbbbbbbbdd........................ddbbbbbbbbbb
+dddbaaaaabdd........................ddddddbccccc *5
+dddbaaaaabdd.ff...ff...ff...ff...ff.ddddddbccccc
+dddbaaaaabdd.ff...ff...ff...ff...ff.ddddddbccccc
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+aaabeeeeebdd........................ddddddbccccc *5
+aaabeeeeee............................ddddbccccc
 *3
 
-cccccccccc............................cccccccccc
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *3
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbcccccccc............................ccbbbbbccc
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *6
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *6
+bbbbbbbbbb............................bbbbbbbbbb
 
-cccccccccc............................cccccccccc
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *3
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbcccccccc............................ccbbbbbccc
+abdddddddd............................ddddddddbe
+abdddddddddd........................bdddddddddbe
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ebdddddddddd........................baaaaaaaaabe *4
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+dbaaaaaaaaaa.ff...ff...ff...ff...ff.baaaaaaaaaba
+dbaaaaaaaaaa........................baaaaaaaaaba *6
+dbaaaaaaaa............................aaaaaaaaba
 
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *4
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbccccccccccccccccccccccccccccccccccccccbbbbbccc
+abdddddddd............................ddddddddbe
+abdddddddddd........................bdddddddddbe
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ebdddddddddd........................baaaaaaaaabe
+ebdddddddddd........................baaaaaaaaabe
+ebdddddddddd.ff...ff...ff...ff...ff.baaaaaaaaabe
+ebddddddddddffffffffffffffffffffffffbaaaaaaaaabe
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+dbaaaaaaaaaa.ff...ff...ff...ff...ff.baaaaaaaaaba
+dbaaaaaaaaaa........................baaaaaaaaaba *6
+dbaaaaaaaa............................aaaaaaaaba
+
+abdddddddd............................ddddddddbe
+abdddddddddd........................bdddddddddbe
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ebdddddddddd........................baaaaaaaaabe *4
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+dbaaaaaaaaaa.ff...ff...ff...ff...ff.baaaaaaaaaba
+dbaaaaaaaaaa........................baaaaaaaaaba *6
+dbaaaaaaaa............................aaaaaaaaba
+
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *6
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+bbbbbbbbbbbb.ff...ff...ff...ff...ff.bbbbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *6
+bbbbbbbbbb............................bbbbbbbbbb
+
+eeeebeeeee............................aaaaabdddd
+eeeebeeeebee........................baaaaaabdddd *6
+eeeebeeeebee.ff...ff...ff...ff...ff.baaaaaabdddd
+eeeebeeeebee.ff...ff...ff...ff...ff.baaaaaabdddd
+eeeebeeeebee........................baaaaaabdddd
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ddddbddddbdd........................beeeeeebeeee *4
+ddddbddddd............................eeeeebeeee
+*4
+
+eeeebeeebb............................bbaaabdddd
+eeeebeeebbbb........................bbbbaaabdddd *4
+eeeebeeebbbb.ff...ff...ff...ff...ff.bbbbaaabdddd
+eeeebeeebbbbffffffffffffffffffffffffbbbbaaabdddd
+eeeebeeebbbb.ff...ff...ff...ff...ff.bbbbaaabdddd
+eeeebeeebbbb.ff...ff...ff...ff...ff.bbbbaaabdddd
+eeeebeeebbbb........................bbbbaaabdddd
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ddddbdddbbbb........................bbbbeeebeeee *4
+ddddbdddbb............................bbeeebeeee
+
+bbbbbbbbdddd........................aaabbbbbbbbb *7
+bbbbbbbbdddd.ff...ff...ff...ff...ff.aaabbbbbbbbb
+bbbbbbbbdddd.ff...ff...ff...ff...ff.aaabbbbbbbbb
+bbbbbbbbdddd........................aaabbbbbbbbb *7
+
+aaaaababddbb........................bbbbdddbaaaa *5
+bbbbbbbbddbb........................bbbbbbbbbbbb
+eeeeebdbddbb........................bbbbcccbeeee
+eeeeebdbddbb.ff...ff...ff...ff...ff.bbbbcccbeeee
+eeeeebdbddbb.ff...ff...ff...ff...ff.bbbbcccbeeee
+eeeeebdbddbb........................bbbbcccbeeee *4
+bbbbbbbbddbb........................bbbbbbbbbbbb
+eeeeebdbddbb........................bbbbdddbcccc
+eeeeebdbddbb........................bbbbdddbcccc
+
+aaaaababbbaa........................eeebdddbaaaa *5
+bbbbbbbbbbaa........................eeebbbbbbbbb
+eeeeebdbbbaa........................eeebcccbeeee
+eeeeebdbbbaa.ff...ff...ff...ff...ff.eeebcccbeeee
+eeeeebdbbbaa.ff...ff...ff...ff...ff.eeebcccbeeee
+eeeeebdbbbaa........................eeebcccbeeee *4
+bbbbbbbbbbaa........................eeebbbbbbbbb
+eeeeebdbbbaa........................eeebdddbcccc
+eeeeebdbbbaa........................eeebdddbcccc
+
+aaaaababaaaaa......................beeebdddbaaaa *5
+bbbbbbbbaaaaa......................beeebbbbbbbbb
+eeeeebdbaaaaa......................beeebcccbeeee
+eeeeebdbaaaaaff...ff...ff...ff...ffbeeebcccbeeee
+eeeeebdbaaaaaff...ff...ff...ff...ffbeeebcccbeeee
+eeeeebdbaaaaa......................beeebcccbeeee *4
+bbbbbbbbaaaaa......................beeebbbbbbbbb
+eeeeebdbaaaaa......................beeebdddbcccc
+eeeeebdbaaaaa......................beeebdddbcccc
+
+aaaaababaaaab......................bbbbbdddbaaaa *5
+bbbbbbbbaaaab......................bbbbbbbbbbbbb
+eeeeebdbaaaab......................bbbbbcccbeeee
+eeeeebdbaaaabff...ff...ff...ff...ffbbbbbcccbeeee
+eeeeebdbaaaabff...ff...ff...ff...ffbbbbbcccbeeee
+eeeeebdbaaaab......................bbbbbcccbeeee *4
+bbbbbbbbaaaab......................bbbbbbbbbbbbb
+eeeeebdbaaaab......................bbbbbdddbcccc
+eeeeebdbaaaab......................bbbbbdddbcccc
+
+bbbbbbbbbabba......................eeebbbbbbbbbb *7
+bbbbbbbbbabbaff...ff...ff...ff...ffeeebbbbbbbbbb
+bbbbbbbbbabbaff...ff...ff...ff...ffeeebbbbbbbbbb
+bbbbbbbbbabba......................eeebbbbbbbbbb *7
+
+aaaaaaaabbaaaa....................bbeebcccccccbe *3
+bbbbbbbbbbaaaa....................bbeebbbbbbbbbb
+aaaaaaaabbaaaa....................bbeebcccccccbc
+aaaaaaaabbaaaaf...ff...ff...ff...fbbeebcccccccbc
+aaaaaaaabbaaaaffffffffffffffffffffbbeebcccccccbc
+aaaaaaaabbaaaaf...ff...ff...ff...fbbeebcccccccbc
+aaaaaaaabbaaaaf...ff...ff...ff...fbbeebcccccccbc
+aaaaaaaabbaaaa....................bbeebcccccccbc
+aaaaaaaabbaaaa....................bbeebcccccccbc
+bbbbbbbbbbaaaa....................bbeebbbbbbbbbb
+eeeeeeeebbaaaa....................bbeebdddddddba *4
+
+aaaaaaaabbaaaab..................aabbebcccccccbe *3
+bbbbbbbbbbaaaab..................aabbebbbbbbbbbb
+aaaaaaaabbaaaab..................aabbebcccccccbc *3
+aaaaaaaabbaaaab...ff...ff...ff...aabbebcccccccbc
+aaaaaaaabbaaaab...ff...ff...ff...aabbebcccccccbc
+aaaaaaaabbaaaab..................aabbebcccccccbc
+aaaaaaaabbaaaab..................aabbebcccccccbc
+bbbbbbbbbbaaaab..................aabbebbbbbbbbbb
+eeeeeeeebbaaaab..................aabbebdddddddba *4
+
+aaaaaaaabbaaabaa................aaaabbccccccccbe
+aaaaaaaabbbaabaa................aaaabbccccccccbe
+aaaaaaaabbbaabaa................aaaabbccccccccbe
+bbbbbbbbbbbaabaa................aaaabbbbbbbbbbbb
+aaaaaaaabbbaabaa................aaaabbccccccccbc *3
+aaaaaaaabbbaabaa..ff...ff...ff..aaaabbccccccccbc
+aaaaaaaabbbaabaa..ff...ff...ff..aaaabbccccccccbc
+aaaaaaaabbbaabaa................aaaabbccccccccbc
+aaaaaaaabbbaabaa................aaaabbccccccccbc
+bbbbbbbbbbbaabaa................aaaabbbbbbbbbbbb
+eeeeeeeebbbaabaa................aaaabbddddddddba *3
+eeeeeeeebbaaabaa................aaaabbddddddddba
+
+bbbbbbbbbb.abaaaa..............bbaaaa.bbbbbbbbbb
+bbbbbbbbbbbabaaaa..............bbaaabbbbbbbbbbbb *6
+bbbbbbbbbbbabaaaa.ff...ff...ff.bbaaabbbbbbbbbbbb
+bbbbbbbbbbbabaaaa.ff...ff...ff.bbaaabbbbbbbbbbbb
+bbbbbbbbbbbabaaaa..............bbaaabbbbbbbbbbbb *6
+bbbbbbbbbb.abaaaa..............bbaaaa.bbbbbbbbbb
+
+aaaabeeeee.baaaabd............aabbaaa.aaaaaaabaa
+aaaabeeeeebbaaaabd............aabbaabbaaaaaaabaa *4
+bbbbbbbbbbbbaaaabd............aabbaabbbbbbbbbbbb
+ddddbdddddbbaaaabd............aabbaabbaaaaaaabcc
+ddddbdddddbbaaaabdff...ff...ffaabbaabbaaaaaaabcc
+ddddbdddddbbaaaabdff...ff...ffaabbaabbaaaaaaabcc
+ddddbdddddbbaaaabd............aabbaabbaaaaaaabcc
+bbbbbbbbbbbbaaaabd............aabbaabbbbbbbbbbbb
+ccccbaaaaabbaaaabd............aabbaabbcccccccbaa *4
+ccccbaaaaa.baaaabd............aabbaaa.cccccccbaa
+
+aaaabeeeee..aaabdddbe......cbbaaabba..aaaaaaabaa
+aaaabeeeeeebbaabdddbe......cbbaaabbbcbaaaaaaabaa *4
+bbbbbbbbbbbbbaabdddbe......cbbaaabbbbbbbbbbbbbbb
+ddddbddddddbbaabdddbe......cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe..ff..cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe..ff..cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe......cbbaaabbbdbaaaaaaabcc
+bbbbbbbbbbbbbaabdddbe......cbbaaabbbbbbbbbbbbbbb
+ccccbaaaaaabbaabdddbe......cbbaaabbbdbcccccccbaa *4
+ccccbaaaaa..aaabdddbe......cbbaaabba..cccccccbaa
+
+aaaabeeeee...aabdddbeeddddcccbaaaaa...aaaaaaabaa
+aaaabeeeeeeebbbbdddbeeddddcccbaaabbccbaaaaaaabaa *4
+bbbbbbbbbbbbbbbbdddbeeddddcccbaaabbbbbbbbbbbbbbb
+ddddbdddddddbbbbdddbeeddddcccbaaabbddbaaaaaaabcc *4
+bbbbbbbbbbbbbbbbdddbeeddddcccbaaabbbbbbbbbbbbbbb
+ccccbaaaaaaabbbbdddbeeddddcccbaaabbddbcccccccbaa *4
+ccccbaaaaa...aabdddbeeddddcccbaaaaa...cccccccbaa
+
+aaaabeeeee.....ddddbeeddddbccbbaa.....aaaaaaabaa
+aaaabeeeeeeebabbdddbeeddddbccbbabccccbaaaaaaabaa *4
+bbbbbbbbbbbbbbbbdddbeeddddbccbbabbbbbbbbbbbbbbbb
+ddddbdddddddbabbdddbeeddddbccbbabddddbaaaaaaabcc *4
+bbbbbbbbbbbbbbbbdddbeeddddbccbbabbbbbbbbbbbbbbbb
+ccccbaaaaaaabebbdddbeeddddbccbbabddddbcccccccbaa *4
+ccccbaaaaa.....ddddbeeddddbccbbaa.....cccccccbaa
+
+bbbbbbbbbb......ddbeeeddddbcccba......bbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbeeeddddbcccbbbbbbbbbbbbbbbbbb *14
+bbbbbbbbbb......ddbeeeddddbcccba......bbbbbbbbbb
+
+cccccbeeee........beeeddddbccc........eeeeeeeeee
+cccccbeeeeebdddddbbbbbddddbbbbccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebbbbbddddbbbbeebeeeebcccccccccc *8
+aaaaabdddd........beeeddddbccc........cccccccccc
+
+cccccbeeee............dddd............eeeeeeeeee
+cccccbeeeeebdddddbaaaaddddccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddddddeeeeeebeeeebcccccccccc *8
+aaaaabdddd............dddd............cccccccccc
+
+cccccbeeee.............dd.............eeeeeeeeee
+cccccbeeeeebdddddbaaaabddcccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbddeeeeeeebeeeebcccccccccc *8
+aaaaabdddd.............dd.............cccccccccc
+
+cccccbeeee............................eeeeeeeeee
+cccccbeeeeebdddddbaaaabcccccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbeeeeeeeeebeeeebcccccccccc *8
+aaaaabdddd............................cccccccccc
+
+cccccbeeee............................eeeeeeeeee
+cccccbeeeeebdddddbaaaabcccccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbeeeeeeeeebeeeebcccccccccc *8
+aaaaabdddd............................cccccccccc
+
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb *14
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeee............................cbaaaabaaa
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *3
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeee............................cbaaaabaaa
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *3
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 *3
 """
 
 [[frame]]
 layers = """
-aaaabbbbbb............................aaaaaaaaaa
-aaaacccccccc........................bbbbbbbaaaaa *8
-cccccccccccc........................aaaaaaaccccc *6
-cccccccccc............................aaaaaccccc
-*5
-
-ccbbbbbbbb............................cccccccccb
-ccbbbbbbbbbb........................cccccccccccb
-bbbbbbbbbbbb........................aaaaaaaaaaab *5
-ccbbbbbbbbbb........................caaaaaaaaaab *8
-ccbbbbbbbb............................aaaaaaaaab
+aaabcccccc............................ddddbeeeee
+bbbbbbbbbbdd........................ddbbbbbbbbbb
+dddbaaaaabdd........................ddddddbccccc *7
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+aaabeeeeebdd........................ddddddbccccc *5
+aaabeeeeee............................ddddbccccc
 *4
 
-cccccbbbbb............................bbbbbbcccc
-cccccbbbbbbb........................bbbbbbbbcccc *9
-bbbbbaaaaabb........................aaaaaaaaaaaa *5
-bbbbbaaaaa............................aaaaaaaaaa
-*5
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *14
+bbbbbbbbbb............................bbbbbbbbbb
 
-cccccbbbbbbb........................ccccbbbbcccc *10
-bbbbbaaabbbb........................ccccaaaaaaaa *6
-
-ccccccbbbbbb........................ccccccccaaaa *5
-ccccccbbbbbb........................ccccaaaacccc *8
-aaaaaaccbbbb........................ccccbbbbaaaa *3
-
-ccccccbbbbaa........................aaaaccccaaaa *5
-ccccccbbbbaa........................aaaaaaaacccc *8
-aaaaaaccbbaa........................aaaabbbbaaaa *3
-
-ccccccbbaaaaa......................aaaaaccccaaaa *5
-ccccccbbaaaaa......................aaaaaaaaacccc *8
-aaaaaaccaaaaa......................aaaaabbbbaaaa *3
-
-ccccccbbaaaaa......................baaaaccccaaaa *5
-ccccccbbaaaaa......................baaaaaaaacccc *8
-aaaaaaccaaaaa......................baaaabbbbaaaa *3
-
-ccccccbbaaaab......................bbbbaccccaaaa *5
-ccccccbbaaaab......................bbbbaaaaacccc *8
-aaaaaaccaaaab......................bbbbabbbbaaaa *3
-
-cccccccccabbbb....................bbbbbaaaaaaaab *3
-cccccccccabbbb....................bbbbbccccccccc *8
-bbbbbbbbbabbbb....................bbbbbbbbbbbbbb *5
-
-cccccccccbbbbbb..................cccbbbaaaaaaaab *3
-cccccccccbbbbbb..................cccbbbccccccccc *4
-cccccccccbbbbbb....d....d....d...cccbbbccccccccc
-cccccccccbbbbbb...d....d....d....cccbbbccccccccc
-cccccccccbbbbbb..................cccbbbccccccccc
-cccccccccbbbbbb..................cccbbbccccccccc
-bbbbbbbbbbbbbbb..................cccbbbbbbbbbbbb *5
-
-ccccccccccbbbbbb................cccccbaaaaaaaaab *3
-ccccccccccbbbbbb................cccccbcccccccccc *4
-ccccccccccbbbbbb..dd...dd...dd..cccccbcccccccccc
-ccccccccccbbbbbb..dd...dd...dd..cccccbcccccccccc
-ccccccccccbbbbbb................cccccbcccccccccc
-ccccccccccbbbbbb................cccccbcccccccccc
-bbbbbbbbbcbbbbbb................cccccbbbbbbbbbbb *5
-
-cccccccccc.bbbbbb..............bccccc.aaaaaaaaab
-cccccccccccbbbbbb..............bcccccaaaaaaaaaab
-cccccccccccbbbbbb..............bcccccaaaaaaaaaab
-cccccccccccbbbbbb..............bcccccccccccccccc *4
-cccccccccccbbbbbb.dd...dd...dd.bcccccccccccccccc
-cccccccccccbbbbbb.dd...dd...dd.bcccccccccccccccc
-cccccccccccbbbbbb..............bcccccccccccccccc
-cccccccccccbbbbbb..............bcccccccccccccccc
-bbbbbbbbbccbbbbbb..............bcccccbbbbbbbbbbb *4
-bbbbbbbbbc.bbbbbb..............bccccc.bbbbbbbbbb
-
-cccccaaaaa.bbbbbba............bbbcccc.ccccccccbb
-cccccaaaaaabbbbbba............bbbccccbccccccccbb *4
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbccccccbbbbbbadd...dd...ddbbbccccabbbbbbbbcc
-bbbbbccccccbbbbbbadd...dd...ddbbbccccabbbbbbbbcc
-bbbbbccccccbbbbbba............bbbccccabbbbbbbbcc
-bbbbbbbbbbbbbbbbba............bbbccccaaaaaaaaaaa *5
-bbbbbbbbbb.bbbbbba............bbbcccc.aaaaaaaaaa
-
-cccccaaaaa..bbbbaaaaa......ccbbbbbcc..ccccccccbb
-cccccaaaaaaabbbbaaaaa......ccbbbbbccbbccccccccbb *4
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa..dd..ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa..dd..ccbbbbbccaabbbbbbbbcc
-bbbbbcccccccbbbbaaaaa......ccbbbbbccaabbbbbbbbcc
-bbbbbbbbbbbbbbbbaaaaa......ccbbbbbccaaaaaaaaaaaa *5
-bbbbbbbbbb..bbbbaaaaa......ccbbbbbcc..aaaaaaaaaa
-
-cccccaaaaa...bbbaaaaaabbbbccccbbbbb...ccccccccbb
-cccccaaaaaaaabbbaaaaaabbbbccccbbbbbbbbccccccccbb *4
-bbbbbccccccccbbbaaaaaabbbbccccbbbbbaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbbaaaaaabbbbccccbbbbbaaaaaaaaaaaaa *5
-bbbbbbbbbb...bbbaaaaaabbbbccccbbbbb...aaaaaaaaaa
-
-cccccaaaaa.....aaaaaaabbbbccccbbb.....ccccccccbb
-cccccaaaaaaaaaaaaaaaaabbbbccccbbbbbbbbccccccccbb *4
-bbbbbccccccccaaaaaaaaabbbbccccbbbaaaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbaaaaaaabbbbccccbbbaaaaaaaaaaaaaaa *5
-bbbbbbbbbb.....aaaaaaabbbbccccbbb.....aaaaaaaaaa
-
-cccccaaaaa......aaaaaabbbbcccccb......ccccccccbb
-cccccaaaaaaaaaaaaaaaaabbbbcccccbbbbbbbccccccccbb *4
-bbbbbccccccccaaaaaaaaabbbbcccccbaaaaaabbbbbbbbcc *5
-bbbbbbbbbbbbbbbbaaaaaabbbbcccccbaaaaaaaaaaaaaaaa *5
-bbbbbbbbbb......aaaaaabbbbcccccb......aaaaaaaaaa
-
-bbbbbbbbbb........aaaabbbbcccc........aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaabbbbcccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaabbbbccccaaacccccbbbbbbbbbb *9
-aaaaaabbbb........aaaabbbbcccc........bbbbbbbbbb
-
-bbbbbbbbbb............bbbb............aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaabbbbcccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaabbbbaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb............bbbb............bbbbbbbbbb
-
-bbbbbbbbbb.............bb.............aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaaabbccccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaaabbaaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb.............bb.............bbbbbbbbbb
-
-bbbbbbbbbb............................aaaaaaaaaa
-bbbbbbbbbbbbbbbbbbaaaaaccccccccccbbbbbaaaaaaaaaa *5
-aaaaaabbbbbbccccccaaaaaaaaaaaaaaacccccbbbbbbbbbb *9
-aaaaaabbbb............................bbbbbbbbbb
+abdddddddd............................ddddddddbe
+abdddddddddd........................bdddddddddbe
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ebdddddddddd........................baaaaaaaaabe *4
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+dbaaaaaaaaaa........................baaaaaaaaaba *7
+dbaaaaaaaa............................aaaaaaaaba
 *3
 
-cccccccccc............................cccccccccc
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *3
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbcccccccc............................ccbbbbbccc
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbb........................bbbbbbbbbbbb *14
+bbbbbbbbbb............................bbbbbbbbbb
 
-cccccccccc............................cccccccccc
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *3
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbcccccccc............................ccbbbbbccc
+eeeebeeeee............................aaaaabdddd
+eeeebeeeebee........................baaaaaabdddd *9
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ddddbddddbdd........................beeeeeebeeee *4
+ddddbddddd............................eeeeebeeee
+*4
 
-ccccccccccaaaaaacccccccccccccccccccccccccccccccc *4
-ccbbbbbbbbccccccbbbbbbbbbaaaaaaaaaaaaaaaaaaaabbb *5
-bbbbbbbbbbaaaaaacccccccccbbbbbbbbbbcccccbbbbbbbb *6
-bbccccccccccccccccccccccccccccccccccccccbbbbbccc
+eeeebeeebb............................bbaaabdddd
+eeeebeeebbbb........................bbbbaaabdddd *9
+bbbbbbbbbbbb........................bbbbbbbbbbbb
+ddddbdddbbbb........................bbbbeeebeeee *4
+ddddbdddbb............................bbeeebeeee
+
+bbbbbbbbdddd........................aaabbbbbbbbb *16
+
+aaaaababddbb........................bbbbdddbaaaa *5
+bbbbbbbbddbb........................bbbbbbbbbbbb
+eeeeebdbddbb........................bbbbcccbeeee *7
+bbbbbbbbddbb........................bbbbbbbbbbbb
+eeeeebdbddbb........................bbbbdddbcccc
+eeeeebdbddbb........................bbbbdddbcccc
+
+aaaaababbbaa........................eeebdddbaaaa *5
+bbbbbbbbbbaa........................eeebbbbbbbbb
+eeeeebdbbbaa........................eeebcccbeeee *7
+bbbbbbbbbbaa........................eeebbbbbbbbb
+eeeeebdbbbaa........................eeebdddbcccc
+eeeeebdbbbaa........................eeebdddbcccc
+
+aaaaababaaaaa......................beeebdddbaaaa *5
+bbbbbbbbaaaaa......................beeebbbbbbbbb
+eeeeebdbaaaaa......................beeebcccbeeee *7
+bbbbbbbbaaaaa......................beeebbbbbbbbb
+eeeeebdbaaaaa......................beeebdddbcccc
+eeeeebdbaaaaa......................beeebdddbcccc
+
+aaaaababaaaab......................bbbbbdddbaaaa *5
+bbbbbbbbaaaab......................bbbbbbbbbbbbb
+eeeeebdbaaaab......................bbbbbcccbeeee *7
+bbbbbbbbaaaab......................bbbbbbbbbbbbb
+eeeeebdbaaaab......................bbbbbdddbcccc
+eeeeebdbaaaab......................bbbbbdddbcccc
+
+bbbbbbbbbabba......................eeebbbbbbbbbb *16
+
+aaaaaaaabbaaaa....................bbeebcccccccbe *3
+bbbbbbbbbbaaaa....................bbeebbbbbbbbbb
+aaaaaaaabbaaaa....................bbeebcccccccbc *7
+bbbbbbbbbbaaaa....................bbeebbbbbbbbbb
+eeeeeeeebbaaaa....................bbeebdddddddba *4
+
+aaaaaaaabbaaaab..................aabbebcccccccbe *3
+bbbbbbbbbbaaaab..................aabbebbbbbbbbbb
+aaaaaaaabbaaaab..................aabbebcccccccbc *3
+aaaaaaaabbaaaab....f....f....f...aabbebcccccccbc
+aaaaaaaabbaaaab...f....f....f....aabbebcccccccbc
+aaaaaaaabbaaaab..................aabbebcccccccbc
+aaaaaaaabbaaaab..................aabbebcccccccbc
+bbbbbbbbbbaaaab..................aabbebbbbbbbbbb
+eeeeeeeebbaaaab..................aabbebdddddddba *4
+
+aaaaaaaabbaaabaa................aaaabbccccccccbe
+aaaaaaaabbbaabaa................aaaabbccccccccbe
+aaaaaaaabbbaabaa................aaaabbccccccccbe
+bbbbbbbbbbbaabaa................aaaabbbbbbbbbbbb
+aaaaaaaabbbaabaa................aaaabbccccccccbc *3
+aaaaaaaabbbaabaa..ff...ff...ff..aaaabbccccccccbc
+aaaaaaaabbbaabaa..ff...ff...ff..aaaabbccccccccbc
+aaaaaaaabbbaabaa................aaaabbccccccccbc
+aaaaaaaabbbaabaa................aaaabbccccccccbc
+bbbbbbbbbbbaabaa................aaaabbbbbbbbbbbb
+eeeeeeeebbbaabaa................aaaabbddddddddba *3
+eeeeeeeebbaaabaa................aaaabbddddddddba
+
+bbbbbbbbbb.abaaaa..............bbaaaa.bbbbbbbbbb
+bbbbbbbbbbbabaaaa..............bbaaabbbbbbbbbbbb *6
+bbbbbbbbbbbabaaaa.ff...ff...ff.bbaaabbbbbbbbbbbb
+bbbbbbbbbbbabaaaa.ff...ff...ff.bbaaabbbbbbbbbbbb
+bbbbbbbbbbbabaaaa..............bbaaabbbbbbbbbbbb *6
+bbbbbbbbbb.abaaaa..............bbaaaa.bbbbbbbbbb
+
+aaaabeeeee.baaaabd............aabbaaa.aaaaaaabaa
+aaaabeeeeebbaaaabd............aabbaabbaaaaaaabaa *4
+bbbbbbbbbbbbaaaabd............aabbaabbbbbbbbbbbb
+ddddbdddddbbaaaabd............aabbaabbaaaaaaabcc
+ddddbdddddbbaaaabdff...ff...ffaabbaabbaaaaaaabcc
+ddddbdddddbbaaaabdff...ff...ffaabbaabbaaaaaaabcc
+ddddbdddddbbaaaabd............aabbaabbaaaaaaabcc
+bbbbbbbbbbbbaaaabd............aabbaabbbbbbbbbbbb
+ccccbaaaaabbaaaabd............aabbaabbcccccccbaa *4
+ccccbaaaaa.baaaabd............aabbaaa.cccccccbaa
+
+aaaabeeeee..aaabdddbe......cbbaaabba..aaaaaaabaa
+aaaabeeeeeebbaabdddbe......cbbaaabbbcbaaaaaaabaa *4
+bbbbbbbbbbbbbaabdddbe......cbbaaabbbbbbbbbbbbbbb
+ddddbddddddbbaabdddbe......cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe..ff..cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe..ff..cbbaaabbbdbaaaaaaabcc
+ddddbddddddbbaabdddbe......cbbaaabbbdbaaaaaaabcc
+bbbbbbbbbbbbbaabdddbe......cbbaaabbbbbbbbbbbbbbb
+ccccbaaaaaabbaabdddbe......cbbaaabbbdbcccccccbaa *4
+ccccbaaaaa..aaabdddbe......cbbaaabba..cccccccbaa
+
+aaaabeeeee...aabdddbeeddddcccbaaaaa...aaaaaaabaa
+aaaabeeeeeeebbbbdddbeeddddcccbaaabbccbaaaaaaabaa *4
+bbbbbbbbbbbbbbbbdddbeeddddcccbaaabbbbbbbbbbbbbbb
+ddddbdddddddbbbbdddbeeddddcccbaaabbddbaaaaaaabcc *4
+bbbbbbbbbbbbbbbbdddbeeddddcccbaaabbbbbbbbbbbbbbb
+ccccbaaaaaaabbbbdddbeeddddcccbaaabbddbcccccccbaa *4
+ccccbaaaaa...aabdddbeeddddcccbaaaaa...cccccccbaa
+
+aaaabeeeee.....ddddbeeddddbccbbaa.....aaaaaaabaa
+aaaabeeeeeeebabbdddbeeddddbccbbabccccbaaaaaaabaa *4
+bbbbbbbbbbbbbbbbdddbeeddddbccbbabbbbbbbbbbbbbbbb
+ddddbdddddddbabbdddbeeddddbccbbabddddbaaaaaaabcc *4
+bbbbbbbbbbbbbbbbdddbeeddddbccbbabbbbbbbbbbbbbbbb
+ccccbaaaaaaabebbdddbeeddddbccbbabddddbcccccccbaa *4
+ccccbaaaaa.....ddddbeeddddbccbbaa.....cccccccbaa
+
+bbbbbbbbbb......ddbeeeddddbcccba......bbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbeeeddddbcccbbbbbbbbbbbbbbbbbb *14
+bbbbbbbbbb......ddbeeeddddbcccba......bbbbbbbbbb
+
+cccccbeeee........beeeddddbccc........eeeeeeeeee
+cccccbeeeeebdddddbbbbbddddbbbbccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebbbbbddddbbbbeebeeeebcccccccccc *8
+aaaaabdddd........beeeddddbccc........cccccccccc
+
+cccccbeeee............dddd............eeeeeeeeee
+cccccbeeeeebdddddbaaaaddddccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbddddbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddddddeeeeeebeeeebcccccccccc *8
+aaaaabdddd............dddd............cccccccccc
+
+cccccbeeee.............dd.............eeeeeeeeee
+cccccbeeeeebdddddbaaaabddcccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbddbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbddeeeeeeebeeeebcccccccccc *8
+aaaaabdddd.............dd.............cccccccccc
+
+cccccbeeee............................eeeeeeeeee
+cccccbeeeeebdddddbaaaabcccccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbeeeeeeeeebeeeebcccccccccc *8
+aaaaabdddd............................cccccccccc
+
+cccccbeeee............................eeeeeeeeee
+cccccbeeeeebdddddbaaaabcccccccccbccccbeeeeeeeeee *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+aaaaabdddddbeeeeebddddbeeeeeeeeebeeeebcccccccccc *8
+aaaaabdddd............................cccccccccc
+
+bbbbbbbbbb............................bbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb *14
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeee............................cbaaaabaaa
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *3
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeee............................cbaaaabaaa
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *3
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbb............................bbbbbbbbbb
+
+ebeeeeeeebaaaaabccccccccbaaaaaaaaabccccbaaaabaaa *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+abeeeeeeebaaaaabddddddddbdddddddddbccccbccccbddd *4
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+cbcccccccbdddddbccccccccbaaaaaaaaabeeeebaaaabddd *5
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 *3
 """

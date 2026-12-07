@@ -48,8 +48,8 @@ def glass(rgb, see_through=0.5, rough=0.3):
 
 # ---------------------------------------------------------------- colours
 
-WALL = [hexc("#5b5f6b"), hexc("#666a76"), hexc("#50535e")]
-MORTAR = hexc("#2a2b31")
+WALL = [hexc("#857a68"), hexc("#93866f"), hexc("#74695a"), hexc("#7d7767")]   # the walls' warm stone (gen_warriorsofvox_blocks.py)
+MORTAR = hexc("#4a4238")
 WOOD = hexc("#7a5230")
 WOOD_DARK = hexc("#5c3c22")
 WOOD_MID = hexc("#6b4729")
@@ -110,7 +110,7 @@ def blocks_by_courses(rng, lo, hi, high=(4, 7), long=(5, 9)):
     return block
 
 
-# Stonework is laid flush: its stones read by their tones alone, no groove
+# Stonework is laid flush, a line of mortar level with the stones, no groove
 # between them, none set back, no edge chipped (the owner, 2026-12-07:
 # relief on a stone wall turns restless at this size).
 FLAT = True
@@ -129,6 +129,11 @@ def masonry(f, block, tones, rng, sink=0.08, chip=0.5, keep_bottom=True):
     for p in cells:
         f.v[p] = colour[ids[p]]
     if FLAT:
+        # A line of mortar between two stones, level with them: the voxel
+        # whose neighbour to the east, the north or above is another stone.
+        for p in cells:
+            if any(ids.get(add(p, d), ids[p]) != ids[p] for d in ((1, 0, 0), (0, 1, 0), (0, 0, 1))):
+                f.v[p] = MORTAR
         return
     solid = set(f.v)
 
