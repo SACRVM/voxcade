@@ -535,45 +535,50 @@ def pillar_broken_model(path):
 # -------------------------------------------------------------------- gate
 
 def gate_model(path):
-    """The room's way out: an arch of stone 40 across, 36 high, 8 deep, its
-    opening 24 wide and 26 high, a ring of wedge stones round it and a
-    keystone; a portcullis of iron bars in a slot, shut (0) and raised
-    into the arch (1), only its spikes below. The pivot the middle of its
-    foot."""
+    """The camp's way out, a gatehouse set into the wall: as wide as the gap
+    of three cells it stands in (48) and as deep as the wall (16), so its
+    piers close the wall on both sides, and 40 high, a course over the
+    wall's crown. Its opening 24 wide and 26 high, a ring of wedge stones
+    round it and a keystone, flush with the wall's faces, the wall between
+    them a voxel back; a portcullis of iron bars in a slot in its middle,
+    shut (0) and raised into the arch (1), only its spikes below. The pivot
+    the middle of its foot."""
     rng = random.Random(41)
-    size = (40, 8, 36)
-    mid, spring, r_in, r_out = 20.0, 14.0, 12.0, 16.5
+    size = (48, 16, 40)
+    W, D, H = size
+    mid, spring, r_in, r_out = W / 2, 14.0, 12.0, 16.5
+    left, right = int(mid - 12), int(mid + 11)            # the opening's first and last column
 
     def opening(x, z):
         dx = x + 0.5 - mid
-        return 8 <= x <= 31 and (z + 0.5 <= spring or math.hypot(dx, z + 0.5 - spring) <= r_in)
+        return left <= x <= right and (z + 0.5 <= spring or math.hypot(dx, z + 0.5 - spring) <= r_in)
 
     def ring(x, z):
         d = math.hypot(x + 0.5 - mid, z + 0.5 - spring)
         return z + 0.5 > spring and r_in < d <= r_out
 
     wall = Fig(size)
-    for x in range(40):
-        for z in range(36):
+    for x in range(W):
+        for z in range(H):
             if opening(x, z):
                 continue
-            for y in range(1, 7):
+            for y in range(1, D - 1):
                 wall.put((x, y, z), MARK)
-    # Feet of the piers standing out, a cornice along the top.
-    wall.box((0, 0, 0), (6, 7, 2), MARK)
-    wall.box((33, 0, 0), (39, 7, 2), MARK)
-    wall.box((0, 0, 33), (39, 7, 35), MARK)
-    for x in range(40):
-        for z in range(36):
+    # The piers flush with the wall they close, a cornice along the top.
+    wall.box((0, 0, 0), (left - 3, D - 1, H - 1), MARK)
+    wall.box((right + 3, 0, 0), (W - 1, D - 1, H - 1), MARK)
+    wall.box((0, 0, H - 3), (W - 1, D - 1, H - 1), MARK)
+    for x in range(W):
+        for z in range(H):
             if ring(x, z):
-                for y in range(0, 8):
+                for y in range(0, D):
                     wall.put((x, y, z), MARK)
     # The ring's own stones: wedges by the angle, of uneven width.
     cuts, a = [], rng.uniform(0.1, 0.2)
     while a < math.pi:
         cuts.append(a)
         a += rng.uniform(0.2, 0.3)
-    walls = blocks_by_courses(rng, (0, 0, 0), (39, 7, 35), high=(4, 6), long=(5, 10))
+    walls = blocks_by_courses(rng, (0, 0, 0), (W - 1, D - 1, H - 1), high=(4, 6), long=(5, 10))
 
     def block(p):
         x, y, z = p
@@ -582,29 +587,30 @@ def gate_model(path):
             return (99, segment(cuts, ang), 0)
         return walls(p)
     masonry(wall, block, WALL, rng, sink=0.1, chip=0.3)
-    # The keystone stands out a voxel more, in front.
-    for x in range(18, 22):
+    # The keystone, of the lighter stone.
+    for x in range(int(mid) - 2, int(mid) + 2):
         for z in range(26, 32):
-            if not opening(x, z) and not (z == 31 and x in (18, 21)):
-                for y in range(0, 8):
+            if not opening(x, z) and not (z == 31 and x in (int(mid) - 2, int(mid) + 1)):
+                for y in range(0, D):
                     wall.v[(x, y, z)] = WALL[1]
 
-    bars = (9, 14, 19, 24, 29)                           # each 2 wide: x and x + 1
+    bars = tuple(left + 1 + 5 * i for i in range(5))      # each 2 wide: x and x + 1
+    slot = D // 2 - 1                                     # the bars' two rows deep
 
     def portcullis(f, bottom, under):
         for x in bars:
             for z in range(bottom + 1, 26):
                 for xx in (x, x + 1):
-                    for y in (3, 4):
+                    for y in (slot, slot + 1):
                         f.put((xx, y, z), IRON, under)
-            f.put((x, 3, bottom), IRON, under)            # the spike, front half
-            f.put((x + 1, 4, bottom), IRON, under)
+            f.put((x, slot, bottom), IRON, under)         # the spike, front half
+            f.put((x + 1, slot + 1, bottom), IRON, under)
         for z in (bottom + 6, bottom + 13, bottom + 20):
-            for x in range(8, 32):
-                f.put((x, 5, z), IRON, under)
+            for x in range(left, right + 1):
+                f.put((x, slot + 2, z), IRON, under)
             for x in bars:                                # rivets where they cross
-                f.put((x, 6, z), IRON, under)
-                f.put((x + 1, 6, z), IRON, under)
+                f.put((x, slot + 3, z), IRON, under)
+                f.put((x + 1, slot + 3, z), IRON, under)
 
     shut = Fig(size)
     shut.v = dict(wall.v)

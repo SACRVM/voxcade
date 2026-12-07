@@ -54,10 +54,10 @@ LAVA = hexc("#ff6a1a")
 LAVA_HOT = hexc("#ffb43c")
 CRUST = hexc("#2b2224")
 GRASS = hexc("#4f7a34")
-GRASS_TALL = hexc("#5e8c3a")
+GRASS_TALL = hexc("#568238")
 FLOWER = hexc("#e0c95c")
 FLOWER_PALE = hexc("#c9d2e6")
-GRAVEL = [hexc("#8a7d68"), hexc("#998b73"), hexc("#776b58")]
+GRAVEL = [hexc("#8a7d68"), hexc("#a39479"), hexc("#82765f")]
 GLOWS = {LAVA, LAVA_HOT}
 
 
@@ -115,136 +115,121 @@ def split(rng, lo, hi, least, most):
     return cuts
 
 
-def slabs(rng, least=4, most=9):
-    """The top cut into slabs of uneven size: rows of uneven depth, each
-    cut across at its own places (no joint runs through)."""
-    out = []
-    if rng.random() < 0.5:
-        for y0, y1 in split(rng, 0, N - 1, least, most):
-            for x0, x1 in split(rng, 0, N - 1, least, most + 2):
-                out.append((x0, y0, x1, y1))
-    else:
-        for x0, x1 in split(rng, 0, N - 1, least, most):
-            for y0, y1 in split(rng, 0, N - 1, least, most + 2):
-                out.append((x0, y0, x1, y1))
-    return out
-
-
-def lay_slabs(b, rng, tones, top=15, sunk=0.15, cracked=0.2, mortar=MORTAR):
-    """Slabs on the block's top: each a tone by chance, its edge a voxel
-    lower than its middle (the joint, mortar at its foot), now and then a
-    slab sunk a voxel or a crack across one. On the block's own edges a
-    slab has its joint only now and then, so the joints of a floor never
-    run on along the cells' borders: the slabs of two cells meet flush."""
-    for (x0, y0, x1, y1) in slabs(rng):
-        tone = rng.choice(tones)
-        t = top - (1 if rng.random() < sunk else 0)
-        b.fill((x0, y0, 0), (x1, y1, t - 2), CORE)
-        b.fill((x0, y0, t - 1), (x1, y1, t - 1), mortar)
-        # Its joint on each side: always between slabs, by chance on the block's edge.
-        lo = [x0 + (1 if x0 > 0 or rng.random() < 0.35 else 0), y0 + (1 if y0 > 0 or rng.random() < 0.35 else 0)]
-        hi = [x1 - (1 if x1 < N - 1 or rng.random() < 0.35 else 0), y1 - (1 if y1 < N - 1 or rng.random() < 0.35 else 0)]
-        b.fill((lo[0], lo[1], t - 1), (hi[0], hi[1], t), tone)
-        if rng.random() < cracked and x1 - x0 >= 4 and y1 - y0 >= 4:
-            x, y = rng.randint(x0 + 1, x1 - 1), y0 + 1
-            while y < y1 and x0 < x < x1:
-                b.v.pop((x, y, t), None)
-                y += 1
-                x += rng.choice((-1, 0, 0, 1))
-
-
 # ------------------------------------------------------------------ floors
+# Flagstones laid flush: a floor is flat, calm and reads as stone. Every
+# cell has a joint along its west and its south edge, so the joints of a
+# floor run on from cell to cell a voxel wide; inside, a cell is one big
+# slab, two long ones or four, by its variant. The joint is a voxel lower
+# than the stones (the engine shades it: no dark line painted). The stones
+# are of three tones close to each other, most of them the first.
+
+FLAG = [hexc("#6d6b73"), hexc("#727078"), hexc("#68666e")]
+JOINT = hexc("#55535b")
+
+# The stones of a cell, (x0, y0, x1, y1), by variant.
+BONDS = [
+    [(0, 0, 7, 7), (8, 0, 15, 7), (0, 8, 7, 15), (8, 8, 15, 15)],   # four
+    [(0, 0, 15, 7), (0, 8, 15, 15)],                                 # two long, across
+    [(0, 0, 7, 15), (8, 0, 15, 15)],                                 # two long, deep
+    [(0, 0, 15, 7), (0, 8, 7, 15), (8, 8, 15, 15)],                  # one long, two small
+    [(0, 0, 15, 15)],                                                # one great slab
+]
+
+
+def flagstones(b, rng, bond, tones=FLAG, joint=JOINT, chipped=0.25):
+    """The cell's stones: each a tone (mostly the first), its joint along
+    its west and south edge a voxel lower; now and then a corner chipped."""
+    b.fill((0, 0, 0), (15, 15, 13), CORE)
+    b.fill((0, 0, 14), (15, 15, 14), joint)
+    for (x0, y0, x1, y1) in bond:
+        tone = tones[0] if rng.random() < 0.6 else rng.choice(tones[1:])
+        b.fill((x0 + 1, y0 + 1, 14), (x1, y1, 15), tone)
+        if rng.random() < chipped:
+            cx, cy = rng.choice(((x0 + 1, y0 + 1), (x1, y0 + 1), (x0 + 1, y1), (x1, y1)))
+            b.v.pop((cx, cy, 15), None)
+            b.v[(cx, cy, 14)] = joint
+
 
 def floor():
     frames = []
-    for k in range(4):
-        rng = random.Random(1600 + k)
+    for k, bond in enumerate(BONDS):
         b = Block()
-        lay_slabs(b, rng, STONE)
+        flagstones(b, random.Random(1600 + k), bond)
         frames.append(b)
-    save("floor", frames, weights=[4, 4, 3, 2])
+    save("floor", frames, weights=[4, 3, 3, 3, 1])
 
 
 def moss_floor():
-    """The ruin's floor: slabs broken and overgrown, moss in patches, dirt
-    where a slab is gone, a tuft here and there."""
+    """The ruin's floor: the same flagstones, older: moss along the joints
+    and creeping over a stone's edge in a patch or two, a tuft on it."""
     frames = []
-    for k in range(4):
+    for k, bond in enumerate(BONDS[:4]):
         rng = random.Random(1700 + k)
         b = Block()
-        lay_slabs(b, rng, STONE[:3], sunk=0.25, cracked=0.3)
-        # Slabs gone: dirt a voxel or two lower.
-        for _ in range(rng.randint(0, 2)):
-            x, y, r = rng.randint(2, 13), rng.randint(2, 13), rng.randint(2, 3)
-            for (px, py, pz) in list(b.v):
-                if pz >= 13 and (px - x) ** 2 + (py - y) ** 2 <= r * r:
-                    b.v.pop((px, py, pz), None)
-            b.fill((x - r, y - r, 12), (x + r, y + r, 12), DIRT)
-            for px in range(x - r, x + r + 1):
-                for py in range(y - r, y + r + 1):
-                    if (px - x) ** 2 + (py - y) ** 2 > r * r and (px, py, 12) in b.v and (px, py, 13) not in b.v:
-                        b.v[(px, py, 13)] = MORTAR
-        # Moss in patches over the tops.
-        for _ in range(rng.randint(2, 4)):
-            x, y, r = rng.randint(0, 15), rng.randint(0, 15), rng.uniform(1.5, 4.0)
+        flagstones(b, rng, bond, chipped=0.5)
+        # Moss fills stretches of the joints.
+        for (x, y, z), c in list(b.v.items()):
+            if z == 14 and c == JOINT and (x, y, 15) not in b.v and rng.random() < 0.55:
+                b.v[(x, y, z)] = MOSS
+        # A patch or two over the stones, from a joint outwards.
+        for _ in range(rng.randint(1, 2)):
+            x, y, r = rng.choice((0, 8)), rng.randint(2, 13), rng.uniform(2.0, 3.5)
+            if rng.random() < 0.5:
+                x, y = y, x
             for px in range(N):
                 for py in range(N):
-                    if (px - x) ** 2 + (py - y) ** 2 <= r * r:
-                        tops = [z for z in range(N) if (px, py, z) in b.v]
-                        if tops:
-                            b.v[(px, py, max(tops))] = MOSS
-        # Tufts: a voxel or two standing on the moss.
-        for _ in range(rng.randint(1, 3)):
-            px, py = rng.randint(1, 14), rng.randint(1, 14)
-            tops = [z for z in range(N) if (px, py, z) in b.v]
-            if tops and max(tops) < 15 and b.v[(px, py, max(tops))] == MOSS:
-                b.v[(px, py, max(tops) + 1)] = MOSS_LIGHT
+                    if (px - x) ** 2 + (py - y) ** 2 <= r * r and (px, py, 15) in b.v:
+                        b.v[(px, py, 15)] = MOSS
+            if rng.random() < 0.6:
+                tx, ty = min(14, max(1, x + 1)), min(14, max(1, y))
+                if b.v.get((tx, ty, 15)) == MOSS:
+                    b.v[(tx, ty, 15)] = MOSS_LIGHT
         frames.append(b)
     save("moss", frames, weights=[3, 3, 2, 2])
 
 
+def patches(b, rng, z, tone, count, least=2.0, most=3.5):
+    """Soft patches of another tone on the flat top, each a rough round."""
+    for _ in range(count):
+        x, y, r = rng.uniform(0, 15), rng.uniform(0, 15), rng.uniform(least, most)
+        for px in range(N):
+            for py in range(N):
+                d = (px - x) ** 2 + (py - y) ** 2
+                if d <= r * r and (d <= (r - 1) ** 2 or rng.random() < 0.6):
+                    b.v[(px, py, z)] = tone
+
+
 def grass():
-    """The camp's ground: grass, tufts a voxel up, a flower now and then,
-    earth where it is worn."""
+    """The camp's ground: a flat lawn of two greens in soft patches, a
+    flower now and then. Nothing stands up from it: a field of single
+    voxels standing read as specks, not as grass."""
     frames = []
-    for k in range(3):
+    for k in range(4):
         rng = random.Random(1800 + k)
         b = Block()
-        b.fill((0, 0, 0), (15, 15, 13), DIRT)
-        b.fill((0, 0, 14), (15, 15, 14), GRASS)
-        for _ in range(rng.randint(10, 18)):
-            x, y = rng.randint(0, 15), rng.randint(0, 15)
-            b.v[(x, y, 15)] = GRASS_TALL
-            if rng.random() < 0.3 and x < 15:
-                b.v[(x + 1, y, 15)] = GRASS_TALL
-        for _ in range(rng.randint(0, 2)):
-            x, y = rng.randint(1, 14), rng.randint(1, 14)
-            b.v[(x, y, 15)] = rng.choice((FLOWER, FLOWER_PALE))
-        if rng.random() < 0.5:
+        b.fill((0, 0, 0), (15, 15, 14), DIRT)
+        b.fill((0, 0, 15), (15, 15, 15), GRASS)
+        patches(b, rng, 15, GRASS_TALL, rng.randint(1, 2))
+        if k == 3:
             x, y = rng.randint(3, 12), rng.randint(3, 12)
-            for px in range(x - 2, x + 3):
-                for py in range(y - 1, y + 2):
-                    if rng.random() < 0.8:
-                        b.v[(px, py, 14)] = DIRT
-                        b.v.pop((px, py, 15), None)
+            b.v[(x, y, 15)] = FLOWER
+            b.v[(x + 2, y + 1, 15)] = FLOWER_PALE
         frames.append(b)
-    save("grass", frames, weights=[3, 2, 2])
+    save("grass", frames, weights=[4, 3, 3, 1])
 
 
 def path():
-    """Gravel: stones of three tones by chance, a voxel up or down."""
+    """A trodden path: flat earth-coloured gravel in two close tones in
+    soft patches, a few pebbles lying in it."""
     frames = []
     for k in range(3):
         rng = random.Random(1900 + k)
         b = Block()
-        b.fill((0, 0, 0), (15, 15, 13), DIRT)
-        for x in range(N):
-            for y in range(N):
-                b.v[(x, y, 14)] = GRAVEL[0] if rng.random() < 0.8 else rng.choice(GRAVEL[1:] + [DIRT])
-        for _ in range(rng.randint(5, 9)):
-            x, y = rng.randint(0, 14), rng.randint(0, 14)
-            c = rng.choice(GRAVEL)
-            b.fill((x, y, 15), (x + rng.randint(0, 1), y + rng.randint(0, 1), 15), c)
+        b.fill((0, 0, 0), (15, 15, 14), DIRT)
+        b.fill((0, 0, 15), (15, 15, 15), GRAVEL[0])
+        patches(b, rng, 15, GRAVEL[2], rng.randint(1, 2), 1.5, 3.0)
+        for _ in range(rng.randint(2, 4)):
+            b.v[(rng.randint(1, 14), rng.randint(1, 14), 15)] = GRAVEL[1]
         frames.append(b)
     save("path", frames)
 
@@ -266,7 +251,7 @@ def ring(x, y):
     return 3 * N + (N - 1 - y)
 
 
-def masonry(b, rng, courses, tones, inset=0.12):
+def masonry(b, rng, courses, tones, inset=0.04):
     """The block's four sides in courses of stones of uneven length, each
     a tone by chance; joints sunk a voxel with mortar behind; now and then
     a stone set back."""
@@ -311,46 +296,38 @@ def wall():
     save("wall", frames, weights=[3, 3, 2, 2], cap="wall_crown", foot="wall_foot")
 
 
+COPING = [hexc("#807c80"), hexc("#858185"), hexc("#7a767b")]
+
+
 def wall_crown():
-    """The wall's top: the courses as the wall's, then capstones laid over
-    the top, uneven, some broken off, moss in the corners they leave."""
+    """The wall's top: the courses as the wall's, then coping stones laid
+    flush over it, four a cell or two long ones, a joint between them as a
+    floor's; a corner chipped now and then."""
     frames = []
-    for k in range(3):
+    for k, bond in enumerate(BONDS[:3]):
         rng = random.Random(2100 + k)
         b = Block()
         masonry(b, rng, COURSES[:3] + [(11, 13)], STONE)
-        for (x0, y0, x1, y1) in slabs(rng, 4, 9):
-            tone = rng.choice(STONE)
-            high = rng.choice((15, 15, 15, 14))
-            if rng.random() < 0.15:
-                continue                                   # a capstone gone
-            b.fill((x0, y0, 14), (x1, y1, high), tone)
-            # Its edge chipped where it meets the next.
-            for x in (x0, x1):
-                for y in (y0, y1):
-                    if rng.random() < 0.5:
-                        b.v.pop((x, y, high), None)
-        for x in range(N):
-            for y in range(N):
-                if (x, y, 14) not in b.v and (x, y, 13) in b.v and rng.random() < 0.6:
-                    b.v[(x, y, 14)] = MOSS
+        b.fill((0, 0, 14), (15, 15, 14), JOINT)
+        for (x0, y0, x1, y1) in bond:
+            tone = COPING[0] if rng.random() < 0.6 else rng.choice(COPING[1:])
+            b.fill((x0 + 1, y0 + 1, 14), (x1, y1, 15), tone)
+            if rng.random() < 0.3:
+                cx, cy = rng.choice(((x0 + 1, y0 + 1), (x1, y0 + 1), (x0 + 1, y1), (x1, y1)))
+                b.v.pop((cx, cy, 15), None)
+                b.v[(cx, cy, 14)] = JOINT
         frames.append(b)
     save("wall_crown", frames)
 
 
 def wall_foot():
-    """The wall's foot: its lowest course big dark plinth stones, earth and
-    moss along the bottom where it meets the floor."""
+    """The wall's foot: its lowest course big dark plinth stones."""
     frames = []
     for k in range(3):
         rng = random.Random(2200 + k)
         b = Block()
         masonry(b, rng, COURSES[1:], STONE)
         masonry(b, rng, [COURSES[0]], PLINTH, inset=0)
-        for x in range(N):
-            for y in range(N):
-                if (x in (0, N - 1) or y in (0, N - 1)) and rng.random() < 0.3:
-                    b.v[(x, y, 0)] = MOSS if rng.random() < 0.6 else DIRT
         frames.append(b)
     save("wall_foot", frames)
 

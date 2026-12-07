@@ -1,91 +1,68 @@
 format = "voxcade voxel 1"
 size = [16, 16, 16]
-weights = [3, 2, 2]
+weights = [4, 3, 3, 1]
 
 [palette]
 a = "#4a3b2d"
 b = "#4f7a34"
-c = "#5e8c3a"
+c = "#568238"
 d = "#c9d2e6"
 e = "#e0c95c"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
 
 bbbbbbbbbbbbbbbb *10
-bbbbbbbbbbaaaabb
-bbbbbbbbbbaaaaab
-bbbbbbbbbbaabaab
-bbbbbbbbbbbbbbbb *3
-
-...............c
-...d.....cc.....
-................ *3
-cc..............
-.....cc.......c.
-................
-............c...
-.......cc.......
-.c..............
-................
-...............c
-..........c.....
-....c........c..
-.........cc.....
+bbbbbbbbbccbbbbb
+bbbbbbbccccbbbbb
+bbbbbbbbcccbbbbb
+bbbbbbbccccccbbb
+bbbbbbbbccccbbbb
+bbbbbbbccccccbbb
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
+
+bbbbbbbbbbbbbbbb *13
+bbbbbbbbcbcbbbbb
+bbbbbbbbbccccbbb
+bbbbbbbbbcccbbbb
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
 
 bbbbbbbbbbbbbbbb *5
-bbbaaaaabbbbbbbb
-bbbaaaabbbbbbbbb
-bbbaababbbbbbbbb
-bbbbbbbbbbbbbbbb *8
-
-................
-......c.........
-....c....c......
-................
-..cc............
-................ *5
-c.......cc......
-................
-................
-.cc.............
-....e...........
-.c......cc......
+bbbbbbbbbbbcbbbb
+bbbbbbcbbbccbcbb
+bbbbcccccbccccbb
+bbbccccccbccccbb
+bbbccccccbbbcbbb
+bbbbcccbcbbbbbbb
+bbbbbccbbbbbbbbb
+bbbbbbbbbbbbbbbb *4
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
 
-bbbbbbbbbbbbbbbb *10
-bbabababbbbbbbbb
-bbabaabbbbbbbbbb
-bbbbabbbbbbbbbbb
+bbbbbbbbbbbbcccc
+bbbbbbbbbbbbcccc
+bbbbbbbbbbbbbccc
+bbbbbbbbbbbbbcbc
 bbbbbbbbbbbbbbbb *3
-
-.cc.............
-....c...........
-................
-............cc..
-.........cc.....
-...............c
-.......c........
-................
-................
-........c.....cc
-................
-............cc..
-..c..........c..
-......e.....c...
-...c............
-...........c....
+bbbbbbbbbbbbbbdb
+bbccbbbbbbbbebbb
+cccccbbbbbbbbbbb *3
+ccbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb *3
 """

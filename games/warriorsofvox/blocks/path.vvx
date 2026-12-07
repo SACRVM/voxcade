@@ -4,112 +4,57 @@ size = [16, 16, 16]
 [palette]
 a = "#4a3b2d"
 b = "#8a7d68"
-c = "#998b73"
-d = "#776b58"
+c = "#82765f"
+d = "#a39479"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
 
+bbbbbbbbbbbbbbbb *4
+bbbbccbcbbbbdbbb
+bbbbcccbbbbbbbbb
+bdbbbcbbbbbbbbbb
 bbbbbbbbbbbbbbbb
-abbbbbbbbabbcbbb
-bbbbbbbbbbbcbbbb
 bbbbbbdbbbbbbbbb
-adbbbbbbcbdbcbbb
-cbbbbbbbabbababc
-bbbbbbbbcbbbbbdb
-bdbbbbbabbcbbbbb
-abbbcdbbdbbbcabb
-bbbbabbbbbbbbbcb
-bbbbbbabbbbdbbbb
-bbabbbdbccbacbbb
-dbbbbbbbbbbbbbbb
-bbbbbbbbbbcbbbbb
-bcbabcbbbbbbbbab
-bbbbbcbbbbbbbbbb
-
-................
-b...............
-................
-................
-.....d.cc.......
-.....dc.........
-................
-................
-......dd........
-................
-................
-........dd......
-........dd......
-........b.......
-........b.......
-................
+bbbbbbbbbbbbbbbb *7
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
 
-bbbdbbbbbbbbbabb
-cbbbbadbabbdbbbb
-bbbbbbbbdbbbbbbb
-abbdcbcbadbbcbbb
-abbbcbbadbbbcdbb
-dbbbbbbbbbbbbbbc
-bbbbbbbabbabbbbb
-bbabbbbbbbbbccbb
-bbbbbbbbbbabbbba
-bbbbbbbbbcbbbdbb
-babbbbbbbbbdbbab
-bbbbbbbbbbabbdbb
-bdbbbbbbbbbcbbbb
-bbbbabbbbbbbbbbb
-bacbddbbcbbbbbcb
-bbdabbbabbbbbbbb
-
-................
-.............c..
-................ *8
-.......b........
-................
-................
-....c...........
-....c...........
-......bb....ddc.
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbccc
+bbbbbbbbbbbbbccc
+bbbbbbbbbbbbcccc
+bdbbbbbbbbbbcccb
+bbbbbbbbbbbbbbbb *3
+bbbbbbbbbbbbbdbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbbbdbbbbbbbbbb
+bbbbbbbbbbbbbbbb
+bbbdbbbbbbbbbbbb
+bbbbbbbbbbbbbbbb
 """
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*14
+*15
 
-bccbbbbdbbbbbbdb
-bdbbbbbbbbcbbbab
-bcbbabbbbcbbbbbb
-bbbbcbbbabbbcdbb
-bcbbbbcbbbbaddbb
-bbabbbbabbbbdcbb
-bbbbbcbbbbbbbbbc
-bbbbddbbbbbbbbbb
-bbbbbbbbbbbbbcbb
 bbbbbbbbbbbbbbbb
-bbbbbdbbdbbbbbac
 bbbbbbbbbbbbbbbb
-bbbbabbbabbbbbbb
-bbbbbbbbbdbbbdbc
-bbbdbbbbbabbbbbb
-bbbbdbbabbbbbbbb
-
-.....c..........
-.....c..........
-................ *7
-.........c......
-.........c......
-..........b.....
-..............c.
-..............c.
-................
-d...............
+bbbbbdbdbbbbbbbb
+bbbbbbbbbbbbbbbb *3
+bccbbbbbbbbbbbbb
+ccccbbbbbbbbbbbb
+cccbbbbbbbbbbbbb
+cbcbbbbbbbbbbbbb
+bbbbbbdbbbbbbbbb
+bbbbbbbbbbbbbbbb *5
 """

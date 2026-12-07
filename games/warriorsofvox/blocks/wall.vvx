@@ -24,9 +24,9 @@ beeeeeeeeeeeeeeb
 beeeeeeeeeeeeed.
 beeeeeeeeeeeeeea
 .deeeeeeeeeeeeea
-.beeeeeeeeeeeeea *4
-.bbdedeeeeedeeea
-....c.fffff.ffff
+beeeeeeeeeeeeeea *4
+beededeeeeedeeea
+bbb.c.fffff.ffff
 *3
 
 ................
@@ -46,8 +46,8 @@ beeeeeeeeeeeeeea
 beeeeeeeeeeeeed.
 .deeeeeeeeeeeeeb
 ceeeeeeeeeeeeeeb *4
-cccddeeeeedeeeeb
-.....bbbbb.bbbbb
+cdeddeeeeedeeeeb
+.cc..bbbbb.bbbbb
 *3
 
 ................
@@ -124,8 +124,8 @@ aaa..bb.ff.aaaaa
 .dddddddddddddd.
 ................
 
-fff.ffffff.....f
-feedeeeeeedaaaaf
+fff.ffffff.aaaaf
+feedeeeeeedeeeef
 .deeeeeeeeeeeeef
 beeeeeeeeeeeeeef *3
 beeeeeeeeeeeeed.
@@ -153,8 +153,8 @@ ceeeeeeeeeeeeeeb
 ceeeeeeeeeeeeeeb
 ceeeeeeeeeeeeed.
 ceeeeeeeeeeeeeef
-cffdedcccccdeedf
-....c.......bbb.
+cdededcccccdeedf
+.ff.c.......bbb.
 
 aaaaa.fff.fff.b.
 .deeedeeedeeedda
@@ -167,8 +167,8 @@ ceeeeeeeeeeeeeeb
 ceeeeeeeeeeeeeeb
 ceeeeeeeeeeeeed.
 ceeeeeeeeeeeeeef
-cffdedcccccdeedf
-....c.......bbb.
+cdededcccccdeedf
+.ff.c.......bbb.
 
 ................
 .dddddddddddddd.
@@ -239,9 +239,9 @@ ceeeeeeeeeeeeeec
 .dddddddddddddd.
 ................
 
-ff.cccc.ccccc...
-fedeeeedeeeeedf.
-feeeeeeeeeeeeef.
+ff.cccc.ccccc.ff
+fedeeeedeeeeedef
+feeeeeeeeeeeeeef
 feeeeeeeeeeeeed.
 .deeeeeeeeeeeeeb
 feeeeeeeeeeeeeeb *6
@@ -251,9 +251,9 @@ feeeeeeeeeeeeeea
 feedeeeedeeeeeda
 fff.ffff.bbbbb.a
 
-ff.cccc.ccccc...
-fedeeeedeeeeedf.
-feeeeeeeeeeeeef.
+ff.cccc.ccccc.ff
+fedeeeedeeeeedef
+feeeeeeeeeeeeeef
 feeeeeeeeeeeeed.
 .deeeeeeeeeeeeeb
 feeeeeeeeeeeeeeb *6
@@ -277,17 +277,17 @@ aeeeedeeeedeeedf
 ceeeeeeeeeeeeed.
 ceeeeeeeeeeeeeec *3
 .deeeeeeeeeeeed.
-feeeeeeeeeeeeec.
-feeeeeeeeeeeeec.
-fdedeedeeeeedcc.
-.aa.bb.ccccc....
+feeeeeeeeeeeeeec
+feeeeeeeeeeeeeec
+fdedeedeeeeedeec
+.aa.bb.ccccc.ccc
 *5
 """
 
 [[frame]]
 layers = """
-ccc.........fff.
-ceedaaaaaaadeedb
+ccc.aaaaaaa.fff.
+ceedeeeeeeedeedb
 .deeeeeeeeeeeeeb
 aeeeeeeeeeeeeeeb
 aeeeeeeeeeeeeeeb
@@ -320,8 +320,8 @@ beeeeeeeeeeeeed.
 beeeeeeeeeeeeeeb
 beeeeeeeeeeeeeeb
 beeeeeeeeeeeeed.
-beedbbbdeeeedaa.
-fff.....ffff....
+beedbbbdeeeedeea
+fff.....ffff.aaa
 *3
 
 ................

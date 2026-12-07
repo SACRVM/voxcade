@@ -8,7 +8,10 @@ c = "#6f6c72"
 d = "#4b4953"
 e = "#403d45"
 f = "#7b7779"
-g = "#4f6e35"
+g = "#55535b"
+h = "#7a767b"
+i = "#807c80"
+j = "#858185"
 
 [[frame]]
 layers = """
@@ -53,8 +56,8 @@ fff.bbb.bbbbb.ff
 .eeeeeeeeeeeeee.
 ................
 
-bb.......bb.....
-bdeccccceddeccc.
+bb.ccccc.bb.....
+bdedddddeddeccc.
 bddddddddddddde.
 bddddddddddddddc
 .edddddddddddddc
@@ -64,8 +67,8 @@ addddddddddddddb *5
 aedeaaaaedddeddb
 .ff......aaa.ccc
 
-bb.......bb.....
-bdeccccceddeccc.
+bb.ccccc.bb.....
+bdedddddeddeccc.
 bddddddddddddde.
 bddddddddddddddc
 .edddddddddddddc
@@ -115,31 +118,17 @@ bbb.aaa.cc......
 .eeeeeeeeeeeeee.
 ................
 
-aaaaaafffffccccc *4
-.aaaaafffffccccc
-.bbbbgfffffgg.g.
-bbbbbbfffff.g...
-bbbbbbfffff.ggg.
-bbbbbbfffffg.g..
-bbbbbbfffffgggg.
-bbbbbbbbbbb.ggg.
-.bbbbgbbbbbg.gg.
-ffffffbbbbbggg..
-ffffffbbbbbgggg.
-ffffffbbbbb..gg.
-ffffff.bbb......
+ghhhhhhggiiiiiii
+ghhhhhhhgiiiiiii *6
+gggggggggggggggg
+ghhhhhhhgiiiiiii *7
+gggggggggggggggg
 
-......ffff.cccc.
-......fffffccccc *3
-......fffff.cccc
-......fffff..... *4
-......ffff......
+.hhhhhh..iiiiiii
+.hhhhhhh.iiiiiii *6
 ................
+.hhhhhhh.iiiiiii *7
 ................
-.fffff..........
-ffffff..........
-ffffff..........
-.fffff..........
 """
 
 [[frame]]
@@ -222,12 +211,12 @@ aaaaaa.fff.aaaa.
 cdddddedddedddeb
 cddddddddddddddb
 .edddddddddddddb
-.cdddddddddddddb *3
-.cdddddddddddde.
-.cdddddddddddda.
-.cdddddddddddda.
+cddddddddddddddb *3
+cddddddddddddde.
+cddddddddddddda.
+cddddddddddddda.
 .edddddddddddde.
-.addddddddddddb. *3
+adddddddddddddb. *3
 .ededddddedddeb.
 fff.bbbbb.ccc...
 
@@ -235,12 +224,12 @@ aaaaaa.fff.aaaa.
 cdddddedddedddeb
 cddddddddddddddb
 .edddddddddddddb
-.cdddddddddddddb *3
-.cdddddddddddde.
-.cdddddddddddda.
-.cdddddddddddda.
+cddddddddddddddb *3
+cddddddddddddde.
+cddddddddddddda.
+cddddddddddddda.
 .edddddddddddde.
-.addddddddddddb. *3
+adddddddddddddb. *3
 .ededddddedddeb.
 fff.bbbbb.ccc...
 
@@ -250,22 +239,15 @@ fff.bbbbb.ccc...
 .eeeeeeeeeeeeee.
 ................
 
-aaaaaaaabbbbbbbb *3
-aaaaaaaa.bbbbbb.
-aaaaaaaaffffffff *3
-.bbbbbbbffffffff
-bbbbbbbbffffffff *4
-bbbbbbbbbbbbbbbb *4
+gjjjjjjjjjjjjjjj *7
+gggggggggggggggg
+ghhhhhhhhhhhhhhh *7
+gggggggggggggggg
 
-.aaaaaaa........
-aaaaaaaa........ *3
-aaaaaaaafffffff.
-aaaaaaaaffffffff
-.aaaaaaaffffffff
-........ffffffff *4
-........fffffff.
-.........bbbbbbb
-........bbbbbbbb *3
+.jjjjjjjjjjjjjjj *7
+................
+.hhhhhhhhhhhhhhh *7
+................
 """
 
 [[frame]]
@@ -299,10 +281,10 @@ bdddddddddddddda
 bddddddddddddde.
 bddddddddddddddf
 .edddddddddddddf
-.adddddddddddddf *4
-.adddddddddddde.
-.edededdddefffef
-fff.f.cccc.....f
+addddddddddddddf *4
+addddddddddddde.
+.edededdddedddef
+fff.f.cccc.fff.f
 *3
 
 ................
@@ -311,8 +293,8 @@ fff.f.cccc.....f
 .eeeeeeeeeeeeee.
 ................
 
-ff.aaaaaa.......
-.eeddddddebbbbb.
+ff.aaaaaa.bbbbbb
+.eeddddddedddde.
 fddddddddddddddf *3
 fddddddddddddde.
 fdddddddddddddb.
@@ -326,8 +308,8 @@ cdddddddddddddc.
 .cdedddedddedde.
 .cc.aaa.fff.bbbb
 
-ff.aaaaaa.......
-.eeddddddebbbbb.
+ff.aaaaaa.bbbbbb
+.eeddddddedddde.
 fddddddddddddddf *3
 fddddddddddddde.
 fdddddddddddddb.
@@ -387,12 +369,9 @@ fff.ccc.ccc.aa.f
 .eeeeeeeeeeeeee.
 ................
 
-ffffffffaaaaaaaa *7
-ffffffffgaaaaaaa
-cccccfffffbbbbbb *8
+giiiiiiigiiiiiii *15
+gggggggggggggggg
 
-ffffffff........ *7
-.ffffff.........
-.ccccffff..bbbb.
-cccccfffffbbbbbb *7
+.iiiiiii.iiiiiii *15
+................
 """

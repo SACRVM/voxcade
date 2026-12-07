@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 300 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "0f5be11956df59fa"
+fingerprint = "2f8fe20902bc4fbe"
 ticks = 300
 outcome = "quit"
 score = 0
@@ -26,16 +26,30 @@ scenario = "merchant"
 "hero3.vvx" = "2d8cd8338c03c32e"
 "hero4.vvx" = "712044a14d392277"
 "hexer.vvx" = "6eb16880ad27767a"
-"hud.lua" = "088dc54ef4c72bdf"
+"hud.lua" = "0043a6610d53e96d"
 "items.lua" = "45cd0a19dafea24c"
+"items/bell.vvx" = "8e0f85983dbed941"
+"items/charm.vvx" = "366ec22fa50cde43"
+"items/coat.vvx" = "663721b9af476abf"
+"items/feather.vvx" = "357218c90904185e"
+"items/orb.vvx" = "c2b8ba37e571e7cd"
+"items/plate.vvx" = "78d8049bdb2a8ad1"
+"items/thornmail.vvx" = "806c7da1f15af6ff"
 "loot.lua" = "64979a096b25bf03"
-"main.lua" = "ceb44e51aafcbd64"
+"main.lua" = "772c494e31555b04"
 "merchant.vvx" = "191f2aa945b88288"
 "mossback.vvx" = "51bd54f53a084b2d"
 music = "befd9563c4aa2039"
+"potion.vvx" = "9bb65a14759731db"
 "quiver.vvx" = "a2a6737960f8e3d5"
 "scenarios/merchant.lua" = "28e7fb26a0495ecd"
-"screens.lua" = "a3c018dc09b0b4eb"
+"screens.lua" = "6bbcb3e26691fbee"
+"weapons/ember_blade.vvx" = "49c416b4ce6f230b"
+"weapons/hunting_bow.vvx" = "fa947c4d30ced9d4"
+"weapons/moon_glaive.vvx" = "25563b0b8addda25"
+"weapons/recurve_bow.vvx" = "20b16e860f734de7"
+"weapons/short_sword.vvx" = "00c3bf023ee7c763"
+"weapons/star_bow.vvx" = "4dbb5215ff978abd"
 
 [[controls]]
 at = 0

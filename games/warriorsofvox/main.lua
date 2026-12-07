@@ -211,20 +211,23 @@ end
 -- Kinds without a behavior the script draws itself.
 local DRAWN = { merchant = "merchant.vvx", stall = "camp/stall.vvx", campfire = "camp/campfire.vvx" }
 
-local TEXT, GOLD, RED, DARK = { 236, 230, 214 }, { 240, 196, 72 }, { 226, 58, 48 }, { 22, 18, 20, 200 }
-local BAR_BACK = { 40, 24, 26 }
+local TEXT, GOLD, RED = { 236, 230, 214 }, { 240, 196, 72 }, { 226, 58, 48 }
+local BAR_BACK = { 52, 26, 28 }
+local QUIET = { 190, 184, 170 }
 
 -- The keys, shown for the first ten seconds in the camp.
 local function show_keys(frame)
   if world.tick >= 600 or screens.is_open() or level.name ~= "camp" then return end
   local lines = { "{attack} STRIKE  {shoot} SHOOT  {dodge} DODGE  {potion} POTION",
                   "{artifact1} {artifact2} {artifact3} ARTIFACTS  {bag} BAG  {interact} OPEN, TALK" }
+  -- One plate under both lines, each in its middle, 3 clear all round.
+  local wide = math.max(frame:text_width(lines[1]), frame:text_width(lines[2]))
+  local w, h = wide + 8, 4 + 7 + 3 + 7 + 4
+  local x, y = (frame.width - w) // 2, 3
   for i, line in ipairs(lines) do
-    local w, y = frame:text_width(line), 6 + 11 * (i - 1)
-    local x = math.floor((frame.width - w) / 2 + 0.5)
-    frame:text(line, x, y, TEXT)
-    frame:box(x - 3, y - 2, w + 6, 11, DARK)
+    frame:text(line, x + (w - frame:text_width(line)) // 2, y + 4 + 10 * (i - 1), QUIET)
   end
+  hud.plate(frame, x, y, w, h)
 end
 
 -- What a hero just found or learned, over its head.
@@ -249,17 +252,20 @@ local function banner(frame)
   end
   if not text then return end
   local x = math.floor((frame.width - frame:text_width(text, 2)) / 2)
-  frame:drop_in(text, x, frame.height // 3, since + frame.alpha, GOLD, 2)
+  -- Over the heroes' heads, under a lord's health.
+  frame:drop_in(text, x, 40, since + frame.alpha, GOLD, 2)
 end
 
 -- A lord's health along the top, and a ring on the floor round it that
--- fills as its blow all round winds up.
+-- fills as its blow all round winds up. True while a lord's health shows.
 local function lords(frame)
+  local shown = false
   for kind, lord in pairs(LORDS) do
     for _, t in ipairs(level:things(kind)) do
       local seen = false
       for _, p in ipairs(level:players()) do seen = seen or p:near(t, 240) end
       if seen and t.state.full then
+        shown = true
         local bw = 180
         local x = (frame.width - bw) // 2
         frame:text(lord.name, x, 16, TEXT)
@@ -277,16 +283,18 @@ local function lords(frame)
       frame:light(t, 40, kind == "warden" and { 255, 90, 40 } or { 255, 130, 50 })
     end
   end
+  return shown
 end
 
 function on_draw(frame)
   screens.draw(frame)
   show_keys(frame)
+  local lord_shown = lords(frame)
   if not screens.is_open() then
     hud.draw(frame)
-    banner(frame)
+    -- (A mission's name never falls across a lord's health.)
+    if not lord_shown then banner(frame) end
   end
-  lords(frame)
   for _, p in ipairs(level:players()) do
     news(frame, p)
     -- A shield worn shows on the arm, but not while the bow is drawn.

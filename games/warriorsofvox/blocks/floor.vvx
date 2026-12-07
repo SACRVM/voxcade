@@ -1,93 +1,29 @@
 format = "voxcade voxel 1"
 size = [16, 16, 16]
-weights = [4, 4, 3, 2]
+weights = [4, 3, 3, 3, 1]
 
 [palette]
 a = "#4b4953"
-b = "#403d45"
-c = "#6f6c72"
-d = "#736b6a"
-e = "#64616a"
-f = "#7b7779"
+b = "#55535b"
+c = "#6d6b73"
+d = "#68666e"
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
-*13
+*14
 
-aaaaaaaaaaaaaaaa *8
-bbbbbbbbbbaaaaaa
-cccccccccbaaaaaa *6
-bbbbbbbbbbaaaaaa
-
-dddddddddbbccccc *7
+bccccccbbccccccc
+bcccccccbccccccc *6
 bbbbbbbbbbbbbbbb
-..........bbbbbb
-ccccccccc.bccccb *6
-..........bbbbbb
-
-ddddddddd..ccccc *6
-ddddddddd...cccc
-................
-................
-...........cccc. *6
-................
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*13
-
-bbbbbbbbbbaaaaaa
-beeeeeeeebaaaaaa *5
-bbbbbbbbbbaaaaaa
-aaaaaaaaaaaaaaaa *9
-
-..........beeeee
-.eeeeeeee.beeeee
-.eeeeeee..beeeee
-.eeeeee.e.beeeee *3
-..........bbbbbb
+bcccccccbddddddd *7
 bbbbbbbbbbbbbbbb
-cccccbbddddbbeee *8
 
-...........eeeee
-...........ee.ee *3
-...........eee.e
-...........ee.ee
+.cccccc..ccccccc
+.ccccccc.ccccccc *6
 ................
+.ccccccc.ddddddd *7
 ................
-ccccc..dddd..eee *8
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*13
-
-cccccbaaaaaaaaaa *4
-bbbbbbaaaaaaaaaa
-aaaaaaaaaaaaaaaa *11
-
-ccccc.bbbbbbbbbb
-ccccc.beeeeeeeeb *3
-......beeeeeeeeb
-bbbbbbbbbbbbbbbb
-beeeebbbbbbbbbbb
-beeeebbeeeeeeeee
-bbbbbbbeeeeeeeee
-bbbbbbbeeeeeeeee
-beeeebbeeeeeeeee *6
-
-................
-.......eeeeeeee. *4
-................
-.eeee...........
-.eeee..eeeeeeeee
-.......eeeeeeeee
-.......eeeeeeeee
-.eeee..eeeeeeeee *6
 """
 
 [[frame]]
@@ -95,17 +31,55 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *14
 
-cccbbeeeeeeeeeee *5
-bbbbbeeeeeeeeeee
+bddddddddddddddd *7
 bbbbbbbbbbbbbbbb
-fffbbbbbbbbbbbbb
-fffbbddddddddddd *7
-bbbbbddddddddddd
+bccccccccccccccc *7
+bbbbbbbbbbbbbbbb
 
-ccc..eeeeeeeeeee *5
-.....eeeeeeeeeee
+.ddddddddddddddd *7
 ................
-fff.............
-fff..ddddddddddd *7
-.....ddddddddddd
+.ccccccccccccccc *7
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bdddddddbccccccc *15
+bbbbbbbbbbbbbbbb
+
+.ddddddd.ccccccc *15
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bcccccccbddddddd *7
+bbbbbbbbbbbbbbbb
+bccccccccccccccb
+bccccccccccccccc *6
+bbbbbbbbbbbbbbbb
+
+.ccccccc.ddddddd *7
+................
+.cccccccccccccc.
+.ccccccccccccccc *6
+................
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*14
+
+bccccccccccccccc *15
+bbbbbbbbbbbbbbbb
+
+.ccccccccccccccc *15
+................
 """

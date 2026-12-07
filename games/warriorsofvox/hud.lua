@@ -1,8 +1,8 @@
--- hud.lua: what each hero sees of itself while it plays: its health, its
--- potion and its artifacts (with a circle that fills while each cools
--- down, and the key that uses it), its arrows, power, level and gold.
--- One panel a player: alone at the bottom in the middle, two at the
--- bottom corners, three and four in all four corners.
+-- hud.lua: what each hero sees of itself while it plays: its level and
+-- health, its potion and its artifacts (each darkened while it cools
+-- down, the key that uses it under it), its arrows and gold. One plate a
+-- player: alone at the bottom in the middle, two at the bottom corners,
+-- three and four in all four corners.
 
 local items = require("items")
 local gear = require("gear")
@@ -13,60 +13,92 @@ hud.POTION_COOLDOWN = 20 * 60   -- ticks between potions (main.lua drinks them)
 hud.POTION_HEAL = 50            -- percent of the most health a potion gives back
 
 local TEXT, DIM, GOLD = { 236, 230, 214 }, { 150, 146, 140 }, { 240, 196, 72 }
-local RED, DARK, BACK = { 214, 52, 52 }, { 40, 24, 26 }, { 18, 16, 20, 200 }
-local RING = { 255, 226, 140 }
+local RED, DARK = { 214, 52, 52 }, { 52, 26, 28 }
+-- The engine's own plate, as the bag's and the merchant's (frame:grid).
+local PLATE, EDGE, SLOT = { 26, 22, 20 }, { 92, 82, 68 }, { 38, 33, 30 }
+local WAIT = { 0, 0, 0, 170 }    -- over a slot that cools down
 
-local W, H = 124, 38             -- a panel's size
-local CELL = 14                  -- a slot's size (the grid adds its plate round it)
+-- One plate a player, everything inside it, 3 voxels clear of its edge on
+-- every side:
+--   LV 1  [ health ............ ]
+--   [potion] [art] [art] [art]   arrows
+--     key     key   key   key    gold
+local CELL, GAP = 14, 2          -- a slot and the room between two
+local PAD = 4                    -- the plate's edge and 3 clear
+local SLOTS = 4 * CELL + 3 * GAP
+local W = PAD + SLOTS + 4 + 30 + PAD
+local H = PAD + 7 + 3 + CELL + 2 + 7 + PAD
 
--- The points of a circle of radius r round 0, 0, a voxel apart, clockwise
--- from the top: worked out once.
-local function circle(r)
-  local points, n = {}, math.floor(2 * math.pi * r + 0.5)
-  for i = 0, n - 1 do
-    local a = i / n * 2 * math.pi
-    points[#points + 1] = { math.floor(math.sin(a) * r + 0.5), math.floor(-math.cos(a) * r + 0.5) }
-  end
-  return points
+-- How big each item's model is seen from the front (its .vvx says its
+-- size on its second line), to set it in the middle of its slot: read as
+-- the game starts, when files are read.
+local sizes = {}
+local function read_size(model)
+  local x, z = world:read(model):match("size%s*=%s*%[%s*(%d+)%s*,%s*%d+%s*,%s*(%d+)")
+  sizes[model] = { tonumber(x) or CELL, tonumber(z) or CELL }
 end
-local RING_POINTS = circle(CELL // 2 + 1)
-
--- A cooldown circle round a slot whose middle is x, y: the part already
--- waited, of left ticks from whole.
-function hud.ring(frame, x, y, left, whole)
-  if left <= 0 or whole <= 0 then return end
-  local done = 1 - left / whole
-  local lit = math.floor(done * #RING_POINTS)
-  for i, pt in ipairs(RING_POINTS) do
-    frame:box(x + pt[1], y + pt[2], 1, 1, i <= lit and RING or { 70, 64, 56 })
-  end
+read_size("potion.vvx")
+for _, kind in pairs(items.KINDS) do read_size(kind.model) end
+local function size_of(model)
+  local s = sizes[model]
+  return s[1], s[2]
 end
 
--- Where each player's panel goes.
+-- A plate with its edge. (Drawn last: what is drawn first lies on top.)
+local function plate(frame, x, y, w, h)
+  frame:box(x, y, w, 1, EDGE)
+  frame:box(x, y + h - 1, w, 1, EDGE)
+  frame:box(x, y + 1, 1, h - 2, EDGE)
+  frame:box(x + w - 1, y + 1, 1, h - 2, EDGE)
+  frame:box(x + 1, y + 1, w - 2, h - 2, PLATE)
+end
+hud.plate = plate
+
+-- A slot at x, y: its item in the middle, darkened from the top down by
+-- what is left of its cooldown, framed in the item's rarity.
+local function slot(frame, x, y, cell, left, whole)
+  if cell then
+    if left > 0 and whole > 0 then
+      local h = math.max(1, math.floor((CELL - 2) * left / whole + 0.5))
+      frame:box(x + 1, y + 1, CELL - 2, h, WAIT)
+    end
+    local w, h = size_of(cell.model)
+    frame:draw(cell.model, x + (CELL - w) // 2, y + (CELL - h) // 2)
+  end
+  local edge = cell and cell.border or EDGE
+  frame:box(x, y, CELL, 1, edge)
+  frame:box(x, y + CELL - 1, CELL, 1, edge)
+  frame:box(x, y + 1, 1, CELL - 2, edge)
+  frame:box(x + CELL - 1, y + 1, 1, CELL - 2, edge)
+  frame:box(x + 1, y + 1, CELL - 2, CELL - 2, SLOT)
+end
+
+-- Where each player's panel goes: alone at the bottom in the middle, more
+-- in the corners, as far from the screen's edge as from each other's.
 local function place(frame, seat, count)
-  if count == 1 then return (frame.width - W) // 2, frame.height - H - 2 end
+  if count == 1 then return (frame.width - W) // 2, frame.height - H - 3 end
   local left = seat % 2 == 1
-  local x = left and 2 or frame.width - W - 2
-  local y = (seat <= 2) and frame.height - H - 2 or 2
+  local x = left and 3 or frame.width - W - 3
+  local y = (seat <= 2) and frame.height - H - 3 or 3
   return x, y
 end
 
--- The slots of the potion and three artifacts: cells for frame:grid, and
--- each one's cooldown and key.
+-- The potion and the three artifacts: what each slot shows, its cooldown
+-- and the action that uses it.
 local function slots(p)
   local cells, cools = {}, {}
   local left = math.max(0, (p.state.potion_at or -hud.POTION_COOLDOWN) + hud.POTION_COOLDOWN - world.tick)
-  cells[1] = { model = "potion.vvx", dim = left > 0 }
+  cells[1] = { model = "potion.vvx" }
   cools[1] = { left, hud.POTION_COOLDOWN, "potion" }
-  for i, slot in ipairs(gear.ARTIFACTS) do
-    local item = p.state.worn and p.state.worn[slot]
+  for i, name in ipairs(gear.ARTIFACTS) do
+    local item = p.state.worn and p.state.worn[name]
     if item then
-      local l, whole = gear.cooldown(p, slot)
-      cells[i + 1] = { model = items.kind(item).model, border = items.rarity(item).color, dim = l > 0 }
-      cools[i + 1] = { l, whole, slot }
+      local l, whole = gear.cooldown(p, name)
+      cells[i + 1] = { model = items.kind(item).model, border = items.rarity(item).color }
+      cools[i + 1] = { l, whole, name }
     else
       cells[i + 1] = false
-      cools[i + 1] = { 0, 0, slot }
+      cools[i + 1] = { 0, 0, name }
     end
   end
   return cells, cools
@@ -76,34 +108,34 @@ local function panel(frame, p, seat, count)
   local x, y = place(frame, seat, count)
   local s = p.state
   if s.out then
-    frame:text("P" .. seat .. " OUT", x + 4, y + 4, RED)
+    local text = "P" .. seat .. " OUT"
+    frame:text(text, x + PAD, y + PAD, RED)
+    plate(frame, x, y, PAD + frame:text_width(text) + PAD, PAD + 7 + PAD)
     return
   end
-  -- The slots first: what is drawn first lies on top.
-  local cells, cools = slots(p)
-  local gx, gy = x - 4, y + 6
-  for i, c in ipairs(cools) do
-    local cx = gx + 6 + (i - 1) * (CELL + 2) + CELL // 2
-    hud.ring(frame, cx, gy + 6 + CELL // 2, c[1], c[2])
-    frame:text("{" .. c[3] .. "}", cx - 3, gy + CELL + 11, DIM)
-  end
-  frame:grid({ x = gx, y = gy, columns = 4, cell = CELL, cells = cells })
-  -- Health, level, power.
-  local hp, most = math.max(0, s.hp), s.max_hp or 100
+  -- The first row: who and how high, then its health to the plate's end.
   local tag = count > 1 and ("P" .. seat .. " ") or ""
-  frame:text(tag .. "LV " .. s.level .. (s.points > 0 and ("  +" .. s.points) or ""), x + 2, y, s.points > 0 and GOLD or TEXT)
-  frame:bar(x + 52, y + 1, W - 54, 5, hp / most, RED, DARK)
-  if s.down_at then frame:text("DOWN!", x + 2, y + 32, RED) end
-  -- Arrows, gold and power beside the slots.
-  local tx = x + 70
-  frame:icon("arrow", tx, y + 12)
-  frame:text(tostring(s.worn and gear.arrows(p) or 0), tx + 8, y + 11, TEXT)
-  frame:icon("coin", tx, y + 21)
-  frame:text(tostring(s.gold), tx + 8, y + 20, GOLD)
-  frame:text("POWER " .. math.floor((s.worn and gear.power(p) or 0) + 0.5), tx, y + 29, DIM)
-  -- Plates under the words (not under the slots: the grid has its own).
-  frame:box(x, y - 2, W, 10, BACK)
-  frame:box(tx - 3, y + 9, x + W - tx + 3, H - 9, BACK)
+  local head = s.down_at and "DOWN!" or tag .. "LV " .. s.level .. (s.points > 0 and (" +" .. s.points) or "")
+  frame:text(head, x + PAD, y + PAD, s.down_at and RED or s.points > 0 and GOLD or TEXT)
+  local bx = x + PAD + frame:text_width(head) + 4
+  local hp, most = math.max(0, s.hp), s.max_hp or 100
+  frame:bar(bx, y + PAD + 1, x + W - PAD - bx, 5, hp / most, RED, DARK)
+  -- The slots, each one's key under it.
+  local cells, cools = slots(p)
+  local sy = y + PAD + 7 + 3
+  for i = 1, 4 do
+    local sx = x + PAD + (i - 1) * (CELL + GAP)
+    slot(frame, sx, sy, cells[i], cools[i][1], cools[i][2])
+    local key = "{" .. cools[i][3] .. "}"
+    frame:text(key, sx + (CELL - frame:text_width(key)) // 2, sy + CELL + 2, DIM)
+  end
+  -- Arrows and gold beside them, each in the middle of its half.
+  local tx = x + PAD + SLOTS + 4
+  frame:icon("arrow", tx, sy + 2)
+  frame:text(tostring(s.worn and gear.arrows(p) or 0), tx + 8, sy + 1, TEXT)
+  frame:icon("coin", tx, sy + CELL + 3)
+  frame:text(tostring(s.gold), tx + 8, sy + CELL + 2, GOLD)
+  plate(frame, x, y, W, H)
 end
 
 function hud.draw(frame)

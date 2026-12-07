@@ -21,6 +21,7 @@
 local items = require("items")
 local enchant = require("enchant")
 local gear = require("gear")
+local hud = require("hud")
 
 local screens = {}
 
@@ -30,7 +31,14 @@ local WORN_COLUMNS = 3
 
 local TEXT, DIM, GOLD = { 236, 230, 214 }, { 150, 146, 140 }, { 240, 196, 72 }
 local GOOD, BAD = { 120, 220, 120 }, { 230, 96, 84 }
-local PLATE = { 26, 22, 28, 235 }
+-- Every screen is laid out from these: M from the screen's edge, GAP
+-- between two plates. A grid of n columns is 10 + 20 n wide, its rows 20
+-- high each under a title 12 high (frame:grid's own measures).
+local M, GAP = 6, 3
+local WORN_W, WORN_H = 10 + 20 * WORN_COLUMNS, 22 + 20 * 2
+local BAG_W, BAG_H = 10 + 20 * BAG_COLUMNS, 22 + 20 * 3
+local FIGURE_W = 48
+local LEFT_W = FIGURE_W + GAP + WORN_W
 
 function screens.open(p, page)
   if level.state.screen then return end
@@ -251,7 +259,7 @@ local function plate(frame, x, y, lines, width)
   for i, line in ipairs(laid) do
     frame:text(line[1], x + 4, y + 4 + (i - 1) * 9, line[2])
   end
-  frame:box(x, y, width, h, PLATE)
+  hud.plate(frame, x, y, width, h)
   return h
 end
 
@@ -273,15 +281,20 @@ local function tooltip(frame, p, item, x, y, width, compared)
   return plate(frame, x, y, lines, width)
 end
 
--- What the keys do, at the bottom left.
+-- What the keys do, at the bottom left, on a plate of its own.
 local function hint(frame, text)
-  frame:text(text, 8, frame.height - 10, TEXT)
+  local h = 4 + 7 + 4
+  frame:text(text, M + 4, frame.height - M - h + 4, DIM)
+  hud.plate(frame, M, frame.height - M - h, frame:text_width(text) + 8, h)
 end
 
--- What an action just did, at the top in the middle, for three seconds.
+-- What an action just did, at the bottom in the middle, for three seconds.
 local function note(frame, sc)
   if sc.note and world.tick - sc.note_at < 180 then
-    frame:text(sc.note, (frame.width - frame:text_width(sc.note)) // 2, 2, GOLD)
+    local w = frame:text_width(sc.note) + 8
+    local x, y = (frame.width - w) // 2, frame.height - M - 15
+    frame:text(sc.note, x + 4, y + 4, GOLD)
+    hud.plate(frame, x, y, w, 15)
   end
 end
 
@@ -289,14 +302,14 @@ end
 -- what it wears and what the gear makes of it.
 local function sheet(frame, p, sc, x, y)
   local st, worn = p.state, p.state.worn
-  frame:draw(screens.MODELS[p.kind] or "hero.vvx", x + 26, y + 6,
+  frame:draw(screens.MODELS[p.kind] or "hero.vvx", x + (FIGURE_W - 16) // 2, y + (WORN_H - 32) // 2,
              { rotation = { rotation = 15 }, pose = { arm_right = { pitch = 40 }, arm_left = { pitch = 30 } } })
   frame:draw(items.kind(worn.melee).model, nil, nil, { on = "hand_right" })
   local shield = items.kind(worn.armour).shield
   frame:draw(shield or items.kind(worn.ranged).model, nil, nil, { on = "hand_left" })
   local cells = {}
   for i, slot in ipairs(gear.SLOTS) do cells[i] = cell_of(worn[slot]) end
-  frame:grid({ name = "worn", x = x, y = y + 44, columns = WORN_COLUMNS, cells = cells,
+  frame:grid({ name = "worn", x = x + FIGURE_W + GAP, y = y, columns = WORN_COLUMNS, cells = cells,
                at = sc.side == "worn" and sc.at or nil, title = "WORN" })
   local s = gear.stats(p)
   local lines = {
@@ -306,24 +319,24 @@ local function sheet(frame, p, sc, x, y)
     { "DAMAGE +" .. s.melee_damage .. "/+" .. s.ranged_damage .. "%", TEXT },
     { "POINTS " .. st.points .. "  GOLD " .. st.gold, GOLD },
   }
-  frame:box(x, y, 70, 42, PLATE)
-  plate(frame, x, y + 108, lines, 120)
+  hud.plate(frame, x, y, FIGURE_W, WORN_H)
+  plate(frame, x, y + WORN_H + GAP, lines, LEFT_W)
 end
 
 local function draw_bag(frame, sc, p)
-  local right = frame.width - 172          -- the bag's column, the tooltip under it
+  local right = frame.width - M - BAG_W    -- the bag's column, the tooltip under it
   local item = chosen(sc, p)
   if sc.menu then
     local rows = {}
     for i, r in ipairs(actions(sc, p)) do rows[i] = r[1] end
-    frame:menu({ name = "do", x = right, y = 92, rows = rows, at = sc.menu_at })
+    frame:menu({ name = "do", x = right, y = M + BAG_H + GAP, rows = rows, at = sc.menu_at })
   end
-  sheet(frame, p, sc, 8, 8)
+  sheet(frame, p, sc, M, M)
   local cells = {}
   for i = 1, gear.BAG_SIZE do cells[i] = cell_of(p.state.bag[i]) end
-  frame:grid({ name = "bag", x = right, y = 10, columns = BAG_COLUMNS, cells = cells,
+  frame:grid({ name = "bag", x = right, y = M, columns = BAG_COLUMNS, cells = cells,
                at = sc.side == "bag" and sc.at or nil, title = "BAG " .. #p.state.bag .. "/" .. gear.BAG_SIZE })
-  if item and not sc.menu then tooltip(frame, p, item, right + 2, 92, 168, sc.side == "bag") end
+  if item and not sc.menu then tooltip(frame, p, item, right, M + BAG_H + GAP, BAG_W, sc.side == "bag") end
   note(frame, sc)
   hint(frame, "{dodge} CHOOSE  {interact} BACK  {bag} CLOSE")
 end
@@ -339,9 +352,8 @@ local function draw_enchant(frame, sc, p)
                             dim = picked ~= 0 and picked ~= c, border = picked == c and GOLD or nil }
     end
   end
-  local x = 8
-  tooltip(frame, p, item, x, 8, 140, false)
-  frame:grid({ name = "ench", x = frame.width - 120, y = 8, columns = 3, cells = cells, at = sc.ench_at,
+  tooltip(frame, p, item, M, M, 140, false)
+  frame:grid({ name = "ench", x = frame.width - M - WORN_W, y = M, columns = 3, cells = cells, at = sc.ench_at,
                title = "POINTS " .. p.state.points })
   local slot, c = (sc.ench_at - 1) // 3 + 1, (sc.ench_at - 1) % 3 + 1
   local name = item.choices[slot][c]
@@ -354,7 +366,7 @@ local function draw_enchant(frame, sc, p)
   end
   local ok, why = enchant.can(item, slot, c, p.state.points)
   lines[#lines + 1] = { ok and ("{dodge} raise for " .. why) or why, ok and TEXT or DIM }
-  plate(frame, frame.width - 170, 104, lines, 164)
+  plate(frame, frame.width - M - 164, M + BAG_H + GAP, lines, 164)
   note(frame, sc)
   hint(frame, "{dodge} ENCHANT  {interact} BACK")
 end
@@ -366,11 +378,15 @@ local function draw_shop(frame, sc, p)
     rows[i] = { text = items.kind(item).name, value = items.price(item) .. "g", dim = items.price(item) > p.state.gold }
   end
   if #rows == 0 then rows[1] = { text = "Sold out", dim = true } end
-  frame:menu({ name = "shop", x = 8, y = 8, width = 150, title = "THE MERCHANT", rows = rows, at = sc.shop_at })
+  frame:menu({ name = "shop", x = M, y = M, width = 150, title = "THE MERCHANT", rows = rows, at = sc.shop_at })
   local item = goods[sc.shop_at]
-  if item then tooltip(frame, p, item, frame.width - 150, 8, 144, true) end
-  frame:icon("coin", 12, frame.height - 22)
-  frame:text(tostring(p.state.gold) .. " gold   bag " .. #p.state.bag .. "/" .. gear.BAG_SIZE, 20, frame.height - 23, GOLD)
+  if item then tooltip(frame, p, item, frame.width - M - 144, M, 144, true) end
+  -- The purse and the bag's room, on a plate over the keys' own.
+  local purse = tostring(p.state.gold) .. " gold   bag " .. #p.state.bag .. "/" .. gear.BAG_SIZE
+  local py = frame.height - M - 15 - GAP - 15
+  frame:icon("coin", M + 4, py + 5)
+  frame:text(purse, M + 12, py + 4, GOLD)
+  hud.plate(frame, M, py, 12 + frame:text_width(purse) + 4, 15)
   note(frame, sc)
   hint(frame, "{dodge} BUY  {interact} LEAVE")
 end
