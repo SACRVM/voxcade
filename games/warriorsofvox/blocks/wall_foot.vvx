@@ -2,285 +2,116 @@ format = "voxcade voxel 1"
 size = [16, 16, 16]
 
 [palette]
-a = "#5d5a64"
-b = "#55535d"
+a = "#55535d"
+b = "#5d5a64"
 c = "#4b4953"
-d = "#403d45"
-e = "#736b6a"
+d = "#64616a"
+e = "#6f6c72"
 f = "#7b7779"
-g = "#64616a"
-h = "#6f6c72"
+g = "#736b6a"
 
 [[frame]]
 layers = """
-aa.aaaaaa.bbbbb.
-acdccccccdccccdb
-.dcccccccccccccb
+aaaaaaaaabbbbbba
+acccccccccccccca *7
+accccccccccccccb
 bccccccccccccccb *5
-bcccccccccccccd.
-.dcccccccccccccb
-accccccccccccccb *4
-.dcdcccdcccdcccb
-aaa.bbb.aaa.bbbb
-*3
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-e.ffff.ff.ggg.hh
-edccccdccdcccdd.
-eccccccccccccccg
-eccccccccccccccg
-.dcccccccccccccg
-fccccccccccccccg
-fccccccccccccccg
-.dccccccccccccd.
-hccccccccccccccg *4
-.dcccccccccccccg
-hccccccccccccccg
-hccddcccccdcccd.
-hhh..fffff.eeeee
-*3
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-gg.ggg.ggggg.ee.
-hcdcccdcccccdcde
-hcccccccccccccce
-hcccccccccccccce
-hcccccccccccccd.
-hccccccccccccccf
-.dcccccccccccccf
-hcccccccccccccd.
-hccccccccccccccf *4
-hcccccccccccccd.
-.dccccccccccccce
-gccdccccdccdccde
-ggg.eeee.ff.hh.e
-
-gg.ggg.ggggg.ee.
-hcdcccdcccccdcde
-hcccccccccccccce
-hcccccccccccccce
-hcccccccccccccd.
-hccccccccccccccf
-.dcccccccccccccf
-hcccccccccccccd.
-hccccccccccccccf *4
-hcccccccccccccd.
-.dccccccccccccce
-gccdccccdccdccde
-ggg.eeee.ff.hh.e
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-f.eeeee.eeeee.ff
-.dcccccdcccccdcf
-eccccccccccccccf
-eccccccccccccccf
-.dccccccccccccd.
-gccccccccccccccf *4
-.dcccccccccccccf
-fccccccccccccccf
-fccccccccccccccf
-fcccccccccccccd.
-fcccccccccccccce
-fccdccccdccdccce
-eee.ffff.ff.eeee
-*5
-"""
-
-[[frame]]
-layers = """
-aaa.bbbbbb.bbbbb
-accdccccccdcccd.
-acccccccccccccca
-acccccccccccccca
-.dccccccccccccca
 bcccccccccccccca
-bcccccccccccccd.
-.dcccccccccccccb
-bccccccccccccccb
-bcccccccccccccd.
-bcccccccccccccca *3
-bcccccccccccccd.
-bccdccdccccdcccb
-bbb.aa.bbbb.bbbb
+bbbbaabbbbaaaaaa
+*4
+
+ddeeeeeddddddddd
+dccccccccccccccd
+fccccccccccccccd
+fccccccccccccccg *8
+fccccccccccccccf *4
+ggggddeeeeeeefff
+*4
+
+eeeeeeeffffffeee
+ecccccccccccccce *4
+eccccccccccccccf *3
+gccccccccccccccf *5
+gcccccccccccccce
+gcccccccccccccce
+eeeedggggddddeee
 *3
 
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-.fffff.ffffff.g.
-edccccdccccccddg
-eccccccccccccccg
-ecccccccccccccd.
-.dccccccccccccch
-gcccccccccccccch *4
-gcccccccccccccd.
-gccccccccccccccf
-gccccccccccccccf
-.dcccccccccccccf
-ecccccccccccccd.
-eccdccdcccccccde
-eee.ee.eeeeeee.e
-*3
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-ggggg.eeeeeee.gg
-eccccdcccccccdcg
-eccccccccccccccg
-eccccccccccccccg
-.dccccccccccccd.
-gccccccccccccccg *6
-gcccccccccccccd.
-.dccccccccccccch
-gcccccccccccccch
-gccdcccdccccdcch
-ggg.eee.gggg.hhh
-
-ggggg.eeeeeee.gg
-eccccdcccccccdcg
-eccccccccccccccg
-eccccccccccccccg
-.dccccccccccccd.
-gccccccccccccccg *6
-gcccccccccccccd.
-.dccccccccccccch
-gcccccccccccccch
-gccdcccdccccdcch
-ggg.eee.gggg.hhh
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-ggg.gggggg.eeeee
-gccdccccccdcccd.
-gcccccccccccccch
-.dccccccccccccch
-fcccccccccccccch *5
-.dccccccccccccd.
-fccccccccccccccg *4
-fccdccccdcccccdg
-fff.hhhh.fffff.g
+ddddddgggggggggf
+dccccccccccccccf *10
+dccccccccccccccg *4
+eeeeggffffffeeee
 *5
 """
 
 [[frame]]
 layers = """
-.bbbbb.aaa.aaaaa
-adccccdcccdcccd.
-.dccccccccccccca
-acccccccccccccca
-acccccccccccccca
-.dccccccccccccca
-bcccccccccccccca *3
-bcccccccccccccd.
-bccccccccccccccb
-.dcccccccccccccb
-bccccccccccccccb
-bccccccccccccccb
-bccdccccccdccccb
-bbb.aaaaaa.bbbbb
+bbbbbbbbbbbbbaaa
+bcccccccccccccca *5
+bccccccccccccccb *5
+accccccccccccccb *4
+aaaaaaaaaaaaaaaa
+*4
+
+ddddddddddeeeeff
+dccccccccccccccf
+fccccccccccccccf *3
+fccccccccccccccg *10
+gggggggggggggggg
+*4
+
+dddddddddddggggg
+dcccccccccccccce
+gcccccccccccccce *3
+gccccccccccccccg
+gccccccccccccccg
+fccccccccccccccg *7
+dccccccccccccccd
+dddddddddddddddd
 *3
 
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-fff.gggg.hhhhhh.
-fccdccccdcccccde
+fffffeeeeeeeeeee
 fcccccccccccccce
-.dccccccccccccce
-ecccccccccccccce *3
-ecccccccccccccd.
-.dcccccccccccccg
-eccccccccccccccg
-eccccccccccccccg
-ecccccccccccccd.
-ecccccccccccccce
-ecccccccccccccce
-.dcdcccccdcccdd.
-ggg.hhhhh.eee.gg
+gcccccccccccccce
+gcccccccccccccce
+gccccccccccccccg *6
+gccccccccccccccf *4
+gccccccccccccccd
+dddddddddddddddd
+*5
+"""
+
+[[frame]]
+layers = """
+bbbbbaaaaaabbbbb
+bcccccccccccccca *14
+bbbbbbbbaaaaaaaa
+*4
+
+dddddddddggggggg
+gccccccccccccccd *5
+eccccccccccccccg *4
+ecccccccccccccce *4
+dcccccccccccccce
+ddddffffffffffff
+*4
+
+dddeeeeeeggggggf
+dccccccccccccccf *5
+fccccccccccccccf
+fccccccccccccccf
+fccccccccccccccg *4
+eccccccccccccccg *3
+eeeeeeeeffffffff
 *3
 
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-eee.ggggggg.fff.
-eccdcccccccdccdg
-eccccccccccccccg
-.dcccccccccccccg
-hccccccccccccccg
-hcccccccccccccd.
-hccccccccccccccf
-.dcccccccccccccf
-fccccccccccccccf *3
-fcccccccccccccd.
-fccccccccccccccg
-fccccccccccccccg
-fccdccccdcccdccg
-eee.hhhh.fff.ggg
-
-eee.ggggggg.fff.
-eccdcccccccdccdg
-eccccccccccccccg
-.dcccccccccccccg
-hccccccccccccccg
-hcccccccccccccd.
-hccccccccccccccf
-.dcccccccccccccf
-fccccccccccccccf *3
-fcccccccccccccd.
-fccccccccccccccg
-fccccccccccccccg
-fccdccccdcccdccg
-eee.hhhh.fff.ggg
-
-................
-.dddddddddddddd.
-.dccccccccccccd. *12
-.dddddddddddddd.
-................
-
-.fffffff.hhhh.ee
-edccccccdccccdce
-ecccccccccccccd.
+ffffffffddddddff
+dccccccccccccccf *3
+dccccccccccccccd *5
+gccccccccccccccd
+gccccccccccccccd
+gccccccccccccccf *3
 eccccccccccccccf
-eccccccccccccccf
-.dcccccccccccccf
-hcccccccccccccd.
-hcccccccccccccce *5
-.dccccccccccccce
-ecccccccccccccd.
-eccdccccccdccccf
-eee.gggggg.fffff
+eeeedddeeeeeffff
 *5
 """

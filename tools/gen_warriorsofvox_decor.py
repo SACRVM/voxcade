@@ -110,6 +110,12 @@ def blocks_by_courses(rng, lo, hi, high=(4, 7), long=(5, 9)):
     return block
 
 
+# Stonework is laid flush: its stones read by their tones alone, no groove
+# between them, none set back, no edge chipped (the owner, 2026-12-07:
+# relief on a stone wall turns restless at this size).
+FLAT = True
+
+
 def masonry(f, block, tones, rng, sink=0.08, chip=0.5, keep_bottom=True):
     """Cuts the voxels marked MARK into stones: each `block(p)` a stone of
     one of `tones`; a groove a voxel deep between stones, the mortar at its
@@ -122,6 +128,8 @@ def masonry(f, block, tones, rng, sink=0.08, chip=0.5, keep_bottom=True):
         sunk[b] = rng.random() < sink
     for p in cells:
         f.v[p] = colour[ids[p]]
+    if FLAT:
+        return
     solid = set(f.v)
 
     def open_sides(p):

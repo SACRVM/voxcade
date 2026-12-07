@@ -5,381 +5,148 @@ cap = "wall_crown"
 foot = "wall_foot"
 
 [palette]
-a = "#736b6a"
-b = "#6f6c72"
-c = "#7b7779"
-d = "#403d45"
-e = "#4b4953"
-f = "#64616a"
+a = "#6f6c72"
+b = "#7b7779"
+c = "#4b4953"
+d = "#736b6a"
+e = "#64616a"
 
 [[frame]]
 layers = """
-.aaa.bbbbbbb.ccc
-cdeedeeeeeeedeec
-ceeeeeeeeeeeeeec
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeeb
-.deeeeeeeeeeeeeb
-beeeeeeeeeeeeeeb
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeea
-.deeeeeeeeeeeeea
-beeeeeeeeeeeeeea *4
-beededeeeeedeeea
-bbb.c.fffff.ffff
+aaaaaabbbbbbbbaa
+acccccccccccccca
+acccccccccccccca
+dccccccccccccccd *5
+bccccccccccccccd *4
+bcccccccccccccce *3
+aaaabbbeeeeeeeee
+*4
+
+bbbbbbbbbbbbbbee
+bcccccccccccccce
+bcccccccccccccca
+dcccccccccccccca *8
+dccccccccccccccd *4
+aaaaeddddddddddd
+*4
+
+bbbaaaaaaaaaaaaa
+bcccccccccccccca *4
+ecccccccccccccca
+ecccccccccccccca
+eccccccccccccccb
+eccccccccccccccb
+bccccccccccccccb *4
+accccccccccccccb
+accccccccccccccb
+aaaaddbbbbbbbbbb
 *3
 
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-bb.bbbbbbb.cc.cc
-bedeeeeeeedeedec
-.deeeeeeeeeeeed.
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeed.
-.deeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb *4
-cdeddeeeeedeeeeb
-.cc..bbbbb.bbbbb
-*3
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-.aaaaa.ccccccc.f
-adeeeedeeeeeeedf
-aeeeeeeeeeeeeeef
-.deeeeeeeeeeeeef
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeef *6
-.deeeeeeeeeeeed.
-feeeeeeeeeeeeeec
-feeeeeeeeeeeeeec
-feedeeeeedeeeedc
-ccc.bbbbb.aaaa.c
-
-.aaaaa.ccccccc.f
-adeeeedeeeeeeedf
-aeeeeeeeeeeeeeef
-.deeeeeeeeeeeeef
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeef *6
-.deeeeeeeeeeeed.
-feeeeeeeeeeeeeec
-feeeeeeeeeeeeeec
-feedeeeeedeeeedc
-ccc.bbbbb.aaaa.c
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-ff....ccccccc.cc
-cedffdeeeeeeedec
-ceeeeeeeeeeeeeec
-ceeeeeeeeeeeeed.
-.deeeeeeeeeeeeeb
-.aeeeeeeeeeeeeeb
-.aeeeeeeeeeeeed.
-.aeeeeeeeeeeeeea *4
-.aeeeeeeeeeeeed.
-.deeeeeeeeeeeeea
-ceeeeeeeeeeeeeea
-ceedeedeeeeeedea
-ccc.aa.ffffff.aa
+bbbddddaaaaaabbb
+bcccccccccccccca
+ecccccccccccccca *5
+eccccccccccccccb *8
+bbbbddddddddddbb
 *5
 """
 
 [[frame]]
 layers = """
-fffff........aab
-feeeedbbbbbbdeeb
-.deeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb *3
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeec *3
-.deeeeeeeeeeeeec
-aeeeeeeeeeeeeeec
-aeeeeeeeeeeeeeec
-aeeeeeeeeeeeeed.
-aeeddeedeedeeeea
-aaa..bb.ff.aaaaa
+aaaaaddddaaaaaaa
+accccccccccccccb
+accccccccccccccb
+eccccccccccccccb *6
+eccccccccccccccd *3
+bccccccccccccccd *3
+bbbbbbaaaaeeeedd
+*4
+
+bbbbbbbbbbdddddd
+bccccccccccccccb *6
+bccccccccccccccd
+bccccccccccccccd
+dccccccccccccccd *6
+bbbbaaaaaadddddd
+*4
+
+aaaeeeeeeeeeeeee
+acccccccccccccce
+accccccccccccccd *4
+dccccccccccccccd *3
+dcccccccccccccce
+acccccccccccccce *5
+aaaaeeeeebbbbbbe
 *3
 
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-fff.ffffff.aaaaf
-feedeeeeeedeeeef
-.deeeeeeeeeeeeef
-beeeeeeeeeeeeeef *3
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeec *3
-.deeeeeeeeeeeed.
-aeeeeeeeeeeeeeef *3
-aeedeeedeeedeed.
-bbb.bbb.bbb.aaaa
-*3
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-aaaaa.fff.fff.b.
-.deeedeeedeeedda
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeeb *4
-.deeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeef
-cdededcccccdeedf
-.ff.c.......bbb.
-
-aaaaa.fff.fff.b.
-.deeedeeedeeedda
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeeea
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeeb *4
-.deeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb
-ceeeeeeeeeeeeeeb
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeef
-cdededcccccdeedf
-.ff.c.......bbb.
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-.bbb.bbbbb.bbbb.
-adeedeeeeedeeeda
-aeeeeeeeeeeeeeea
-.deeeeeeeeeeeeea
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeea
-.deeeeeeeeeeeeea
-aeeeeeeeeeeeeeea *3
-aeeeeeeeeeeeeed.
-aeeeeeeeeeeeeeec
-aeeeeeeeeeeeeeec
-.deeeeeeeeeeeeec
-bdedeeedeeedeed.
-.bb.fff.bbb.ffff
+bbbbbdddddbbbbbe
+bcccccccccccccce *6
+bccccccccccccccb *8
+aaaaaaaaeeeeeeee
 *5
 """
 
 [[frame]]
 layers = """
-c........aaaa.bb
-.dbbbbbbdeeeedeb
-aeeeeeeeeeeeeed.
-aeeeeeeeeeeeeeef
-.deeeeeeeeeeeeef
-feeeeeeeeeeeeed.
-feeeeeeeeeeeeeef *3
-.deeeeeeeeeeeeef
-aeeeeeeeeeeeeeef
-aeeeeeeeeeeeeeef
-aeeeeeeeeeeeeed.
-aeeeeeeeeeeeeeef
-adedeedeeeedeeef
-.bb.bb.bbbb.ffff
+daaaaaaeeeeeeeee
+dcccccccccccccce *6
+acccccccccccccce
+acccccccccccccce
+acccccccccccccca
+acccccccccccccca
+bcccccccccccccca *4
+ddddeeeeaaaaaaaa
+*4
+
+eeeeeeaaaaaaaadd
+eccccccccccccccd *5
+ecccccccccccccce *4
+dcccccccccccccce *4
+ecccccccccccccce
+eeeeaaaaaaeeeeee
+*4
+
+bbbbbbbbbbbbbbee
+bcccccccccccccce *6
+ecccccccccccccca *6
+eccccccccccccccb
+eccccccccccccccb
+eeeebbbbbbbbbbbb
 *3
 
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-......bb.fffff.f
-.ccccdeedeeeeedf
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeed.
-.deeeeeeeeeeeeec
-beeeeeeeeeeeeeec *3
-.deeeeeeeeeeeeec
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeec
-ceeeeeeeeeeeeeec
-.deeeeeeeeeeeeec
-.ffdeeedeeeeeedc
-....fff.ccccccc.
-*3
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-ff.cccc.ccccc.ff
-fedeeeedeeeeedef
-feeeeeeeeeeeeeef
-feeeeeeeeeeeeed.
-.deeeeeeeeeeeeeb
-feeeeeeeeeeeeeeb *6
-feeeeeeeeeeeeed.
-.deeeeeeeeeeeeea
-feeeeeeeeeeeeeea
-feedeeeedeeeeeda
-fff.ffff.bbbbb.a
-
-ff.cccc.ccccc.ff
-fedeeeedeeeeedef
-feeeeeeeeeeeeeef
-feeeeeeeeeeeeed.
-.deeeeeeeeeeeeeb
-feeeeeeeeeeeeeeb *6
-feeeeeeeeeeeeed.
-.deeeeeeeeeeeeea
-feeeeeeeeeeeeeea
-feedeeeedeeeeeda
-fff.ffff.bbbbb.a
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-aaaaa.ffff.bbbb.
-aeeeedeeeedeeedf
-.deeeeeeeeeeeeef
-.aeeeeeeeeeeeeef *3
-.deeeeeeeeeeeeef
-ceeeeeeeeeeeeed.
-ceeeeeeeeeeeeeec *3
-.deeeeeeeeeeeed.
-feeeeeeeeeeeeeec
-feeeeeeeeeeeeeec
-fdedeedeeeeedeec
-.aa.bb.ccccc.ccc
+eddddddaaaaaabbb
+eccccccccccccccb *4
+dccccccccccccccb
+dcccccccccccccca *9
+dddddaaaabbbbaaa
 *5
 """
 
 [[frame]]
 layers = """
-ccc.aaaaaaa.fff.
-ceedeeeeeeedeedb
-.deeeeeeeeeeeeeb
-aeeeeeeeeeeeeeeb
-aeeeeeeeeeeeeeeb
-aeeeeeeeeeeeeed.
-aeeeeeeeeeeeeeef *3
-aeeeeeeeeeeeeed.
-.deeeeeeeeeeeeef
-aeeeeeeeeeeeeeef *3
-aeedeeedccccccdf
-aaa.bbb........f
+dddddeeeeeeaaaaa
+dcccccccccccccce *3
+bcccccccccccccce *7
+dcccccccccccccce *4
+ddddaaaaabbbbbbb
+*4
+
+deeeeeeeeeeeeeea
+dcccccccccccccca *4
+acccccccccccccca *10
+aaaaaaaaaeeeeddd
+*4
+
+aaaaaddddddddddd
+acccccccccccccca *7
+dcccccccccccccca *7
+ddddaeeeeeeddddd
 *3
 
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-..aaaaa.bbb.bbb.
-.deeeeedeeedeeda
-.feeeeeeeeeeeeea
-.feeeeeeeeeeeed.
-.feeeeeeeeeeeeea
-.deeeeeeeeeeeeea
-aeeeeeeeeeeeeeea
-aeeeeeeeeeeeeed.
-.deeeeeeeeeeeeeb
-beeeeeeeeeeeeeeb
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeeb
-beeeeeeeeeeeeeeb
-beeeeeeeeeeeeed.
-beedbbbdeeeedeea
-fff.....ffff.aaa
-*3
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-b.aaaaaaa.cccccc
-bdeeeeeeedeeeed.
-.deeeeeeeeeeeeef
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeeef
-.deeeeeeeeeeeeef
-feeeeeeeeeeeeed.
-feeeeeeeeeeeeeea
-feeeeeeeeeeeeeea
-feedeeeedeeeeeea
-fff.ffff.aaaaaaa
-
-b.aaaaaaa.cccccc
-bdeeeeeeedeeeed.
-.deeeeeeeeeeeeef
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeeec
-beeeeeeeeeeeeed.
-beeeeeeeeeeeeeef
-beeeeeeeeeeeeeef
-.deeeeeeeeeeeeef
-feeeeeeeeeeeeed.
-feeeeeeeeeeeeeea
-feeeeeeeeeeeeeea
-feedeeeedeeeeeea
-fff.ffff.aaaaaaa
-
-................
-.dddddddddddddd.
-.deeeeeeeeeeeed. *12
-.dddddddddddddd.
-................
-
-cc.ccc.aa.ffffff
-cedeeedeedeeeed.
-ceeeeeeeeeeeeeea
-ceeeeeeeeeeeeeea
-.deeeeeeeeeeeeea
-aeeeeeeeeeeeeeea *3
-.deeeeeeeeeeeed.
-aeeeeeeeeeeeeeef *4
-aeeeeeeeeeeeeed.
-.dedeeedeedeeeec
-aaa.ccc.bb.ccccc
+bbbbbbbaaaaeeeee
+bcccccccccccccce *3
+bccccccccccccccb *6
+bcccccccccccccce *4
+bccccccccccccccb
+bbbbeeeeeeebbbbb
 *5
 """

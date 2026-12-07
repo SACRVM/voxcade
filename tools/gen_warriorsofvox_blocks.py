@@ -251,39 +251,23 @@ def ring(x, y):
     return 3 * N + (N - 1 - y)
 
 
-def masonry(b, rng, courses, tones, inset=0.04):
+def masonry(b, rng, courses, tones):
     """The block's four sides in courses of stones of uneven length, each
-    a tone by chance; joints sunk a voxel with mortar behind; now and then
-    a stone set back."""
+    a tone by chance, laid flush: no joint sunk, no stone set back (the
+    owner, 2026-12-07: relief on a stone wall turns restless at this
+    size). The stones read by their tones alone."""
     for z0, z1 in courses:
-        # Joints along the ring of the four sides, by chance.
-        stones = split(rng, rng.randint(0, 3), 4 * N + 3, 3, 8)
+        stones = split(rng, rng.randint(0, 3), 4 * N + 3, 4, 9)
         stone_of = {}
         for i, (s0, s1) in enumerate(stones):
             for s in range(s0, s1 + 1):
                 stone_of[s % (4 * N)] = i
         tone = {i: rng.choice(tones) for i in range(len(stones))}
-        back = {i: rng.random() < inset for i in range(len(stones))}
         for x in range(N):
             for y in range(N):
                 outer = x in (0, N - 1) or y in (0, N - 1)
                 for z in range(z0, z1 + 1):
-                    if not outer:
-                        b.v.setdefault((x, y, z), CORE)
-                        continue
-                    s = ring(x, y)
-                    i = stone_of[s]
-                    joint = z == z1 and z1 != N - 1 or stone_of[(s + 1) % (4 * N)] != i
-                    if joint or back[i]:
-                        # Set back: the voxel behind it shows (mortar in a joint).
-                        inner = (min(max(x, 1), N - 2), min(max(y, 1), N - 2), z)
-                        b.v[inner] = MORTAR if joint else tone[i]
-                        continue
-                    b.v[(x, y, z)] = tone[i]
-        # The course's top inside, where nothing stands on it.
-        for x in range(1, N - 1):
-            for y in range(1, N - 1):
-                b.v.setdefault((x, y, z1), CORE)
+                    b.v[(x, y, z)] = tone[stone_of[ring(x, y)]] if outer else CORE
 
 
 def wall():
@@ -327,7 +311,7 @@ def wall_foot():
         rng = random.Random(2200 + k)
         b = Block()
         masonry(b, rng, COURSES[1:], STONE)
-        masonry(b, rng, [COURSES[0]], PLINTH, inset=0)
+        masonry(b, rng, [COURSES[0]], PLINTH)
         frames.append(b)
     save("wall_foot", frames)
 

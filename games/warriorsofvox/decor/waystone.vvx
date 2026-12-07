@@ -3,8 +3,8 @@ size = [10, 8, 22]
 
 [palette]
 a = "#50535e"
-b = "#2a2b31"
-c = { color = "#7fd0ff", glow = 1.0 }
+b = { color = "#7fd0ff", glow = 1.0 }
+c = "#666a76"
 d = "#5b5f6b"
 
 [[frame]]
@@ -28,102 +28,89 @@ aaaaaaaa *4
 
 ........
 ........
-..a.aa..
-..a.aa..
+..aaaa..
+..aaaa..
 ........
 ........
 
 ........
-..a.aa..
-.aabaaa.
-.aabaaa.
-..a.aa..
+..aaaa..
+.aaaaaa.
+.aaaaaa.
+..aaaa..
 ........
 *3
 
-....c...
-..a.aa..
-.aabaaa.
-.aabaaa.
-..a.aa..
-........
-
-...c....
-..a.aa..
-.aabaaa.
-.aabaaa.
-..a.aa..
-........
-
-...c....
-..a.aa..
-.aabaaa.
-.aabaaa.
-.....a..
-........
-
-...c....
-........
-..bbbb..
-..bbbb..
-........
-........
-
-....c...
+....b...
 ..aaaa..
-.aaaaa..
-.aaaaa..
+.aaaaaa.
+.aaaaaa.
 ..aaaa..
 ........
 
-...c....
+...b....
 ..aaaa..
-.aaaaa..
-.aaaaa..
-..aaaa..
-........
-
-..cc....
-..aaaa..
-.aaaaa..
-.aaaaa..
+.aaaaaa.
+.aaaaaa.
 ..aaaa..
 ........
 
-...c....
+...b....
 ..aaaa..
-.aaaaa..
-.aaaaa..
-..aaaa..
-........
-
-....c...
-..aaaa..
-.aaaaa..
-.aaaaa..
+.aaaaaa.
+.aaaaaa.
 ..aaaa..
 ........
 
+...b....
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
 ........
+
+....b...
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
 ........
-..bbbb..
-..bbbb..
+
+...b....
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
 ........
+
+..bb....
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
+........
+
+...b....
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
+........
+
+....b...
+..aaaa..
+.aaaaac.
+.aaaaac.
+..aaaa..
 ........
 
 ........
-...bb...
+..cccc..
 .dddddd.
 .dddddd.
 ..dddd..
 ........
-
-........
-...bb...
-.dddddd.
-.dddddd.
-..dddd..
-........
+*3
 
 ........
 ........

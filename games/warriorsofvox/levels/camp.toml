@@ -32,8 +32,8 @@ s = "stairs"
 
 [cells]
 layers = """
-gggggggggggggggggggggggg
-gggggggggggggggggggggggg
+ggggggpppggggggpppgggggg
+ggggggpppggggggpppgggggg
 ggggggpppppggggpppgggggg
 ggggggggpppgggpppggggggg
 gggggggggppppppppggggggg
@@ -51,8 +51,8 @@ ggggggggggggppgggggggggg
 gggggggggggggggggggggggg
 gggggggggggggggggggggggg
 
-rrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrr...rrrrrr...rrrrrr
+rrrrrr...rrrrrr...rrrrrr
 rrrwww...wwwwww...wwwrrr
 rr...................rrr
 rr....................rr
@@ -70,8 +70,8 @@ rr.........r...rr..r..rr
 rrrrrrrrrrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrrrrrr
 
-rrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrr
+rrrrrr...rrrrrr...rrrrrr
+rrrrrr...rrrrrr...rrrrrr
 rr.www...wwwwww...www.rr
 rr....................rr
 rr....................rr
@@ -89,8 +89,8 @@ rr....................rr
 ........................
 ........................
 
-..r.r.r..rr...r..rrr.r..
-rr.....rr..r.r.r.rr..rr.
+..r.r....rr...r...rr.r..
+rr.........r.r....r..rr.
 ........................
 r.......................
 ......................r.

@@ -2,376 +2,155 @@ format = "voxcade voxel 1"
 size = [16, 16, 16]
 
 [palette]
-a = "#64616a"
-b = "#736b6a"
-c = "#6f6c72"
-d = "#4b4953"
-e = "#403d45"
-f = "#7b7779"
-g = "#55535b"
+a = "#6f6c72"
+b = "#64616a"
+c = "#4b4953"
+d = "#736b6a"
+e = "#7b7779"
+f = "#55535b"
+g = "#807c80"
 h = "#7a767b"
-i = "#807c80"
-j = "#858185"
 
 [[frame]]
 layers = """
-aa.bbbbbbb.bbbbc
-adedddddddeddddc
-addddddddddddddc
-.edddddddddddddc
-cddddddddddddddc
-cddddddddddddde.
-cdddddddddddddda *5
-.eddddddddddddda
-addddddddddddde.
-addddddddddddddc
-addedddeddeddddc
-bbb.bbb.bb.aaaaa
+aaabbbbbbaaaaaab
+accccccccccccccb *5
+dccccccccccccccb
+dccccccccccccccb
+dccccccccccccccd *6
+bccccccccccccccd
+bbbbeeeeeaaaaddd
+*4
+
+bbbbbddddddeeeee
+bcccccccccccccce
+bccccccccccccccd *7
+dccccccccccccccd
+dccccccccccccccd
+dccccccccccccccb *4
+aaaadddddddbbbbb
+*4
+
+aaaaaaeeeeeeeeee
+bcccccccccccccce
+bcccccccccccccce
+bccccccccccccccd *5
+accccccccccccccd *7
+aaaabbbbeeeeeeee
 *3
 
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-cccc.ccccccc.aaa
-fdddedddddddede.
-fddddddddddddddc
-fddddddddddddddc
-.edddddddddddddc
-fddddddddddddddc
-fddddddddddddddc
-fddddddddddddde.
-fddddddddddddddf *4
-.edddddddddddddf
-fddddddddddddde.
-fddedddedddddedf
-fff.bbb.bbbbb.ff
+bbbbaaaaaaaaabbb
+bccccccccccccccb
+bccccccccccccccb
+dccccccccccccccb *3
+dccccccccccccccd *6
+accccccccccccccd *3
+aaaaeeeeeeeeeeed
 *3
 
+fgggggggfhhhhhhh *7
+ffffffffffffffff
+fgggggggfggggggg *7
+ffffffffffffffff
+
+.ggggggg.hhhhhhh *7
 ................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-bb.ccccc.bb.....
-bdedddddeddeccc.
-bddddddddddddde.
-bddddddddddddddc
-.edddddddddddddc
-fddddddddddddddc *3
-.edddddddddddde.
-addddddddddddddb *5
-aedeaaaaedddeddb
-.ff......aaa.ccc
-
-bb.ccccc.bb.....
-bdedddddeddeccc.
-bddddddddddddde.
-bddddddddddddddc
-.edddddddddddddc
-fddddddddddddddc *3
-.edddddddddddde.
-addddddddddddddb *5
-aedeaaaaedddeddb
-.ff......aaa.ccc
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-c.bbbbbb.aaaaaaf
-ceddddddeddddddf
-cddddddddddddddf
-cddddddddddddddf
-.edddddddddddddf
-cddddddddddddddf
-cddddddddddddddf
-cddddddddddddde.
-cddddddddddddddc
-.edddddddddddddc
-bddddddddddddddc *4
-bddedddeddefffe.
-bbb.aaa.cc......
-
-c.bbbbbb.aaaaaaf
-ceddddddeddddddf
-cddddddddddddddf
-cddddddddddddddf
-.edddddddddddddf
-cddddddddddddddf
-cddddddddddddddf
-cddddddddddddde.
-cddddddddddddddc
-.edddddddddddddc
-bddddddddddddddc *4
-bddedddeddefffe.
-bbb.aaa.cc......
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-ghhhhhhggiiiiiii
-ghhhhhhhgiiiiiii *6
-gggggggggggggggg
-ghhhhhhhgiiiiiii *7
-gggggggggggggggg
-
-.hhhhhh..iiiiiii
-.hhhhhhh.iiiiiii *6
-................
-.hhhhhhh.iiiiiii *7
+.ggggggg.ggggggg *7
 ................
 """
 
 [[frame]]
 layers = """
-.bbbbbb.cccccccf
-fedddddedddddddf
-fddddddddddddddf
-.edddddddddddde.
-addddddddddddddf *6
-.edddddddddddde.
-addddddddddddddb *3
-.ededddddedddedb
-fff.ccccc.fff.cc
+eeeeeeeeeeeeeedd
+accccccccccccccd *5
+acccccccccccccca
+acccccccccccccca
+dcccccccccccccca *4
+dcccccccccccccce
+ecccccccccccccce
+ecccccccccccccce
+eeeeeeeeeeeaaaaa
+*4
+
+bbbbbbbbbbdddddd
+bccccccccccccccd
+bcccccccccccccce *3
+ecccccccccccccce *7
+bcccccccccccccce *3
+bbbbbbbbbbbbbbbb
+*4
+
+dddddaaaaaaaaaaa
+dccccccccccccccb
+eccccccccccccccb *7
+ecccccccccccccca *3
+dcccccccccccccca *3
+ddddeeeeddddddda
 *3
 
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-ccc......ffff.aa
-cddebbbbeddddeda
-.eddddddddddddda
-adddddddddddddda
-addddddddddddde.
-adddddddddddddda *4
-.eddddddddddddda
-cdddddddddddddda
-cddddddddddddde.
-cddddddddddddddc
-cddddddddddddddc
-cedededddddddedc
-.cc.b.bbbbbbb.cc
+eeeddddddddeeeee
+ecccccccccccccce
+eccccccccccccccd *9
+bccccccccccccccd *4
+bbbbaaaaaeeeeeee
 *3
 
+fggggggggggggggg *7
+ffffffffffffffff
+fggggggggggggggg *7
+ffffffffffffffff
+
+.ggggggggggggggg *7
 ................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-cccc.ccc.bbbbb.c
-cdddedddedddddec
-.edddddddddddddc
-addddddddddddddc *3
-addddddddddddde.
-adddddddddddddda
-adddddddddddddda
-.eddddddddddddda
-fdddddddddddddda
-fdddddddddddddda
-fddddddddddddde.
-fddddddddddddddf
-fddedeaaedddeddf
-aaa.f....aaa.fff
-
-cccc.ccc.bbbbb.c
-cdddedddedddddec
-.edddddddddddddc
-addddddddddddddc *3
-addddddddddddde.
-adddddddddddddda
-adddddddddddddda
-.eddddddddddddda
-fdddddddddddddda
-fdddddddddddddda
-fddddddddddddde.
-fddddddddddddddf
-fddedeaaedddeddf
-aaa.f....aaa.fff
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-aaaaaa.fff.aaaa.
-cdddddedddedddeb
-cddddddddddddddb
-.edddddddddddddb
-cddddddddddddddb *3
-cddddddddddddde.
-cddddddddddddda.
-cddddddddddddda.
-.edddddddddddde.
-adddddddddddddb. *3
-.ededddddedddeb.
-fff.bbbbb.ccc...
-
-aaaaaa.fff.aaaa.
-cdddddedddedddeb
-cddddddddddddddb
-.edddddddddddddb
-cddddddddddddddb *3
-cddddddddddddde.
-cddddddddddddda.
-cddddddddddddda.
-.edddddddddddde.
-adddddddddddddb. *3
-.ededddddedddeb.
-fff.bbbbb.ccc...
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-gjjjjjjjjjjjjjjj *7
-gggggggggggggggg
-ghhhhhhhhhhhhhhh *7
-gggggggggggggggg
-
-.jjjjjjjjjjjjjjj *7
-................
-.hhhhhhhhhhhhhhh *7
+.ggggggggggggggg *7
 ................
 """
 
 [[frame]]
 layers = """
-bbb.ffffff.ccccc
-bddeddddddeddde.
-bddddddddddddddf
-bddddddddddddddf
-.edddddddddddddf
-bddddddddddddddf
-bddddddddddddde.
-bddddddddddddddc *5
-.edddddddddddde.
-cddddddddddddddf
-cddedddddedddddf
-ccc.bbbbb.cccccc
+aaaaeeeeeeeeaaaa
+acccccccccccccca
+acccccccccccccce
+acccccccccccccce
+ecccccccccccccce *5
+ecccccccccccccca *4
+dccccccccccccccd
+dccccccccccccccd
+dddddddddddddddd
+*4
+
+eeebbbbbaaaaaaad
+eccccccccccccccd *5
+bcccccccccccccca *7
+ecccccccccccccca
+ecccccccccccccca
+eeeeeeeeeeebbbbb
+*4
+
+ebbbbbbbbddddddd
+ecccccccccccccce *3
+dcccccccccccccce
+dcccccccccccccce
+dccccccccccccccd *7
+accccccccccccccd
+accccccccccccccd
+aaaaeeeebbbbbeee
 *3
 
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-ff.bbbb.ffffff.a
-fdeddddeddddddea
-fdddddddddddddda
-fdddddddddddddda
-.eddddddddddddda
-bdddddddddddddda
-bddddddddddddde.
-bddddddddddddddf
-.edddddddddddddf
-addddddddddddddf *4
-addddddddddddde.
-.edededdddedddef
-fff.f.cccc.fff.f
+eeeebbbbbbbbeeee
+eccccccccccccccd *6
+ecccccccccccccce
+dcccccccccccccce *5
+dccccccccccccccb
+dccccccccccccccb
+ddddddddddbbbbbb
 *3
 
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
+fhhhhhhffggggggg
+fhhhhhhhfggggggg *14
+ffffffffffffffff
 
-ff.aaaaaa.bbbbbb
-.eeddddddedddde.
-fddddddddddddddf *3
-fddddddddddddde.
-fdddddddddddddb.
-.eddddddddddddb.
-cdddddddddddddb.
-cdddddddddddddb.
-cddddddddddddde.
-cdddddddddddddc.
-cdddddddddddddc.
-.eddddddddddddc.
-.cdedddedddedde.
-.cc.aaa.fff.bbbb
-
-ff.aaaaaa.bbbbbb
-.eeddddddedddde.
-fddddddddddddddf *3
-fddddddddddddde.
-fdddddddddddddb.
-.eddddddddddddb.
-cdddddddddddddb.
-cdddddddddddddb.
-cddddddddddddde.
-cdddddddddddddc.
-cdddddddddddddc.
-.eddddddddddddc.
-.cdedddedddedde.
-.cc.aaa.fff.bbbb
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-....bbbbbb.fffff
-.bbeddddddeddddf
-.edddddddddddde.
-addddddddddddddf
-addddddddddddddf
-addddddddddddde.
-addddddddddddddb
-.edddddddddddddb
-fddddddddddddddb
-fddddddddddddde.
-fddddddddddddddf
-fddddddddddddddf
-fddddddddddddde.
-fddddddddddddddf
-fddedddedddeddef
-fff.ccc.ccc.aa.f
-
-....bbbbbb.fffff
-.bbeddddddeddddf
-.edddddddddddde.
-addddddddddddddf
-addddddddddddddf
-addddddddddddde.
-addddddddddddddb
-.edddddddddddddb
-fddddddddddddddb
-fddddddddddddde.
-fddddddddddddddf
-fddddddddddddddf
-fddddddddddddde.
-fddddddddddddddf
-fddedddedddeddef
-fff.ccc.ccc.aa.f
-
-................
-.eeeeeeeeeeeeee.
-.edddddddddddde. *12
-.eeeeeeeeeeeeee.
-................
-
-giiiiiiigiiiiiii *15
-gggggggggggggggg
-
-.iiiiiii.iiiiiii *15
+.hhhhhh..ggggggg
+.hhhhhhh.ggggggg *14
 ................
 """
