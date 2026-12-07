@@ -2046,7 +2046,8 @@ newcomer resets its state in `on_player_join` when `how` is `"back"`.
 ### The camera and the hold
 
 - **`c.camera.hold = { 240, 150 }`:** how far apart the players in play
-  may be, standing or down (the owner, 2026-12-06: a body stays on the
+  may be (across and deep on the screen: with the camera across a corner,
+  `c.camera.yaw = 45`, along the screen's own axes since 0.8), standing or down (the owner, 2026-12-06: a body stays on the
   screen for a friend to raise until the game takes it out of play with
   `p.state.out`), across and deep (voxels; `{ 240 }` across only, a
   side view, whose camera never follows up). The rule is the

@@ -305,6 +305,9 @@ pub struct World {
     /// through from below and stands on (`sim::move_body_in`); solid for
     /// everything else.
     pub oneway: [bool; 256],
+    /// How much each palette index glows, 0 to 255 (a block's colour with
+    /// `glow` in its file: lava, a crystal); all 0 in a world without.
+    pub glow: [u8; 256],
     /// Where the game is played, from corner to corner (one excluded): a
     /// side view's level without what lies far behind it (a tile map's
     /// lane). The camera stays within it (`c.camera.stop_at_edges`) and
@@ -329,7 +332,7 @@ pub struct World {
 
 impl World {
     pub fn new(size: IVec3, palette: [[u8; 4]; 256]) -> Self {
-        Self { size, palette, soft: [false; 256], oneway: [false; 256], stage: None, cells: None, pieces: None, yaw: None, chunks: CellMap::default(), dirty: CellSet::default(), changes: 0 }
+        Self { size, palette, soft: [false; 256], oneway: [false; 256], glow: [0; 256], stage: None, cells: None, pieces: None, yaw: None, chunks: CellMap::default(), dirty: CellSet::default(), changes: 0 }
     }
 
     /// The palette index of a colour (opaque) that is solid, neither soft
@@ -344,14 +347,22 @@ impl World {
     /// (a colour may be in the palette once for each), added if it is not
     /// there yet; None when the palette is full.
     pub fn colour_as(&mut self, rgb: [u8; 3], soft: bool, oneway: bool) -> Option<u8> {
+        self.colour_glowing(rgb, soft, oneway, 0)
+    }
+
+    /// `colour_as`, glowing as much as `glow` says (0 to 255): a glowing
+    /// colour and a plain one of the same red, green and blue are two
+    /// entries.
+    pub fn colour_glowing(&mut self, rgb: [u8; 3], soft: bool, oneway: bool, glow: u8) -> Option<u8> {
         let want = [rgb[0], rgb[1], rgb[2], 255];
-        if let Some(i) = (1..256).find(|&i| self.palette[i] == want && self.soft[i] == soft && self.oneway[i] == oneway) {
+        if let Some(i) = (1..256).find(|&i| self.palette[i] == want && self.soft[i] == soft && self.oneway[i] == oneway && self.glow[i] == glow) {
             return Some(i as u8);
         }
         let free = (1..256).find(|&i| self.palette[i] == [0; 4])?;
         self.palette[free] = want;
         self.soft[free] = soft;
         self.oneway[free] = oneway;
+        self.glow[free] = glow;
         Some(free as u8)
     }
 
@@ -576,6 +587,10 @@ impl World {
         }
         for i in 0..256 {
             h.u64(self.soft[i] as u64 | (self.oneway[i] as u64) << 1);
+        }
+        // (Only where something glows: every other world hashes as before.)
+        if self.glow.iter().any(|&g| g != 0) {
+            h.bytes(&self.glow);
         }
         match self.stage {
             Some((a, b)) => h.u64(1).i32(a.x).i32(a.y).i32(a.z).i32(b.x).i32(b.y).i32(b.z),

@@ -100,6 +100,26 @@ fn the_hold_keeps_two_players_together() {
     assert_eq!(target.x.fract(), 0.0);
 }
 
+/// With the camera across a corner (`c.camera.yaw = 45`) the hold is
+/// measured along the screen: a player walking east goes across and deep
+/// at once, so it is held where its distance across the screen, not along
+/// the world's x, is the hold.
+#[test]
+fn the_hold_across_a_corner_is_measured_along_the_screen() {
+    let (mut g, _dir) = two_players("hold-corner", TWO_PLAYERS);
+    let conf = std::fs::read_to_string(g.dir.join("conf.lua")).unwrap().replace("c.players = 2", "c.players = 2\n  c.camera.hold = { 20 }\n  c.camera.yaw = 45");
+    std::fs::write(g.dir.join("conf.lua"), conf).unwrap();
+    g = game_in(&g.dir.clone());
+    let said = |g: &mut Session<LuaGame>, code: &str| g.game.eval(code).unwrap();
+    g.set_seat(2, Some(Input::default()));
+    steps(&mut g, 2);
+    g.set_seat(2, Some(Input { right: true, ..Input::default() }));
+    steps(&mut g, 150);
+    let d: Vec<f32> = said(&mut g, "return world.players[2].x - player.x, world.players[2].y - player.y").split('\t').map(|v| v.parse().unwrap()).collect();
+    let across = (d[0] - d[1]) * std::f32::consts::FRAC_1_SQRT_2;
+    assert!((across - 20.0).abs() < 0.5 && d[0] > 25.0, "held 20 across the screen ({across}), further along x: {d:?}");
+}
+
 /// Each player acts on the thing it touches (`on_interact`, `by` the one
 /// who pressed), the press used up for its seat; `frame.players` lists
 /// the seats taken at this machine.

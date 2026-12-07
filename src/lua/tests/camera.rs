@@ -161,3 +161,17 @@ fn levels_of_one_location_turned_two_ways() {
     assert_eq!(said(&mut g, "level:thing('crate_1').facing.x, level:thing('crate_1').facing.y"), "1\t0", "the way the record brings back");
     assert_eq!(said(&mut g, "player.facing.y"), "1", "the player at rest facing the camera");
 }
+
+/// A game's camera across a corner (`c.camera.yaw = 45`): what nothing
+/// turns rests facing the camera exactly (south-west), its model on the
+/// quarter turn clockwise of that (west); a way the file states stays.
+#[test]
+fn across_a_corner_what_nothing_turns_faces_the_camera() {
+    let level = TURNED.replace("[camera]\nyaw = 180\n\n", "");
+    let dir = turned("yaw-corner", &level, "  c.camera.yaw = 45\n");
+    let mut g = game_in(&dir);
+    assert_eq!(halted(&g), "");
+    assert_eq!(said(&mut g, "return math.floor(level:thing('crate_1').rotation + 0.5)"), "225");
+    assert_eq!(said(&mut g, "return level:thing('crate_1').facing.x, level:thing('crate_1').facing.y"), "-1\t0", "its model the quarter turn clockwise");
+    assert_eq!(said(&mut g, "return math.floor(level:thing('east').rotation + 0.5)"), "90");
+}

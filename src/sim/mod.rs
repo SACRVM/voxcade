@@ -453,21 +453,38 @@ impl Sim {
 
     /// The way towards the camera on the ground, which a thing whose way
     /// nothing states rests facing, in a level whose file turns the camera
-    /// (`[camera] yaw`); None elsewhere: such a thing faces south as it
-    /// always did (towards the camera at the yaw 0).
+    /// (`[camera] yaw`) or a game whose camera looks across a corner
+    /// (`c.camera.yaw` off the quarter turns: 45, Voxcade 0.8); None
+    /// elsewhere: such a thing faces south as it always did (towards the
+    /// camera at the yaw 0).
     pub fn rest_way(&self) -> Option<Vec3> {
-        let yaw = self.world.yaw?;
+        let turned = match self.world.yaw {
+            Some(yaw) => yaw.rem_euclid(360.0) != 0.0,
+            None => self.cfg.camera.yaw.rem_euclid(90.0) != 0.0,
+        };
         let (sin, cos) = self.yaw_sin_cos();
         // (Adding 0 makes a -0 a 0: the same way, hashed alike.)
-        (yaw.rem_euclid(360.0) != 0.0).then(|| Vec3::new(-sin, -cos, 0.0) + Vec3::ZERO)
+        turned.then(|| Vec3::new(-sin, -cos, 0.0) + Vec3::ZERO)
     }
 
     /// A body standing at `pos`, `height` tall, facing the camera where the
-    /// level turns it (`rest_way`), else south as `Body::new`.
+    /// level turns it (`rest_way`), else south as `Body::new`. Facing a way
+    /// between two quarter turns (the camera across a corner), its model
+    /// takes the one clockwise of it.
     pub fn body(&self, pos: Vec3, height: f32) -> Body {
         let mut b = Body::new(pos, height);
         if let Some(way) = self.rest_way() {
             b.face(way);
+            if (way.x.abs() - way.y.abs()).abs() <= 0.01 {
+                // Clockwise seen from above: south-west takes west,
+                // north-west north, north-east east, south-east south.
+                b.look = match (way.x > 0.0, way.y > 0.0) {
+                    (false, false) => IVec2::NEG_X,
+                    (false, true) => IVec2::Y,
+                    (true, true) => IVec2::X,
+                    (true, false) => IVec2::NEG_Y,
+                };
+            }
         }
         b
     }

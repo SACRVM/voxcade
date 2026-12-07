@@ -61,10 +61,11 @@ const STEPS: &[Step] = &[
     Step { since: "0.7.0", name: "see-through colors on the HUD", plan: see_through::plan, apply: see_through::plan, left: None, joins: None },
     Step { since: "0.7.0", name: "key and button names checked", plan: bindings::plan, apply: bindings::plan, left: None, joins: None },
     Step { since: "0.8.0", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
+    Step { since: "0.8.0", name: "the camera across a corner", plan: corner::plan, apply: corner::plan, left: None, joins: None },
 ];
 
 /// The steps that only say what the author should change and write nothing.
-const NOTES_ONLY: &[&str] = &["no recorded sounds", "lamps stopped by walls", "kinds facing their way", "see-through colors on the HUD", "key and button names checked"];
+const NOTES_ONLY: &[&str] = &["no recorded sounds", "lamps stopped by walls", "kinds facing their way", "see-through colors on the HUD", "key and button names checked", "the camera across a corner"];
 
 impl Step {
     /// Whether a game stating version `made` (None: none) needs the step.
@@ -507,6 +508,10 @@ mod bindings;
 /// Step 0.8.0: an instrument ducks under a sidechain only where it says
 /// `duck=` (unset 0, was 1): `duck=1` written where one ducked unasked.
 mod duck;
+/// Step 0.8.0: a game's camera across a corner (`c.camera.yaw` off the
+/// quarter turns): things at rest face it, the hold is the screen's;
+/// notes only.
+mod corner;
 
 /// The texts between quotes on a line of Lua.
 fn quoted_texts(line: &str) -> Vec<String> {

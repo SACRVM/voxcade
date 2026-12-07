@@ -318,6 +318,14 @@ impl<K: Kit> LuaGame<K> {
         if sim.world.yaw.is_some_and(|y| y as i32 % 180 != 0) {
             limit.swap(0, 1);
         }
+        // A game's camera across a corner (`c.camera.yaw` off the quarter
+        // turns, Voxcade 0.8): along the screen's own axes, across and deep
+        // (the world's x and y turned by the yaw), and back.
+        let corner = sim.world.yaw.is_none() && sim.cfg.camera.yaw.rem_euclid(90.0) != 0.0;
+        let (sin, cos) = sim.yaw_sin_cos();
+        let (right, ahead) = (Vec3::new(cos, -sin, 0.0), Vec3::new(sin, cos, 0.0));
+        let to_screen = |p: Vec3| if corner { Vec3::new(p.dot(right), p.dot(ahead), p.z) } else { p };
+        let to_world = |s: Vec3| if corner { right * s.x + ahead * s.y + Vec3::Z * s.z } else { s };
         let figures = self.group_figures();
         if figures.len() < 2 {
             return;
@@ -325,9 +333,9 @@ impl<K: Kit> LuaGame<K> {
         let half = self.stage.host.sim().half();
         for &id in &figures {
             let host = &self.stage.host;
-            let others: Vec<Vec3> = figures.iter().filter(|&&o| o != id).filter_map(|&o| host.get(o)).map(|t| t.body.pos).collect();
+            let others: Vec<Vec3> = figures.iter().filter(|&&o| o != id).filter_map(|&o| host.get(o)).map(|t| to_screen(t.body.pos)).collect();
             let Some(t) = host.get(id) else { continue };
-            let (prev, now, height) = (t.body.prev, t.body.pos, t.body.height);
+            let (prev, now, height) = (to_screen(t.body.prev), to_screen(t.body.pos), t.body.height);
             let mut at = now;
             for axis in 0..2 {
                 let (lo, hi) = others.iter().fold((f32::INFINITY, f32::NEG_INFINITY), |(lo, hi), p| (lo.min(p[axis]), hi.max(p[axis])));
@@ -335,6 +343,7 @@ impl<K: Kit> LuaGame<K> {
                 let room = limit[axis].max(before);
                 at[axis] = at[axis].clamp(hi - room, lo + room);
             }
+            let (prev, now, at) = (t.body.prev, t.body.pos, if at == now { t.body.pos } else { to_world(at) });
             if at == now {
                 continue;
             }

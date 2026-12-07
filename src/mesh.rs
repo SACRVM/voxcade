@@ -167,7 +167,7 @@ pub fn mesh_chunk(
                     cell[(axis + 1) % 3] = u as i32;
                     cell[(axis + 2) % 3] = v as i32;
                     let ao = [0, 1, 2, 3].map(|k| (face >> (2 * k)) as u32 & 3);
-                    push_quad(base + cell, d, w as i32, h as i32, world.palette[(face >> 8) as usize], ao, verts, indices);
+                    push_quad(base + cell, d, w as i32, h as i32, world.palette[(face >> 8) as usize], world.glow[(face >> 8) as usize], ao, verts, indices);
                 }
                 list.clear();
             }
@@ -223,7 +223,7 @@ fn emit_face(
     verts: &mut Vec<Vertex>,
     indices: &mut Vec<u32>,
 ) {
-    push_quad(p, d, 1, 1, rgb, occlusion(d, solid), verts, indices);
+    push_quad(p, d, 1, 1, rgb, 0, occlusion(d, solid), verts, indices);
 }
 
 /// The corners of face `d`, eu and ev (`corners`), and which way they wind.
@@ -256,11 +256,13 @@ fn occlusion(d: usize, solid: impl Fn(IVec3) -> bool) -> [u32; 4] {
 /// The quad of face `d` of the voxel at `p`, stretched over `w` by `h`
 /// voxels along its plane (merged faces), its corners shaded by `ao`.
 #[allow(clippy::too_many_arguments)]
-fn push_quad(p: IVec3, d: usize, w: i32, h: i32, rgb: [u8; 4], ao: [u32; 4], verts: &mut Vec<Vertex>, indices: &mut Vec<u32>) {
+fn push_quad(p: IVec3, d: usize, w: i32, h: i32, rgb: [u8; 4], glow: u8, ao: [u32; 4], verts: &mut Vec<Vertex>, indices: &mut Vec<u32>) {
     let n = DIRS[d];
     let (eu, ev, corners) = face_frame(d);
     let plane = if d.is_multiple_of(2) { p + n } else { p };
-    let normal = [(n.x * 127) as i8, (n.y * 127) as i8, (n.z * 127) as i8, 0];
+    // Its glow in the fourth (`World::glow`, 0 to 127 as the shader's snorm
+    // reads it: 0 to 1).
+    let normal = [(n.x * 127) as i8, (n.y * 127) as i8, (n.z * 127) as i8, (glow as u32 * 127 / 255) as i8];
     // A merged face meets the faces beside it where their corners lie
     // along its edges (T-junctions), and the GPU may leave a pixel's crack
     // there: it reaches a hair over its edges to close them.

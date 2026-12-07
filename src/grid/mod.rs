@@ -1029,7 +1029,7 @@ pub(crate) fn stamp(world: &mut World, block: &Block, kind: Kind) -> Option<Vec<
                     Kind::Ladder | Kind::Decor => (true, false),
                 };
                 top = false;
-                out[block.index(p).unwrap()] = world.colour_as([r, g, b], soft, oneway)?;
+                out[block.index(p).unwrap()] = world.colour_glowing([r, g, b], soft, oneway, block.glows.get(&[r, g, b]).copied().unwrap_or(0))?;
             }
         }
     }

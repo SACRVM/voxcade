@@ -988,8 +988,9 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   model, palette_signs(path))` for a world or prefab, `write_model` for
   models only (test `the_python_writer_writes_what_the_engine_writes`). A
   model's box holds at most `vvx::MOST_VOXELS` (512 by 512 by 128);
-  `sheet` says what it cannot draw; a block's colors are plain (glass,
-  metal, glow are refused with the line). A level's things, places and
+  `sheet` says what it cannot draw; a block's colors are plain or glow
+  (`World::glow`, the chunk vertex's normal's fourth; glass and metal are
+  refused with the line). A level's things, places and
   areas beside its ground plan or under its floor are a mistake at load
   (`grid::outside_mistake`; the sky above is open; the editor still reads
   such a level), a map's `[[put]]` and `[[place]]` the same.
@@ -1508,8 +1509,8 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
 - Blocks are shaped by hand only (the user rejected relief, rounding and
   primitive models made by tools as fake 3D): an imported tile is drawn
   out through its depth, every layer its picture, nothing more (a block's
-  `.vvx` with glass, metal or glow is refused naming the line,
-  `Block::load_in`, as a scene's). The
+  `.vvx` with glass or metal is refused naming the line,
+  `Block::load_in`, as a scene's; glow it keeps). The
   editor stays calm (the user on vengi: too much, hard on the eyes): few
   tools in view, big readable words, the game's own light. Its panels are
   the IDE's look, egui through `crate::gui` (`editor/panels.rs`; the
@@ -2620,7 +2621,15 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   a thing's own way (the file's, `level:spawn`'s) > its kind's
   (`Sim::body_facing`, every host's and kit's spawn) > the rest facing;
   a kind with a behavior starts so and turns as its rules do (tests in
-  `src/lua/tests/facing.rs`). Not built: a picture's own
+  `src/lua/tests/facing.rs`). A game's camera across a corner
+  (`c.camera.yaw` off the quarter turns, 45: Voxdeep; the RPG world
+  draft §2, Voxcade 0.8): what nothing turns rests facing the camera, its
+  model the quarter turn clockwise of that (`Sim::rest_way`, `Sim::body`),
+  `c.camera.hold` measured along the screen (`LuaGame::hold_players`),
+  the upgrade step "the camera across a corner" saying so (notes only);
+  tests `across_a_corner_what_nothing_turns_faces_the_camera`,
+  `the_hold_across_a_corner_is_measured_along_the_screen`,
+  `a_hero_pressing_into_a_wall_slides_along_it`. Not built: a picture's own
   yaw (`frame:camera`), 90 and 270 from the side.
 - World voxels are palette indices (0 empty). Moving things are instanced
   cubes built in `Session::compose` and the game's `Game::draw` (through

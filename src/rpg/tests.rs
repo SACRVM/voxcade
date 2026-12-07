@@ -326,3 +326,27 @@ fn a_hero_holds_its_blows_weapon_and_else_its_first() {
     let e = format!("{:#}", check_held(&g.rules, |f| none.get(f)).unwrap_err());
     assert!(e.starts_with("c.weapons.bow.model = \"bow.vvx\": no model of the game"), "{e}");
 }
+
+/// A hero pressing diagonally into a wall slides along it, at the speed
+/// the stick's lean across the wall leaves it (the camera across a corner
+/// makes every press of an arrow a diagonal on the grid's walls).
+#[test]
+fn a_hero_pressing_into_a_wall_slides_along_it() {
+    let mut world = floor();
+    for x in 0..160 {
+        for z in 1..20 {
+            world.set_raw(IVec3::new(x, 90, z), 1);
+        }
+    }
+    let cfg = config(&[]);
+    let mut g = game(world, &cfg, &[("hero", IVec3::new(40, 80, 1))]);
+    let hero = first(&g, "hero");
+    let into = Input { right: true, up: true, ..Input::default() };
+    run(&mut g, &into, 60);
+    let at = body(&g, hero).pos;
+    assert!(at.y < 90.0 && at.y > 85.0, "against the wall: {at}");
+    let was = at.x;
+    run(&mut g, &into, 60);
+    let gone = body(&g, hero).pos.x - was;
+    assert!(gone > 20.0, "it slides along the wall: {gone} voxels in a second");
+}

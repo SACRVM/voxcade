@@ -20,9 +20,13 @@ shaped and colored by hand, voxel by voxel.
 - Colors: a world has at most 255 (the palette). That is enough because
   the engine does light and shadow: a block needs no painted shading,
   only its materials' colors.
-  A block's `.vvx` carries colors alone: glass, metal and glow on a
-  color are dropped when it loads (`Block::load_in`), where a scene refuses
-  them with a message; which of the two is right is still to be decided.
+  A block's colors are plain or glow (2026-12-07, the RPG world draft
+  §2): `{ color = "#ff7a20", glow = 1 }` makes lava, a crystal, a
+  mushroom light up in the world's voxels (`World::glow`, carried in the
+  chunk vertex's normal; in the world's hash only where something
+  glows); a colour glows in all of a block's voxels alike, and a glowing
+  colour and the same one plain are two of the world's 255. Glass and
+  metal are a mistake naming the line (`Block::load_in`).
 - What a block is to the game is set once for the block: solid, held from
   above only (a plank), climbed (a ladder), hurting (spikes), or nothing
   (decoration a body passes through).

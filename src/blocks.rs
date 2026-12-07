@@ -26,6 +26,9 @@ pub struct Block {
     /// `palette[v - 1]`.
     pub voxels: Vec<u8>,
     pub palette: Vec<[u8; 3]>,
+    /// The colours that glow and how much, 1 to 255 (`glow` in the block's
+    /// file: lava, a crystal); a colour glows in all its voxels alike.
+    pub glows: std::collections::BTreeMap<[u8; 3], u8>,
 }
 
 impl Block {
@@ -36,7 +39,7 @@ impl Block {
 
     /// An empty box of voxels `size` big.
     pub fn boxed(size: IVec3) -> Self {
-        Self { size, voxels: vec![0; size.max(IVec3::ZERO).element_product() as usize], palette: Vec::new() }
+        Self { size, voxels: vec![0; size.max(IVec3::ZERO).element_product() as usize], palette: Vec::new(), glows: Default::default() }
     }
 
     /// Voxel `p`'s place in `voxels` (None outside the block).
@@ -148,7 +151,7 @@ impl Block {
 
     /// The block as it lies turned (a box's sides change places).
     pub fn turned(&self, turn: Turn) -> Self {
-        let mut out = Self { size: turn.size(self.size), voxels: vec![0; self.voxels.len()], palette: self.palette.clone() };
+        let mut out = Self { size: turn.size(self.size), voxels: vec![0; self.voxels.len()], palette: self.palette.clone(), glows: self.glows.clone() };
         for i in 0..out.voxels.len() {
             out.voxels[i] = self.get(turn.source(out.at(i), self.size));
         }
@@ -168,22 +171,23 @@ impl Block {
             let s = model.size;
             bail!("{} is {} by {} by {} voxels; this level's blocks are {n} each way", path.display(), s.x, s.y, s.z);
         }
-        // A level of blocks takes plain colors (its voxels are the world's):
-        // glass, metal or glow would be lost without a word.
+        // A level of blocks takes plain colors and glowing ones (its voxels
+        // are the world's, `World::glow`): glass or metal would be lost
+        // without a word.
         let frame = model.frames.first().map_or(&[][..], |f| &f[..]);
         let metal = model.metal.first().map_or(&[][..], |m| &m[..]);
         let glow = model.glow.first().map_or(&[][..], |g| &g[..]);
-        let odd = (0..frame.len()).find(|&i| frame[i].1[3] != 255 || metal.get(i).is_some_and(|&m| m != 0) || glow.get(i).is_some_and(|&g| g != 0));
+        let odd = (0..frame.len()).find(|&i| frame[i].1[3] != 255 || metal.get(i).is_some_and(|&m| m != 0));
         if let Some(i) = odd {
             let rgba = frame[i].1;
             let mat = crate::vvx::Mat { rgba, metal: metal.get(i).copied().unwrap_or(0), glow: glow.get(i).copied().unwrap_or(0) };
-            let what = if rgba[3] != 255 { "glass" } else if mat.metal != 0 { "metal" } else { "glow" };
+            let what = if rgba[3] != 255 { "glass" } else { "metal" };
             let src = files.read_to_string(path).unwrap_or_default();
             let sign = crate::vvx::Palette::of_text(&src).entries().iter().find(|(_, m)| *m == mat).map(|(s, _)| s.clone());
             let line = sign.as_ref().and_then(|s| src.lines().position(|l| l.trim_start().strip_prefix(s.as_str()).is_some_and(|r| r.trim_start().starts_with('=')))).map_or(String::new(), |n| format!("line {}: ", n + 1));
             let sign = sign.map_or(String::new(), |s| format!("the palette's '{s}', "));
             bail!(
-                "{}: {line}{sign}#{:02x}{:02x}{:02x}, is {what}: a block's colors are plain (a level's voxels have no glass, metal or glow; a piece, a model set down, may have them)",
+                "{}: {line}{sign}#{:02x}{:02x}{:02x}, is {what}: a block's colors are plain or glow (a level's voxels have no glass or metal; a piece, a model set down, may have them)",
                 path.display(),
                 rgba[0],
                 rgba[1],
@@ -205,6 +209,12 @@ impl Block {
                 block.set(block.at(i), c)?;
             }
         }
+        // What glows, by colour (a colour of two glows takes the first).
+        for (k, &(_, [r, g, b, _])) in frame.iter().enumerate() {
+            if let Some(&shine) = glow.get(k).filter(|&&g| g != 0) {
+                block.glows.entry([r, g, b]).or_insert(shine);
+            }
+        }
         Ok(block)
     }
 
@@ -212,7 +222,12 @@ impl Block {
     pub fn model(&self) -> crate::vox::VoxModel {
         let frame: Vec<_> = (0..self.voxels.len()).filter_map(|i| self.colour_at(self.at(i)).map(|[r, g, b]| (self.at(i), [r, g, b, 255]))).collect();
         let metal = vec![0; frame.len()];
-        crate::vox::VoxModel::new(self.size, vec![frame], vec![metal])
+        let glow: Vec<u8> = frame.iter().map(|(_, [r, g, b, _])| self.glows.get(&[*r, *g, *b]).copied().unwrap_or(0)).collect();
+        let mut model = crate::vox::VoxModel::new(self.size, vec![frame], vec![metal]);
+        if glow.iter().any(|&g| g != 0) {
+            model.glow = vec![glow];
+        }
+        model
     }
 
     /// Writes the block as a `.vvx` file (keeping the signs the file had),
@@ -227,7 +242,7 @@ impl Block {
     pub fn save_saying(&self, path: &Path) -> Result<String> {
         use crate::vvx::{Mat, Piece, Shape};
         let pivot = crate::vvx::pivot(self.size);
-        let voxels = (0..self.voxels.len()).filter_map(|i| self.colour_at(self.at(i)).map(|[r, g, b]| (self.at(i) - pivot, Mat { rgba: [r, g, b, 255], metal: 0, glow: 0 }))).collect();
+        let voxels = (0..self.voxels.len()).filter_map(|i| self.colour_at(self.at(i)).map(|[r, g, b]| (self.at(i) - pivot, Mat { rgba: [r, g, b, 255], metal: 0, glow: self.glows.get(&[r, g, b]).copied().unwrap_or(0) }))).collect();
         let shape = Shape { size: self.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }], poses: Vec::new() };
         let text = crate::vvx::write_shape(&shape, &crate::vvx::Palette::of_file(path), false);
         save_at_once(path, text.as_bytes())?;
@@ -457,22 +472,36 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
-    /// A block's colors are plain: glass, metal or glow in its file is a
+    /// A block's colors are plain or glow: glass or metal in its file is a
     /// mistake naming the file, the line and the sign (they were dropped
     /// without a word); a palette entry no voxel uses is no matter.
     #[test]
-    fn a_block_of_glass_metal_or_glow_is_named() {
+    fn a_block_of_glass_or_metal_is_named() {
         let dir = folder("materials");
         let file = path(&dir, "odd");
         std::fs::create_dir_all(file.parent().unwrap()).unwrap();
         let block = |entry: &str, used: &str| format!("format = \"voxcade voxel 1\"\nsize = [2, 2, 2]\n\n[palette]\na = \"#808080\"\nb = {entry}\n\n[[frame]]\nlayers = \"\"\"\naa\na{used}\n\naa\naa\n\"\"\"\n");
-        for (entry, what) in [("{ color = \"#80c0ff\", glass = 0.5 }", "glass"), ("{ color = \"#c0c0c0\", metal = 0.8 }", "metal"), ("{ color = \"#ffd060\", glow = 1.0 }", "glow")] {
+        for (entry, what) in [("{ color = \"#80c0ff\", glass = 0.5 }", "glass"), ("{ color = \"#c0c0c0\", metal = 0.8 }", "metal")] {
             std::fs::write(&file, block(entry, "b")).unwrap();
             let e = Block::load(&file, 2).unwrap_err().to_string();
-            assert!(e.contains("odd.vvx: line 6: the palette's 'b'") && e.contains(&format!("is {what}: a block's colors are plain")), "{e}");
+            assert!(e.contains("odd.vvx: line 6: the palette's 'b'") && e.contains(&format!("is {what}: a block's colors are plain or glow")), "{e}");
             std::fs::write(&file, block(entry, "a")).unwrap();
             assert!(Block::load(&file, 2).is_ok(), "{what} no voxel uses");
         }
+        // Glow is kept, written back and stamped into the world glowing,
+        // apart from the same colour plain.
+        let text = block("{ color = \"#808080\", glow = 1 }", "b");
+        std::fs::write(&file, &text).unwrap();
+        let lava = Block::load(&file, 2).unwrap();
+        assert_eq!(lava.glows.get(&[128, 128, 128]), Some(&255));
+        let mut world = crate::world::World::new(glam::IVec3::splat(4), [[0; 4]; 256]);
+        let plain = world.colour([128, 128, 128]).unwrap();
+        let stamped = crate::grid::stamp(&mut world, &lava, crate::grid::Kind::Solid).unwrap();
+        let glowing = stamped.iter().copied().find(|&v| v != 0).unwrap();
+        assert_ne!(glowing, plain, "two entries");
+        assert_eq!((world.glow[glowing as usize], world.glow[plain as usize]), (255, 0));
+        lava.save(&file).unwrap();
+        assert_eq!(Block::load(&file, 2).unwrap().glows, lava.glows, "written back");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

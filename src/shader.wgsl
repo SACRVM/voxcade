@@ -103,7 +103,8 @@ fn vs_chunk(
     out.normal = normal.xyz;
     out.color = color.rgb;
     out.ao = color.a;
-    out.fx = vec2<f32>(0.0, 1.0);
+    // How much it glows: the normal's fourth (mesh::push_quad, World::glow).
+    out.fx = vec2<f32>(max(normal.w, 0.0), 1.0);
     out.metal = vec2<f32>(0.0, 0.0);
     out.shade = vec4<f32>(0.0);
     out.centre = vec4<f32>(0.0);
