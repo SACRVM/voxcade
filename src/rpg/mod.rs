@@ -709,11 +709,14 @@ impl Rpg {
                 h.pressed.retain(|p| p.0 != action);
                 begin = Some((action, weapon));
             }
-            // The way it looks: where a stick aims (held on purpose), else
-            // the way it walks. The mouse aims only the blow it begins: it
-            // is always somewhere, and a hero looking at it walked sideways.
+            // The way it looks and strikes: where a stick aims (held on
+            // purpose), else the way it walks. Not the mouse: the window
+            // gives `aim` from it whenever the game has a pointer, which is
+            // always somewhere; a hero turned to it walked sideways, and
+            // blows begun by keys or a pad went where the mouse rested. (A
+            // tick does not know which device pressed an action.)
             let mouse = input.pointer.is_some();
-            if aim != Vec3::ZERO && (!mouse || begin.is_some()) {
+            if aim != Vec3::ZERO && !mouse {
                 f.way = aim.normalize();
             } else if wish != Vec3::ZERO {
                 f.way = wish.normalize();
