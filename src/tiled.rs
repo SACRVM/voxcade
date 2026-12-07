@@ -277,7 +277,7 @@ pub fn import(path: &Path) -> Result<Imported> {
             let block = used.iter().position(|&u| u == id).unwrap() as u16 + 1;
             let turn = Turn::from_tiled(raw & FLIP_X != 0, raw & FLIP_Y != 0, raw & FLIP_DIAGONAL != 0);
             let c = level.index(IVec3::new(col, y as i32, rows - 1 - row)).unwrap();
-            level.cells[c] = Cell { block, turn };
+            level.cells[c] = Cell { block, turn, variant: 0 };
         }
     }
     level.things = things;

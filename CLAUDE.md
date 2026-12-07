@@ -1000,7 +1000,17 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   model's box holds at most `vvx::MOST_VOXELS` (512 by 512 by 128);
   `sheet` says what it cannot draw; a block's colors are plain or glow
   (`World::glow`, the chunk vertex's normal's fourth; glass and metal are
-  refused with the line). A level's things, places and
+  refused with the line); its frames are its variants, shown cell by cell
+  by `weights` (`Block::variant_at`, a cell's `variant` in the legend
+  pins one), its `cap` and `foot` blocks where the cell above or below is
+  another (`vvx::BlockHead`, `Block::cap`, `foot`; tests
+  `a_blocks_variants_cap_and_foot_show_cell_by_cell`,
+  `a_blocks_variants_and_words_are_read_and_written_back`,
+  `a_legend_pins_a_variant`); a level of blocks' `[[scatter]]`
+  (`grid::scatter`, `on`, `face`, `near`, baked as voxels: test
+  `a_scatter_sets_models_on_blocks_near_others`) and a piece's `baked =
+  true` (`grid::bake_pieces`, test `a_baked_piece_is_the_levels_voxels`);
+  the level editor's VARIANT and COLORS n/255 (`View::colors`). A level's things, places and
   areas beside its ground plan or under its floor are a mistake at load
   (`grid::outside_mistake`; the sky above is open; the editor still reads
   such a level), a map's `[[put]]` and `[[place]]` the same.

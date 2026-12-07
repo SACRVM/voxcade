@@ -87,6 +87,12 @@ fn top_bar(ui: &mut egui::Ui, ed: &Editor, view: &View, shown: &mut PanelsDrawn)
         ui.add_space(8.0);
         keyed(ui, shown, "UNDO", Action::Undo, None, "A step back: any change, a removal too");
         keyed(ui, shown, "REDO", Action::Redo, None, "The step taken back again");
+        // How many of the world's 255 colors the level uses.
+        if ed.level.has_grid() {
+            ui.add_space(14.0);
+            let full = view.colors > 230;
+            ui.label(RichText::new(format!("COLORS {}/255", view.colors)).small().color(if full { WARNING } else { QUIET })).on_hover_text("The colors the level's voxels use: its blocks (a glowing color and the same plain count twice), what its scatter rules and baked pieces bake in. A level holds 255 at most");
+        }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             // BACKGROUND, rightmost (not in GAME VIEW: the game's own sky).
             if view.before_game.is_none() {

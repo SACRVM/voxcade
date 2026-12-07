@@ -157,12 +157,26 @@ def _poses_text(poses):
     return out
 
 
-def _write(path, size, blocks, kept=None, poses=None):
+def _head_text(head):
+    """A block's words after its size, as the engine writes them: weights,
+    cap, foot, each only when given."""
+    head = head or {}
+    out = ""
+    if head.get("weights"):
+        out += "weights = [" + ", ".join(str(int(w)) for w in head["weights"]) + "]\n"
+    for word in ("cap", "foot"):
+        if head.get(word):
+            out += f"{word} = {_quoted(head[word])}\n"
+    return out
+
+
+def _write(path, size, blocks, kept=None, poses=None, words=None):
     """blocks: (header lines, {(x, y, z): entry} in the model's box) a frame
     or part each, a third True for a clone (a part `like` another: its
     `at`, no layers), a fourth for an empty part (no layers, no like) where
     it stands from the pivot (its `at`, written unless the pivot); a
-    frame's header None. A figure's named poses after its parts (`poses`,
+    frame's header None. A level's block's words after its size (`words`,
+    as `_head_text` takes them). A figure's named poses after its parts (`poses`,
     as `_poses_text` takes them)."""
     count = len({e for block in blocks for e in block[1].values()})
     signs = _Signs(count, kept)
@@ -190,7 +204,7 @@ def _write(path, size, blocks, kept=None, poses=None):
         if not linked and empty is None:
             body += _layers(own, signs)
     body += _poses_text(poses)
-    text = f'format = "{FORMAT}"\nsize = [{size[0]}, {size[1]}, {size[2]}]\n\n[palette]\n' + signs.lines() + body
+    text = f'format = "{FORMAT}"\nsize = [{size[0]}, {size[1]}, {size[2]}]\n' + _head_text(words) + '\n[palette]\n' + signs.lines() + body
     with open(path, "w") as f:
         f.write(text)
 
@@ -199,9 +213,11 @@ def _entries(colours, materials):
     return {i: _material(rgb, (materials or {}).get(i)) for i, rgb in colours.items()}
 
 
-def write_frames(path, size, frames, colours, materials=None):
+def write_frames(path, size, frames, colours, materials=None, head=None):
     """A model of frames: each a list of (x, y, z, colour index) in the box
-    0..size; a voxel twice in a cell, the first stays."""
+    0..size; a voxel twice in a cell, the first stays. A level's block's
+    words in `head` ({"weights": [6, 2, 1], "cap": "wall_crown", "foot":
+    "wall_foot"}): its frames are its variants."""
     entries = _entries(colours, materials)
     blocks = []
     for voxels in frames:
@@ -209,7 +225,7 @@ def write_frames(path, size, frames, colours, materials=None):
         for x, y, z, i in voxels:
             cells.setdefault((x, y, z), entries[i])
         blocks.append((None, cells))
-    _write(path, size, blocks)
+    _write(path, size, blocks, words=head)
 
 
 def _rest_lines(rotation, pitch, roll):
@@ -348,7 +364,8 @@ def read(path):
                 out[(at[0] + pivot[0] + d[0], at[1] + pivot[1] + d[1], at[2] + d[2])] = s
         parts[k] = (name, out, extra)
     poses = [(name, list(pose.items())) for name, pose in data.get("pose", {}).items()]
-    return {"size": size, "palette": palette, "colours": colours, "markers": markers, "frames": frames, "parts": parts, "links": links, "empties": empties, "poses": poses}
+    head = {k: data[k] for k in ("weights", "cap", "foot") if k in data}
+    return {"size": size, "palette": palette, "colours": colours, "markers": markers, "frames": frames, "parts": parts, "links": links, "empties": empties, "poses": poses, "head": head}
 
 
 def write_model(path, model, kept=None):
@@ -370,7 +387,7 @@ def write_model(path, model, kept=None):
         blocks = [([head(name), extra], entries(cells), name in model.get("links", {}), empties.get(name)) for name, cells, extra in model["parts"]]
     else:
         blocks = [(None, entries(cells)) for cells in model["frames"]]
-    _write(path, model["size"], blocks, kept, model.get("poses"))
+    _write(path, model["size"], blocks, kept, model.get("poses"), model.get("head"))
 
 
 def write_world(path, model, signs):

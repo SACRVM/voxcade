@@ -145,12 +145,12 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
     }
     let name = |c: &Cell| level.blocks[c.block as usize - 1].name.clone();
     let width = if pairs.len() <= ONE_SIGN { 1 } else { 2 };
-    let kept: Vec<&(String, String, u8)> = kept.signs.iter().filter(|(s, ..)| s.len() == width).collect();
+    let kept: Vec<&(String, String, u8, u8)> = kept.signs.iter().filter(|(s, ..)| s.len() == width).collect();
     let mut taken: Vec<String> = kept.iter().map(|(s, ..)| s.clone()).collect();
     let mut sign_of: Vec<(Cell, String)> = Vec::new();
     // Kept signs first, in the file's order.
-    for (s, block, turn) in &kept {
-        if let Some(c) = pairs.iter().find(|c| name(c) == *block && c.turn.number() == *turn)
+    for (s, block, turn, variant) in &kept {
+        if let Some(c) = pairs.iter().find(|c| name(c) == *block && c.turn.number() == *turn && c.variant == *variant)
             && !sign_of.iter().any(|(d, _)| d == c)
         {
             sign_of.push((*c, s.clone()));
@@ -182,9 +182,11 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
     }
     out += &format!("\n{LEGEND_HEAD}\n");
     for (c, sign) in &legend {
-        match c.turn.number() {
-            0 => out += &format!("{sign} = {}\n", vvx::quoted(&name(c))),
-            t => out += &format!("{sign} = {{ block = {}, orientation = {t} }}\n", vvx::quoted(&name(c))),
+        match (c.turn.number(), c.variant) {
+            (0, 0) => out += &format!("{sign} = {}\n", vvx::quoted(&name(c))),
+            (t, 0) => out += &format!("{sign} = {{ block = {}, orientation = {t} }}\n", vvx::quoted(&name(c))),
+            (0, v) => out += &format!("{sign} = {{ block = {}, variant = {v} }}\n", vvx::quoted(&name(c))),
+            (t, v) => out += &format!("{sign} = {{ block = {}, orientation = {t}, variant = {v} }}\n", vvx::quoted(&name(c))),
         }
     }
     let dots = ".".repeat(width);
@@ -214,6 +216,9 @@ pub fn write(level: &GridLevel, kept: &Legend) -> String {
     }
     if let Some(t) = &level.terrain {
         out += &format!("\n{}", crate::terrain::text(t));
+    }
+    for rule in &level.scatter {
+        out += &format!("\n{}", super::scatter::text(rule));
     }
     write_set_down(level, &mut out);
     out
@@ -360,6 +365,9 @@ fn thing_text(t: &Thing) -> String {
     }
     if t.solid {
         out += "solid = true\n";
+    }
+    if t.baked {
+        out += "baked = true\n";
     }
     if t.shadow_only {
         out += "shadow_only = true\n";
@@ -912,6 +920,10 @@ fn thing_edits(src: &str, s: &Section, was: &Thing, now: &Thing, edits: &mut Vec
         let after = ["roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
         field(src, s, "solid", now.solid.then(|| "true".to_string()), after, &mut mine)?;
     }
+    if was.baked != now.baked {
+        let after = ["solid", "roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
+        field(src, s, "baked", now.baked.then(|| "true".to_string()), after, &mut mine)?;
+    }
     if was.shadow_only != now.shadow_only {
         // (A solid line new too goes in at the same place, before it.)
         let after = ["solid", "roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
@@ -1073,7 +1085,7 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
     let r = Reader { src };
     let top = doc.as_table();
     vvx::check_format_of(&r, top, FORMAT_NAME, VERSION, "level")?;
-    r.only(top, &["format", "block", "size", "view", "location", "persistent", "blocks", "legend", "cells", "light", "camera", "terrain", "thing", "place", "area"], "a level")?;
+    r.only(top, &["format", "block", "size", "view", "location", "persistent", "blocks", "legend", "cells", "light", "camera", "terrain", "thing", "place", "area", "scatter"], "a level")?;
     let remembers = read_remembers(&r, top)?;
     let daylight = top.get("light").map(|item| read_daylight(&r, item)).transpose()?;
     let camera = top.get("camera").map(|item| read_camera(&r, item)).transpose()?;
@@ -1090,7 +1102,7 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
     // Without a block's size the level has no grid: its size is in
     // voxels, and it is what is set down in it.
     let Some(block) = top.get("block") else {
-        for key in ["view", "blocks", "legend", "cells"] {
+        for key in ["view", "blocks", "legend", "cells", "scatter"] {
             if let Some(item) = top.get(key) {
                 return Err(r.fail(item.span(), format!("{key} is for a level of blocks: block = N first (a block's voxels each way)")));
             }
@@ -1133,6 +1145,10 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
             level.blocks.push(BlockEntry { name: name.to_string(), kind });
         }
     }
+    // Models scattered over the blocks.
+    if let Some(item) = top.get("scatter") {
+        level.scatter = super::scatter::read(&r, item, &level.blocks)?;
+    }
     // The legend: sign -> (block's number, turn).
     let mut legend = Legend { view, signs: Vec::new() };
     let mut cells_of: Vec<(String, Cell)> = Vec::new();
@@ -1141,11 +1157,15 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
         let table = item.as_table_like().ok_or_else(|| r.fail(item.span(), "legend must be a table of signs"))?;
         for (sign, entry) in table.iter() {
             r.sign(sign, entry, &mut width)?;
-            let (block, turn) = match (entry.as_str(), entry.as_table_like()) {
-                (Some(name), _) => (name.to_string(), 0),
+            let (block, turn, variant) = match (entry.as_str(), entry.as_table_like()) {
+                (Some(name), _) => (name.to_string(), 0, 0),
                 (None, Some(t)) => {
                     r.renamed(t, &[("turn", "orientation")], &format!("the legend's '{sign}'"))?;
-                    r.only(t, &["block", "orientation"], &format!("the legend's '{sign}'"))?;
+                    r.only(t, &["block", "orientation", "variant"], &format!("the legend's '{sign}'"))?;
+                    let variant = match t.get("variant") {
+                        None => 0,
+                        Some(i) => r.whole(i, "variant", 1..=255)? as u8,
+                    };
                     let name = t.get("block").and_then(Item::as_str).ok_or_else(|| r.fail(entry.span(), format!("the legend's '{sign}' needs block = \"name\"")))?;
                     let turn = match t.get("orientation") {
                         None => 0,
@@ -1157,13 +1177,13 @@ pub fn read(src: &str) -> Result<(GridLevel, Legend)> {
                             v as u8
                         }
                     };
-                    (name.to_string(), turn)
+                    (name.to_string(), turn, variant)
                 }
-                _ => return Err(r.fail(entry.span(), format!("the legend's '{sign}' must be a block's name, or {{ block = \"name\", orientation = 1 }}"))),
+                _ => return Err(r.fail(entry.span(), format!("the legend's '{sign}' must be a block's name, or {{ block = \"name\", orientation = 1, variant = 2 }}"))),
             };
             let number = level.blocks.iter().position(|b| b.name == block).ok_or_else(|| r.fail(entry.span(), format!("the legend's '{sign}': no block '{block}' in [blocks]")))?;
-            cells_of.push((sign.to_string(), Cell { block: number as u16 + 1, turn: Turn::from_number(turn).expect("checked") }));
-            legend.signs.push((sign.to_string(), block, turn));
+            cells_of.push((sign.to_string(), Cell { block: number as u16 + 1, turn: Turn::from_number(turn).expect("checked"), variant }));
+            legend.signs.push((sign.to_string(), block, turn, variant));
         }
     }
     let width = width.max(1);
@@ -1404,7 +1424,7 @@ fn read_set_down(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> R
     if let Some(item) = top.get("thing") {
         for t in vvx::tables(item).ok_or_else(|| r.fail(item.span(), "things must be tables: [[thing]] with kind (or model) and at"))? {
             r.renamed(t, &[("turn", "rotation")], "a thing")?;
-            r.only(t, &["name", "kind", "model", "at", "facing", "rotation", "pitch", "roll", "solid", "shadow_only", "light", "lights", "scatter", "props", "group"], "a thing")?;
+            r.only(t, &["name", "kind", "model", "at", "facing", "rotation", "pitch", "roll", "solid", "baked", "shadow_only", "light", "lights", "scatter", "props", "group"], "a thing")?;
             let line = line_of_table(r, t);
             let here = |why: &str| if line > 0 { anyhow!("line {line}: {why}") } else { anyhow!("{why}") };
             let name = text(t, "name", "a thing")?;
@@ -1473,6 +1493,16 @@ fn read_set_down(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> R
                 (None, Some(_), _) | (None, None, Some(_)) => PIECE.to_string(),
                 (None, None, None) => return Err(here("a thing needs kind = \"name\" (a kind of c.things), model = \"file.vvx\" (a piece) or a light")),
             };
+            let baked = match t.get("baked") {
+                None => false,
+                Some(item) => item.as_bool().ok_or_else(|| r.fail(item.span(), "baked must be true or false"))?,
+            };
+            if baked && (kind != PIECE || model.is_none() || !lights.is_empty() || shadow_only) {
+                return Err(here("baked = true is a piece's with a model and no light: its voxels become the level's"));
+            }
+            if baked && (pitch % 90.0 != 0.0 || roll % 90.0 != 0.0) {
+                return Err(here("a baked piece lies in quarter turns: its pitch and roll 0, 90, 180 or 270"));
+            }
             if solid && model.is_none() {
                 return Err(here(if kind == PIECE { "solid = true needs a model: a light alone has no voxels to hold anything up" } else { "solid = true is a piece's (a model set down); a thing of a kind is held up or stopped by its rules" }));
             }
@@ -1506,7 +1536,7 @@ fn read_set_down(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> R
             if !props.is_empty() && kind == PIECE {
                 return Err(r.fail(t.get("props").and_then(Item::span), "props need a kind: a piece (a model or a light set down) has none to declare them (c.things.NAME.props); a thing with props has kind = \"NAME\""));
             }
-            level.things.push(Thing { kind, at: triple(t, "at", "a thing")?, name, model, facing, pitch, roll, lights, solid, shadow_only, scatter, props, group, line });
+            level.things.push(Thing { kind, at: triple(t, "at", "a thing")?, name, model, facing, pitch, roll, lights, solid, baked, shadow_only, scatter, props, group, line });
         }
     }
     if let Some(item) = top.get("place") {
@@ -1564,7 +1594,7 @@ mod tests {
                     let block = if z == 0 { 1 } else if x == 2 { 2 } else { 0 };
                     let turn = if x == size.x - 1 && z == 0 { 17 } else { 0 };
                     let i = lv.index(IVec3::new(x, y, z)).unwrap();
-                    lv.cells[i] = Cell { block, turn: Turn::from_number(turn).unwrap() };
+                    lv.cells[i] = Cell { block, turn: Turn::from_number(turn).unwrap(), variant: 0 };
                 }
             }
         }
@@ -1607,7 +1637,7 @@ mod tests {
         for x in 0..48 {
             for (y, block) in [(0, 1), (1, 2)] {
                 let i = lv.index(IVec3::new(x, y, 0)).unwrap();
-                lv.cells[i] = Cell { block, turn: Turn::from_number(x as u8).unwrap() };
+                lv.cells[i] = Cell { block, turn: Turn::from_number(x as u8).unwrap(), variant: 0 };
             }
         }
         let text = write(&lv, &Legend::default());
@@ -1662,7 +1692,7 @@ mod tests {
         assert_eq!(out, src.replace("\n# A place to go.\n[[place]]\nname = \"door\"\nat = [1, 2, 3]\n", ""), "{out}");
         let mut now = was.clone();
         let i = now.index(IVec3::new(0, 0, 2)).unwrap();
-        now.cells[i] = Cell { block: 2, turn: Turn::from_number(0).unwrap() };
+        now.cells[i] = Cell { block: 2, turn: Turn::from_number(0).unwrap(), variant: 0 };
         let out = rewrite(&src, &was, &now, &legend);
         assert!(out.contains("# The hero starts here.\n[[thing]]   # him\n") && out.contains("[blocks]              # blocks/NAME.vvx") && out != src, "{out}");
         assert_eq!(unlined(read(&out).unwrap().0), unlined(now));
@@ -1702,5 +1732,15 @@ mod tests {
         assert!(e.starts_with(&format!("line {}:", base + 4)) && e.contains("at least one voxel"), "{e}");
         let e = more("[[thing]]\nname = \"x\"\nkind = \"hero\"\nat = [0, 0, 0]\n\n[[thing]]\nname = \"x\"\nkind = \"hero\"\nat = [1, 0, 0]\n");
         assert!(e.starts_with(&format!("line {}:", base + 7)) && e.contains("a second thing called 'x'"), "{e}");
+    }
+
+    /// A legend's sign may pin its cells to a variant of the block, read
+    /// and written back.
+    #[test]
+    fn a_legend_pins_a_variant() {
+        let text = "format = \"voxcade level 1\"\nblock = 4            # a block is this many voxels each way\nsize = [2, 1, 1]    # cells: across (x), deep (y, 0 in front), up (z)\nview = \"front\"        # each layer the grid seen from the front, the front layer first, its top row first\n\n[blocks]              # blocks/NAME.vvx, each what it is to the game\nstone = \"solid\"\n\n[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)\ns = \"stone\"\nt = { block = \"stone\", variant = 2 }\n\n[cells]\nlayers = \"\"\"\nst\n\"\"\"\n";
+        let level = GridLevel::from_text(text).unwrap();
+        assert_eq!((level.cells[0].variant, level.cells[1].variant), (0, 2));
+        assert_eq!(write(&level, &Legend::of_text(text)), text, "written back");
     }
 }

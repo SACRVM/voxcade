@@ -81,7 +81,7 @@ impl Editor {
         self.release();
         let before = self.blocks[i].clone();
         self.blocks[i] = before.turned(turn);
-        let step = Step::Block(i, before, self.blocks[i].clone());
+        let step = Step::Block(i, Box::new(before), Box::new(self.blocks[i].clone()));
         self.commit(step);
     }
 
@@ -198,7 +198,7 @@ impl Editor {
     /// Holds the level's block `i` (its place in the list).
     pub fn hold(&mut self, i: usize) {
         if i < self.level.blocks.len() {
-            self.held = Cell { block: i as u16 + 1, turn: self.held.turn };
+            self.held = Cell { block: i as u16 + 1, turn: self.held.turn, variant: 0 };
         }
     }
 

@@ -193,7 +193,15 @@ impl Shown {
         self.world = match ed.scope {
             Scope::Level => {
                 let models = |name: &str| crate::vox::load_model(&ed.dir.join(name));
-                crate::grid::build(&ed.level, &ed.blocks[..listed], 0, 0, &[], &models)?
+                // A baked piece is shaped as a piece here (drawn by the
+                // figures), not baked in as well.
+                if ed.level.things.iter().any(|t| t.baked) {
+                    let mut level = ed.level.clone();
+                    level.things.retain(|t| !t.baked);
+                    crate::grid::build(&level, &ed.blocks[..listed], 0, 0, &[], &models)?
+                } else {
+                    crate::grid::build(&ed.level, &ed.blocks[..listed], 0, 0, &[], &models)?
+                }
             }
             // A figure's part turned at rest is drawn as cubes where it
             // stands (`frame`), not as the world (which cannot turn).

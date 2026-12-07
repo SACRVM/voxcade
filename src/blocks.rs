@@ -29,6 +29,15 @@ pub struct Block {
     /// The colours that glow and how much, 1 to 255 (`glow` in the block's
     /// file: lava, a crystal); a colour glows in all its voxels alike.
     pub glows: std::collections::BTreeMap<[u8; 3], u8>,
+    /// Its file's other frames: the variants a level's cells show besides
+    /// this one (`Variants`), how often each, this one first (`weights`;
+    /// empty: all alike), and the blocks shown in its place where the cell
+    /// above or below is not this block (`cap`, `foot`: a wall's crown and
+    /// foot), by their names. None of it in an editor's frame.
+    pub variants: Vec<Block>,
+    pub weights: Vec<u32>,
+    pub cap: Option<(String, Box<Block>)>,
+    pub foot: Option<(String, Box<Block>)>,
 }
 
 impl Block {
@@ -39,7 +48,7 @@ impl Block {
 
     /// An empty box of voxels `size` big.
     pub fn boxed(size: IVec3) -> Self {
-        Self { size, voxels: vec![0; size.max(IVec3::ZERO).element_product() as usize], palette: Vec::new(), glows: Default::default() }
+        Self { size, voxels: vec![0; size.max(IVec3::ZERO).element_product() as usize], palette: Vec::new(), glows: Default::default(), variants: Vec::new(), weights: Vec::new(), cap: None, foot: None }
     }
 
     /// Voxel `p`'s place in `voxels` (None outside the block).
@@ -151,11 +160,57 @@ impl Block {
 
     /// The block as it lies turned (a box's sides change places).
     pub fn turned(&self, turn: Turn) -> Self {
-        let mut out = Self { size: turn.size(self.size), voxels: vec![0; self.voxels.len()], palette: self.palette.clone(), glows: self.glows.clone() };
+        let mut out = Self {
+            size: turn.size(self.size),
+            voxels: vec![0; self.voxels.len()],
+            palette: self.palette.clone(),
+            glows: self.glows.clone(),
+            variants: self.variants.iter().map(|v| v.turned(turn)).collect(),
+            weights: self.weights.clone(),
+            cap: self.cap.as_ref().map(|(n, b)| (n.clone(), Box::new(b.turned(turn)))),
+            foot: self.foot.as_ref().map(|(n, b)| (n.clone(), Box::new(b.turned(turn)))),
+        };
         for i in 0..out.voxels.len() {
             out.voxels[i] = self.get(turn.source(out.at(i), self.size));
         }
         out
+    }
+
+    /// Which of its frames a cell at `cell` (of the block numbered `block`
+    /// in its level) shows: `variant` from 1 where the cell says, else by
+    /// the frames' weights and a hash of the cell; 0 this one, k its
+    /// variant k - 1.
+    pub fn variant_at(&self, cell: IVec3, block: u16, variant: u8) -> usize {
+        let n = self.variants.len() + 1;
+        if variant > 0 {
+            return (variant as usize - 1).min(n - 1);
+        }
+        if n == 1 {
+            return 0;
+        }
+        // SplitMix64's finaliser over the cell and the block.
+        let mut z = (cell.x as u32 as u64) ^ (cell.y as u32 as u64) << 21 ^ (cell.z as u32 as u64) << 42 ^ (block as u64) << 58;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^= z >> 31;
+        let weights: Vec<u64> = (0..n).map(|k| self.weights.get(k).copied().unwrap_or(1) as u64).collect();
+        let total: u64 = weights.iter().sum();
+        if total == 0 {
+            return 0;
+        }
+        let mut pick = z % total;
+        for (k, w) in weights.iter().enumerate() {
+            if pick < *w {
+                return k;
+            }
+            pick -= w;
+        }
+        0
+    }
+
+    /// Its frame `k` (0 itself, else its variant k - 1).
+    pub fn frame(&self, k: usize) -> &Block {
+        if k == 0 { self } else { self.variants.get(k - 1).unwrap_or(self) }
     }
 
     /// Reads a block, which must be `n` voxels each way.
@@ -166,6 +221,11 @@ impl Block {
     /// A block of the game's files (`crate::files`): its one frame, the
     /// colours alone (a material counts for models, not for blocks).
     pub fn load_in(files: &crate::files::Files, path: &Path, n: i32) -> Result<Self> {
+        Self::load_as(files, path, n, true)
+    }
+
+    /// `load_in`; with `neighbours` its cap and foot too (theirs not).
+    fn load_as(files: &crate::files::Files, path: &Path, n: i32, neighbours: bool) -> Result<Self> {
         let model = crate::vox::load_model_in(files, path)?;
         if model.size != IVec3::splat(n) {
             let s = model.size;
@@ -174,46 +234,71 @@ impl Block {
         // A level of blocks takes plain colors and glowing ones (its voxels
         // are the world's, `World::glow`): glass or metal would be lost
         // without a word.
-        let frame = model.frames.first().map_or(&[][..], |f| &f[..]);
-        let metal = model.metal.first().map_or(&[][..], |m| &m[..]);
-        let glow = model.glow.first().map_or(&[][..], |g| &g[..]);
-        let odd = (0..frame.len()).find(|&i| frame[i].1[3] != 255 || metal.get(i).is_some_and(|&m| m != 0));
-        if let Some(i) = odd {
-            let rgba = frame[i].1;
-            let mat = crate::vvx::Mat { rgba, metal: metal.get(i).copied().unwrap_or(0), glow: glow.get(i).copied().unwrap_or(0) };
-            let what = if rgba[3] != 255 { "glass" } else { "metal" };
-            let src = files.read_to_string(path).unwrap_or_default();
-            let sign = crate::vvx::Palette::of_text(&src).entries().iter().find(|(_, m)| *m == mat).map(|(s, _)| s.clone());
-            let line = sign.as_ref().and_then(|s| src.lines().position(|l| l.trim_start().strip_prefix(s.as_str()).is_some_and(|r| r.trim_start().starts_with('=')))).map_or(String::new(), |n| format!("line {}: ", n + 1));
-            let sign = sign.map_or(String::new(), |s| format!("the palette's '{s}', "));
-            bail!(
-                "{}: {line}{sign}#{:02x}{:02x}{:02x}, is {what}: a block's colors are plain or glow (a level's voxels have no glass or metal; a piece, a model set down, may have them)",
-                path.display(),
-                rgba[0],
-                rgba[1],
-                rgba[2]
-            );
-        }
-        // The colours numbered in the block's own order of voxels, as a
-        // block made in the editor numbers them.
-        let mut cells = vec![None; (n * n * n) as usize];
-        let empty = Self::empty(n);
-        for &(p, [r, g, b, _]) in model.frames.first().into_iter().flatten() {
-            if let Some(i) = empty.index(p) {
-                cells[i].get_or_insert([r, g, b]);
+        let mut frames = Vec::new();
+        for f in 0..model.frames.len().max(1) {
+            let frame = model.frames.get(f).map_or(&[][..], |f| &f[..]);
+            let metal = model.metal.get(f).map_or(&[][..], |m| &m[..]);
+            let glow = model.glow.get(f).map_or(&[][..], |g| &g[..]);
+            let odd = (0..frame.len()).find(|&i| frame[i].1[3] != 255 || metal.get(i).is_some_and(|&m| m != 0));
+            if let Some(i) = odd {
+                let rgba = frame[i].1;
+                let mat = crate::vvx::Mat { rgba, metal: metal.get(i).copied().unwrap_or(0), glow: glow.get(i).copied().unwrap_or(0) };
+                let what = if rgba[3] != 255 { "glass" } else { "metal" };
+                let src = files.read_to_string(path).unwrap_or_default();
+                let sign = crate::vvx::Palette::of_text(&src).entries().iter().find(|(_, m)| *m == mat).map(|(s, _)| s.clone());
+                let line = sign.as_ref().and_then(|s| src.lines().position(|l| l.trim_start().strip_prefix(s.as_str()).is_some_and(|r| r.trim_start().starts_with('=')))).map_or(String::new(), |n| format!("line {}: ", n + 1));
+                let sign = sign.map_or(String::new(), |s| format!("the palette's '{s}', "));
+                bail!(
+                    "{}: {line}{sign}#{:02x}{:02x}{:02x}, is {what}: a block's colors are plain or glow (a level's voxels have no glass or metal; a piece, a model set down, may have them)",
+                    path.display(),
+                    rgba[0],
+                    rgba[1],
+                    rgba[2]
+                );
             }
-        }
-        let mut block = empty;
-        for (i, c) in cells.into_iter().enumerate() {
-            if c.is_some() {
-                block.set(block.at(i), c)?;
+            // The colours numbered in the block's own order of voxels, as a
+            // block made in the editor numbers them.
+            let mut cells = vec![None; (n * n * n) as usize];
+            let empty = Self::empty(n);
+            for &(p, [r, g, b, _]) in frame {
+                if let Some(i) = empty.index(p) {
+                    cells[i].get_or_insert([r, g, b]);
+                }
             }
-        }
-        // What glows, by colour (a colour of two glows takes the first).
-        for (k, &(_, [r, g, b, _])) in frame.iter().enumerate() {
-            if let Some(&shine) = glow.get(k).filter(|&&g| g != 0) {
-                block.glows.entry([r, g, b]).or_insert(shine);
+            let mut block = empty;
+            for (i, c) in cells.into_iter().enumerate() {
+                if c.is_some() {
+                    block.set(block.at(i), c)?;
+                }
             }
+            // What glows, by colour (a colour of two glows takes the first).
+            for (k, &(_, [r, g, b, _])) in frame.iter().enumerate() {
+                if let Some(&shine) = glow.get(k).filter(|&&g| g != 0) {
+                    block.glows.entry([r, g, b]).or_insert(shine);
+                }
+            }
+            frames.push(block);
+        }
+        let mut block = frames.remove(0);
+        block.variants = frames;
+        // Its words: the frames' weights, its cap and its foot (a `.vvx`'s).
+        if crate::vvx::is_model(path) {
+            let src = files.read_to_string(path)?;
+            let (shape, _) = crate::vvx::read_shape(&src).map_err(|e| anyhow::anyhow!("{}: {e}", path.display()))?;
+            block.weights = shape.head.weights;
+            let neighbour = |name: Option<String>, word: &str| -> Result<Option<(String, Box<Block>)>> {
+                match name.filter(|_| neighbours) {
+                    None => Ok(None),
+                    Some(name) => {
+                        // (Beside it, in the game's blocks/.)
+                        let file = path.with_file_name(format!("{name}.{}", crate::vvx::EXTENSION));
+                        let b = Self::load_as(files, &file, n, false).map_err(|e| anyhow::anyhow!("{}: {word} = \"{name}\": {e:#}", path.display()))?;
+                        Ok(Some((name, Box::new(b))))
+                    }
+                }
+            };
+            block.cap = neighbour(shape.head.cap, "cap")?;
+            block.foot = neighbour(shape.head.foot, "foot")?;
         }
         Ok(block)
     }
@@ -240,10 +325,16 @@ impl Block {
     /// `save`, saying the text written (the editor remembers what it
     /// wrote, to see when another program writes the file).
     pub fn save_saying(&self, path: &Path) -> Result<String> {
-        use crate::vvx::{Mat, Piece, Shape};
+        use crate::vvx::{BlockHead, Mat, Piece, Shape};
         let pivot = crate::vvx::pivot(self.size);
-        let voxels = (0..self.voxels.len()).filter_map(|i| self.colour_at(self.at(i)).map(|[r, g, b]| (self.at(i) - pivot, Mat { rgba: [r, g, b, 255], metal: 0, glow: self.glows.get(&[r, g, b]).copied().unwrap_or(0) }))).collect();
-        let shape = Shape { size: self.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }], poses: Vec::new() };
+        // Every frame, its variants after it, and its words.
+        let piece = |b: &Block| {
+            let voxels = (0..b.voxels.len()).filter_map(|i| b.colour_at(b.at(i)).map(|[r, g, b2]| (b.at(i) - pivot, Mat { rgba: [r, g, b2, 255], metal: 0, glow: b.glows.get(&[r, g, b2]).copied().unwrap_or(0) }))).collect();
+            Piece { voxels, ..Piece::default() }
+        };
+        let pieces = std::iter::once(self).chain(&self.variants).map(piece).collect();
+        let head = BlockHead { weights: self.weights.clone(), cap: self.cap.as_ref().map(|(n, _)| n.clone()), foot: self.foot.as_ref().map(|(n, _)| n.clone()) };
+        let shape = Shape { size: self.size, parted: false, pieces, poses: Vec::new(), head };
         let text = crate::vvx::write_shape(&shape, &crate::vvx::Palette::of_file(path), false);
         save_at_once(path, text.as_bytes())?;
         Ok(text)
@@ -502,6 +593,28 @@ mod tests {
         assert_eq!((world.glow[glowing as usize], world.glow[plain as usize]), (255, 0));
         lava.save(&file).unwrap();
         assert_eq!(Block::load(&file, 2).unwrap().glows, lava.glows, "written back");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A block's file with two frames, its weights and a cap: read as a
+    /// block and its variant, the cap the block of that name, written back
+    /// to the byte; weights that do not match the frames are a mistake.
+    #[test]
+    fn a_blocks_variants_and_words_are_read_and_written_back() {
+        let dir = folder("variants");
+        let file = path(&dir, "stone");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        let text = "format = \"voxcade voxel 1\"\nsize = [1, 1, 1]\nweights = [3, 1]\ncap = \"crown\"\n\n[palette]\na = \"#808080\"\nb = \"#606060\"\n\n[[frame]]\nlayers = \"\"\"\na\n\"\"\"\n\n[[frame]]\nlayers = \"\"\"\nb\n\"\"\"\n";
+        std::fs::write(&file, text).unwrap();
+        std::fs::write(path(&dir, "crown"), "format = \"voxcade voxel 1\"\nsize = [1, 1, 1]\n\n[palette]\nc = \"#a0a0a0\"\n\n[[frame]]\nlayers = \"\"\"\nc\n\"\"\"\n").unwrap();
+        let stone = Block::load(&file, 1).unwrap();
+        assert_eq!((stone.variants.len(), stone.weights.clone()), (1, vec![3, 1]));
+        assert_eq!(stone.variants[0].colour_at(IVec3::ZERO), Some([0x60, 0x60, 0x60]));
+        assert_eq!(stone.cap.as_ref().map(|(n, b)| (n.as_str(), b.colour_at(IVec3::ZERO))), Some(("crown", Some([0xa0, 0xa0, 0xa0]))));
+        stone.save(&file).unwrap();
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), text, "written back");
+        std::fs::write(&file, text.replace("[3, 1]", "[3, 1, 1]")).unwrap();
+        assert!(Block::load(&file, 1).unwrap_err().to_string().contains("weights has 3 numbers, the block 2 frames"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

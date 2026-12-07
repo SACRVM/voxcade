@@ -1103,6 +1103,13 @@ fn level(ui: &mut egui::Ui, ed: &Editor, figures: &Figures, thumbs: &mut Thumbs,
             small(ui, shown, "ROLL", Action::Turn(Turn::ROLL), None, "A quarter over its side  O");
             small(ui, shown, "MIRROR", Action::Turn(Turn::MIRROR), None, "Mirrored left to right  M");
         });
+        // VARIANT: which of its frames the cells set show (0: as its weights choose).
+        let frames = ed.blocks.get(ed.held.block as usize - 1).map_or(1, |b| b.variants.len() + 1);
+        if frames > 1 {
+            row(ui, "VARIANT", "Which of its frames the cells set show: 0 as its weights choose, cell by cell, else that one from 1", |ui| {
+                zones::number(ui, shown, "", None, ed.held.variant as f64, 0, 1.0, 0.0..=frames as f64, "0: chosen cell by cell", FIELD, |v| Action::HeldVariant(v as u8));
+            });
+        }
         row(ui, "BLOCK", "", |ui| {
             small(ui, shown, "COPY", Action::Clone, None, "A copy of it in the level's list  C");
             small(ui, shown, "REMOVE", Action::Delete, None, "Take it out of the level, its file too (UNDO brings both back)  Del");

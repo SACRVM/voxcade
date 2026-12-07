@@ -39,6 +39,9 @@ pub struct ModelFile {
     /// A figure's named poses (`[pose.NAME]`), kept as the file has them
     /// and renamed with their parts.
     pub poses: Vec<vvx::NamedPose>,
+    /// A block's own words (`weights`, `cap`, `foot`), kept as the file has
+    /// them.
+    pub head: vvx::BlockHead,
     /// A MagicaVoxel file, shown only (the IDE's picture): never saved.
     pub foreign: bool,
     /// The text as it was read, and the model as it came of it: saved as
@@ -163,7 +166,7 @@ impl ModelFile {
         let pivot = vvx::pivot(scene.size);
         let mat = |[r, g, b]: [u8; 3]| Mat { rgba: [r, g, b, 255], metal: 0, glow: 0 };
         let voxels = scene.cells.iter().enumerate().filter(|(_, v)| **v != 0 && (**v as usize) <= scene.colours.len()).map(|(i, v)| (scene.position(i) - pivot, mat(scene.colours[*v as usize - 1]))).collect();
-        let shape = Shape { size: scene.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }], poses: Vec::new() };
+        let shape = Shape { size: scene.size, parted: false, pieces: vec![Piece { voxels, ..Piece::default() }], poses: Vec::new(), head: Default::default() };
         Ok(Self::of(path, &shape, &Palette::default(), String::new(), true))
     }
 
@@ -221,7 +224,7 @@ impl ModelFile {
             }
         }
         let loaded = Shaped { frames: frames.clone(), parts: parts.clone(), size: shape.size, palette: colours.clone(), poses: shape.poses.clone() };
-        Self { path: path.to_path_buf(), palette: colours, size: shape.size, frames, parts, poses: shape.poses.clone(), foreign, signs: Palette::of_text(&text), text, loaded, read_back: Default::default() }
+        Self { path: path.to_path_buf(), palette: colours, size: shape.size, frames, parts, poses: shape.poses.clone(), head: shape.head.clone(), foreign, signs: Palette::of_text(&text), text, loaded, read_back: Default::default() }
     }
 
     /// A new model to begin with (the IDE's NEW MODEL): one frame, 8 voxels
@@ -238,7 +241,7 @@ impl ModelFile {
         }
         let palette = vec![Colour { key: [204, 112, 72], sign: None, mat: plain([204, 112, 72]) }];
         let loaded = Shaped::default();
-        Self { path: path.to_path_buf(), palette, size: frame.size, frames: vec![frame], parts: Vec::new(), poses: Vec::new(), foreign: false, text: String::new(), loaded, signs: Palette::default(), read_back: Default::default() }
+        Self { path: path.to_path_buf(), palette, size: frame.size, frames: vec![frame], parts: Vec::new(), poses: Vec::new(), head: Default::default(), foreign: false, text: String::new(), loaded, signs: Palette::default(), read_back: Default::default() }
     }
 
     /// A new figure of the humanoid rig's parts to begin with (the IDE's
@@ -284,7 +287,7 @@ impl ModelFile {
             hand("hand_left", "arm_left", -1.5 * u as f32),
             hand("hand_right", "arm_right", 1.5 * u as f32),
         ];
-        let shape = Shape { size: IVec3::new(4 * u, 2 * u, 8 * u), parted: true, pieces, poses: Vec::new() };
+        let shape = Shape { size: IVec3::new(4 * u, 2 * u, 8 * u), parted: true, pieces, poses: Vec::new(), head: Default::default() };
         let mut made = Self::of(path, &shape, &Palette::default(), String::new(), false);
         made.loaded = Shaped::default();
         made
@@ -389,7 +392,7 @@ impl ModelFile {
             let size = self.frames.iter().map(|f| f.size).fold(IVec3::ONE, IVec3::max);
             let pivot = vvx::pivot(size);
             let pieces = self.frames.iter().map(|f| Piece { voxels: self.reading(f, -pivot), ..Piece::default() }).collect();
-            return Shape { size, parted: false, pieces, poses: Vec::new() };
+            return Shape { size, parted: false, pieces, poses: Vec::new(), head: self.head.clone() };
         }
         let (raise, size) = self.fitted();
         let pieces = self
@@ -401,7 +404,7 @@ impl ModelFile {
                 Piece { name: p.name.clone(), voxels, parent: p.parent.clone(), joint: p.joint.map(|j| j + raise.as_vec3()), rotation: p.rotation, offset: p.offset, like: p.like.clone(), mirror: p.mirror, empty: p.empty.then_some(p.low + raise) }
             })
             .collect();
-        Shape { size, parted: true, pieces, poses: self.poses.clone() }
+        Shape { size, parted: true, pieces, poses: self.poses.clone(), head: Default::default() }
     }
 
     /// A figure's box as tight as its parts allow, about its pivot (as it

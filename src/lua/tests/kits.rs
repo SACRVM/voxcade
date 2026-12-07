@@ -388,7 +388,7 @@ fn the_jump_and_run_rules_as_code() {
     level.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });
     for x in (0..12).filter(|x| !(7..9).contains(x)) {
         let i = level.index(glam::IVec3::new(x, 0, 0)).unwrap();
-        level.cells[i] = Cell { block: 1, turn: Default::default() };
+        level.cells[i] = Cell { block: 1, turn: Default::default(), variant: 0 };
     }
     for (kind, x) in [("hero", 2), ("gem", 10), ("checkpoint", 18)] {
         level.things.push(crate::grid::Thing::new(kind, [x, 2, 4]));

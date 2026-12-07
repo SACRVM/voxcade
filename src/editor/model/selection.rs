@@ -641,10 +641,13 @@ impl Editor {
             let inside = |c: &[i32; 3]| IVec3::from(*c).cmpge(IVec3::ZERO).all() && IVec3::from(*c).cmplt(size).all();
             voxels[0].retain(|c, _| inside(c));
             cells[0].retain(inside);
-            self.blocks[i] = block_of(size, &before.palette, &voxels[0], IVec3::ZERO);
-            let first = joined.unwrap_or(before);
-            if self.blocks[i] != first {
-                self.commit(Step::Block(i, first, self.blocks[i].clone()));
+            // (Its variants, glow, cap and foot kept: the voxels changed.)
+            let mut made = block_of(size, &before.palette, &voxels[0], IVec3::ZERO);
+            (made.glows, made.variants, made.weights, made.cap, made.foot) = (before.glows.clone(), before.variants.clone(), before.weights.clone(), before.cap.clone(), before.foot.clone());
+            self.blocks[i] = made;
+            let first = joined.unwrap_or_else(|| Box::new(before));
+            if self.blocks[i] != *first {
+                self.commit(Step::Block(i, first, Box::new(self.blocks[i].clone())));
             }
             self.selecting.selection = Some(Selection { scope: self.scope, cells: BTreeMap::from([(Owner::Block(i), cells.remove(0))]), copy: sel.copy });
             return;
@@ -759,8 +762,10 @@ impl Editor {
                 all.extend(clip.cells.iter().map(|(c, k)| (*c, *k)));
                 let size = before.size;
                 all.retain(|c, _| IVec3::from(*c).cmpge(IVec3::ZERO).all() && IVec3::from(*c).cmplt(size).all());
-                self.blocks[i] = block_of(size, &before.palette, &all, IVec3::ZERO);
-                self.commit(Step::Block(i, before, self.blocks[i].clone()));
+                let mut made = block_of(size, &before.palette, &all, IVec3::ZERO);
+                (made.glows, made.variants, made.weights, made.cap, made.foot) = (before.glows.clone(), before.variants.clone(), before.weights.clone(), before.cap.clone(), before.foot.clone());
+                self.blocks[i] = made;
+                self.commit(Step::Block(i, Box::new(before), Box::new(self.blocks[i].clone())));
                 let local = local.into_iter().filter(|c| IVec3::from(*c).cmpge(IVec3::ZERO).all() && IVec3::from(*c).cmplt(size).all()).collect();
                 self.selecting.selection = Some(Selection { scope: self.scope, cells: BTreeMap::from([(owner, local)]), copy: false });
             }
@@ -935,7 +940,7 @@ impl Editor {
                 let before = self.blocks[i].clone();
                 recolor(&mut self.blocks[i]);
                 if self.blocks[i] != before {
-                    self.commit(Step::Block(i, before, self.blocks[i].clone()));
+                    self.commit(Step::Block(i, Box::new(before), Box::new(self.blocks[i].clone())));
                 }
             }
             Scope::Frame(_) | Scope::Figure => {

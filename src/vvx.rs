@@ -182,6 +182,21 @@ pub struct Shape {
     pub pieces: Vec<Piece>,
     /// A figure's named poses (`[pose.NAME]`), in the file's order.
     pub poses: Vec<NamedPose>,
+    /// A level's block's own words (`weights`, `cap`, `foot`), in a model
+    /// of frames' head.
+    pub head: BlockHead,
+}
+
+/// What a block's file says of it besides its voxels (a model of frames:
+/// its frames are its variants): how often each variant shows
+/// (`weights = [6, 2, 1]`, every one alike unless said), and the blocks
+/// shown in its place where the cell above (`cap`) or below (`foot`) is
+/// not this block: a wall's crown and foot.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct BlockHead {
+    pub weights: Vec<u32>,
+    pub cap: Option<String>,
+    pub foot: Option<String>,
 }
 
 /// A pose a figure of parts keeps by name (`[pose.victory]`, each line a
@@ -512,7 +527,7 @@ fn shape_of(model: &VoxModel, rig: &[Rig]) -> Shape {
             })
             .collect()
     };
-    Shape { size: model.size, parted: !model.parts.is_empty(), pieces, poses: model.poses.clone() }
+    Shape { size: model.size, parted: !model.parts.is_empty(), pieces, poses: model.poses.clone(), head: BlockHead::default() }
 }
 
 /// The text of a `Shape`, keeping the signs of `kept`; with `all` every
@@ -578,7 +593,20 @@ pub fn write_shape(shape: &Shape, kept: &Palette, all: bool) -> String {
         body += &poses_text(&shape.poses);
     }
     let s = shape.size;
-    format!("format = \"{FORMAT}\"\nsize = [{}, {}, {}]\n\n[palette]\n{}{body}", s.x, s.y, s.z, signs.lines(all))
+    let mut head = String::new();
+    if !shape.parted {
+        let h = &shape.head;
+        if !h.weights.is_empty() {
+            head += &format!("weights = [{}]\n", h.weights.iter().map(u32::to_string).collect::<Vec<_>>().join(", "));
+        }
+        if let Some(c) = &h.cap {
+            head += &format!("cap = {}\n", quoted(c));
+        }
+        if let Some(f) = &h.foot {
+            head += &format!("foot = {}\n", quoted(f));
+        }
+    }
+    format!("format = \"{FORMAT}\"\nsize = [{}, {}, {}]\n{head}\n[palette]\n{}{body}", s.x, s.y, s.z, signs.lines(all))
 }
 
 // ---------------------------------------------------------------- reading
@@ -1096,7 +1124,7 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
     let r = Reader { src };
     let top = doc.as_table();
     check_format(&r, top)?;
-    r.only(top, &["format", "size", "palette", "frame", "part", "pose"], "a model")?;
+    r.only(top, &["format", "size", "palette", "frame", "part", "pose", "weights", "cap", "foot"], "a model")?;
     let (size, size_item) = r.size(top, "the model's box, in voxels", "size must be at least one voxel each way")?;
     let volume = size.as_i64vec3().element_product();
     if volume > MOST_VOXELS {
@@ -1128,6 +1156,21 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
         }
         Ok(())
     };
+    // A block's words: its frames' weights, its cap and its foot.
+    let head = BlockHead {
+        weights: match top.get("weights") {
+            None => Vec::new(),
+            Some(i) => {
+                let list = i.as_array().ok_or_else(|| r.fail(i.span(), "weights must be whole numbers, one a frame: weights = [6, 2, 1]"))?;
+                list.iter().map(|v| v.as_integer().filter(|n| (0..=1000).contains(n)).map(|n| n as u32).ok_or_else(|| r.fail(i.span(), "weights must be whole numbers from 0 to 1000, one a frame"))).collect::<Result<_>>()?
+            }
+        },
+        cap: top.get("cap").map(|i| i.as_str().filter(|n| !n.trim().is_empty()).map(str::to_string).ok_or_else(|| r.fail(i.span(), "cap must be the name of a block (blocks/NAME.vvx)"))).transpose()?,
+        foot: top.get("foot").map(|i| i.as_str().filter(|n| !n.trim().is_empty()).map(str::to_string).ok_or_else(|| r.fail(i.span(), "foot must be the name of a block (blocks/NAME.vvx)"))).transpose()?,
+    };
+    if let Some(i) = ["weights", "cap", "foot"].iter().find_map(|k| top.get(k)).filter(|_| top.get("part").is_some()) {
+        return Err(r.fail(i.span(), "weights, cap and foot are a level's block's words: a model of frames ([[frame]]), not a figure of parts"));
+    }
     let shape = match (top.get("frame"), top.get("part")) {
         (Some(f), None) => {
             let list = tables(f).ok_or_else(|| r.fail(f.span(), "frames must be tables: [[frame]]"))?;
@@ -1154,10 +1197,13 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
             if pieces.is_empty() {
                 bail!("the model has no frame: [[frame]] with its layers");
             }
+            if !head.weights.is_empty() && head.weights.len() != pieces.len() {
+                return Err(r.fail(top.get("weights").and_then(Item::span), format!("weights has {} numbers, the block {} frames: one a frame", head.weights.len(), pieces.len())));
+            }
             if let Some(p) = top.get("pose") {
                 return Err(r.fail(p.span(), "a model of frames has no poses: a figure of parts does ([[part]]s, then [pose.NAME])"));
             }
-            Shape { size, parted: false, pieces, poses: Vec::new() }
+            Shape { size, parted: false, pieces, poses: Vec::new(), head }
         }
         (None, Some(p)) => {
             let list = tables(p).ok_or_else(|| r.fail(p.span(), "parts must be tables: [[part]] with a name"))?;
@@ -1284,7 +1330,7 @@ pub fn read_shape(src: &str) -> Result<(Shape, Palette)> {
                 Some(item) => r.poses(item, &names)?,
                 None => Vec::new(),
             };
-            Shape { size, parted: true, pieces, poses }
+            Shape { size, parted: true, pieces, poses, head: BlockHead::default() }
         }
         (Some(f), Some(_)) => return Err(r.fail(f.span(), "a model is frames ([[frame]]) or the parts of a figure ([[part]]), not both")),
         (None, None) => bail!("the model has no [[frame]] and no [[part]]"),

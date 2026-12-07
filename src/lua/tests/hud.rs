@@ -185,8 +185,8 @@ fn frame_and_rotation_choose_what_is_seen() {
 #[test]
 fn what_frame_draw_cannot_take_is_a_mistake_naming_it() {
     for (call, want) in [
-        ("frame:draw(\"sign.vvx\", 4, 5, { scale = 2 })", "main.lua:2: frame:draw: no 'scale' (it takes frame, rotation, pose, outline, opacity)"),
-        ("frame:draw(\"sign.vvx\", 4, 5, { rotaton = 90 })", "frame:draw: no 'rotaton' (it takes frame, rotation, pose, outline, opacity)"),
+        ("frame:draw(\"sign.vvx\", 4, 5, { scale = 2 })", "main.lua:2: frame:draw: no 'scale' (it takes frame, rotation, pose, outline, opacity, on)"),
+        ("frame:draw(\"sign.vvx\", 4, 5, { rotaton = 90 })", "frame:draw: no 'rotaton' (it takes frame, rotation, pose, outline, opacity, on)"),
         ("frame:draw(\"sign.vvx\", 4, 5, { rotation = 45 })", "frame:draw: rotation = 45: quarter turns only (0, 90, 180, 270); to turn it freely, a table: rotation = { rotation = 45 }"),
         ("frame:draw(\"chest.vvx\", 4, 5, { rotation = 90, pose = { lid = { pitch = 60 } } })", "frame:draw: rotation = 90 turns the flat picture; posed, the model is drawn whole and its rotation is a table, rotation = { rotation = 90 }"),
         ("frame:draw(\"sign.vvx\", 4, 5, { rotation = { yaw = 30 } })", "frame:draw: a rotation has rotation, pitch and roll in degrees ({ roll = 20 }), not 'yaw'"),

@@ -182,7 +182,7 @@ impl Editor {
         let held = self.held().into_iter().find(|(p, _)| *p == path).map(|(_, h)| h);
         let step = match held {
             Some(Held::Level) => Step::Level(self.level_state(), self.level_state()),
-            Some(Held::Block(i)) => Step::Block(i, self.blocks[i].clone(), self.blocks[i].clone()),
+            Some(Held::Block(i)) => Step::Block(i, Box::new(self.blocks[i].clone()), Box::new(self.blocks[i].clone())),
             Some(Held::Model) => Step::Model(self.shaped(), self.shaped()),
             Some(Held::Context) | None => return,
         };
@@ -448,7 +448,7 @@ impl Editor {
         self.blocks[i] = now.clone();
         let written = now.save_saying(path).map_err(|e| format!("{e:#}"))?;
         self.disk.remember(path, written.as_bytes());
-        Ok(Some(Step::Block(i, d, now)))
+        Ok(Some(Step::Block(i, Box::new(d), Box::new(now))))
     }
 
     fn lay_model(&mut self, b: &Shaped, a: &Shaped, path: &Path) -> Result<Option<Step>, String> {

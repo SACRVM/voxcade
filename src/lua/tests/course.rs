@@ -272,7 +272,7 @@ fn a_level_change_shows_the_next_level_where_it_starts() {
     let dir = levels_folder("next-start", main, &[("a", &[]), ("b", east)]);
     let mut taller = GridLevel::new(4, glam::IVec3::new(4, 1, 2));
     taller.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });
-    taller.cells.fill(Cell { block: 1, turn: Default::default() });
+    taller.cells.fill(Cell { block: 1, turn: Default::default(), variant: 0 });
     taller.places = vec![crate::grid::Place { name: "east".into(), at: [12, 2, 8], facing: None, named: false, line: 0 }];
     taller.save(&dir.join("levels/b.toml")).unwrap();
     let mut g = game_in(&dir);

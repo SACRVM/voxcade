@@ -433,7 +433,7 @@ impl Editor {
                 if self.blocks[i] == before {
                     return;
                 }
-                Step::Block(i, before, self.blocks[i].clone())
+                Step::Block(i, Box::new(before), Box::new(self.blocks[i].clone()))
             }
             Begun::Model(before) => {
                 self.history.stroke = Some(Begun::Model(Arc::clone(&before)));

@@ -50,6 +50,8 @@ pub enum Action {
     /// taken out of its file; a state of the rig played (by its place in
     /// `session::SHOWN_STATES`), or none (`u8::MAX`).
     ShowPose(u16),
+    /// VARIANT: the frame of its block the cells set show (0: chosen).
+    HeldVariant(u8),
     RemovePose(u16),
     PlayState(u8),
     /// MIRROR: a part's partner of its pair made or made anew.
@@ -434,6 +436,7 @@ pub fn act(ed: &mut Editor, view: &mut View, action: Action) {
         Action::PoseValue(axis, v) => ed.set_pose(axis as usize, v),
         Action::PoseReset => ed.reset_pose(),
         Action::ShowPose(k) => ed.show_pose(k.into()),
+        Action::HeldVariant(v) => ed.held.variant = v,
         Action::RemovePose(k) => ed.remove_pose(k.into()),
         Action::PlayState(k) => ed.play_state(crate::session::SHOWN_STATES.get(k as usize).copied()),
         Action::SelRemove => ed.selection_step(crate::editor::model::selection::SelOp::Remove),

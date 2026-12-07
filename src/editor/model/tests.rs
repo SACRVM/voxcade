@@ -13,7 +13,7 @@ pub(crate) fn folder(name: &str) -> crate::scratch::Scratch {
     let _ = std::fs::remove_dir_all(&dir);
     let mut level = GridLevel::new(N, IVec3::new(3, 2, 2));
     level.blocks.push(BlockEntry { name: "1".into(), kind: Kind::Solid });
-    level.cells[0] = Cell { block: 1, turn: Turn::NONE };
+    level.cells[0] = Cell { block: 1, turn: Turn::NONE, variant: 0 };
     level.save(&dir.join("level.toml")).unwrap();
     let mut cube = Block::empty(N);
     for i in 0..N * N * N {
@@ -73,7 +73,7 @@ fn placing_turning_and_removing_blocks() {
     ed.turn(Turn::TURN);
     ed.press(hit);
     ed.release();
-    assert_eq!(ed.level.cell(IVec3::new(0, 0, 1)), Cell { block: 1, turn: Turn::TURN });
+    assert_eq!(ed.level.cell(IVec3::new(0, 0, 1)), Cell { block: 1, turn: Turn::TURN, variant: 0 });
     // On the floor beside it.
     let (o, d) = down(2, 1);
     ed.press(ed.aim(o, d).unwrap());
@@ -692,7 +692,7 @@ fn undo_keeps_a_bounded_number_of_steps_and_bytes() {
     assert_eq!(ed.blocks[0].colour_at(IVec3::new(2, 0, N - 1)), Some([12, 20, 30]));
     assert_eq!(ed.blocks[0].colour_at(IVec3::new(3, 0, N - 1)), Some([128, 128, 128]), "the fourth was taken back");
     // By bytes: a step of this block holds two copies of it.
-    let one = kept_bytes([Step::Block(0, ed.blocks[0].clone(), ed.blocks[0].clone())].iter());
+    let one = kept_bytes([Step::Block(0, Box::new(ed.blocks[0].clone()), Box::new(ed.blocks[0].clone()))].iter());
     ed.history.keep = (KEPT_STEPS, 3 * one + one / 2);
     for k in 0..6 {
         paint(&mut ed, k);

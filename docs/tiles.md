@@ -27,6 +27,33 @@ shaped and colored by hand, voxel by voxel.
   glows); a colour glows in all of a block's voxels alike, and a glowing
   colour and the same one plain are two of the world's 255. Glass and
   metal are a mistake naming the line (`Block::load_in`).
+- A block's frames are its variants (2026-12-07, the RPG world draft §4):
+  a cell shows one of them chosen by a hash of the cell and the block,
+  as often as its file's `weights = [6, 2, 1]` say (all alike unless
+  said), the same every build; `{ block = "stone", variant = 2 }` in a
+  level's legend pins a cell to one (from 1). Its file's `cap =
+  "wall_crown"` and `foot = "wall_foot"` name blocks shown in its place
+  where the cell above, or below, is not this block (or lies outside the
+  grid): a wall takes its crown and its foot by itself (the cap first
+  where both would). The level editor builds its view so too
+  (`grid::build`, `Block::variant_at`). `tools/vvx.py` reads and writes
+  the words. The upgrade step "a block's frames are its variants" names
+  the block files of several frames (their cells change). The level
+  editor's VARIANT (a held block of several frames) sets the cells it
+  paints to one; its top bar says COLORS n/255.
+- A level of blocks scatters models over them (`[[scatter]]`,
+  `grid::scatter`): `model`/`models`, `density` (how many on 100 by 100
+  voxels of the faces that fit), `on` (the blocks it goes on), `face`
+  (`top`, the default, standing; `side`, its back to the wall facing out;
+  `below`, hanging upside down), `near` (only on cells beside these
+  blocks), `apart`, `rotate` (`"quarters"`, the default, or `"none"`),
+  `sink`, `seed`, all placed as the level is built, the same every time,
+  and baked into the level's voxels where no block stands (`as =
+  "voxels"`; set down as pieces is not built yet, a plain mistake). A
+  piece that says `baked = true` (a model, no light, quarter turns) is the
+  level's voxels too, as it lies: a boulder, roots, a fallen arch shaped
+  in place (CONTEXT) and blown away in play; the editor shapes it as a
+  piece.
 - What a block is to the game is set once for the block: solid, held from
   above only (a plank), climbed (a ladder), hurting (spikes), or nothing
   (decoration a body passes through).

@@ -153,7 +153,7 @@ pub(crate) fn levels_folder(name: &str, main: &str, levels: &[LevelPlaces]) -> c
     for (level_name, places) in levels {
         let mut level = GridLevel::new(4, IVec3::new(4, 1, 1));
         level.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });
-        level.cells.fill(Cell { block: 1, turn: Default::default() });
+        level.cells.fill(Cell { block: 1, turn: Default::default(), variant: 0 });
         level.places = places.iter().map(|(n, at)| Place { name: n.to_string(), at: *at, facing: Some([1, 0]), named: false, line: 0 }).collect();
         level.save(&dir.join("levels").join(format!("{level_name}.toml"))).unwrap();
     }

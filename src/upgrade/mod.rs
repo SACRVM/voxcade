@@ -62,10 +62,11 @@ const STEPS: &[Step] = &[
     Step { since: "0.7.0", name: "key and button names checked", plan: bindings::plan, apply: bindings::plan, left: None, joins: None },
     Step { since: "0.8.0", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
     Step { since: "0.8.0", name: "the camera across a corner", plan: corner::plan, apply: corner::plan, left: None, joins: None },
+    Step { since: "0.8.0", name: "a block's frames are its variants", plan: variants::plan, apply: variants::plan, left: None, joins: None },
 ];
 
 /// The steps that only say what the author should change and write nothing.
-const NOTES_ONLY: &[&str] = &["no recorded sounds", "lamps stopped by walls", "kinds facing their way", "see-through colors on the HUD", "key and button names checked", "the camera across a corner"];
+const NOTES_ONLY: &[&str] = &["no recorded sounds", "lamps stopped by walls", "kinds facing their way", "see-through colors on the HUD", "key and button names checked", "the camera across a corner", "a block's frames are its variants"];
 
 impl Step {
     /// Whether a game stating version `made` (None: none) needs the step.
@@ -512,6 +513,9 @@ mod duck;
 /// quarter turns): things at rest face it, the hold is the screen's;
 /// notes only.
 mod corner;
+/// Step 0.8.0: a level's block's frames are its variants, shown cell by
+/// cell; notes only.
+mod variants;
 
 /// The texts between quotes on a line of Lua.
 fn quoted_texts(line: &str) -> Vec<String> {

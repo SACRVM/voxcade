@@ -93,7 +93,7 @@ fn saving_a_block_rebuilds_the_level() {
     std::fs::write(dir.join("main.lua"), "function on_world_start() end\n").unwrap();
     let mut level = GridLevel::new(4, IVec3::new(2, 1, 1));
     level.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });
-    level.cells[0] = Cell { block: 1, turn: Default::default() };
+    level.cells[0] = Cell { block: 1, turn: Default::default(), variant: 0 };
     level.save(&dir.join("level.toml")).unwrap();
     let rock = |c: [u8; 3]| {
         let mut b = Block::empty(4);

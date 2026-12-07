@@ -129,6 +129,10 @@ pub struct BlockEntry {
 pub struct Cell {
     pub block: u16,
     pub turn: Turn,
+    /// Which of its block's variants (its frames) it shows: 0 as the cell
+    /// and the block's weights choose, else that one from 1
+    /// (`{ block = "stone", variant = 2 }` in the legend).
+    pub variant: u8,
 }
 
 /// The kind every piece is (`thing.kind`): a model set down, or a light,
@@ -328,6 +332,10 @@ pub struct Thing {
     pub solid: bool,
     #[serde(skip)]
     pub shadow_only: bool,
+    /// A piece whose voxels become the level's (`baked = true`): solid,
+    /// blown away, no thing in play; the editor shapes it as a piece.
+    #[serde(skip)]
+    pub baked: bool,
     /// Set down by the terrain's scatter rule of this number (from 1;
     /// `scatter = 2` in the file): the editor's CLEAR of that rule takes it
     /// away again, wherever it stands now. Nothing to the game.
@@ -488,12 +496,14 @@ pub struct GridLevel {
     /// Everything it sets down, and its voxels, stay as left for the whole
     /// run (`persistent = true`).
     pub persistent: bool,
+    /// Models scattered over its blocks (`[[scatter]]`, `scatter.rs`).
+    pub scatter: Vec<scatter::Scatter>,
 }
 
 impl GridLevel {
     pub fn new(n: i32, size: IVec3) -> Self {
         let cells = if n > 0 { (size.x * size.y * size.z).max(0) as usize } else { 0 };
-        Self { n, size, blocks: Vec::new(), cells: vec![Cell::default(); cells], things: Vec::new(), places: Vec::new(), areas: Vec::new(), daylight: None, camera: None, terrain: None, location: None, persistent: false }
+        Self { n, size, blocks: Vec::new(), cells: vec![Cell::default(); cells], things: Vec::new(), places: Vec::new(), areas: Vec::new(), daylight: None, camera: None, terrain: None, location: None, persistent: false, scatter: Vec::new() }
     }
 
     /// Whether it has a grid of blocks (else only what is set down).
@@ -609,7 +619,8 @@ impl View {
 #[derive(Clone, Debug, Default)]
 pub struct Legend {
     pub view: Option<View>,
-    pub signs: Vec<(String, String, u8)>,
+    /// Each sign, its block, orientation and variant (0: chosen).
+    pub signs: Vec<(String, String, u8, u8)>,
 }
 
 impl Legend {
@@ -625,6 +636,7 @@ impl Legend {
 }
 
 pub mod text;
+pub mod scatter;
 
 /// A backdrop's picture, read.
 pub struct Picture {
@@ -737,7 +749,7 @@ pub fn load_at(game: &Files, cfg: &BlocksConfig, path: &Path, names: &[&str], fr
     let pieces = level
         .things
         .iter()
-        .filter(|t| t.is_piece())
+        .filter(|t| t.is_piece() && !t.baked)
         .enumerate()
         .map(|(index, t)| crate::levels::Piece {
             name: t.name.clone(),
@@ -822,21 +834,35 @@ pub fn build(level: &GridLevel, made: &[Block], margin: i32, below: i32, backdro
     // Each block as it lies, once for every turn the cells use, in world
     // colours (in the order the cells first use them: the same every
     // time).
-    let mut slots: Vec<(Cell, Vec<u8>)> = Vec::new();
+    // A cell shows its block's cap where the cell above holds another
+    // block, else its foot where the one below does, else one of its
+    // variants (`Block::variant_at`): each such choice a slot of its own.
+    let mut slots: Vec<((Cell, u8, usize), Vec<u8>)> = Vec::new();
     let mut cell_slot = vec![u32::MAX; level.cells.len()];
+    let (w, d) = (level.size.x, level.size.y);
     for (i, &cell) in level.cells.iter().enumerate() {
         if cell.block == 0 {
             continue;
         }
-        let slot = match slots.iter().position(|(c, _)| *c == cell) {
+        let at = IVec3::new(i as i32 % w, (i as i32 / w) % d, i as i32 / (w * d));
+        let base = made.get(cell.block as usize - 1).context("a block of the level is missing")?;
+        let other = |p: IVec3| p.z < 0 || p.z >= level.size.z || level.cells[(p.x + p.y * w + p.z * w * d) as usize].block != cell.block;
+        let (source, shown): (u8, &Block) = match (&base.cap, &base.foot) {
+            (Some((_, cap)), _) if other(at + IVec3::Z) => (1, cap),
+            (_, Some((_, foot))) if other(at - IVec3::Z) => (2, foot),
+            _ => (0, base),
+        };
+        let frame = shown.variant_at(at, cell.block, if source == 0 { cell.variant } else { 0 });
+        let key = (cell, source, frame);
+        let slot = match slots.iter().position(|(c, _)| *c == key) {
             Some(s) => s,
             None => {
                 let entry = &level.blocks[cell.block as usize - 1];
-                let block = made.get(cell.block as usize - 1).context("a block of the level is missing")?.turned(cell.turn);
+                let block = shown.frame(frame).turned(cell.turn);
                 let voxels = stamp(&mut world, &block, entry.kind).ok_or_else(|| {
                     anyhow!("the level has more than 255 colors with block '{}' (a color counts once for each way it holds: solid, held from above, passed through)", entry.name)
                 })?;
-                slots.push((cell, voxels));
+                slots.push((key, voxels));
                 slots.len() - 1
             }
         };
@@ -863,7 +889,7 @@ pub fn build(level: &GridLevel, made: &[Block], margin: i32, below: i32, backdro
 
     // The land, its colours after the blocks'; then its scatter rules'
     // voxels (boulders, stumps), baked into it.
-    let (land, baked) = match &level.terrain {
+    let (land, mut baked) = match &level.terrain {
         Some(t) => {
             let surface = t.surface();
             let painter = t.painter(&mut world, origin, surface.clone())?;
@@ -872,6 +898,9 @@ pub fn build(level: &GridLevel, made: &[Block], margin: i32, below: i32, backdro
         }
         None => (None, crate::world::CellMap::default()),
     };
+    // The models scattered over the blocks, and the pieces baked, in too.
+    bake_scattered(&mut world, level, origin, models, &mut baked)?;
+    bake_pieces(&mut world, level, origin, models, &mut baked)?;
 
     // Into the world chunk by chunk: the grid's rows, the walls' rows and
     // the land's chunks.
@@ -929,6 +958,10 @@ pub fn build(level: &GridLevel, made: &[Block], margin: i32, below: i32, backdro
     }
     if let Some(l) = &land {
         keys.extend(l.chunks().into_iter().filter(|c| c.cmplt(chunks).all()));
+    }
+    // What is baked in (a terrain's, a scatter's, a baked piece's) wherever
+    // it lies.
+    if land.is_some() || !baked.is_empty() {
         keys.extend(baked.keys().map(|&p| World::chunk_of(p)).filter(|c| c.cmpge(IVec3::ZERO).all() && c.cmplt(chunks).all()));
         keys.sort_unstable_by_key(|c| (c.y, c.z, c.x));
         keys.dedup();
@@ -1010,6 +1043,73 @@ fn bake(world: &mut World, t: &crate::terrain::Terrain, origin: IVec3, surface: 
     Ok(out)
 }
 
+/// The voxels of the models a level scatters over its blocks
+/// (`scatter::spots`), in the world's colours, into `out` (where no block
+/// stands: `build`'s rule for what is baked).
+fn bake_scattered(world: &mut World, level: &GridLevel, origin: IVec3, models: ModelsOf, out: &mut crate::world::CellMap<u8>) -> Result<()> {
+    for (k, rule) in level.scatter.iter().enumerate() {
+        let mut shapes = Vec::new();
+        for name in &rule.models {
+            let m = models(name).with_context(|| format!("the level's scatter {}: model = \"{name}\"", k + 1))?;
+            let pivot = IVec3::new(m.size.x / 2, m.size.y / 2, 0);
+            let glow = m.glow.first();
+            let mut cells = Vec::new();
+            for (j, &(p, c)) in m.frames.first().map_or(&[][..], |f| &f[..]).iter().enumerate() {
+                let shine = glow.and_then(|g| g.get(j)).copied().unwrap_or(0);
+                let v = world.colour_glowing([c[0], c[1], c[2]], false, false, shine).ok_or_else(|| anyhow!("the level has more than 255 colors with its scatter {} ({name}): fewer colors in its models", k + 1))?;
+                cells.push((p - pivot, v));
+            }
+            shapes.push(cells);
+        }
+        for spot in scatter::spots(level, k, shapes.len()) {
+            for &(rel, v) in &shapes[spot.model] {
+                let mut r = rel;
+                if spot.hanging {
+                    r.z = -r.z;
+                }
+                for _ in 0..spot.quarters {
+                    r = IVec3::new(r.y, -r.x, r.z);
+                }
+                let p = origin + spot.at + r;
+                if world.in_bounds(p) {
+                    out.insert(p, v);
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The voxels of the level's pieces that say `baked = true`, as they lie
+/// (`session::piece_cells`' turns: its facing, pitch and roll in quarter
+/// turns), in the world's colours, into `out`.
+fn bake_pieces(world: &mut World, level: &GridLevel, origin: IVec3, models: ModelsOf, out: &mut crate::world::CellMap<u8>) -> Result<()> {
+    for t in level.things.iter().filter(|t| t.baked) {
+        let Some(name) = &t.model else { continue };
+        let m = models(name).with_context(|| format!("line {}: the baked piece's model = \"{name}\"", t.line))?;
+        let turns = [t.facing.unwrap_or(Facing::Way(Way::South)).bearing().round() as i32, t.pitch.round() as i32, t.roll.round() as i32];
+        let matrix = crate::session::quarter_matrix(turns).with_context(|| format!("line {}: a baked piece lies in quarter turns only", t.line))?;
+        let pivot = IVec3::new(m.size.x / 2, m.size.y / 2, 0);
+        let h = m.size.z / 2;
+        let glow = m.glow.first();
+        for (j, &(v, c)) in m.frames.first().map_or(&[][..], |f| &f[..]).iter().enumerate() {
+            if c[3] != 255 {
+                continue;
+            }
+            let shine = glow.and_then(|g| g.get(j)).copied().unwrap_or(0);
+            let colour = world.colour_glowing([c[0], c[1], c[2]], false, false, shine).ok_or_else(|| anyhow!("line {}: the level has more than 255 colors with the baked piece {name}", t.line))?;
+            let l = v - pivot;
+            let d = [l.x, l.y, l.z - h];
+            let r: [i32; 3] = std::array::from_fn(|i| (0..3).map(|k| matrix[i][k] * d[k]).sum());
+            let p = origin + IVec3::from(t.at) + IVec3::new(r[0], r[1], r[2] + h);
+            if world.in_bounds(p) {
+                out.insert(p, colour);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// A block's voxels (as it lies) in the world's colours, held as its kind
 /// says: of a plank only the top voxel of each column holds, from above;
 /// ladders and decoration are passed through. None: the world's 255
@@ -1072,7 +1172,7 @@ pub(crate) mod tests {
 
     fn put(level: &mut GridLevel, c: IVec3, block: u16, turn: Turn) {
         let i = level.index(c).unwrap();
-        level.cells[i] = Cell { block, turn };
+        level.cells[i] = Cell { block, turn, variant: 0 };
     }
 
     #[test]
@@ -1246,6 +1346,76 @@ size = [40, 30, 40]
     /// A terrain beside blocks: the blocks' voxels first, the land where
     /// they leave room, both standing on the floor. Past the level's size:
     /// a mistake with its line.
+    /// A block's variants (its frames) show cell by cell as its weights
+    /// say, the same every build; a cell pinned to one shows it; its cap
+    /// shows where the cell above is not it, its foot where the one below
+    /// is not.
+    #[test]
+    fn a_blocks_variants_cap_and_foot_show_cell_by_cell() {
+        let colour = |w: &World, c: IVec3| w.palette[w.get(c * 2) as usize][0];
+        let mut stone = block(2, [10, 0, 0], |_| true);
+        stone.variants = vec![block(2, [20, 0, 0], |_| true)];
+        stone.weights = vec![1, 1];
+        let mut lv = level(2, IVec3::new(16, 1, 1), &[("stone", Kind::Solid)]);
+        for x in 0..16 {
+            put(&mut lv, IVec3::new(x, 0, 0), 1, Turn::NONE);
+        }
+        let world = build(&lv, std::slice::from_ref(&stone), 0, 0, &[], &no_models).unwrap();
+        let row: Vec<u8> = (0..16).map(|x| colour(&world, IVec3::new(x, 0, 0))).collect();
+        assert!(row.contains(&10) && row.contains(&20), "both variants: {row:?}");
+        let again = build(&lv, std::slice::from_ref(&stone), 0, 0, &[], &no_models).unwrap();
+        assert_eq!(world.content_hash(), again.content_hash(), "the same every build");
+        let mut pinned = lv.clone();
+        for c in &mut pinned.cells {
+            c.variant = 2;
+        }
+        let world = build(&pinned, std::slice::from_ref(&stone), 0, 0, &[], &no_models).unwrap();
+        assert!((0..16).all(|x| colour(&world, IVec3::new(x, 0, 0)) == 20), "pinned to the second");
+        // A wall three high: its crown on top, its foot below, the middle itself.
+        let mut wall = block(2, [30, 0, 0], |_| true);
+        wall.cap = Some(("crown".into(), Box::new(block(2, [40, 0, 0], |_| true))));
+        wall.foot = Some(("foot".into(), Box::new(block(2, [50, 0, 0], |_| true))));
+        let mut lv = level(2, IVec3::new(1, 1, 3), &[("wall", Kind::Solid)]);
+        for z in 0..3 {
+            put(&mut lv, IVec3::new(0, 0, z), 1, Turn::NONE);
+        }
+        let world = build(&lv, &[wall], 0, 0, &[], &no_models).unwrap();
+        assert_eq!((0..3).map(|z| colour(&world, IVec3::new(0, 0, z))).collect::<Vec<_>>(), [50, 30, 40]);
+    }
+
+    /// A level's `[[scatter]]` sets its models on the tops of the blocks
+    /// it names beside the ones `near` names, baked into the voxels where
+    /// no block stands, the same every build; the file reads and writes it.
+    #[test]
+    fn a_scatter_sets_models_on_blocks_near_others() {
+        let text = "format = \"voxcade level 1\"\nblock = 4            # a block is this many voxels each way\nsize = [8, 1, 2]    # cells: across (x), deep (y, 0 in front), up (z)\nview = \"front\"        # each layer the grid seen from the front, the front layer first, its top row first\n\n[blocks]              # blocks/NAME.vvx, each what it is to the game\nfloor = \"solid\"\nwall = \"solid\"\n\n[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)\nw = \"wall\"\nf = \"floor\"\n\n[cells]\nlayers = \"\"\"\nw.......\nwfffffff\n\"\"\"\n\n[[scatter]]           # models over the blocks: on their tops, sides or undersides\nmodel = \"candle.vvx\"\ndensity = 2000\non = \"floor\"\nnear = \"wall\"\nseed = 3\n";
+        let lv = GridLevel::from_text(text).unwrap();
+        assert_eq!(lv.to_text(), text, "written back");
+        let candle = |_: &str| -> Result<crate::vox::VoxModel> { Ok(crate::vox::VoxModel::new(IVec3::ONE, vec![vec![(IVec3::ZERO, [250, 200, 60, 255])]], vec![vec![0]])) };
+        let made = [block(4, [90, 90, 90], |_| true), block(4, [60, 60, 60], |_| true)];
+        let world = build(&lv, &made, 0, 0, &[], &candle).unwrap();
+        let lit: Vec<IVec3> = (0..32).flat_map(|x| (0..4).map(move |y| IVec3::new(x, y, 4))).filter(|&p| world.palette[world.get(p) as usize][..3] == [250, 200, 60]).collect();
+        assert!(!lit.is_empty(), "candles on the floor's top");
+        assert!(lit.iter().all(|p| (4..8).contains(&p.x)), "only on the cell beside the wall: {lit:?}");
+        assert_eq!(world.content_hash(), build(&lv, &made, 0, 0, &[], &candle).unwrap().content_hash(), "the same every build");
+        let e = GridLevel::from_text(&text.replace("near = \"wall\"", "near = \"well\"")).unwrap_err().to_string();
+        assert!(e.contains("a scatter rule names the block 'well', which [blocks] has not (floor, wall)"), "{e}");
+    }
+
+    /// A piece that says `baked = true` becomes the level's voxels where it
+    /// lies; the file reads and writes the word; one turned off the quarter
+    /// turns is a mistake.
+    #[test]
+    fn a_baked_piece_is_the_levels_voxels() {
+        let text = "format = \"voxcade level 1\"\nsize = [8, 8, 8]    # voxels: across (x), deep (y, 0 in front), up (z); no grid of blocks\n\n[[thing]]\nmodel = \"rock.vvx\"\nat = [3, 3, 0]\nbaked = true\n";
+        let lv = GridLevel::from_text(text).unwrap();
+        assert_eq!(lv.to_text(), text, "written back");
+        let rock = |_: &str| -> Result<crate::vox::VoxModel> { Ok(crate::vox::VoxModel::new(IVec3::new(1, 1, 2), vec![vec![(IVec3::ZERO, [120, 110, 100, 255]), (IVec3::Z, [120, 110, 100, 255])]], vec![vec![0, 0]])) };
+        let world = build(&lv, &[], 0, 0, &[], &rock).unwrap();
+        assert_eq!((world.get(IVec3::new(3, 3, 0)) != 0, world.get(IVec3::new(3, 3, 1)) != 0, world.get(IVec3::new(3, 3, 2))), (true, true, 0));
+        assert!(GridLevel::from_text(&text.replace("baked = true", "baked = true\npitch = 30")).unwrap_err().to_string().contains("a baked piece lies in quarter turns"));
+    }
+
     #[test]
     fn a_terrain_lies_beside_blocks_and_within_its_level() {
         let mut lv = level(4, IVec3::new(8, 4, 8), &[("rock", Kind::Solid)]);

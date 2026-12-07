@@ -44,7 +44,7 @@ pub fn level(text: &str) -> Result<GridLevel> {
         if end > level.cells.len() {
             bail!("cells: more than the {} the grid holds", level.cells.len());
         }
-        level.cells[i..end].fill(Cell { block: block as u16, turn });
+        level.cells[i..end].fill(Cell { block: block as u16, turn, variant: 0 });
         i = end;
     }
     if i != level.cells.len() {

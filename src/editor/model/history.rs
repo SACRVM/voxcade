@@ -62,7 +62,7 @@ impl Editor {
                     self.lock_again(&locked);
                 }
             }
-            Step::Block(i, before, after) => self.blocks[*i] = if forward { after } else { before }.clone(),
+            Step::Block(i, before, after) => self.blocks[*i] = (**if forward { after } else { before }).clone(),
             Step::Selected(before, after) => self.selecting.selection = if forward { after } else { before }.clone(),
             Step::Model(before, after) => {
                 if let Some(model) = &mut self.model {
@@ -90,7 +90,7 @@ impl Editor {
                     }
                     self.remember_path(&file);
                     if self.held.block == number {
-                        self.held = Cell { block: (!self.level.blocks.is_empty()) as u16, turn: Turn::NONE };
+                        self.held = Cell { block: (!self.level.blocks.is_empty()) as u16, turn: Turn::NONE, variant: 0 };
                     } else if self.held.block > number {
                         self.held.block -= 1;
                     }
@@ -103,12 +103,12 @@ impl Editor {
                         problem = Some(format!("{e:#}"));
                     }
                     self.remember_path(&file);
-                    self.held = Cell { block: number, turn: self.held.turn };
+                    self.held = Cell { block: number, turn: self.held.turn, variant: 0 };
                 }
             }
         }
         if self.held.block as usize > self.level.blocks.len() {
-            self.held = Cell { block: (!self.level.blocks.is_empty()) as u16, turn: Turn::NONE };
+            self.held = Cell { block: (!self.level.blocks.is_empty()) as u16, turn: Turn::NONE, variant: 0 };
         }
         if let Scope::Block(i) = self.scope
             && i >= self.level.blocks.len()

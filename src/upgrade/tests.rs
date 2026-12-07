@@ -115,7 +115,7 @@ fn game_of_old_words(dir: &Path, version_line: &str) {
     std::fs::write(dir.join("gem.vvx"), "format = \"voxcade voxel 1\"\nsize = [1, 1, 1]\n\n[palette]\na = \"#ff0000\"\n\n[[frame]]\nlayers = \"\"\"\na\n\"\"\"\n").unwrap();
     let mut lv = crate::grid::GridLevel::new(2, glam::IVec3::new(3, 1, 2));
     lv.blocks.push(crate::grid::BlockEntry { name: "rock".into(), kind: crate::grid::Kind::Solid });
-    lv.cells[1] = crate::grid::Cell { block: 1, turn: crate::blocks::Turn::MIRROR };
+    lv.cells[1] = crate::grid::Cell { block: 1, turn: crate::blocks::Turn::MIRROR, variant: 0 };
     let mut chair = crate::grid::Thing::new("gem", [1, 1, 2]);
     chair.facing = Some(crate::grid::Facing::Turn(30.0));
     lv.things.push(chair);
@@ -376,7 +376,7 @@ fn levels_maps_and_worlds_become_text() {
     std::fs::write(dir.join("conf.lua"), conf).unwrap();
     std::fs::write(dir.join("main.lua"), "function on_world_start() end\n").unwrap();
     let Standing::Older { made: Some(_), steps } = standing(&dir).unwrap() else { panic!("not older") };
-    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["maps as text", "worlds and prefabs as text", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "the camera across a corner"]);
+    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["maps as text", "worlds and prefabs as text", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "the camera across a corner", "a block's frames are its variants"]);
     let e = opens(&dir).unwrap_err().to_string();
     assert!(e.contains("made for Voxcade 0.6.0") && !e.contains("earlier"), "{e}");
     let done = upgrade(&dir, false).unwrap().join("\n");
@@ -405,7 +405,7 @@ fn levels_maps_and_worlds_become_text() {
     std::fs::create_dir_all(blocks.join("levels")).unwrap();
     let mut lv = crate::grid::GridLevel::new(2, IVec3::new(3, 1, 2));
     lv.blocks.push(crate::grid::BlockEntry { name: "rock".into(), kind: crate::grid::Kind::Solid });
-    lv.cells[1] = crate::grid::Cell { block: 1, turn: crate::blocks::Turn::MIRROR };
+    lv.cells[1] = crate::grid::Cell { block: 1, turn: crate::blocks::Turn::MIRROR, variant: 0 };
     lv.things.push(crate::grid::Thing::new("gem", [1, 1, 2]));
     let json = format!("{{ \"block\": 2, \"size\": [3, 1, 2], \"blocks\": [{{ \"name\": \"rock\", \"kind\": \"solid\" }}], \"cells\": [[1, 0, 0], [1, 1, {}], [4, 0, 0]], \"things\": [{{ \"kind\": \"gem\", \"at\": [1, 1, 2] }}] }}", crate::blocks::Turn::MIRROR.number());
     std::fs::write(blocks.join("levels/01_cave.json"), json).unwrap();

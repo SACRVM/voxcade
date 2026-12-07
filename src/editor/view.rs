@@ -195,6 +195,9 @@ pub fn mouse_ray(view_proj: Mat4, x: f32, y: f32) -> (Vec3, Vec3) {
 pub struct View {
     pub level: Orbit,
     pub block: Orbit,
+    /// How many of the world's 255 colours the level shown uses (its
+    /// blocks, glow and what is baked in), for the top bar.
+    pub colors: usize,
     /// Where the mouse points in the grid shown.
     pub hover: Option<Hit>,
     /// Among the things: where one put down would stand, and the thing the
@@ -523,6 +526,7 @@ impl View {
         let mut view = Self {
             level,
             block,
+            colors: 0,
             hover: None,
             spot: None,
             under: None,

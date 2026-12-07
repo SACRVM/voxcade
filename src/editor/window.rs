@@ -764,6 +764,7 @@ impl EditorWindow {
 
         // The world brought up to the editor, the frame drawn.
         let rebuilt = shown.update(ed);
+        view.colors = shown.world.palette[1..].iter().filter(|c| **c != [0; 4]).count();
         let frame = view::frame(ed, view, shown, figures, &cfg.light, aspect);
         // (A window without a window draws nothing.)
         let Some(Win { screen, renderer, painter }) = win else {

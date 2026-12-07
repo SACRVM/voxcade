@@ -454,7 +454,7 @@ fn shaped_bytes(s: &Shaped) -> usize {
 /// states are shared: a step's after is the next step's before, kept once.
 enum Step {
     Level(Arc<LevelState>, Arc<LevelState>),
-    Block(usize, Block, Block),
+    Block(usize, Box<Block>, Box<Block>),
     Delete(Box<Deletion>),
     /// A model's frames, all of them, and a figure's parts as placed and
     /// rigged (a stroke on one, or frames copied, taken out, turned, the
@@ -893,7 +893,7 @@ impl Editor {
         let sheet_path = dir.join(blocks::FOLDER).join(crate::tiled::SHEET);
         let sheet = if sheet_path.exists() && level.has_grid() { Some(Sheet::load(&sheet_path, level.n)?) } else { None };
         let mut ed = Self::blank(dir, file);
-        ed.held = Cell { block: (!level.blocks.is_empty()) as u16, turn: Turn::NONE };
+        ed.held = Cell { block: (!level.blocks.is_empty()) as u16, turn: Turn::NONE, variant: 0 };
         ed.colour = blocks.first().and_then(|b| b.colours().first().copied()).unwrap_or(ed.colour);
         // A level without blocks is its pieces.
         ed.layer = if level.has_grid() { Layer::Blocks } else { Layer::Pieces };
