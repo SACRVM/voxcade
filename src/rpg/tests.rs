@@ -552,3 +552,30 @@ fn the_pointers_keys_are_checked_as_the_game_loads() {
     let e = format!("{:#}", Rules::from_game(&cfg, |_| None).unwrap_err());
     assert!(e.contains("need a pointer in the game"), "{e}");
 }
+
+/// Walking down a step of a voxel (a path trodden under the lawn) is
+/// walking still: the figure does not take the pose of the air for the
+/// ticks it has no ground under it, and its steps go on.
+#[test]
+fn a_step_down_of_a_voxel_is_no_jump_to_the_figure() {
+    let mut world = floor();
+    for x in 0..60 {
+        for y in 0..160 {
+            world.set_raw(IVec3::new(x, y, 1), 1);        // a lawn a voxel over the path east of it
+        }
+    }
+    let cfg = config(&[]);
+    let mut g = game(world, &cfg, &[("hero", IVec3::new(30, 80, 2))]);
+    let hero = g.hero.unwrap();
+    let east = Input { right: true, ..Input::default() };
+    run(&mut g, &east, 20);
+    let mut walked = body(&g, hero).walked;
+    for tick in 0..60 {
+        g.run(&east);
+        let b = body(&g, hero);
+        assert_eq!(b.motion().0, crate::sim::Motion::Walking, "tick {tick} at {}: on the ground {}", b.pos, b.on_ground);
+        assert!(b.walked >= walked, "its steps are not begun anew at tick {tick}: {} after {walked}", b.walked);
+        walked = b.walked;
+    }
+    assert!(body(&g, hero).pos.z < 1.5 && body(&g, hero).pos.x > 60.0, "down on the path: {}", body(&g, hero).pos);
+}

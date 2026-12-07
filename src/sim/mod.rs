@@ -130,7 +130,16 @@ pub struct Body {
     /// stopped): only for the picture, the step out of it eased.
     motion_before: Motion,
     walked_before: f32,
+    /// Ticks since it last stood on the ground (0 standing): a step down
+    /// of a voxel or two is no flight (`AIRBORNE_AFTER`). Only for the picture.
+    off_ground: u32,
 }
+
+/// Ticks without ground under it before a body that is not rising counts
+/// as in the air to the picture: walking off a kerb, down a step or over
+/// a tuft it has none for a few ticks, and a figure that took its jump's
+/// pose for them twitched at every step of the ground.
+const AIRBORNE_AFTER: u32 = 8;
 
 /// What a body does, as its frames show it.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -158,6 +167,8 @@ impl Body {
             motion_ticks: 0,
             motion_before: Motion::Air,
             walked_before: 0.0,
+            // (In the air until it has stood: a thing set down falls to the ground.)
+            off_ground: AIRBORNE_AFTER + 1,
         }
     }
 
@@ -221,6 +232,7 @@ impl Body {
         self.vel.z = (self.vel.z - physics.gravity * DT).max(-physics.max_fall);
         move_body_in(world, self, physics, half, ledges);
         self.fell = 0.0;
+        self.off_ground = if self.on_ground { 0 } else { self.off_ground.saturating_add(1) };
         let walking = self.walked;
         if self.on_ground {
             if !was_on_ground {
@@ -255,7 +267,10 @@ impl Body {
     /// What it does, for its frames (`things::figure_frame`): standing,
     /// walking or in the air, and for how many ticks it has.
     pub fn motion(&self) -> (Motion, u32) {
-        let now = if !self.on_ground { Motion::Air } else if self.walked > 0.0 { Motion::Walking } else { Motion::Still };
+        // In the air: rising (a jump, at once), or off the ground for longer
+        // than a step down takes.
+        let air = !self.on_ground && (self.vel.z > 0.0 || self.off_ground > AIRBORNE_AFTER);
+        let now = if air { Motion::Air } else if self.walked > 0.0 { Motion::Walking } else { Motion::Still };
         (now, if now == self.last_motion { self.motion_ticks } else { 0 })
     }
 }

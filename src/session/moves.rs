@@ -143,7 +143,7 @@ impl Doing {
             walked: body.walked,
             speed: body.vel.truncate().length(),
             full_speed: if full_speed > 0.0 { full_speed } else { tall * 3.4 },
-            air: !body.on_ground,
+            air: body.motion().0 == crate::sim::Motion::Air,
             rising: body.vel.z,
             settled: settled as f32,
             before,
