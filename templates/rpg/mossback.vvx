@@ -1,0 +1,207 @@
+format = "voxcade voxel 1"
+size = [18, 12, 33]
+
+[palette]
+a = "#5c5854"
+b = "#807c74"
+c = "#52803a"
+d = { color = "#96ec78", glow = 1.0 }
+e = "#c47846"
+f = "#f0e2c4"
+
+[[part]]
+name = "body"
+at = [-5, -6, 12]
+layers = """
+.aaaaaaaa. *4
+.......... *4
+
+.aaaaaaaa. *4
+.......... *4
+
+.bbbbbbbb. *4
+.cccccccc.
+cccccccccc
+.cccccccc.
+..........
+
+.bbbbbbbb. *4
+.cccccccc.
+cccccccccc
+.cccccccc.
+..........
+
+.bbbbbbbb. *4
+cccccccccc
+cccccccccc
+.cccccccc.
+..........
+
+.bbbbbbbb. *4
+cccccccccc
+cccccccccc
+.cccccccc.
+..cccccc..
+*6
+
+.bbbbbbbb. *4
+cccccccccc
+cccccccccc
+.cccccccc.
+..........
+
+.......... *4
+c........c
+cc......cc
+..........
+..........
+"""
+
+[[part]]
+name = "head"
+at = [-5, -4, 24]
+parent = "body"
+joint = [0, 0, 24]
+layers = """
+..........
+..bbbbbb..
+.bbbbbbbb.
+bbbbbbbbbb *4
+.bbbbbbbb.
+..bbbbbb..
+
+..........
+..baaaab..
+.bbbbbbbb.
+bbbbbbbbbb *4
+.bbbbbbbb.
+..bbbbbb..
+
+..........
+..bbbbbb..
+.bbbbbbbb.
+bbbbbbbbbb *4
+.bbbbbbbb.
+..bbbbbb..
+
+..........
+..ddbbdd..
+.bbbbbbbb.
+bbbbbbbbbb *4
+.bbbbbbbb.
+..bbbbbb..
+
+.aaaaaaaa.
+..bbbbbb..
+.bbbbbbbb.
+bbbbbbbbbb *4
+.bbbbbbbb.
+..bbbbbb..
+
+..........
+..bbbbbb..
+.bbbbbbbb.
+.ccccccbb. *5
+.ccccccb..
+
+.......... *5
+..eee.....
+..eee.e...
+..eee.....
+..........
+
+.......... *5
+..eeeeee.. *3
+..........
+
+.......... *4
+.eeeee....
+.eeefe....
+.eeeee....
+.efeee....
+.eeeee....
+"""
+
+[[part]]
+name = "arm_left"
+at = [-9, -3, 10]
+parent = "body"
+joint = [-6, 0, 23]
+layers = """
+aaaaa *6
+*6
+
+.....
+.bbbb *4
+.....
+*4
+
+.....
+.cccc *4
+.....
+*4
+"""
+
+[[part]]
+name = "arm_right"
+at = [4, -3, 10]
+parent = "body"
+joint = [6, 0, 23]
+layers = """
+aaaaa *6
+*6
+
+.....
+bbbb. *4
+.....
+*4
+
+.....
+cccc. *4
+.....
+*4
+"""
+
+[[part]]
+name = "leg_left"
+at = [-4, -2, 0]
+parent = "body"
+joint = [-2, 0, 12]
+layers = """
+aaaa *5
+
+aaaa *5
+
+....
+aaaa *4
+*10
+"""
+
+[[part]]
+name = "leg_right"
+at = [0, -2, 0]
+parent = "body"
+joint = [2, 0, 12]
+layers = """
+aaaa *5
+
+aaaa *5
+
+....
+aaaa *4
+*10
+"""
+
+[[part]]
+name = "hand_left"
+at = [-6, 0, 14]
+parent = "arm_left"
+joint = [-6, 0, 14]
+pitch = -90
+
+[[part]]
+name = "hand_right"
+at = [6, 0, 14]
+parent = "arm_right"
+joint = [6, 0, 14]
+pitch = -90

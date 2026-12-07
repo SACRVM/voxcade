@@ -147,7 +147,13 @@ above it) in its state (the RPG world draft §3; tests
 `the_rpg_players_cooldown_most_hp_and_scales_in_lua`); a grid's cell
 `border` (an item's rarity);
 drops, chests, potions and a revive are the game's `main.lua`, the RPG
-template's too). `examples/rust_digger/` is a game in Rust on
+template's too; the RPG template (ACTION RPG) carries a library of plain
+Lua modules a game copies and changes, the draft's §7: `items.lua` the
+database, `loot.lua`, `enchant.lua` (3 by 3 by 3, points),
+`gear.lua` (equipping, power, the state's scales), `screens.lua` (bag,
+character sheet with the armed figure, enchanting, the merchant; the game
+held while open), `hud.lua`; its models from `tools/gen_rpg_template.py`,
+placeholders made with `tools/figures.py`'s `humanoid`). `examples/rust_digger/` is a game in Rust on
 the engine alone (hills made in code, `Game::level`). The engine names no
 shooter type outside `lib.rs` and `main.rs`: whatever a game needs from
 it goes through the `Game` trait (a kit's through `lua::host::Kit`), the

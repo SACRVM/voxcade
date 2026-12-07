@@ -1,98 +1,60 @@
 format = "voxcade voxel 1"
-size = [12, 10, 14]
+size = [17, 17, 20]
 
 [palette]
-a = "#7a502e"
-b = { color = "#5c606c", metal = 1.0, rough = 0.4 }
-c = { color = "#e8ba40", metal = 1.0, rough = 0.3 }
+a = "#7a5230"
+b = { color = "#606674", metal = 1.0, rough = 0.4 }
+c = "#543822"
+d = { color = "#e8ba48", metal = 1.0, rough = 0.3 }
 
 [[frame]]
-at = [-6, -3, 0]
+at = [-8, -5, 0]
 layers = """
-............
-aabaaaaaabaa *7
+.................
+aabaaaaaaaaaaabaa *11
 
-............
-aabaaaaaabaa
-aaaaaaaaaaaa *5
-aabaaaaaabaa
+.................
+aabaaaaaaaaaaabaa
+acbcccccccccccbca *9
+aabaaaaaaaaaaabaa
+*5
 
-............
-aabaaaaaabaa
-aaaaaaaaaaaa *5
-aabaaaaaabaa
+.......ddd.......
+aabaaaaaaaaaaabaa
+acbcccccccccccbca *9
+aabaaaaaaaaaaabaa
+*3
 
-............
-aabaaaaaabaa
-a..........a *5
-aabaaaaaabaa
-
-.....cc.....
-aabaaaaaabaa
-a..........a *5
-aabaaaaaabaa
-
-.....cc.....
-aabaaaaaabaa
-a..........a *5
-aabaaaaaabaa
-
-.....cc.....
-aabaaaaaabaa *7
-
-............
-aabaaaaaabaa *7
-
-............
-aabaaaaaabaa *7
+.................
+aabaaaaaaaaaaabaa *11
+*3
 """
 
 [[frame]]
 layers = """
-aabaaaaaabaa *7
-............
-............
+aabaaaaaaaaaaabaa *11
+................. *3
 
-aabaaaaaabaa
-aaaaaaaaaaaa *5
-aabaaaaaabaa
-............
-............
+aabaaaaaaaaaaabaa
+acbcccccccccccbca *9
+aabaaaaaaaaaaabaa
+................. *3
 
-aabaaaaaabaa
-aaaaaaaaaaaa *5
-aabaaaaaabaa
-............
-............
+aabaaaaaaaaaaabaa
+a...............a
+a.ddddddddddddd.a *7
+a...............a
+aabaaaaaaaaaaabaa
+................. *3
+*4
 
-aabaaaaaabaa
-acccccccccca *5
-aabaaaaaabaa
-............
-............
+aabaaaaaaaaaaabaa
+a...............a *9
+aabaaaaaaaaaaabaa
+................. *3
+*3
 
-aabaaaaaabaa
-a..........a
-a......cc..a
-a..ccc.cc..a
-a..ccc.....a
-a..........a
-aabaaaaaabaa
-............
-............
-
-aabaaaaaabaa
-a..........a *5
-aabaaaaaabaa
-............
-............
-
-............ *6
-aaaaaaaaaaaa
-aaaaaaaaaaaa
-aabaaaaaabaa
-*6
-
-............ *6
-aabaaaaaabaa *3
+................. *11
+aabaaaaaaaaaaabaa *3
+*11
 """

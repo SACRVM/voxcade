@@ -1,26 +1,22 @@
 format = "voxcade voxel 1"
-size = [5, 5, 7]
+size = [5, 5, 8]
 
 [palette]
-a = "#cc2230"
-b = { color = "#d2e6f0", glass = 0.6, rough = 0.2 }
-c = "#966e46"
+a = "#cc2838"
+b = "#dcd6c8"
+c = "#7a5230"
 
 [[frame]]
 layers = """
-.....
-.aaa. *3
-.....
-
-.bbb.
-baaab *3
-.bbb.
-*3
+.aaa.
+aaaaa *3
+.aaa.
+*5
 
 .....
-.bbb.
-.bab.
-.bbb.
+.....
+..b..
+.....
 .....
 
 .....

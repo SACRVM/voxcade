@@ -1,0 +1,57 @@
+# Voxcade replay: My Game, 400 ticks, quit, score 0
+version = 1
+game = "My Game"
+fingerprint = "70897f5b0e20be69"
+ticks = 400
+outcome = "quit"
+score = 0
+input = "none:3;bag:2;none:3;right:2;none:3;right:2;none:3;dodge:2;none:3;dodge:2;none:3;down:2;none:3;right:2;none:3;dodge:2;none:3;dodge:2;none:5;right:2;none:3;dodge:2;none:3;down:2;none:3;down:2;none:3;dodge:2;none:5;left:2;none:3;left:2;none:3;left:2;none:3;left:2;none:3;left:2;none:3;dodge:2;none:3;dodge:2;none:5;bag:2;none:5;artifact2:2;none:20;artifact1:2;none:20;artifact3:2;none:20;shoot:2;none:211"
+checks = ["3eefe589e9b49dc2", "c908c3f767a624f0", "c8419614553d9933", "1d1f10a59bbf1b37", "c313b48b18c85cf8", "a3950784054ff662"]
+final_state = "3a3e87ffb2522234"
+scenario = "full_bag"
+
+[fingerprint_parts]
+"arrow.vvx" = "f789fb4976c695f0"
+"camp/campfire.vvx" = "8a39c53f81874ddc"
+"camp/stall.vvx" = "6f98233c2becaa51"
+"chest.vvx" = "224dadca2cfa8ba2"
+"coin.vvx" = "0209ca3fdab37cab"
+"conf.lua" = "27da322b2b12c43f"
+"ember.vvx" = "8664db017765607e"
+"enchant.lua" = "5bbd7c3973c4fec9"
+"gear.lua" = "c05a0aa22c287274"
+"glint.vvx" = "e6fb1473e4461843"
+"hero.vvx" = "2a46624dcbeade1a"
+"hero2.vvx" = "9a8bfb70d600ea15"
+"hero3.vvx" = "2d8cd8338c03c32e"
+"hero4.vvx" = "712044a14d392277"
+"hexer.vvx" = "6eb16880ad27767a"
+"hud.lua" = "088dc54ef4c72bdf"
+"items.lua" = "45cd0a19dafea24c"
+"loot.lua" = "64979a096b25bf03"
+"main.lua" = "ceb44e51aafcbd64"
+"merchant.vvx" = "191f2aa945b88288"
+"mossback.vvx" = "51bd54f53a084b2d"
+music = "befd9563c4aa2039"
+"quiver.vvx" = "a2a6737960f8e3d5"
+"scenarios/full_bag.lua" = "e225db7f34b6b9e3"
+"screens.lua" = "a3c018dc09b0b4eb"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+artifact1 = "1"
+artifact2 = "2"
+artifact3 = "3"
+attack = "Z"
+back = "MOUSE RIGHT"
+bag = "TAB"
+click = "MOUSE LEFT"
+dodge = "SPACE"
+interact = "E"
+pause = "ESCAPE"
+potion = "Q"
+shoot = "X"

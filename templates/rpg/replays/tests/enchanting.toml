@@ -1,0 +1,57 @@
+# Voxcade replay: My Game, 240 ticks, quit, score 0
+version = 1
+game = "My Game"
+fingerprint = "08843122617c5652"
+ticks = 240
+outcome = "quit"
+score = 0
+input = "none:5;dodge:2;none:5;dodge:2;none:5;dodge:2;none:5;down:2;none:3;dodge:2;none:5;right:2;none:3;dodge:2;none:5;down:2;none:3;right:2;none:3;dodge:2;none:10;interact:2;none:10;bag:2;none:154"
+checks = ["a799f6b6d05899c1", "27fcb960eda4b792", "d4171f44583fff2a", "e5ed8ab6b8b9990f"]
+final_state = "e5ed8ab6b8b9990f"
+scenario = "enchanting"
+
+[fingerprint_parts]
+"arrow.vvx" = "f789fb4976c695f0"
+"camp/campfire.vvx" = "8a39c53f81874ddc"
+"camp/stall.vvx" = "6f98233c2becaa51"
+"chest.vvx" = "224dadca2cfa8ba2"
+"coin.vvx" = "0209ca3fdab37cab"
+"conf.lua" = "27da322b2b12c43f"
+"ember.vvx" = "8664db017765607e"
+"enchant.lua" = "5bbd7c3973c4fec9"
+"gear.lua" = "c05a0aa22c287274"
+"glint.vvx" = "e6fb1473e4461843"
+"hero.vvx" = "2a46624dcbeade1a"
+"hero2.vvx" = "9a8bfb70d600ea15"
+"hero3.vvx" = "2d8cd8338c03c32e"
+"hero4.vvx" = "712044a14d392277"
+"hexer.vvx" = "6eb16880ad27767a"
+"hud.lua" = "088dc54ef4c72bdf"
+"items.lua" = "45cd0a19dafea24c"
+"loot.lua" = "64979a096b25bf03"
+"main.lua" = "ceb44e51aafcbd64"
+"merchant.vvx" = "191f2aa945b88288"
+"mossback.vvx" = "51bd54f53a084b2d"
+music = "befd9563c4aa2039"
+"quiver.vvx" = "a2a6737960f8e3d5"
+"scenarios/enchanting.lua" = "39ac5371f2652df8"
+"screens.lua" = "a3c018dc09b0b4eb"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+artifact1 = "1"
+artifact2 = "2"
+artifact3 = "3"
+attack = "Z"
+back = "MOUSE RIGHT"
+bag = "TAB"
+click = "MOUSE LEFT"
+dodge = "SPACE"
+interact = "E"
+pause = "ESCAPE"
+potion = "Q"
+shoot = "X"

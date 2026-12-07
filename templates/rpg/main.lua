@@ -1,52 +1,84 @@
--- The room: stone walls, goblins, a slinger, a chest. The kit (c.kit in
--- conf.lua) walks the heroes, swings their swords and moves the enemies.
--- This file builds the room and says what things mean: gold for an
--- enemy, what it drops, the chest, a potion, raising a friend, a life
--- lost, the HUD. Change anything you like.
--- level:players() lists everyone playing. thing.seat is set only on a
--- player, so it tells players from other things.
+-- The ruins: a camp with a merchant, rooms of foes, chests. The kit
+-- (c.kit in conf.lua) walks the heroes, swings their weapons and moves
+-- the foes. This file builds the ruins and wires the game's own files
+-- together:
+--   items.lua    every piece of gear: weapons, armour, artifacts
+--   loot.lua     what falls from a foe or a chest, the merchant's goods
+--   enchant.lua  enchantments: three slots of three, raised with points
+--   gear.lua     what a hero wears and what it makes of the hero
+--   screens.lua  the bag, the character sheet, enchanting, the merchant
+--   hud.lua      health, potion, artifacts, arrows, power, gold
+-- Change anything you like. level:players() lists everyone playing;
+-- thing.seat is set only on a player, so it tells players from things.
 
-local MAX_HP = 100        -- keep it as hp in c.state.player (conf.lua)
+local items = require("items")
+local loot = require("loot")
+local gear = require("gear")
+local screens = require("screens")
+local hud = require("hud")
+
 local RAISE = 90          -- ticks a friend holds INTERACT beside one down to raise it
 local ALL_DOWN = 150      -- ticks every hero lies down before a life is lost
-local POTION = 40         -- what a potion heals
+local XP_PER_LEVEL = 50   -- experience for the next level: this times the level
 
--- A drop thrown out from where something fell.
-local function drop(kind, x, y)
-  local t = level:spawn(kind, x, y)
-  local a = math.random() * math.pi * 2
-  t:launch({ x = math.cos(a), y = math.sin(a) }, 30 + math.random() * 30, 6)
+-- Experience: a level up gives an enchant point and heals a little.
+local function gain(p, xp)
+  local st = p.state
+  st.xp = st.xp + xp
+  while st.xp >= st.level * XP_PER_LEVEL do
+    st.xp = st.xp - st.level * XP_PER_LEVEL
+    st.level = st.level + 1
+    st.points = st.points + 1
+    st.leveled_at = world.tick
+  end
 end
 
--- Something falls: a hero lies down; an enemy drops gold (and now and
--- then a potion).
+-- Something falls: a hero lies down; a foe gives its killer experience
+-- (and leech its health), and drops what its loot table rolls.
 function on_death(thing, by, weapon)
   if thing.seat then
     thing.state.down_at = world.tick
     thing.state.raised = 0
-  elseif thing.families.enemies then
-    for _ = 1, thing.props.worth // 10 do drop("coin", thing.x, thing.y) end
-    if math.random() < 0.2 then drop("potion", thing.x, thing.y) end
+  elseif thing.families.foes then
+    if by and by.seat then
+      gain(by, thing.props.xp)
+      local leech = by.state.stats and by.state.stats.leech or 0
+      if leech > 0 then by.state.hp = math.min(by.state.max_hp, by.state.hp + leech) end
+    end
+    loot.drop(thing.props.loot, thing.x, thing.y, thing.props.power)
   end
 end
 
--- Loot: gold is the score; a potion into the bag while there is room.
+-- An arrow that hits may come back to its archer (the Plenty enchantment).
+function on_hit(thing, by, damage, weapon)
+  if by and by.seat and by.state.worn and weapon == items.kind(by.state.worn.ranged).weapon then
+    if math.random(100) <= ((by.state.stats or {}).plenty or 0) then gear.add_arrows(by, 1) end
+  end
+end
+
+-- Pickups: gold, arrows, an item into the bag while there is room.
 function on_touch(a, b, where)
-  if not a.seat then return end
+  if not a.seat or not a.state.worn then return end
   if b.kind == "coin" then
+    a.state.gold = a.state.gold + b.props.gold
     a.state.score = a.state.score + b.props.gold
     b:remove()
-  elseif b.kind == "potion" and a:take("potion") > 0 then
+  elseif b.kind == "quiver" then
+    gear.add_arrows(a, b.state.arrows or 6)
+    b:remove()
+  elseif b.kind == "loot" and gear.add(a, b.state.item) then
+    a.state.found = { name = items.kind(b.state.item).name, at = world.tick }
     b:remove()
   end
 end
 
--- The chest opens once: a potion and gold.
+-- INTERACT: a chest opens once, the merchant shows his goods.
 function on_interact(thing, by)
   if thing.kind == "chest" and not thing.state.open then
     thing.state.open = true
-    drop("potion", thing.x, thing.y - 10)
-    for _ = 1, 3 do drop("coin", thing.x, thing.y - 10) end
+    loot.drop("chest", thing.x, thing.y - 18, thing.props.power or 2, loot.CHEST_ROLLS)
+  elseif thing.kind == "merchant" then
+    screens.open(by, "shop")
   end
 end
 
@@ -66,7 +98,7 @@ local function heroes_down()
         p.state.out = true
       else
         p:place(level.arrived)
-        p.state.hp = MAX_HP // 2
+        p.state.hp = p.state.max_hp // 2
       end
     end
     if #level:players() == 0 then world:lose() end
@@ -75,97 +107,173 @@ local function heroes_down()
   for _, d in ipairs(down) do
     local helped = false
     for _, s in ipairs(standing) do
-      local dx, dy = s.x - d.x, s.y - d.y
-      if dx * dx + dy * dy <= 14 * 14 and s.input:held("interact") then helped = true end
+      if s:near(d, 24) and s.input:held("interact") then helped = true end
     end
     d.state.raised = helped and d.state.raised + 1 or 0
     if d.state.raised >= RAISE then
       d.state.down_at, d.state.raised = nil, nil
-      d.state.hp = MAX_HP // 2
+      d.state.hp = d.state.max_hp // 2
     end
   end
 end
 
+-- A potion: half the most health back, then it waits (hud.lua's numbers).
+local function drink(p)
+  local st = p.state
+  if st.hp >= st.max_hp or world.tick - (st.potion_at or -hud.POTION_COOLDOWN) < hud.POTION_COOLDOWN then return end
+  st.hp = math.min(st.max_hp, st.hp + st.max_hp * hud.POTION_HEAL // 100)
+  st.potion_at = world.tick
+end
+
 function on_tick()
+  for _, p in ipairs(level:players()) do
+    gear.start(p)
+    gear.tick(p)
+  end
+  if screens.tick() then return end       -- a screen open holds the game
   heroes_down()
   for _, p in ipairs(level:players()) do
-    -- INTERACT with nothing to open drinks a potion.
-    local inv = p.state.inventory
-    if not p.state.down_at and p.input:pressed("interact") and (inv.potion or 0) > 0 and p.state.hp < MAX_HP then
-      inv.potion = inv.potion - 1
-      p.state.hp = math.min(MAX_HP, p.state.hp + POTION)
+    if not p.state.down_at then
+      if p.input:pressed("potion") then drink(p) end
+      for _, slot in ipairs(gear.ARTIFACTS) do
+        if p.input:pressed(slot) then gear.use(p, slot) end
+      end
+      if p.input:pressed("bag") then screens.open(p, "bag") end
     end
   end
-  -- Every enemy gone: the room is won.
-  if level:count("enemies") == 0 and not world.state.over then world:win() end
+  -- Every foe gone: the ruins are cleared, the run won a little later.
+  if level:count("foes") == 0 then
+    level.state.cleared = level.state.cleared or world.tick
+    if world.tick - level.state.cleared == 240 then world:win() end
+  end
 end
 
 function on_world_end(result)
   world.state.over = { result = result, at = world.tick }
 end
 
--- The HUD: each hero's health, gold and bag in a corner of its own.
-local TEXT, GOLD, RED, DARK = { 236, 226, 200 }, { 240, 196, 72 }, { 226, 58, 48 }, { 22, 18, 20 }
+-- ------------------------------------------------------------ the picture
 
-local function corner(frame, seat, p)
-  local w = 74
-  local x = (seat == 1 or seat == 3) and 4 or frame.width - w - 4
-  local y = seat <= 2 and 4 or frame.height - 30
-  local s = p.state
-  if s.out then
-    frame:text("OUT", x, y, RED)
-    return
-  end
-  frame:text("P" .. seat, x, y, TEXT)
-  frame:bar(x + 14, y + 1, w - 14, 5, math.max(0, s.hp) / MAX_HP, RED, DARK)
-  frame:icon("coin", x, y + 10)
-  frame:text(tostring(s.score), x + 8, y + 10, GOLD)
-  local bag = "^" .. (s.inventory.bow or 0) .. "  +" .. (s.inventory.potion or 0)
-  frame:text(bag, x + w - frame:text_width(bag), y + 10, TEXT)
-  if s.down_at then frame:text("DOWN!", x, y + 19, RED) end
-end
+-- Kinds without a behavior the script draws itself (as the chests).
+local DRAWN = { merchant = "merchant.vvx", stall = "camp/stall.vvx", campfire = "camp/campfire.vvx" }
+
+local TEXT, GOLD, RED, DARK = { 236, 230, 214 }, { 240, 196, 72 }, { 226, 58, 48 }, { 22, 18, 20, 200 }
 
 -- The keys, shown for the first ten seconds.
 local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local lines = { "ARROWS MOVE   {attack} SWORD   {shoot} BOW", "{dodge} DODGE   {interact} OPEN, RAISE, DRINK" }
+  if world.tick >= 600 or screens.is_open() then return end
+  local lines = { "{attack} STRIKE  {shoot} SHOOT  {dodge} DODGE  {potion} POTION",
+                  "{artifact1} {artifact2} {artifact3} ARTIFACTS  {bag} BAG  {interact} OPEN, TALK" }
   for i, line in ipairs(lines) do
-    local w, y = frame:text_width(line), frame.height - 40 + 11 * i
+    local w, y = frame:text_width(line), 6 + 11 * (i - 1)
     local x = math.floor((frame.width - w) / 2 + 0.5)
     frame:text(line, x, y, TEXT)
     frame:box(x - 3, y - 2, w + 6, 11, DARK)
   end
 end
 
+-- What a hero just found or learned, over its head.
+local function news(frame, p)
+  local st = p.state
+  local text, at
+  if st.leveled_at and world.tick - st.leveled_at < 120 then text, at = "LEVEL UP!", st.leveled_at end
+  if st.found and world.tick - st.found.at < 120 then text, at = st.found.name, st.found.at end
+  if not text then return end
+  local x, y = frame:to_screen(p, 40 + (world.tick - at + frame.alpha) / 8)
+  if x then frame:text(text, x - frame:text_width(text) // 2, y, GOLD) end
+end
+
 function on_draw(frame)
+  screens.draw(frame)
   show_keys(frame)
-  for seat, p in ipairs(world.players) do
-    if p then corner(frame, seat, p) end
+  if not screens.is_open() then hud.draw(frame) end
+  for _, p in ipairs(level:players()) do
+    news(frame, p)
+    -- A shield worn shows on the arm, but not while the bow is drawn.
+    local worn = p.state.worn
+    local shield = worn and items.kind(worn.armour).shield
+    if shield and p.attacking ~= items.kind(worn.ranged).weapon then frame:model(shield, p, { on = "hand_left" }) end
   end
-  -- The chest is the script's: it draws it, open or shut.
+  -- The things the script draws: the chests open or shut, the merchant,
+  -- the camp, the items lying about (turning, lit in their rarity's color).
   for _, c in ipairs(level:things("chest")) do frame:model("chest.vvx", c, c.state.open and 1 or 0) end
+  for kind, model in pairs(DRAWN) do
+    for _, t in ipairs(level:things(kind)) do frame:model(model, t) end
+  end
+  for _, f in ipairs(level:things("campfire")) do
+    frame:light(f, 90 + 6 * math.sin((world.tick + frame.alpha) / 7), { 255, 150, 70 })
+  end
+  for _, t in ipairs(level:things("loot")) do
+    local item = t.state.item
+    frame:model(items.kind(item).model, t, 0, { rotation = ((world.tick + frame.alpha) * 2) % 360 })
+    if items.kind(item).rarity ~= "common" then frame:light(t, 28, items.rarity(item).color) end
+  end
   local over = world.state.over
   if over then
-    local text = over.result == "won" and "ROOM CLEARED" or "GAME OVER"
+    local text = over.result == "won" and "THE RUINS ARE CLEAR" or "GAME OVER"
     local x = math.floor((frame.width - frame:text_width(text, 2)) / 2)
     frame:drop_in(text, x, frame.height / 2 - 20, world.tick - over.at + frame.alpha, over.result == "won" and GOLD or RED, 2)
   end
 end
 
--- The room: a stone floor, walls round it and a wall across with a gap,
--- the enemies behind it, the chest in a corner.
+-- ------------------------------------------------------------- the ruins
+
+local FLOOR, CAMP, WALL, RUBBLE = "#55505c", "#4f5f3e", "#7a7480", "#6a6470"
+
+-- A wall from x0, y0 to x1, y1 (one of them the same), with gaps: each
+-- gap from, to along it.
+local function wall(x0, y0, x1, y1, gaps)
+  local function solid(a, b)
+    if x0 == x1 then level:fill(x0, a, 3, x0 + 5, b, 16, WALL) else level:fill(a, y0, 3, b, y0 + 5, 16, WALL) end
+  end
+  local from = x0 == x1 and y0 or x0
+  local to = x0 == x1 and y1 or x1
+  for _, g in ipairs(gaps or {}) do
+    if g[1] > from then solid(from, g[1] - 1) end
+    from = g[2] + 1
+  end
+  if from <= to then solid(from, to) end
+end
+
+-- A broken pillar, its top fallen beside it.
+local function pillar(x, y, height)
+  level:fill(x, y, 3, x + 7, y + 7, 2 + height, WALL)
+  level:fill(x + 9, y + 2, 3, x + 14, y + 5, 5, RUBBLE)
+end
+
+-- The ruins: the camp in the south-west corner, a hall east of it, a
+-- court north of it and the keep in the north-east, walls with gaps
+-- between them.
 function on_level_start(how)
   music:play("night_patrol")
   local w, d = level.size.x, level.size.y
-  level:fill(0, 0, 0, w - 1, d - 1, 2, "#4a4652")
-  level:fill(0, 0, 3, w - 1, 5, 16, "#6b6470")
-  level:fill(0, d - 6, 3, w - 1, d - 1, 16, "#6b6470")
-  level:fill(0, 0, 3, 5, d - 1, 16, "#6b6470")
-  level:fill(w - 6, 0, 3, w - 1, d - 1, 16, "#6b6470")
-  level:fill(6, 100, 3, 150, 105, 16, "#6b6470")
-  level:spawn("goblin", 60, 150)
-  level:spawn("goblin", 100, 160)
-  level:spawn("goblin", 190, 130)
-  level:spawn("slinger", 120, 180)
-  level:spawn("chest", 215, 30)
+  level:fill(0, 0, 0, w - 1, d - 1, 2, FLOOR)
+  level:fill(0, 0, 2, 159, 169, 2, CAMP)                      -- the camp's grass
+  wall(0, 0, w - 1, 0)                                         -- the outer walls
+  wall(0, d - 6, w - 1, d - 6)
+  wall(0, 0, 0, d - 1)
+  wall(w - 6, 0, w - 6, d - 1)
+  wall(160, 0, 160, d - 1, { { 70, 115 }, { 260, 300 } })      -- the camp and court | the hall and keep
+  wall(0, 170, 160, 170, { { 60, 105 } })                      -- the camp | the court
+  wall(166, 200, w - 1, 200, { { 270, 315 } })                 -- the hall | the keep
+  pillar(220, 60, 20)
+  pillar(330, 130, 8)
+  pillar(60, 250, 14)
+  pillar(260, 300, 20)
+  -- The camp.
+  level:spawn("stall", 48, 130)
+  level:spawn("merchant", 48, 112)                            -- in front of his stall
+  level:spawn("campfire", 92, 80)
+  level:spawn("chest", 130, 30)
+  -- The foes, room by room, and a chest in the keep.
+  level:spawn("mossback", 240, 110)
+  level:spawn("mossback", 300, 60)
+  level:spawn("hexer", 360, 150)
+  level:spawn("mossback", 70, 300)
+  level:spawn("hexer", 120, 320)
+  level:spawn("mossback", 260, 260)
+  level:spawn("mossback", 330, 300)
+  level:spawn("hexer", 380, 330)
+  level:spawn("chest", 390, 250)
+  level.state.shop = loot.stock(2)
 end

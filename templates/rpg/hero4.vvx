@@ -1,0 +1,215 @@
+format = "voxcade voxel 1"
+size = [16, 10, 33]
+
+[palette]
+a = "#845c38"
+b = "#96343a"
+c = "#463020"
+d = { color = "#debe5c", metal = 0.9, rough = 0.4 }
+e = "#e0b034"
+f = "#e8b88c"
+g = "#964842"
+h = "#b24c24"
+i = "#1e1a24"
+j = "#4e3424"
+k = "#403e4e"
+
+[[part]]
+name = "body"
+at = [-4, -4, 11]
+layers = """
+......a.
+........ *6
+
+......a.
+bbbbbbbb *4
+........
+........
+
+........
+cccddccc
+cccccccc *3
+........
+........
+
+........
+bbbbbbbb *4
+........
+........
+
+........
+bbbbbbbb *4
+........
+........
+
+........
+bbbbbbbb *4
+....ee..
+....ee..
+*6
+
+.eeeeee.
+eeeeeeee *4
+.eeeeee.
+....ee..
+
+.eeeeee.
+eeeeeeee *4
+.eeeeee.
+........
+"""
+
+[[part]]
+name = "head"
+at = [-4, -4, 24]
+parent = "body"
+joint = [0, 0, 24]
+layers = """
+........
+.ffffff.
+ffffffff *6
+.ffffff.
+
+........
+.ffggff.
+ffffffff *5
+hhhhhhhh
+.hhhhhh.
+
+...ff...
+.ffffff.
+ffffffff *5
+hhhhhhhh
+.hhhhhh.
+
+........
+.fiffif.
+hffffffh *5
+hhhhhhhh
+.hhhhhh.
+
+........
+.ffffff.
+hffffffh *5
+hhhhhhhh
+.hhhhhh.
+
+........
+.hhffff.
+hhhhhhhh *6
+.hhhhhh.
+
+........
+.hhhhhh.
+hhhhhhhh *6
+.hhhhhh.
+
+........
+........
+.hhhhhh. *6
+........
+
+........
+........
+.hhhhhh. *5
+..hhhh..
+........
+"""
+
+[[part]]
+name = "arm_left"
+at = [-8, -2, 12]
+parent = "body"
+joint = [-6, 0, 23]
+layers = """
+aaaa *4
+*3
+
+ffff *4
+
+bbbb *4
+*7
+
+.bb.
+bbbb
+bbbb
+.bb.
+"""
+
+[[part]]
+name = "arm_right"
+at = [4, -2, 12]
+parent = "body"
+joint = [6, 0, 23]
+layers = """
+aaaa *4
+*3
+
+ffff *4
+
+bbbb *4
+*7
+
+.bb.
+bbbb
+bbbb
+.bb.
+"""
+
+[[part]]
+name = "leg_left"
+at = [-4, -2, 0]
+parent = "body"
+joint = [-2, 0, 12]
+layers = """
+jjjj *5
+
+jjjj *5
+
+....
+jjjj *4
+*3
+
+....
+aaaa *4
+
+....
+kkkk *4
+*6
+"""
+
+[[part]]
+name = "leg_right"
+at = [0, -2, 0]
+parent = "body"
+joint = [2, 0, 12]
+layers = """
+jjjj *5
+
+jjjj *5
+
+....
+jjjj *4
+*3
+
+....
+aaaa *4
+
+....
+kkkk *4
+*6
+"""
+
+[[part]]
+name = "hand_left"
+at = [-6, 0, 14]
+parent = "arm_left"
+joint = [-6, 0, 14]
+pitch = -90
+
+[[part]]
+name = "hand_right"
+at = [6, 0, 14]
+parent = "arm_right"
+joint = [6, 0, 14]
+pitch = -90
