@@ -41,6 +41,7 @@ stagger = 12            # ticks the one hit stops; not again until it acted itse
 aim_assist = 30         # degrees: it turns to the nearest foe this near its way
 lunge = 30              # voxels a second forward while it strikes
 animation = "slash"     # a figure with rig = "humanoid" moves so: slash, thrust, overhead, sweep, slam, bow, throw, cast
+# model = "sword.vvx"   # held in its hand_right while it attacks with it (hand = "left": hand_left)
 sound = "swing"
 
 [weapons.sword_2]

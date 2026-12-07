@@ -153,7 +153,7 @@ pub(super) fn draw(put: &mut Put, on_gpu: Option<&mut Vec<ModelDraw>>, model: &V
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_placed(
     put: &mut Put,
-    mut on_gpu: Option<&mut Vec<ModelDraw>>,
+    on_gpu: Option<&mut Vec<ModelDraw>>,
     model: &VoxModel,
     frame: usize,
     origin: Vec3,
@@ -166,12 +166,7 @@ pub(super) fn draw_placed(
     // The free turn as the world sees it, after the quarter turns.
     let quarter_turn = look_turn(look);
     let rot = if free_turn == Quat::IDENTITY { free_turn } else { quarter_turn * free_turn * quarter_turn.inverse() };
-    let pivot = IVec3::new(model.size.x / 2, model.size.y / 2, 0);
     let frame = if model.parts.is_empty() { frame.min(model.frames.len() - 1) } else { 0 };
-    let metal = model.metal.get(frame);
-    let shade = model.shade.get(frame);
-    let facets = model.facets.get(frame);
-    let glow = model.glow.get(frame);
     let turn = match (look.x, look.y) {
         (0, 1) => 0,
         (1, 0) => 1,
@@ -187,7 +182,6 @@ pub(super) fn draw_placed(
         pieces.push((model.bank.get(frame).cloned(), &model.glass[frame], &model.visible[frame], model.covered.get(frame).map_or(&[][..], |c| &c[..]), rot, crate::render::turn_about(rot, about), 0.0, None));
     } else {
         let mut chain: Vec<Option<(Quat, Vec3)>> = vec![None; model.parts.len()];
-        let centre = Vec3::new(0.5, 0.5, 0.0);
         // Posed (or a part turned at rest), a part's depth is taken nearer
         // by how far down the figure it hangs (`ModelDraw::nearer`); at
         // rest nothing overlaps.
@@ -205,13 +199,90 @@ pub(super) fn draw_placed(
             if model.parts[i].voxels.is_empty() {
                 continue;
             }
-            let seen = quarter_turn * own * quarter_turn.inverse();
-            let shift = about + rot * (-(seen * centre) + quarter_turn * (own * centre) + quarter_turn * (b - centre) + centre - about);
+            let (turned, shift) = seen_part(quarter_turn, rot, about, own, b);
             let p = &model.parts[i];
             let bank = (!model.bank.is_empty()).then(|| p.bank.clone());
-            pieces.push((bank, &p.glass, &p.visible, &p.covered, rot * seen, shift, if posed { steps(i) } else { 0.0 }, pose.get(i).and_then(|q| q.glow)));
+            pieces.push((bank, &p.glass, &p.visible, &p.covered, turned, shift, if posed { steps(i) } else { 0.0 }, pose.get(i).and_then(|q| q.glow)));
         }
     }
+    put_pieces(put, on_gpu, model, frame, pieces, origin, turn, about, tint, as_drawn);
+}
+
+/// How a part whose chain (`part_chain`) is `own` and `b` is drawn: its
+/// turn and shift as the world sees it, after the quarter turn
+/// (`quarter_turn`) and the free turn (`rot`, about `about`).
+fn seen_part(quarter_turn: Quat, rot: Quat, about: Vec3, own: Quat, b: Vec3) -> (Quat, Vec3) {
+    let centre = Vec3::new(0.5, 0.5, 0.0);
+    let seen = quarter_turn * own * quarter_turn.inverse();
+    (rot * seen, about + rot * (-(seen * centre) + quarter_turn * (own * centre) + quarter_turn * (b - centre) + centre - about))
+}
+
+/// A model held on part `on` of `figure`, drawn as `draw` draws the figure
+/// posed by `pose` (its feet at `origin`, facing `look`, turned
+/// `free_turn`): the held model's pivot (the middle of its bottom, where it
+/// stands) at the part's joint, turned as the part is and by `turn` (in the
+/// part's directions, about that point); a held figure of parts as it
+/// stands. Its depth a step nearer than the part's, so a grip inside a
+/// hand shows. Only the picture.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn draw_held(put: &mut Put, on_gpu: Option<&mut Vec<ModelDraw>>, figure: &VoxModel, pose: &[PartPose], on: usize, held: &VoxModel, frame: usize, turn: Quat, origin: Vec3, look: IVec2, free_turn: Quat, tint: Option<[u8; 4]>) {
+    let quarter_turn = look_turn(look);
+    let rot = if free_turn == Quat::IDENTITY { free_turn } else { quarter_turn * free_turn * quarter_turn.inverse() };
+    let quarters = match (look.x, look.y) {
+        (0, 1) => 0,
+        (1, 0) => 1,
+        (0, -1) => 2,
+        _ => 3,
+    };
+    let about = crate::render::turn_centre(figure.size);
+    let mut chain: Vec<Option<(Quat, Vec3)>> = vec![None; figure.parts.len()];
+    let (own, b) = part_chain(figure, pose, on, &mut chain);
+    let mut nearer = 1.0;
+    let mut i = on;
+    while let Some(p) = figure.parts[i].parent.filter(|_| nearer < 17.0) {
+        (i, nearer) = (p, nearer + 1.0);
+    }
+    // A point `p` of the held model (from its pivot's low corner) lies in
+    // the figure's own directions at `own · turn · (p − grip) + joint`,
+    // carried by the part's chain: as a part of the figure whose chain is
+    // `own · turn` and `b + own · joint − own · turn · grip`.
+    let grip = Vec3::new(0.5, 0.5, 0.0);
+    let joint = figure.parts[on].joint;
+    let held_turn = own * turn;
+    let mut pieces: Vec<Piece> = Vec::new();
+    if held.parts.is_empty() {
+        let frame = frame.min(held.frames.len() - 1);
+        let (turned, shift) = seen_part(quarter_turn, rot, about, held_turn, b + own * joint - held_turn * grip);
+        pieces.push((held.bank.get(frame).cloned(), &held.glass[frame], &held.visible[frame], held.covered.get(frame).map_or(&[][..], |c| &c[..]), turned, shift, nearer, None));
+        put_pieces(put, on_gpu, held, frame, pieces, origin, quarters, about, tint, false);
+        return;
+    }
+    let mut held_chain: Vec<Option<(Quat, Vec3)>> = vec![None; held.parts.len()];
+    for k in 0..held.parts.len() {
+        let (part_turn, part_shift) = part_chain(held, &[], k, &mut held_chain);
+        let p = &held.parts[k];
+        if p.voxels.is_empty() {
+            continue;
+        }
+        let (turned, shift) = seen_part(quarter_turn, rot, about, held_turn * part_turn, b + own * joint + held_turn * (part_shift - grip));
+        let bank = (!held.bank.is_empty()).then(|| p.bank.clone());
+        pieces.push((bank, &p.glass, &p.visible, &p.covered, turned, shift, nearer, None));
+    }
+    put_pieces(put, on_gpu, held, 0, pieces, origin, quarters, about, tint, false);
+}
+
+/// The voxels of `pieces` (each a figure's part or a frame whole, of
+/// `model`'s frame `frame`) drawn as `draw` draws them: into the bank's
+/// draws where there is a bank, the rest as cubes through `put`; `turn` the
+/// quarter turns, `about` the free turn's centre (`render::turn_centre` of
+/// the figure the pieces are drawn on).
+#[allow(clippy::too_many_arguments)]
+fn put_pieces(put: &mut Put, mut on_gpu: Option<&mut Vec<ModelDraw>>, model: &VoxModel, frame: usize, pieces: Vec<Piece>, origin: Vec3, turn: u32, about: Vec3, tint: Option<[u8; 4]>, as_drawn: bool) {
+    let pivot = IVec3::new(model.size.x / 2, model.size.y / 2, 0);
+    let metal = model.metal.get(frame);
+    let shade = model.shade.get(frame);
+    let facets = model.facets.get(frame);
+    let glow = model.glow.get(frame);
     // What each set of lit faces (bits in mesh::DIRS order) becomes after
     // the turn, once for all the voxels.
     let dirs = crate::mesh::DIRS;
@@ -299,15 +370,13 @@ pub(super) fn pieces<'a>(model: &'a VoxModel, frame: usize, look: IVec2, free_tu
         pieces.push((None, &model.visible[frame], rot, crate::render::turn_about(rot, about)));
     } else {
         let mut chain: Vec<Option<(Quat, Vec3)>> = vec![None; model.parts.len()];
-        let centre = Vec3::new(0.5, 0.5, 0.0);
         for i in 0..model.parts.len() {
             let (own, b) = part_chain(model, pose, i, &mut chain);
             if model.parts[i].voxels.is_empty() {
                 continue;
             }
-            let seen = quarter_turn * own * quarter_turn.inverse();
-            let shift = about + rot * (-(seen * centre) + quarter_turn * (own * centre) + quarter_turn * (b - centre) + centre - about);
-            pieces.push((Some(i), &model.parts[i].visible, rot * seen, shift));
+            let (turned, shift) = seen_part(quarter_turn, rot, about, own, b);
+            pieces.push((Some(i), &model.parts[i].visible, turned, shift));
         }
     }
     Pieces { frame, turn, pieces }

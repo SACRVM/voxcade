@@ -55,6 +55,7 @@ impl<G: Game> Session<G> {
         let (view_proj, light_vp, eye) = view;
         Drawing {
             thing_poses: Vec::new(),
+            figures: Vec::new(),
             alpha,
             title: false,
             snap: self.cfg.camera.snap,

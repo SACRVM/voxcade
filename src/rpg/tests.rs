@@ -291,3 +291,38 @@ fn a_fight_plays_the_same_twice() {
     };
     assert_eq!(play(), play());
 }
+
+/// A figure with the rig's hands, 32 tall, and a weapon's model.
+const HANDS: &str = "format = \"voxcade voxel 1\"\nsize = [2, 2, 2]\n\n[palette]\na = \"#808080\"\n\n[[part]]\nname = \"body\"\nlayers = \"\"\"\naa\naa\n\naa\naa\n\"\"\"\n\n[[part]]\nname = \"hand_right\"\nparent = \"body\"\njoint = [1, 0, 1]\n";
+
+/// The hero's figure holds the first weapon of its first attack between
+/// blows, the blow's own while it attacks with one that has a model, in
+/// the hand the weapon names.
+#[test]
+fn a_hero_holds_its_blows_weapon_and_else_its_first() {
+    let mut cfg = config(&[]);
+    let hero = cfg.things.get_mut("hero").unwrap();
+    hero.insert("model".into(), "hero.vvx".into());
+    hero.insert("rig".into(), "humanoid".into());
+    let weapons = cfg.game.get_mut("weapons").unwrap().as_table_mut().unwrap();
+    weapons["sword"].as_table_mut().unwrap().insert("model".into(), "sword.vvx".into());
+    let bow = weapons["bow"].as_table_mut().unwrap();
+    bow.insert("model".into(), "bow.vvx".into());
+    bow.insert("hand".into(), "left".into());
+    let rules = Rules::from_game(&cfg, |_| Some(IVec3::new(2, 2, 2))).unwrap();
+    let markers = [Marker { kind: rules.find("hero").unwrap(), cell: IVec3::new(40, 40, 1) }];
+    let mut g = Rpg::new(floor(), &cfg, rules, &markers);
+    let hero = first(&g, "hero");
+    assert_eq!(g.held(g.things.get(hero).unwrap()), Some(("sword.vvx", "hand_right")), "between blows its first attack's");
+    g.status.stock[0].insert("bow".into(), 30);
+    let shoot = press(&g, "shoot");
+    run(&mut g, &shoot, 2);
+    assert_eq!(g.held(g.things.get(hero).unwrap()), Some(("bow.vvx", "hand_left")), "shooting, the bow in its left hand");
+    // The figure lacks the left hand that holds the bow.
+    let models: BTreeMap<&str, crate::vox::VoxModel> = [("hero.vvx", crate::vvx::read(HANDS).unwrap()), ("sword.vvx", crate::vvx::read(HANDS).unwrap()), ("bow.vvx", crate::vvx::read(HANDS).unwrap())].into();
+    let e = format!("{:#}", check_held(&g.rules, |f| models.get(f)).unwrap_err());
+    assert_eq!(e, "c.things.hero: its model hero.vvx has no part hand_left to hold bow.vvx (c.weapons.bow.model); an empty part hand_left at the hand holds it");
+    let none: BTreeMap<&str, crate::vox::VoxModel> = [("hero.vvx", crate::vvx::read(HANDS).unwrap())].into();
+    let e = format!("{:#}", check_held(&g.rules, |f| none.get(f)).unwrap_err());
+    assert!(e.starts_with("c.weapons.bow.model = \"bow.vvx\": no model of the game"), "{e}");
+}

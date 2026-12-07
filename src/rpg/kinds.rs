@@ -335,6 +335,10 @@ pub struct WeaponRules {
     pub animation: String,
     /// The blow comes the other way (the second of a chain coming back).
     pub mirror: bool,
+    /// The model a figure with a rig holds while it attacks with it (a file of the game).
+    pub model: String,
+    /// The hand that holds its model: "right" or "left".
+    pub hand: String,
 }
 
 impl Default for WeaponRules {
@@ -367,6 +371,8 @@ impl Default for WeaponRules {
             lunge: 0.0,
             animation: String::new(),
             mirror: false,
+            model: String::new(),
+            hand: "right".to_string(),
         }
     }
 }
@@ -378,6 +384,9 @@ pub struct Weapon {
     pub rules: WeaponRules,
     /// How a figure with a rig moves to it (`animation`).
     pub animation: Option<crate::session::Animation>,
+    /// The model held, and the part that holds it (`hand_right`,
+    /// `hand_left`).
+    pub held: Option<(String, &'static str)>,
     pub combo: Option<usize>,
     pub projectile: Option<usize>,
 }
@@ -415,7 +424,7 @@ fn known_sound(cfg: &GameConfig, s: &str) -> bool {
 }
 
 /// The weapons a game writes (`c.weapons`), by name, `like` resolved.
-fn weapon_tables(cfg: &GameConfig) -> Result<BTreeMap<String, toml::Table>> {
+pub(super) fn weapon_tables(cfg: &GameConfig) -> Result<BTreeMap<String, toml::Table>> {
     let mut tables: BTreeMap<String, toml::Table> = BTreeMap::new();
     if let Some(section) = cfg.game.get("weapons") {
         let toml::Value::Table(section) = section else { bail!("c.weapons is a table") };
@@ -508,7 +517,16 @@ impl Rules {
                 "" => None,
                 a => Some(crate::session::Animation::from_name(a).with_context(|| format!("{} = \"{a}\": no such animation (the engine's: {})", what("animation"), crate::session::Animation::NAMES.join(", ")))?),
             };
-            weapons.push(Weapon { rules, animation, combo, projectile });
+            let hand = match rules.hand.as_str() {
+                "right" => "hand_right",
+                "left" => "hand_left",
+                h => bail!("{} = \"{h}\": \"right\" or \"left\"", what("hand")),
+            };
+            let held = match rules.model.as_str() {
+                "" => None,
+                m => Some((m.to_string(), hand)),
+            };
+            weapons.push(Weapon { rules, animation, held, combo, projectile });
         }
         let mut actions = attack_actions(cfg);
         for a in &cfg.actions {

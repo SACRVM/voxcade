@@ -695,12 +695,13 @@ local Frame = {}
 
 ---Draws a model where a thing stands, facing its way. file is any model file of the game, by its path in the game folder ("sheet.vvx", "props/sheet.vvx"): loaded the first time it is drawn, let go when the level is left; a file that is not there is a mistake. The thing is a thing, never a point.
 ---- index: which of its frames, from 0. Without it, its kind's frames for what it does (c.things.NAME.frames: idle, walk, jump), else the model's own: 0 standing, 1 in the air, the rest walking, a frame every half its height walked.
+---- { on = "hand_right", frame = n }: held on that part of the thing's figure as it is drawn this picture (its kind's, moved by its rig, swing and frame:pose, or the script's frame:model): the model's pivot (the middle of its bottom, where it stands) at the part's joint, turned as the part is, rotation turning it further about that point. A sword, a shield, a lantern, a helmet. Drawn as it stands, no pose; a part the thing's figure lacks is a mistake; nothing where the figure is not drawn.
 ---- rotation: turns it further, in degrees about its middle (the voxel at half its height over its pivot). { roll = 20 } banks a ship right, { rotation = 45 } faces a diagonal, { pitch = 10 } lifts its nose. Roll is taken first, then pitch, then rotation, as for a level's piece. Off the quarter turns its voxels leave the grid.
 ---- pose: moves a figure of parts (a model whose parts have names: head, body, arm_left ...), each part by its name, a rotation about its joint, what hangs on it moving along. { head = { rotation = 30 }, arm_right = { pitch = 90 } } raises the right arm forward. offset = { x, y, z } moves a part by voxels (fractions too) after its rotation: { bust = { pitch = 10, offset = { 0, 1, 0 } } }. glow = 1 makes every voxel of a part shine in its own color, glow = 0 puts out one that glows in the file (a PoseEntry). It goes over its kind's swing or rig (c.things.NAME.swing, rig).
 ---A kind with rotates = "free" faces exactly its way (a diagonal too), else the nearest quarter turn. A model's pivot is the middle cell of its size across and deep: of an even size one voxel off the middle, so facing -y or sideways it fills cells a voxel further on the flipped axis (use odd sizes where that matters).
 ---@param file string
 ---@param thing Thing
----@param index? integer
+---@param index? integer|{ on: string, frame: integer? }
 ---@param rotation? Rotation
 ---@param pose? table<string, PoseEntry>
 function Frame:model(file, thing, index, rotation, pose) end

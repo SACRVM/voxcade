@@ -547,6 +547,18 @@ settings. Several players: `player` is seat 1, the others are in
   same. In place of the kind's `swing` and of its frames for what it
   does; `frame:model`'s pose and `frame:pose` lie over it. A model with
   none of the rig's parts is a mistake as the game loads.
+  Held models (the same draft's §1.4): a model drawn on a part of a
+  figure as it is drawn that picture, its pivot (the middle of its
+  bottom) at the part's joint, turned as the part is
+  (`figures::draw_held`, `Drawing::held`); the rig's empty parts
+  `hand_left` and `hand_right` hold them. `frame:model(file, thing, { on =
+  "hand_right" })` from the script (rotation turning it further about
+  that point; no pose; a part the figure lacks a mistake), and with the
+  RPG kit a weapon's `model` in its `hand` (`"right"` unless `"left"`):
+  the blow's weapon while it attacks with one that has a model, else a
+  hero's first action's first weapon with one, a fighter's first; a
+  figure with a rig lacking that hand is a mistake as the game loads.
+  Only the picture.
   `frame:pose(thing, pose)` poses a level's piece for this picture only
   (the owner's, 2026-11-22), over its `thing.state.parts`: per part a
   rotation turned on top, an offset added, a glow in place of the

@@ -106,7 +106,7 @@ impl<K: Kit> LuaGame<K> {
         }
         for cmd in self.drawn.borrow().iter() {
             match cmd {
-                Cmd::Model { file, thing, frame, turn, pose } => {
+                Cmd::Model { file, thing, frame, turn, pose, on: None } => {
                     let Some(t) = self.stage.seen(*thing) else { continue };
                     let kind = self.stage.kinds.get(t.kind);
                     let frame = frame.unwrap_or_else(|| out.figure_frame(file, kind.map_or(&NO_FRAMES, |k| &k.frames), t.body));
@@ -144,8 +144,20 @@ impl<K: Kit> LuaGame<K> {
                 // A model whole on the HUD, from the bank in a pass of its
                 // own over the flat HUD.
                 Cmd::Whole { file, frame, x, y, turn, pose, outline, opacity } => out.hud_model(file, *frame, (*x, *y), *turn, pose, *outline, *opacity),
-                // The pieces' (`picture_pose`); the HUD's, drawn by `hud`.
+                // The pieces' (`picture_pose`); the HUD's, drawn by `hud`;
+                // what is held, below.
                 _ => {}
+            }
+        }
+        // What is held on a part, once every figure is drawn (the kits'
+        // and the script's, in any order).
+        for cmd in self.drawn.borrow().iter() {
+            let Cmd::Model { file, thing, frame, turn, on: Some(part), .. } = cmd else { continue };
+            let [round, pitch, roll] = *turn;
+            if let Err(e) = out.held(self.stage.drawn_key(*thing), part, file, frame.unwrap_or(0), crate::session::turning(round, pitch, roll))
+                && self.halted.borrow().is_none()
+            {
+                self.halt(anyhow::anyhow!("frame:model: {e}"));
             }
         }
     }

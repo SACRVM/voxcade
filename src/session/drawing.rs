@@ -67,6 +67,20 @@ pub struct Drawing<'a> {
     /// This picture's poses of things (`frame:pose`) by the key they are
     /// drawn under (`of_thing`), laid over what poses them otherwise.
     pub(super) thing_poses: Vec<(u32, Vec<PoseEntry>)>,
+    /// The figures of parts drawn with a thing this picture, as they were
+    /// drawn: what a held model hangs on (`held`).
+    pub(super) figures: Vec<FigureDrawn>,
+}
+
+/// A figure of parts as it was drawn with a thing (`Drawing::figures`).
+pub(super) struct FigureDrawn {
+    thing: u32,
+    model: String,
+    origin: Vec3,
+    look: IVec2,
+    turn: Quat,
+    pose: Vec<PartPose>,
+    tint: Option<[u8; 4]>,
 }
 
 /// How a model drawn whole on the HUD faces you unturned: its front (+y)
@@ -190,6 +204,7 @@ impl<'a> Drawing<'a> {
         let models = self.models;
         if let Some(m) = models.drawn(name) {
             self.picked(name, frame, origin, look, turn, &[]);
+            self.keep_figure(name, &m, origin, look, turn, &[], tint);
             self.put_model(&m, frame, origin, look, turn, tint);
         }
     }
@@ -212,8 +227,45 @@ impl<'a> Drawing<'a> {
         if let Some(m) = models.drawn(name) {
             let turns = self.picture_turns(&m.parts, pose);
             self.picked(name, frame, origin, look, turn, &turns);
+            self.keep_figure(name, &m, origin, look, turn, &turns, tint);
             self.put_posed(&m, frame, origin, look, turn, &turns, tint);
         }
+    }
+
+    /// A figure of parts drawn with a thing (`of_thing`), kept for what it
+    /// holds (`held`).
+    #[allow(clippy::too_many_arguments)]
+    fn keep_figure(&mut self, name: &str, m: &VoxModel, origin: Vec3, look: IVec2, turn: Quat, pose: &[PartPose], tint: Option<[u8; 4]>) {
+        if let Some(thing) = self.thing.filter(|_| !m.parts.is_empty()) {
+            self.figures.retain(|f| f.thing != thing);
+            self.figures.push(FigureDrawn { thing, model: name.to_string(), origin, look, turn, pose: pose.to_vec(), tint });
+        }
+    }
+
+    /// The model `file` (frame `frame`) held on the part `part` of the
+    /// figure drawn this picture with the thing under key `thing`
+    /// (`of_thing`), its pivot at the part's joint, turned as the part is
+    /// and by `turn` besides (`figures::draw_held`), whitened as the figure
+    /// is. Nothing where no figure of parts was drawn with the thing; a
+    /// mistake naming the figure's parts where it has no such part.
+    pub fn held(&mut self, thing: u32, part: &str, file: &str, frame: usize, turn: Quat) -> Result<(), String> {
+        let models = self.models;
+        let Some(f) = self.figures.iter().rev().find(|f| f.thing == thing) else { return Ok(()) };
+        let Some(figure) = models.drawn(&f.model) else { return Ok(()) };
+        let Some(on) = figure.parts.iter().position(|p| p.name == part) else {
+            let parts: Vec<&str> = figure.parts.iter().map(|p| p.name.as_str()).collect();
+            return Err(format!("{} has no part \"{part}\" to hold {file} (its parts: {})", f.model, parts.join(", ")));
+        };
+        let Some(held) = models.drawn(file) else { return Ok(()) };
+        let (origin, look, free_turn, tint, pose) = (f.origin, f.look, f.turn, f.tint, f.pose.clone());
+        // Its box round the figure's, as far again as the held model reaches.
+        let middle = origin + Vec3::new(0.5, 0.5, figure.size.z as f32 * 0.5);
+        let reach = (figure.size.as_vec3().length() + held.size.as_vec3().length() * 2.0) * 0.5 + 1.0;
+        let was = self.thing;
+        self.thing = Some(thing);
+        self.put_drawn((middle - reach, middle + reach), &|put, on_gpu| draw_held(put, on_gpu, &figure, &pose, on, &held, frame, turn, origin, look, free_turn, tint));
+        self.thing = was;
+        Ok(())
     }
 
     /// This picture's poses of things (`frame:pose`), by the key each is
@@ -247,6 +299,7 @@ impl<'a> Drawing<'a> {
         let swung = super::moving(rig, swing, body, m.size.z as f32, ticks);
         let turns = self.picture_turns(&m.parts, &swung);
         self.picked(name, frame, origin, look, turn, &turns);
+        self.keep_figure(name, &m, origin, look, turn, &turns, tint);
         self.put_posed(&m, frame, origin, look, turn, &turns, tint);
     }
 
@@ -288,22 +341,29 @@ impl<'a> Drawing<'a> {
     #[allow(clippy::too_many_arguments)]
     pub(super) fn put_posed(&mut self, m: &VoxModel, frame: usize, origin: Vec3, look: IVec2, turn: Quat, pose: &[PartPose], tint: Option<[u8; 4]>) {
         let posed = pose.iter().any(PartPose::moves) || rests_turned(m);
-        // A piece stops lamps wherever it is, in view or not.
-        if self.piece && self.gather && self.fade >= 1.0 {
-            draw(&mut |_, _, _, _, _, _, _| {}, Some(&mut self.pieces), m, frame, origin, look, turn, pose, tint);
-        }
-        let (lo, hi) = if turn == Quat::IDENTITY && !posed {
+        let bounds = if turn == Quat::IDENTITY && !posed {
             let reach = (m.size.x.max(m.size.y) / 2 + 1) as f32;
             (origin - Vec3::new(reach, reach, 0.0), origin + Vec3::new(reach, reach, m.size.z as f32))
         } else {
             let (middle, reach) = (origin + Vec3::new(0.5, 0.5, m.size.z as f32 * 0.5), m.size.as_vec3().length() * 0.5 + 1.0);
             (middle - reach, middle + reach)
         };
+        self.put_drawn(bounds, &|put, on_gpu| draw(put, on_gpu, m, frame, origin, look, turn, pose, tint));
+    }
+
+    /// What `drawn` draws (`figures::draw`, `draw_held`), within the box
+    /// `lo` to `hi`: a piece's draws gathered for the lamps, a mover's,
+    /// left out out of view, only casting, or its draws and cubes.
+    fn put_drawn(&mut self, (lo, hi): (Vec3, Vec3), drawn: &dyn Fn(&mut Put, Option<&mut Vec<ModelDraw>>)) {
+        // A piece stops lamps wherever it is, in view or not.
+        if self.piece && self.gather && self.fade >= 1.0 {
+            drawn(&mut |_, _, _, _, _, _, _| {}, Some(&mut self.pieces));
+        }
         // What moves stops the lamps whose shadows are "all" wherever it is,
         // in view or not: its shadow may fall into the picture.
         if self.gather_movers && !self.piece && !self.shadow_only && self.fade >= 1.0 {
             let mut draws = Vec::new();
-            draw(&mut |_, _, _, _, _, _, _| {}, Some(&mut draws), m, frame, origin, look, turn, pose, tint);
+            drawn(&mut |_, _, _, _, _, _, _| {}, Some(&mut draws));
             if !draws.is_empty() {
                 self.movers.push(((lo, hi), (self.thing, draws)));
             }
@@ -321,7 +381,7 @@ impl<'a> Drawing<'a> {
             }
             self.cast_top = self.cast_top.max(hi.z);
             let from = self.draws.len();
-            draw(&mut |_, _, _, _, _, _, _| {}, Some(&mut self.draws), m, frame, origin, look, turn, pose, tint);
+            drawn(&mut |_, _, _, _, _, _, _| {}, Some(&mut self.draws));
             for d in &mut self.draws[from..] {
                 d.shadow_only = true;
             }
@@ -341,7 +401,7 @@ impl<'a> Drawing<'a> {
             let glow = if glow == 0 { 0.0 } else { (glow as f32 + 0.5) / 255.0 };
             voxels.add(corner, color, glow, color[3] as f32 / 255.0 * fade, metal, shade, turn, covered)
         };
-        draw(&mut put, (fade >= 1.0).then_some(&mut self.draws), m, frame, origin, look, turn, pose, tint);
+        drawn(&mut put, (fade >= 1.0).then_some(&mut self.draws));
         if !self.cull {
             self.bounds.resize(self.draws.len(), (lo, hi));
             let v = &mut self.voxels;

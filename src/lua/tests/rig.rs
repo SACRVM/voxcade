@@ -51,6 +51,12 @@ a
 a
 a
 """
+
+[[part]]
+name = "hand_right"
+at = [1, -1, 0]
+parent = "leg_right"
+joint = [1.5, -0.5, 0.5]
 "##;
 
 const BOX: &str = "format = \"voxcade voxel 1\"\nsize = [2, 2, 2]\n\n[palette]\na = \"#808080\"\n\n[[frame]]\nlayers = \"\"\"\naa\naa\n\naa\naa\n\"\"\"\n";
@@ -80,7 +86,7 @@ fn a_rigged_figure_walks_with_its_legs() {
     steps(&mut plain, 20);
     assert_eq!(halted(&g), "");
     let still = legs(&g);
-    assert_eq!(still.len(), 3, "a draw a part");
+    assert_eq!(still.len(), 3, "a draw a part (the hand empty)");
     said(&mut g, "world.state.go = true");
     said(&mut plain, "world.state.go = true");
     steps(&mut g, 14);
@@ -100,4 +106,50 @@ fn a_rig_on_a_model_without_its_parts_is_a_mistake() {
     assert!(e.contains("c.things.man.rig: its model box.vvx has none of the rig's parts (body, head, arm_left") && e.contains("no figure of parts"), "{e}");
     let wrong = code_world("rig-name", MAIN, &[("conf.lua", &conf("man.vvx").replace("humanoid", "dragon")), ("man.vvx", MAN)]);
     assert!(start_error(&wrong).contains("c.things.man.rig: \"dragon\" is no rig (the engine's: humanoid)"), "{}", start_error(&wrong));
+}
+
+const HOLD: &str = "function on_level_start()\n  level:fill(0, 0, 0, 63, 63, 0, 1)\n  level.state.man = level:spawn('man', 10, 30)\nend\n\
+function on_tick()\n  if world.state.go then level.state.man:walk({ x = 1, y = 0 }, 30) end\nend\n\
+function on_draw(frame)\n  frame:model('box.vvx', level.state.man, { on = 'hand_right' })\n  frame:model('man.vvx', level.state.man)\nend\n";
+
+/// A model held on a part (`frame:model`'s `on`) is drawn turned as the
+/// part is, wherever the script asks for it among the figure's draws; the
+/// run is the same as one never drawn.
+#[test]
+fn a_model_held_on_a_part_turns_with_it() {
+    let dir = code_world("rig-hold", HOLD, &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&dir);
+    let mut plain = game_in(&dir);
+    said(&mut g, "world.state.go = true");
+    said(&mut plain, "world.state.go = true");
+    steps(&mut g, 30);
+    steps(&mut plain, 30);
+    assert_eq!(halted(&g), "");
+    let drawn = legs(&g);
+    assert_eq!(drawn.len(), 4, "the figure's three parts and the box held");
+    let (leg, held) = (drawn[2], drawn[3]);
+    assert!(leg.dot(glam::Quat::IDENTITY).abs() < 0.9999, "the leg swings: {leg}");
+    assert!(leg.dot(held).abs() > 0.9999, "the box turns as the leg it hangs on: {leg} {held}");
+    assert_eq!(g.game.state_hash(), plain.game.state_hash(), "only the picture");
+}
+
+/// A part the figure lacks, or a pose for what is held, is a mistake.
+#[test]
+fn a_model_held_on_a_part_the_figure_lacks_is_a_mistake() {
+    let tail = code_world("rig-tail", &HOLD.replace("hand_right", "tail"), &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&tail);
+    steps(&mut g, 2);
+    let _ = legs(&g);
+    let e = halted(&g);
+    assert!(e.contains("frame:model: man.vvx has no part \"tail\" (its parts: body, leg_left, leg_right, hand_right)"), "{e}");
+    let posed = code_world("rig-posed", &HOLD.replace("{ on = 'hand_right' }", "{ on = 'hand_right' }, nil, { body = { pitch = 10 } }"), &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&posed);
+    steps(&mut g, 2);
+    let _ = legs(&g);
+    assert!(halted(&g).contains("frame:model: a model held on a part is drawn as it stands; no pose"), "{}", halted(&g));
+    let key = code_world("rig-key", &HOLD.replace("{ on = 'hand_right' }", "{ at = 'hand_right' }"), &[("conf.lua", &conf("man.vvx")), ("man.vvx", MAN), ("box.vvx", BOX)]);
+    let mut g = game_in(&key);
+    steps(&mut g, 2);
+    let _ = legs(&g);
+    assert!(halted(&g).contains("frame:model: the third is a frame or { on = part, frame = n }; no key at"), "{}", halted(&g));
 }

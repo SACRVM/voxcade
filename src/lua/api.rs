@@ -850,12 +850,15 @@ pub const API: &[Item] = &[
             says it." },
     Item { of: "screen", name: "flash", what: Method { params: &[("strength", "number")], returns: "" },
         doc: "Flashes the screen white, 0..1 (times c.effects.screen_flash); it fades by itself. Players can turn flashes off." },
-    Item { of: "frame", name: "model", what: Method { params: &[("file", "string"), ("thing", "Thing"), ("index?", "integer"), ("rotation?", "Rotation"), ("pose?", "table<string, PoseEntry>")], returns: "" },
+    Item { of: "frame", name: "model", what: Method { params: &[("file", "string"), ("thing", "Thing"), ("index?", "integer|{ on: string, frame: integer? }"), ("rotation?", "Rotation"), ("pose?", "table<string, PoseEntry>")], returns: "" },
         doc: "Draws a model where a thing stands, facing its way. file is any model file of the game, by its path in the game folder \
             (\"sheet.vvx\", \"props/sheet.vvx\"): loaded the first time it is drawn, let go when the level is left; a file that is not there \
             is a mistake. The thing is a thing, never a point.\n- index: which of its frames, from 0. Without it, its kind's frames for what \
             it does (c.things.NAME.frames: idle, walk, jump), else the model's own: 0 standing, 1 in the air, the rest walking, a frame \
-            every half its height walked.\n- rotation: turns it further, in degrees about its middle (the voxel at half its height over its \
+            every half its height walked.\n- { on = \"hand_right\", frame = n }: held on that part of the thing's figure as it is drawn this picture (its kind's, \
+            moved by its rig, swing and frame:pose, or the script's frame:model): the model's pivot (the middle of its bottom, where it \
+            stands) at the part's joint, turned as the part is, rotation turning it further about that point. A sword, a shield, a lantern, \
+            a helmet. Drawn as it stands, no pose; a part the thing's figure lacks is a mistake; nothing where the figure is not drawn.\n- rotation: turns it further, in degrees about its middle (the voxel at half its height over its \
             pivot). { roll = 20 } banks a ship right, { rotation = 45 } faces a diagonal, { pitch = 10 } lifts its nose. Roll is taken \
             first, then pitch, then rotation, as for a level's piece. Off the quarter turns its voxels leave the grid.\n- pose: moves a \
             figure of parts (a model whose parts have names: head, body, arm_left ...), each part by its name, a rotation about its joint, \

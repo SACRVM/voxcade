@@ -607,9 +607,19 @@ pub fn humanoid(d: &Doing, tall: f32) -> impl Fn(&str) -> PartPose + use<> {
         }
         pose
     };
+    // Drawing a bow, the hand that holds it stands it upright: what a
+    // hand holds points forward while the arm hangs, so with the arm
+    // raised forward it would lie along the arrow.
+    let bow = match &d.blow {
+        Some(b) if b.animation == Animation::Bow && !d.down && d.dodge.is_none() && d.stagger.is_none() => Some((if b.mirror { "hand_right" } else { "hand_left" }, blow_weight(b))),
+        _ => None,
+    };
     move |name: &str| match pose.part(name) {
         Some(l) => PartPose { turn: turning(l.round, l.pitch, l.roll), offset: l.offset * scale, glow: None },
-        None => PartPose::REST,
+        None => match bow {
+            Some((hand, w)) if hand == name => PartPose::turned(turning(0.0, -90.0 * w, 0.0)),
+            _ => PartPose::REST,
+        },
     }
 }
 

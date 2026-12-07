@@ -2647,7 +2647,12 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   "humanoid"` moves them by the engine's built-in movements
   (`src/session/moves.rs`, `humanoid`, `moving`: a pure function of the
   body, `Body::before`, and with the RPG kit the blow's phase by its
-  weapon's `animation` and `mirror`; tests `src/lua/tests/rig.rs`), `frame:model`'s pose
+  weapon's `animation` and `mirror`; tests `src/lua/tests/rig.rs`), a
+  model held on a part (`frame:model`'s `{ on = "hand_right" }`, an RPG
+  weapon's `model` and `hand`: `figures::draw_held`, `Drawing::held`, its
+  pivot at the part's joint; the rig's empty `hand_left`/`hand_right`;
+  tests `a_model_held_on_a_part_turns_with_it`,
+  `a_hero_holds_its_blows_weapon_and_else_its_first`), `frame:model`'s pose
   turns them by name (`Drawing::model_posed`, `part_chain`); a part may
   rest turned (`rotation`, `pitch`, `roll` on its `[[part]]`, the root's
   too: `vox::Part::rest`, the owner, 2026-11-12: "die grund figur muss

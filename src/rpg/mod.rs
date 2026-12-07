@@ -1277,6 +1277,26 @@ impl Rpg {
         d
     }
 
+    /// The model a figure holds and the part that holds it: its blow's
+    /// weapon's while it attacks with one that has a model, else a hero's
+    /// first action's first weapon with one (the actions in their order),
+    /// a fighter's first.
+    fn held(&self, t: &crate::sim::things::Thing<Brain>) -> Option<(&str, &'static str)> {
+        let of = |w: usize| self.rules.weapons[w].held.as_ref().map(|(file, hand)| (file.as_str(), *hand));
+        let f = t.brain.fight()?;
+        if let Some(held) = f.act.as_ref().and_then(|a| of(a.weapon)) {
+            return Some(held);
+        }
+        match (&t.brain, &self.rules.kinds[t.kind].rules) {
+            (Brain::Hero(h), KindRules::Hero(r)) => (0..self.rules.actions.len()).filter_map(|a| self.weapon_for(h, r, a)).find_map(of),
+            (Brain::Fighter(x), KindRules::Fighter(r)) => match x.weapon {
+                Some(w) => of(w),
+                None => r.weapon.as_ref()?.names().iter().filter_map(|w| self.rules.weapon(w)).find_map(of),
+            },
+            _ => None,
+        }
+    }
+
     fn frame(&self, t: &crate::sim::things::Thing<Brain>) -> usize {
         let k = &self.rules.kinds[t.kind];
         if let Some((pose, from)) = &t.pose
@@ -1368,11 +1388,20 @@ impl Game for Rpg {
                 specs.push(ModelSpec { name: file.clone(), file, shaped: true });
             }
         }
+        // The models the weapons are held by: only drawn.
+        for table in kinds::weapon_tables(cfg)?.values() {
+            if let Some(toml::Value::String(file)) = table.get("model")
+                && !specs.iter().any(|s| &s.file == file)
+            {
+                specs.push(ModelSpec { name: file.clone(), file: file.clone(), shaped: false });
+            }
+        }
         Ok(specs)
     }
 
     fn load(setup: Setup) -> anyhow::Result<Self> {
         let rules = Rules::from_game(setup.cfg, |file| setup.models.get(file).map(|m| m.size))?;
+        check_held(&rules, |file| setup.models.get(file))?;
         Ok(Self::new(setup.world, setup.cfg, rules, &setup.markers))
     }
 
@@ -1502,6 +1531,11 @@ impl Game for Rpg {
                 Some(_) => {
                     let moved = crate::session::humanoid(&self.doing(t, ticks), k.height);
                     out.model_posed(model, 0, origin, t.body.look, turn, &moved, tint);
+                    // What it holds: a figure without the hand draws it not
+                    // (`check_held` says so as the game loads).
+                    if let Some((file, hand)) = self.held(t) {
+                        let _ = out.held(t.id.raw(), hand, file, 0, Default::default());
+                    }
                 }
                 None => {
                     let swung = crate::session::swinging(&k.swing, &t.body, k.height);
@@ -1631,6 +1665,35 @@ impl Game for Rpg {
         }
         self.rules = Arc::new(rules);
     }
+}
+
+/// Each weapon's model is a model of the game, and a figure with a rig
+/// that may hold one (a hero's attacks, a fighter's weapons) has the part
+/// that holds it (`hand_right`, `hand_left`).
+fn check_held<'m>(rules: &Rules, model: impl Fn(&str) -> Option<&'m crate::vox::VoxModel>) -> anyhow::Result<()> {
+    for (w, name) in rules.weapons.iter().zip(&rules.weapon_names) {
+        if let Some((file, _)) = &w.held
+            && model(file).is_none()
+        {
+            anyhow::bail!("c.weapons.{name}.model = \"{file}\": no model of the game called that (a .vvx file in the game's folder)");
+        }
+    }
+    for k in &rules.kinds {
+        let (Some(_), Some(file)) = (k.rig, &k.model) else { continue };
+        let Some(m) = model(file) else { continue };
+        let names: Vec<&str> = match &k.rules {
+            KindRules::Hero(r) => r.attacks.values().flat_map(|l| l.names()).collect(),
+            KindRules::Fighter(r) => r.weapon.as_ref().map(|l| l.names()).unwrap_or_default(),
+            _ => Vec::new(),
+        };
+        for name in names {
+            let Some((held, hand)) = rules.weapon(name).and_then(|w| rules.weapons[w].held.as_ref()) else { continue };
+            if !m.parts.iter().any(|p| p.name == *hand) {
+                anyhow::bail!("c.things.{}: its model {file} has no part {hand} to hold {held} (c.weapons.{name}.model); an empty part {hand} at the hand holds it", k.name);
+            }
+        }
+    }
+    Ok(())
 }
 
 /// What `thing.attacking`, `thing.phase` and `thing.phase_left` say.

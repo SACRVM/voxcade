@@ -125,6 +125,7 @@ end
 /// table). The register's methods with a parameter that takes a table
 /// must each be here (`every_frame_method_reads_a_view_as_its_literal`).
 const CALLS: &[(&str, &str, &str, &str)] = &[
+    ("model", "index?", "frame:model('fig.vvx', level.state.r, T)", "{ on = 'arm', frame = 0 }"),
     ("model", "rotation?", "frame:model('fig.vvx', level.state.r, nil, T)", "{ rotation = 30, pitch = 10, roll = 5 }"),
     ("model", "pose?", "frame:model('fig.vvx', level.state.r, nil, nil, T)", "{ arm = { pitch = 20, offset = { 0, 0.5, 0 } } }"),
     ("model", "pose?", "frame:model('fig.vvx', level.state.r, nil, nil, { arm = T })", "{ roll = 15, offset = { 0.25, 0, 0 } }"),

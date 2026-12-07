@@ -6,7 +6,8 @@ use super::*;
 #[derive(Clone, Debug)]
 pub enum Cmd {
     /// `turn`: degrees round, nose up, rolled right (`session::turning`).
-    Model { file: String, thing: u32, frame: Option<usize>, turn: [f32; 3], pose: Vec<crate::session::PoseEntry> },
+    /// `on`: held on that part of the thing's figure as it is drawn.
+    Model { file: String, thing: u32, frame: Option<usize>, turn: [f32; 3], pose: Vec<crate::session::PoseEntry>, on: Option<String> },
     /// A level's piece posed for this picture over its state's pose
     /// (`frame:pose`).
     Pose { thing: u32, pose: Vec<crate::session::PoseEntry> },

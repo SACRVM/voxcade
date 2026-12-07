@@ -228,12 +228,41 @@ impl UserData for Frame {
         m.add_meta_method(MetaMethod::ToString, |_, _, ()| Ok("frame"));
         m.add_meta_function(MetaMethod::Index, |_, (_, key): (AnyUserData, Value)| -> mlua::Result<Value> { Err(no_such("frame", &key, None)) });
         m.add_meta_function(MetaMethod::NewIndex, |_, (_, key, _): (AnyUserData, Value, Value)| -> mlua::Result<()> { Err(not_settable("frame", &key, None)) });
-        m.add_method_mut("model", |_, o, (file, thing, frame, rotation, pose): (String, Value, Option<usize>, Option<Given>, Option<Given>)| {
+        m.add_method_mut("model", |lua, o, (file, thing, third, rotation, pose): (String, Value, Option<GivenValue>, Option<Given>, Option<Given>)| {
             // A model is drawn where a thing stands (at a point: not yet).
             if let Value::Table(_) = thing {
                 return Err(mlua::Error::runtime("frame:model(file, thing, ...): a model is drawn where a thing stands, so the second is a thing, not a point (for a model at a place: a thing of a kind without a behavior, placed there)"));
             }
             let thing = thing_id(&thing, "frame:model")?;
+            // The third: the frame, or { on = part, frame = n }.
+            let (frame, on) = match third.map(|g| g.0) {
+                None | Some(Value::Nil) => (None, None),
+                Some(Value::Table(t)) => {
+                    for pair in t.pairs::<Value, Value>() {
+                        let (key, _) = pair?;
+                        if !matches!(&key, Value::String(k) if matches!(&*k.to_str()?, "on" | "frame")) {
+                            return Err(mlua::Error::runtime(format!("frame:model: the third is a frame or {{ on = part, frame = n }}; no key {}", key.to_string()?)));
+                        }
+                    }
+                    let on: Option<String> = t.raw_get("on").map_err(|_| mlua::Error::runtime("frame:model: on is the name of a part of the thing's figure, \"hand_right\""))?;
+                    let frame: Option<usize> = t.raw_get("frame").map_err(|_| mlua::Error::runtime("frame:model: frame is a whole number from 0"))?;
+                    (frame, on)
+                }
+                Some(v) => (Some(<usize as mlua::FromLua>::from_lua(v, lua).map_err(|_| mlua::Error::runtime("frame:model: the third is a frame (a whole number from 0) or { on = part, frame = n }"))?), None),
+            };
+            if let Some(part) = &on {
+                if pose.is_some() {
+                    return Err(mlua::Error::runtime("frame:model: a model held on a part is drawn as it stands; no pose"));
+                }
+                // The part of the thing's figure, where its kind's model is one.
+                look(lua, |h| {
+                    let model = h.thing(thing).ok().and_then(|t| h.kinds.get(t.kind)).and_then(|k| k.model.as_ref());
+                    match model.and_then(|m| h.parts.get(m).map(|p| (m, p))) {
+                        Some((m, parts)) if !parts.iter().any(|p| p == part) => Err(mlua::Error::runtime(format!("frame:model: {m} has no part \"{part}\" (its parts: {})", parts.join(", ")))),
+                        _ => Ok(()),
+                    }
+                })?;
+            }
             // A model the game keeps, else any model file of the game,
             // loaded now if this is the first time it is drawn.
             let loaded = match (o.known.contains_key(&file), &o.needed) {
@@ -254,7 +283,7 @@ impl UserData for Frame {
                 }
                 None => Vec::new(),
             };
-            o.cmds.push(Cmd::Model { file, thing, frame, turn, pose: posed });
+            o.cmds.push(Cmd::Model { file, thing, frame, turn, pose: posed, on });
             Ok(())
         });
         // A level's piece or a thing posed for this picture alone, over its
