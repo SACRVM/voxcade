@@ -465,3 +465,21 @@ end
     g.look();
     assert_eq!(first_text(&g), "0 0 X X en", "a machine that only watches: seat 1's keys");
 }
+
+/// With the RPG kit a player's weapon's cooldown by its action
+/// (`player:cooldown`), its most hit points over its hp, its scales in its
+/// state; nil puts a scale back.
+#[test]
+fn the_rpg_players_cooldown_most_hp_and_scales_in_lua() {
+    let dir = template_copy("rpg", "rpg-numbers");
+    let mut g = game_in(&dir);
+    let said = |g: &mut Session<LuaGame>, code: &str| g.game.eval(code).unwrap();
+    steps(&mut g, 2);
+    assert_eq!(halted(&g), "");
+    assert_eq!(said(&mut g, "return player:cooldown('shoot')"), "0\t10", "the bow's, none running");
+    assert_eq!(said(&mut g, "player.state.max_hp = 50\nplayer.state.hp = 90\nreturn player.state.hp, player.state.max_hp"), "50\t50");
+    assert_eq!(said(&mut g, "player.state.move_speed_scale = 150\nreturn player.state.move_speed_scale"), "150");
+    assert_eq!(said(&mut g, "player.state.move_speed_scale = nil\nreturn player.state.move_speed_scale"), "100");
+    let e = g.game.eval("player.state.damage_scale = 5000").unwrap_err().to_string();
+    assert!(e.contains("0 to 1000"), "{e}");
+}

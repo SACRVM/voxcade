@@ -90,6 +90,9 @@ pub struct Act {
     pub weapon: usize,
     pub phase: Phase,
     pub left: u32,
+    /// The ticks of the phase whole (its weapon's, at the attacker's
+    /// attack speed).
+    pub length: u32,
     hit: Vec<Id>,
     action: Option<usize>,
     /// The next blow of the chain, asked for during this one.
@@ -100,7 +103,9 @@ pub struct Act {
 #[derive(Clone, Debug)]
 pub struct Fight {
     pub act: Option<Act>,
-    pub cooldown: u32,
+    /// Each weapon's cooldown running: its weapon, the ticks left and the
+    /// whole of it (a weapon on its cooldown waits, the others do not).
+    pub cools: Vec<Cool>,
     /// Ticks it stands staggered, and whether a hit may stagger it: not
     /// again until it has struck or dodged itself, or stood steady a while
     /// (`steady` ticks; no stun lock).
@@ -121,15 +126,79 @@ pub struct Fight {
     pub armor: Option<i32>,
     /// An attack the game asked for (`thing:attack`), begun at the tick's end.
     pub asked: Option<(usize, Option<Vec3>)>,
+    /// Its own scales (`thing.state.damage_scale` and the rest) and most
+    /// hit points (`max_hp`); None: all as its kind's.
+    pub own: Option<Box<Own>>,
 }
+
+/// A weapon's cooldown running (`Fight::cools`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Cool {
+    pub weapon: usize,
+    pub left: u32,
+    pub whole: u32,
+}
+
+/// A fighter's own numbers over its kind's: the damage it deals, how fast
+/// it attacks and walks, in whole percent (100 as its kind's), and its
+/// most hit points (None: its kind's `hp`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Own {
+    pub damage: u32,
+    pub attack_speed: u32,
+    pub move_speed: u32,
+    pub max_hp: Option<i32>,
+}
+
+impl Default for Own {
+    fn default() -> Self {
+        Self { damage: 100, attack_speed: 100, move_speed: 100, max_hp: None }
+    }
+}
+
+/// The scales a thing's state may set, each its range in whole percent.
+pub const SCALES: [(&str, std::ops::RangeInclusive<i64>); 3] = [("damage_scale", 0..=1000), ("attack_speed_scale", 25..=400), ("move_speed_scale", 25..=400)];
 
 impl Default for Fight {
     fn default() -> Self {
-        Self { act: None, cooldown: 0, stagger: 0, staggerable: true, steady: 0, hurt: 0, dodge: 0, dodge_safe: 0, dodge_way: Vec3::ZERO, dodge_cool: 0, way: Vec3::ZERO, armor: None, asked: None }
+        Self { act: None, cools: Vec::new(), stagger: 0, staggerable: true, steady: 0, hurt: 0, dodge: 0, dodge_safe: 0, dodge_way: Vec3::ZERO, dodge_cool: 0, way: Vec3::ZERO, armor: None, asked: None, own: None }
     }
 }
 
 impl Fight {
+    /// The ticks weapon `w` still waits.
+    pub fn cool_of(&self, w: usize) -> u32 {
+        self.cools.iter().find(|c| c.weapon == w).map_or(0, |c| c.left)
+    }
+
+    /// Every cooldown a tick nearer its end, those ended gone.
+    fn cool_on(&mut self) {
+        for c in &mut self.cools {
+            c.left = c.left.saturating_sub(1);
+        }
+        self.cools.retain(|c| c.left > 0);
+    }
+
+    /// Weapon `w` waits `ticks` now.
+    fn cool(&mut self, w: usize, ticks: u32) {
+        self.cools.retain(|c| c.weapon != w);
+        if ticks > 0 {
+            self.cools.push(Cool { weapon: w, left: ticks, whole: ticks });
+        }
+    }
+
+    /// Its own numbers, as set or its kind's.
+    pub fn own(&self) -> Own {
+        self.own.as_deref().copied().unwrap_or_default()
+    }
+
+    /// Ticks `ticks` of an attack at its attack speed (100: as many; 200:
+    /// half as many, a phase at least one where it had one).
+    fn quick(&self, ticks: u32) -> u32 {
+        let speed = self.own().attack_speed.max(1);
+        if speed == 100 || ticks == 0 { ticks } else { (ticks as u64 * 100 / speed as u64).max(1) as u32 }
+    }
+
     /// A tick nearer standing steady again: staggerable once it is.
     fn steady_on(&mut self) {
         if self.steady > 0 {
@@ -588,7 +657,9 @@ impl Rpg {
             let Some(Brain::Hero(h)) = self.things.get(id).map(|t| &t.brain) else { return };
             // The attack actions pressed (or held, where the weapon repeats).
             let wants = |action: usize| h.pressed.iter().any(|p| p.0 == action) || (held_now >> action & 1 == 1 && self.weapon_for(h, &r, action).is_some_and(|w| rules.weapons[w].rules.auto));
-            let attack = r.attacks.keys().filter_map(|a| rules.action(a)).find(|&a| wants(a));
+            // (One whose weapon waits on its cooldown gives way to the next.)
+            let waits = |action: usize| self.weapon_for(h, &r, action).is_some_and(|w| h.fight.cool_of(w) > 0);
+            let attack = r.attacks.keys().filter_map(|a| rules.action(a)).find(|&a| wants(a) && !waits(a));
             let combo = h.fight.act.as_ref().and_then(|a| a.action).is_some_and(wants);
             (attack, combo)
         };
@@ -600,7 +671,7 @@ impl Rpg {
         f.hurt = f.hurt.saturating_sub(1);
         f.steady_on();
         f.dodge_cool = f.dodge_cool.saturating_sub(1);
-        f.cooldown = f.cooldown.saturating_sub(1);
+        f.cool_on();
         if let Some(d) = dodge {
             h.pressed.retain(|p| p.0 != d);
             f.act = None;
@@ -633,7 +704,7 @@ impl Rpg {
         } else if !down {
             walk = wish;
             if let Some((action, weapon)) = choice
-                && f.cooldown == 0
+                && f.cool_of(weapon) == 0
             {
                 h.pressed.retain(|p| p.0 != action);
                 begin = Some((action, weapon));
@@ -645,7 +716,9 @@ impl Rpg {
             }
         }
         if f.dodge == 0 {
-            b.steer(walk.normalize_or_zero(), r.speed * walk.length().min(1.0), r.accel);
+            // (At its own walking speed: `move_speed_scale`.)
+            let pace = f.own().move_speed as f32 / 100.0;
+            b.steer(walk.normalize_or_zero(), r.speed * pace * walk.length().min(1.0), r.accel * pace);
         }
         turn(b, f.way, fights.rotation_speed);
         b.advance_in(world, &physics, half, &[]);
@@ -721,8 +794,8 @@ impl Rpg {
         let Some(t) = self.things.get_mut(id) else { return };
         let Some(f) = t.brain.fight_mut() else { return };
         f.way = way;
-        let (phase, left) = if w.rules.windup > 0 { (Phase::Windup, w.rules.windup) } else { (Phase::Strike, w.rules.strike) };
-        f.act = Some(Act { weapon, phase, left, hit: Vec::new(), action, next: false });
+        let (phase, left) = if w.rules.windup > 0 { (Phase::Windup, f.quick(w.rules.windup)) } else { (Phase::Strike, f.quick(w.rules.strike)) };
+        f.act = Some(Act { weapon, phase, left, length: left, hit: Vec::new(), action, next: false });
         // Without a wind-up it is turned at once.
         if phase == Phase::Strike {
             t.body.face(way);
@@ -759,6 +832,8 @@ impl Rpg {
     fn advance_act(&mut self, id: Id) {
         let Some(t) = self.things.get_mut(id) else { return };
         let Some(f) = t.brain.fight_mut() else { return };
+        let speed = f.own().attack_speed.max(1);
+        let quick = |ticks: u32| if speed == 100 || ticks == 0 { ticks } else { (ticks as u64 * 100 / speed as u64).max(1) as u32 };
         let Some(a) = &mut f.act else { return };
         let w = &self.rules.weapons[a.weapon];
         let lunge = w.rules.lunge;
@@ -773,17 +848,23 @@ impl Rpg {
         if a.left == 0 {
             match a.phase {
                 Phase::Windup => {
-                    (a.phase, a.left) = (Phase::Strike, w.rules.strike);
+                    (a.phase, a.left) = (Phase::Strike, quick(w.rules.strike));
+                    a.length = a.left;
                     strike = true;
                 }
                 Phase::Strike if a.next && w.combo.is_some() => combo = Some((w.combo.unwrap_or(0), a.action)),
-                Phase::Strike => (a.phase, a.left) = (Phase::Recovery, w.rules.recovery.max(1)),
+                Phase::Strike => {
+                    (a.phase, a.left) = (Phase::Recovery, quick(w.rules.recovery.max(1)));
+                    a.length = a.left;
+                }
                 Phase::Recovery => {
                     if a.next && let Some(next) = w.combo {
                         combo = Some((next, a.action));
                     } else {
                         let jitter = if w.rules.jitter > 0 { self.sim.rng.next_u32() % w.rules.jitter } else { 0 };
-                        f.cooldown = w.rules.cooldown + jitter;
+                        let weapon = a.weapon;
+                        let ticks = f.quick(w.rules.cooldown + jitter);
+                        f.cool(weapon, ticks);
                         f.act = None;
                     }
                 }
@@ -831,7 +912,7 @@ impl Rpg {
             Some(w) => vec![w],
             None => r.weapon.as_ref().map(|l| l.names().iter().filter_map(|w| self.rules.weapon(w)).collect()).unwrap_or_default(),
         };
-        let (busy, staggered, cooldown) = (me.fight.act.is_some(), me.fight.stagger > 0, me.fight.cooldown);
+        let (busy, staggered) = (me.fight.act.is_some(), me.fight.stagger > 0);
         let mut walk = Vec3::ZERO;
         let mut speed = r.speed;
         let mut turn_to = None;
@@ -848,8 +929,8 @@ impl Rpg {
                 let wr = &self.rules.weapons[w].rules;
                 if wr.reach > 0.0 { r.range.unwrap_or(wr.reach) + half } else { r.range.unwrap_or(90.0) }
             };
-            if !busy && !staggered && cooldown == 0 && sees {
-                attack = weapons.iter().copied().find(|&w| d <= reach_of(w));
+            if !busy && !staggered && sees {
+                attack = weapons.iter().copied().find(|&w| me.fight.cool_of(w) == 0 && d <= reach_of(w));
             }
             let close = weapons.iter().map(|&w| reach_of(w)).fold(0.0f32, f32::max) * 0.8;
             let keep = if r.distance > 0.0 { r.distance } else { close.max(half) };
@@ -905,7 +986,7 @@ impl Rpg {
         let f = &mut me.fight;
         f.hurt = f.hurt.saturating_sub(1);
         f.steady_on();
-        f.cooldown = f.cooldown.saturating_sub(1);
+        f.cool_on();
         if f.stagger > 0 {
             f.stagger -= 1;
             walk = Vec3::ZERO;
@@ -914,7 +995,8 @@ impl Rpg {
         } else if let Some(way) = turn_to {
             f.way = way;
         }
-        t.body.steer(walk, speed, r.accel);
+        let pace = f.own().move_speed as f32 / 100.0;
+        t.body.steer(walk, speed * pace, r.accel * pace);
         turn(&mut t.body, f.way, fights.rotation_speed);
         t.body.advance_in(world, &physics, half, &[]);
         if let Some(w) = attack {
@@ -977,7 +1059,10 @@ impl Rpg {
     /// `o` hit by weapon `weapon` from `from` (by `by`): armor off the
     /// damage, thrown back, staggered, white for a moment; its events.
     fn hit(&mut self, o: Id, w: &kinds::WeaponRules, weapon: usize, by: Option<Id>, from: Vec3) {
-        self.hit_by(o, w.damage, w.knockback.parts(), w.stagger, Some(self.rules.weapon_names[weapon].clone()), by, from);
+        // At the attacker's own damage (`damage_scale`, whole percent).
+        let scale = by.and_then(|b| self.things.get(b)).and_then(|t| t.brain.fight()).map_or(100, |f| f.own().damage);
+        let damage = if scale == 100 { w.damage } else { (w.damage as i64 * scale as i64 / 100) as i32 };
+        self.hit_by(o, damage, w.knockback.parts(), w.stagger, Some(self.rules.weapon_names[weapon].clone()), by, from);
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -1109,9 +1194,11 @@ impl Rpg {
             .map(|o| (o.id, o.body.distance_to(at)))
             .filter(|&(_, d)| d <= w.blast)
             .collect();
+        let scale = by.and_then(|b| self.things.get(b)).and_then(|t| t.brain.fight()).map_or(100, |f| f.own().damage);
+        let base = if scale == 100 { w.damage } else { (w.damage as i64 * scale as i64 / 100) as i32 };
         for (o, d) in near {
             let share = if w.falloff { 1.0 - d / w.blast } else { 1.0 };
-            let damage = ((w.damage as f32 * share).round() as i32).max(1);
+            let damage = ((base as f32 * share).round() as i32).max(1);
             self.hit_by(o, damage, w.knockback.parts(), w.stagger, Some(self.rules.weapon_names[weapon].clone()), by, at);
         }
     }
@@ -1264,12 +1351,12 @@ impl Rpg {
         } else if let Some(a) = &f.act {
             let w = &self.rules.weapons[a.weapon];
             if let Some(animation) = w.animation {
-                let (stroke, length) = match a.phase {
-                    Phase::Windup => (Stroke::Windup, w.rules.windup),
-                    Phase::Strike => (Stroke::Strike, w.rules.strike),
-                    Phase::Recovery => (Stroke::Recovery, w.rules.recovery),
+                let stroke = match a.phase {
+                    Phase::Windup => Stroke::Windup,
+                    Phase::Strike => Stroke::Strike,
+                    Phase::Recovery => Stroke::Recovery,
                 };
-                let length = length.max(1) as f32;
+                let length = a.length.max(1) as f32;
                 let ticks_in = length - a.left as f32 + ticks.fract();
                 d.blow = Some(Blow { animation, stroke, through: (ticks_in / length).clamp(0.0, 1.0), ticks_in, mirror: w.rules.mirror });
             }
@@ -1451,7 +1538,22 @@ impl Game for Rpg {
         h.u64(self.sim.tick).u64(self.sim.rng.state()).u64(self.sim.world.changes()).u64(self.sim.freeze as u64);
         h.u64(self.things.len() as u64);
         let fight = |h: &mut crate::hash::Stable, f: &Fight| {
-            h.u64(f.cooldown as u64).u64(f.stagger as u64).u64(f.staggerable as u64).u64(f.steady as u64).u64(f.hurt as u64);
+            // One cooldown running hashes as the one there was; more, each.
+            match f.cools.as_slice() {
+                [] => h.u64(0),
+                [c] => h.u64(c.left as u64),
+                cools => {
+                    h.u64(u64::MAX - cools.len() as u64);
+                    for c in cools {
+                        h.u64(c.weapon as u64).u64(c.left as u64).u64(c.whole as u64);
+                    }
+                    &mut *h
+                }
+            };
+            h.u64(f.stagger as u64).u64(f.staggerable as u64).u64(f.steady as u64).u64(f.hurt as u64);
+            if let Some(o) = f.own.as_deref() {
+                h.u64(o.damage as u64).u64(o.attack_speed as u64).u64(o.move_speed as u64).i32(o.max_hp.unwrap_or(-1));
+            }
             h.u64(f.dodge as u64).u64(f.dodge_safe as u64).u64(f.dodge_cool as u64).vec3(f.dodge_way).vec3(f.way);
             h.i32(f.armor.unwrap_or(-1));
             match &f.act {

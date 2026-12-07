@@ -136,6 +136,16 @@ for waking only on what is seen, the walking things of a team pushed
 apart; `thing.attacking`, `thing.phase`, `thing.phase_left` read
 `Host::doing`; `thing.state.armor`, a fighter's `thing.state.weapon`,
 a hero's `p.state.attacks` through `Kept::Number` and `Kept::Names`;
+each weapon its own cooldown (`Fight::cools`, hashed as before while
+one runs; `thing:cooldown(name)` its ticks left and whole,
+`Host::cooldown`), a fighter's own `damage_scale`, `attack_speed_scale`,
+`move_speed_scale` (whole percent, `rpg::SCALES`, `Fight::own`, hashed
+once set) and `max_hp` (`Host::max_hp`: `thing.state.hp` never set
+above it) in its state (the RPG world draft §3; tests
+`each_weapon_waits_on_its_own_cooldown`,
+`a_things_own_scales_change_its_damage_speed_and_most_hp`,
+`the_rpg_players_cooldown_most_hp_and_scales_in_lua`); a grid's cell
+`border` (an item's rarity);
 drops, chests, potions and a revive are the game's `main.lua`, the RPG
 template's too). `examples/rust_digger/` is a game in Rust on
 the engine alone (hills made in code, `Game::level`). The engine names no

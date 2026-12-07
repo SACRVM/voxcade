@@ -350,3 +350,63 @@ fn a_hero_pressing_into_a_wall_slides_along_it() {
     let gone = body(&g, hero).pos.x - was;
     assert!(gone > 20.0, "it slides along the wall: {gone} voxels in a second");
 }
+
+/// Each weapon waits on its own cooldown: the sword's holds back the next
+/// blow, not the bow; `thing:cooldown`'s answer by action or weapon.
+#[test]
+fn each_weapon_waits_on_its_own_cooldown() {
+    let mut cfg = config(&[]);
+    let weapons = cfg.game.get_mut("weapons").unwrap().as_table_mut().unwrap();
+    let sword = weapons["sword"].as_table_mut().unwrap();
+    sword.insert("cooldown".into(), toml::Value::Integer(60));
+    sword.insert("combo".into(), toml::Value::String(String::new()));
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1))]);
+    g.status.stock[0].insert("bow".into(), 30);
+    let hero = g.hero.unwrap();
+    use crate::lua::host::Host;
+    assert_eq!(g.cooldown(hero, "attack"), Ok((0, 60)), "none running: the weapon's");
+    let attack = press(&g, "attack");
+    g.run(&attack);
+    run(&mut g, &Input::default(), 40);
+    assert_eq!(doing(&g, hero), None, "the blow is over");
+    let (left, whole) = g.cooldown(hero, "sword").unwrap();
+    assert!(left > 0 && whole == 60, "the sword waits: {left} of {whole}");
+    g.run(&attack);
+    assert_eq!(doing(&g, hero), None, "no blow while the sword waits");
+    let shoot = press(&g, "shoot");
+    g.run(&shoot);
+    assert_eq!(doing(&g, hero).and_then(|d| d.0), Some("bow".to_string()), "the bow does not wait for the sword");
+    assert!(g.cooldown(hero, "kick").unwrap_err().contains("no action or weapon called 'kick'"));
+}
+
+/// A thing's own scales: twice the damage, attacks twice as quick, half
+/// the walking speed; its most hit points hold its hp down.
+#[test]
+fn a_things_own_scales_change_its_damage_speed_and_most_hp() {
+    use crate::lua::host::{Host, Kept};
+    let cfg = config(&[("dummy", "behavior = \"fighter\"\nhp = 100\nteam = \"enemies\"\nsight = 0\nheight = 16")]);
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(80, 80, 1)), ("dummy", IVec3::new(80, 88, 1))]);
+    let (hero, dummy) = (g.hero.unwrap(), first(&g, "dummy"));
+    g.set_player_kept("damage_scale", Kept::Number(200)).unwrap();
+    g.set_player_kept("attack_speed_scale", Kept::Number(200)).unwrap();
+    assert!(g.set_player_kept("attack_speed_scale", Kept::Number(500)).unwrap_err().contains("25 to 400"));
+    run(&mut g, &Input { up: true, ..Input::default() }, 2);
+    run(&mut g, &Input::default(), 20);
+    g.run(&press(&g, "attack"));
+    run(&mut g, &Input::default(), 2);
+    assert_eq!(doing(&g, hero).map(|d| d.1), Some("strike"), "a wind-up of 4 ticks in 2");
+    assert_eq!(g.things.get(dummy).unwrap().hp, 80, "twice the sword's 10");
+    // Half the walking speed.
+    g.set_player_kept("move_speed_scale", Kept::Number(50)).unwrap();
+    run(&mut g, &Input::default(), 30);
+    let start = body(&g, hero).pos;
+    run(&mut g, &Input { right: true, ..Input::default() }, 60);
+    let moved = (body(&g, hero).pos - start).x;
+    assert!((moved - 30.0).abs() < 4.0, "half of 60: {moved}");
+    // Its most hit points.
+    assert_eq!(g.player_kept("max_hp"), Some(Kept::Number(100)), "its kind's");
+    g.set_player_kept("max_hp", Kept::Number(40)).unwrap();
+    assert_eq!(g.status.hp, 40, "held down");
+    assert!(g.set_player_number("hp", 90));
+    assert_eq!(g.status.hp, 40, "never above it");
+}

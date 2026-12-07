@@ -840,7 +840,10 @@ fn seat_state(lua: &Lua, seat: usize) -> mlua::Result<Value> {
                 "score" if v < 0 => return Err(mlua::Error::runtime(format!("{what}: a score is 0 or more, not {v}"))),
                 "score" => h.seats[seat - 1].score = v as u32,
                 _ => match h.host.seat_figure(seat) {
-                    Some(f) => *h.host.get_mut(f).ok_or_else(|| mlua::Error::runtime(format!("{what}: its figure is gone")))?.hp = v as i32,
+                    Some(f) => {
+                        let most = h.host.max_hp(f).unwrap_or(i32::MAX) as i64;
+                        *h.host.get_mut(f).ok_or_else(|| mlua::Error::runtime(format!("{what}: its figure is gone")))?.hp = v.min(most) as i32;
+                    }
                     None => h.seats[seat - 1].hp = Some(v as i32),
                 },
             }
@@ -924,7 +927,9 @@ fn thing_state(lua: &Lua, id: u32) -> mlua::Result<Value> {
         if key == "hp" {
             let hp = whole(v, &what)?;
             return change(lua, &what, |h| {
-                *h.thing_mut(id)?.hp = hp as i32;
+                // Never above its most (`thing.state.max_hp`).
+                let most = h.host.max_hp(Id::from_raw(id)).unwrap_or(i32::MAX) as i64;
+                *h.thing_mut(id)?.hp = hp.min(most) as i32;
                 Ok(())
             });
         }

@@ -1687,7 +1687,12 @@ yet: areas' events, setting a light's colour or radius in code.
   `shots/reviews/rpg-kit-draft.md`): blows in three phases, `windup`,
   `strike`, `recovery`, that `thing.phase` and `thing.phase_left` tell,
   combos, knockback over `mass`, a stagger that cannot lock, armor in
-  whole percent (`thing.state.armor`), a dodge by the action `dodge`,
+  whole percent (`thing.state.armor`), each weapon waiting on its own
+  cooldown (`thing:cooldown(name)`: the ticks left and the whole, for a
+  HUD's circle), a fighter's own numbers in its state in whole percent
+  (`damage_scale`, `attack_speed_scale`, `move_speed_scale`, 100 as its
+  kind's) and its most hit points (`max_hp`, which `hp` is never set
+  above), a dodge by the action `dodge`,
   fighters that wake on a foe in sight and find their way round walls,
   projectiles as things of a kind. A target is the nearest standing
   thing of another team: a fighter of team `"player"` is a companion.

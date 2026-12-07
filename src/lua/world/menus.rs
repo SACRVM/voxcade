@@ -93,6 +93,8 @@ pub struct GridCell {
     pub thumb: Option<Arc<Thumb>>,
     pub count: Option<i64>,
     pub dim: bool,
+    /// The color of its frame (an item's rarity), else the grid's own.
+    pub border: Option<[u8; 4]>,
 }
 
 /// A model's front as a grid's slot shows it: each column and row (from
@@ -234,11 +236,15 @@ pub(super) fn grid(lua: &Lua, t: &Table) -> mlua::Result<Grid> {
             cells.push(match v?.0 {
                 Value::Table(c) => {
                     let at = format!("{WHAT}: cells[{}]", n + 1);
-                    known_keys(&c, &["icon", "model", "count", "dim"], &at)?;
-                    GridCell { icon: c.raw_get("icon")?, model: c.raw_get("model")?, thumb: None, count: c.raw_get("count")?, dim: c.raw_get::<Option<bool>>("dim")?.unwrap_or(false) }
+                    known_keys(&c, &["icon", "model", "count", "dim", "border"], &at)?;
+                    let border = match c.raw_get::<GivenValue>("border")?.0 {
+                        Value::Nil => None,
+                        v => Some(super::pose::color(Some(&v), &format!("{at}.border"), [255; 4])?),
+                    };
+                    GridCell { icon: c.raw_get("icon")?, model: c.raw_get("model")?, thumb: None, count: c.raw_get("count")?, dim: c.raw_get::<Option<bool>>("dim")?.unwrap_or(false), border }
                 }
                 Value::Boolean(false) => GridCell::default(),
-                _ => return Err(mlua::Error::runtime(format!("{WHAT}: cells[{}] is {{ icon =, model =, count =, dim = }}, or false for an empty slot", n + 1))),
+                _ => return Err(mlua::Error::runtime(format!("{WHAT}: cells[{}] is {{ icon =, model =, count =, dim =, border = }}, or false for an empty slot", n + 1))),
             });
         }
     }

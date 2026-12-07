@@ -475,6 +475,10 @@ local Player = {}
 ---With the platformer kit (c.kit = "platformer"):
 ---- pose: which set of its frames it shows (c.things.NAME.frames), from the tick it is set. A prop, a door or a sign always shows one ("open"; "idle" the first). Another kind shows it over its own animation ("attack"), nil for its own again. The hero's is player.state.pose.
 ---- goal: for a platform, "end" or "start": it goes to that end of its travel and stays (a trapdoor, a lift). nil: to and fro again.
+---With the RPG kit (c.kit = "rpg"), for a hero (player.state) and a fighter:
+---- armor: percent of every hit taken off, 0 to 90.
+---- max_hp: the most hit points it may have (its kind's hp unless set); hp is never set above it, a potion fills up to it.
+---- damage_scale, attack_speed_scale, move_speed_scale: whole percent, 100 as its kind's: the damage of its blows and shots (0 to 1000), how quick its attacks and their cooldowns (25 to 400: 200 twice as quick), how fast it walks (25 to 400). nil for 100.
 ---With the shooter kit (c.kit = "shooter"):
 ---- freed: for a captive. Set true: the cage bursts, it runs off.
 ---- flying: for a gunship, up in the air fighting. Only to read.
@@ -553,6 +557,13 @@ function Thing:near(other, distance) end
 ---@param y? number
 ---@param z? number
 function Thing:place(x, y, z) end
+
+---How long a weapon still waits before it attacks again, with the RPG kit (c.kit = "rpg"): two numbers, the ticks left and the whole of its cooldown (0 and the weapon's cooldown while it waits for nothing).
+---name is a weapon of c.weapons, or for a hero an action whose weapon it is: local left, whole = player:cooldown("shoot").
+---Each weapon waits on its own: a sword on its cooldown does not hold back a bow. For a cooldown circle on the HUD: 1 - left / whole is how far round it is.
+---@param name string
+---@return integer, integer
+function Thing:cooldown(name) end
 
 ---It attacks with a weapon of c.weapons, with the shooter kit (c.kit = "shooter"). It starts at the tick's end, then waits the weapon's cooldown before the next.
 ---- A blow: at the target, or the first in reach in front.
@@ -783,7 +794,7 @@ function Frame:hud(name, x, y, width, height) end
 ---@param menu Menu
 function Frame:menu(menu) end
 
----Draws an inventory's slots in rows, on a plate: cells, each { icon =, model =, count =, dim = } (an icon of c.icons, or a model file of the game shown from the front, a number at its corner, darker when dim) or false for an empty slot; columns across (up to 8 unless said), cell its size in UI voxels (18), at the chosen slot (from 1) edged in yellow, an optional title. In the middle unless x and y say where. With a name it is a panel the pointer says (input.pointer.hud), index the slot.
+---Draws an inventory's slots in rows, on a plate: cells, each { icon =, model =, count =, dim =, border = } (an icon of c.icons, or a model file of the game shown from the front, a number at its corner, darker when dim, its frame in the border's color: an item's rarity) or false for an empty slot; columns across (up to 8 unless said), cell its size in UI voxels (18), at the chosen slot (from 1) edged in yellow, an optional title. In the middle unless x and y say where. With a name it is a panel the pointer says (input.pointer.hud), index the slot.
 ---@param grid Grid
 function Frame:grid(grid) end
 

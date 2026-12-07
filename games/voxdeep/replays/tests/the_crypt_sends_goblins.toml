@@ -1,13 +1,13 @@
-# Voxcade replay: Voxdeep, 900 ticks, quit, score 20
+# Voxcade replay: Voxdeep, 900 ticks, quit, score 0
 version = 1
 game = "Voxdeep"
 fingerprint = "27ec1db62ebb760b"
 ticks = 900
 outcome = "quit"
-score = 20
+score = 0
 input = "none:40;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;left:10;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;right:20;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;down+dodge:2;none:12;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;up:30;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;up:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;left:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;right:20;shoot:2;none:16;shoot:2;none:16;shoot:2;none:56;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:1"
-checks = ["d8868994b75b960f", "cdf481b1dc6894da", "dd4e7545a4ff0d04", "b3a753a81bab2088", "0c1c3889c5adcae2", "a3567ad8442d415b", "68fe7c29a981dbce", "1bdb3a79e3016daa", "a0b13e828ef6ef4d", "8c7a2faba300989e", "0224e6d47006b806", "10ba6b68378f371a", "4d55d9b2f0f0cd48", "0f6c022a7c8f0c15", "4e0d17a56d2c2eb8"]
-final_state = "4e0d17a56d2c2eb8"
+checks = ["d8868994b75b960f", "cdf481b1dc6894da", "dd4e7545a4ff0d04", "b3a753a81bab2088", "0c1c3889c5adcae2", "a3567ad8442d415b", "68fe7c29a981dbce", "1bdb3a79e3016daa", "a0b13e828ef6ef4d", "8c7a2faba300989e", "965dcc3f127114c0", "ce5173403f783f0e", "e36b54b77100ccba", "06a5988cfaf1bb3c", "6c0c4585e53f7eeb"]
+final_state = "6c0c4585e53f7eeb"
 scenario = "the_crypt"
 
 [fingerprint_parts]

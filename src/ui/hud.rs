@@ -244,7 +244,7 @@ pub fn game_grid(out: &mut Vec<Instance>, g: &crate::lua::world::Grid, layout: &
         let cx = x + PAD + (i % g.columns) as f32 * (cell + gap);
         let cy = y + PAD + head + (i / g.columns) as f32 * (cell + gap);
         let chosen = g.at == Some(i);
-        let edge = if chosen { NUMBERS } else if c.dim { PLATE } else { PLATE_EDGE };
+        let edge = if chosen { NUMBERS } else if c.dim { PLATE } else { c.border.unwrap_or(PLATE_EDGE) };
         let size = cell as i32;
         for a in 0..size {
             for b in 0..size {

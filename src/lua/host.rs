@@ -420,6 +420,20 @@ pub trait Host: Any {
         None
     }
 
+    /// The most hit points a thing may have (`thing.state.max_hp`), which
+    /// `thing.state.hp` is never set above: None where its rules know none.
+    fn max_hp(&self, _id: Id) -> Option<i32> {
+        None
+    }
+
+    /// The cooldown of a thing's weapon (`thing:cooldown`), the weapon by
+    /// its name or by the action of a hero's that names it: the ticks left
+    /// and the whole of it (0 and the weapon's own while none runs); an
+    /// error naming the actions and weapons there are.
+    fn cooldown(&self, _id: Id, _name: &str) -> Result<(u32, u32), String> {
+        Err("no weapons with cooldowns without the RPG kit (c.kit = \"rpg\")".into())
+    }
+
     /// Keys of `player.state` its rules kept before and keep elsewhere now,
     /// with the new place (the shooter's `grenades`: the inventory's).
     fn moved_player_keys(&self) -> &'static [(&'static str, &'static str)] {
@@ -1989,6 +2003,14 @@ impl<A: Kit, B: Kit> Host for Either<A, B> {
 
     fn doing(&self, id: Id) -> Option<Doing> {
         each!(self, k => k.doing(id))
+    }
+
+    fn max_hp(&self, id: Id) -> Option<i32> {
+        each!(self, k => k.max_hp(id))
+    }
+
+    fn cooldown(&self, id: Id, name: &str) -> Result<(u32, u32), String> {
+        each!(self, k => k.cooldown(id, name))
     }
 
     fn set_stock(&mut self, item: &str, count: u32) {

@@ -58,6 +58,15 @@ impl Rpg {
                 let f = b.fight()?;
                 Some(Kept::Number(f.armor.or(self.rules.kinds[t.kind].fights.as_ref().map(|f| f.armor)).unwrap_or(0) as i64))
             }
+            ("max_hp", b) => b.fight().map(|f| Kept::Number(f.own().max_hp.unwrap_or_else(|| self.kind_max_hp(t.kind)) as i64)),
+            (scale, b) if super::SCALES.iter().any(|(k, _)| *k == scale) => {
+                let o = b.fight()?.own();
+                Some(Kept::Number(match scale {
+                    "damage_scale" => o.damage,
+                    "attack_speed_scale" => o.attack_speed,
+                    _ => o.move_speed,
+                } as i64))
+            }
             ("weapon", Brain::Fighter(f)) => f.weapon.map(|w| Kept::Text(self.rules.weapon_names[w].clone())),
             ("attacks", Brain::Hero(_)) => self.own_attacks(id),
             ("pose", _) => t.pose.as_ref().map(|(p, _)| Kept::Text(p.clone())),
@@ -65,7 +74,58 @@ impl Rpg {
         }
     }
 
+    /// Most hit points of a thing of kind `kind` unless it says: its kind's
+    /// `hp`, a hero's the run's (`c.state.player.hp`) where its kind has none.
+    fn kind_max_hp(&self, kind: usize) -> i32 {
+        let hp = self.rules.kinds[kind].hp;
+        if hp > 0 { hp } else { self.sim.cfg.state.player_number("hp").unwrap_or(0) as i32 }
+    }
+
+    /// The most hit points thing `id` may have (`thing.state.max_hp`).
+    pub(super) fn max_hp_of(&self, id: Id) -> Option<i32> {
+        let t = self.things.get(id)?;
+        let f = t.brain.fight()?;
+        Some(f.own().max_hp.unwrap_or_else(|| self.kind_max_hp(t.kind)))
+    }
+
     fn set_own_value(&mut self, id: Id, key: &str, value: Kept) -> Result<(), String> {
+        if let Some((_, range)) = super::SCALES.iter().find(|(k, _)| *k == key) {
+            let n = match value {
+                Kept::Number(n) if range.contains(&n) => n as u32,
+                Kept::Bool(false) => 100,
+                Kept::Number(n) => return Err(format!("whole percent, {} to {} (100 as its kind's), not {n}", range.start(), range.end())),
+                _ => return Err(format!("whole percent, {} to {} (100 as its kind's), or nil", range.start(), range.end())),
+            };
+            let Some(f) = self.things.get_mut(id).and_then(|t| t.brain.fight_mut()) else { return Err("it fights by no rules of the kit".into()) };
+            let mut own = f.own();
+            match key {
+                "damage_scale" => own.damage = n,
+                "attack_speed_scale" => own.attack_speed = n,
+                _ => own.move_speed = n,
+            }
+            f.own = (own != super::Own::default()).then(|| Box::new(own));
+            return Ok(());
+        }
+        if key == "max_hp" {
+            let max = match value {
+                Kept::Number(n) if (1..=1_000_000).contains(&n) => Some(n as i32),
+                Kept::Bool(false) => None,
+                Kept::Number(n) => return Err(format!("the most hit points it may have, 1 or more, not {n}")),
+                _ => return Err("the most hit points it may have, a whole number, or nil for its kind's hp".into()),
+            };
+            let Some(f) = self.things.get_mut(id).and_then(|t| t.brain.fight_mut()) else { return Err("it fights by no rules of the kit".into()) };
+            let mut own = f.own();
+            own.max_hp = max;
+            f.own = (own != super::Own::default()).then(|| Box::new(own));
+            // Never above it.
+            let most = self.max_hp_of(id).unwrap_or(i32::MAX);
+            if self.hero == Some(id) {
+                self.status.hp = self.status.hp.min(most.max(0) as u32);
+            } else if let Some(t) = self.things.get_mut(id) {
+                t.hp = t.hp.min(most);
+            }
+            return Ok(());
+        }
         match key {
             "attacks" => return self.set_own_attacks(id, value),
             "armor" => {
@@ -116,8 +176,8 @@ impl Rpg {
     /// The keys a thing of the kit keeps in its state besides `hp`.
     fn keys_of(&self, id: Id) -> &'static [&'static str] {
         match self.things.get(id).map(|t| &t.brain) {
-            Some(Brain::Hero(_)) => &["pose", "armor", "attacks", "invulnerable"],
-            Some(Brain::Fighter(_)) => &["pose", "armor", "weapon"],
+            Some(Brain::Hero(_)) => &["pose", "armor", "attacks", "invulnerable", "max_hp", "damage_scale", "attack_speed_scale", "move_speed_scale"],
+            Some(Brain::Fighter(_)) => &["pose", "armor", "weapon", "max_hp", "damage_scale", "attack_speed_scale", "move_speed_scale"],
             Some(Brain::Script(_)) | None => &[],
             Some(_) => &["pose"],
         }
@@ -198,7 +258,7 @@ impl Host for Rpg {
     }
 
     fn player_keys(&self) -> &'static [&'static str] {
-        &["score", "hp", "invulnerable", "pose", "armor", "attacks"]
+        &["score", "hp", "invulnerable", "pose", "armor", "attacks", "max_hp", "damage_scale", "attack_speed_scale", "move_speed_scale"]
     }
 
     fn player_kept(&self, key: &str) -> Option<Kept> {
@@ -225,7 +285,10 @@ impl Host for Rpg {
     fn set_player_number(&mut self, key: &str, value: i64) -> bool {
         match key {
             "score" => self.status.score = value.max(0) as u32,
-            "hp" => self.status.hp = value.max(0) as u32,
+            "hp" => {
+                let most = self.hero.and_then(|id| self.max_hp_of(id)).unwrap_or(i32::MAX).max(0) as i64;
+                self.status.hp = value.clamp(0, most) as u32;
+            }
             "invulnerable" => {
                 if let Some(f) = self.hero.and_then(|id| self.things.get_mut(id)).and_then(|t| t.brain.fight_mut()) {
                     f.hurt = value.clamp(0, u32::MAX as i64) as u32;
@@ -296,7 +359,7 @@ impl Host for Rpg {
         let Some(t) = self.things.get_mut(id) else { return Err("it is gone".into()) };
         (t.body.pos, t.body.prev, t.body.vel) = (at, at, Vec3::ZERO);
         if let Some(f) = t.brain.fight_mut() {
-            *f = super::Fight { hurt: f.hurt, armor: f.armor, way: f.way, ..super::Fight::default() };
+            *f = super::Fight { hurt: f.hurt, armor: f.armor, way: f.way, own: f.own.take(), ..super::Fight::default() };
         }
         Ok(())
     }
@@ -466,6 +529,33 @@ impl Host for Rpg {
     fn doing(&self, id: Id) -> Option<Doing> {
         let (weapon, phase, left) = super::doing(self, self.handle(id))?;
         Some(Doing { weapon, phase, left })
+    }
+
+    fn max_hp(&self, id: Id) -> Option<i32> {
+        self.max_hp_of(self.handle(id))
+    }
+
+    fn cooldown(&self, id: Id, name: &str) -> Result<(u32, u32), String> {
+        let id = self.handle(id);
+        let t = self.things.get(id).ok_or("it is gone")?;
+        let f = t.brain.fight().ok_or("it fights by no rules of the kit")?;
+        // An action of a hero's names its weapon; else a weapon by name.
+        let by_action = match (&t.brain, &self.rules.kinds[t.kind].rules) {
+            (Brain::Hero(h), KindRules::Hero(r)) => self.rules.action(name).and_then(|a| self.weapon_for(h, r, a)),
+            _ => None,
+        };
+        let weapon = by_action.or_else(|| self.rules.weapon(name)).ok_or_else(|| {
+            let actions: Vec<&str> = match &self.rules.kinds[t.kind].rules {
+                KindRules::Hero(r) => r.attacks.keys().map(String::as_str).collect(),
+                _ => Vec::new(),
+            };
+            let what = if actions.is_empty() { String::new() } else { format!("its actions {}; ", actions.join(", ")) };
+            format!("no action or weapon called '{name}' ({what}the weapons {})", self.rules.weapon_names.join(", "))
+        })?;
+        Ok(match f.cools.iter().find(|c| c.weapon == weapon) {
+            Some(c) => (c.left, c.whole),
+            None => (0, self.rules.weapons[weapon].rules.cooldown),
+        })
     }
 
     /// The ammo seat 1's weapons spend, by item.

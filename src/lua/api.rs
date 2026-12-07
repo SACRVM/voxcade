@@ -581,6 +581,10 @@ pub const API: &[Item] = &[
             (c.things.NAME.frames), from the tick it is set. A prop, a door or a sign always shows one (\"open\"; \"idle\" the first). \
             Another kind shows it over its own animation (\"attack\"), nil for its own again. The hero's is player.state.pose.\n- goal: for \
             a platform, \"end\" or \"start\": it goes to that end of its travel and stays (a trapdoor, a lift). nil: to and fro again.\nWith \
+            the RPG kit (c.kit = \"rpg\"), for a hero (player.state) and a fighter:\n- armor: percent of every hit taken off, 0 to 90.\n- \
+            max_hp: the most hit points it may have (its kind's hp unless set); hp is never set above it, a potion fills up to it.\n- \
+            damage_scale, attack_speed_scale, move_speed_scale: whole percent, 100 as its kind's: the damage of its blows and shots (0 to \
+            1000), how quick its attacks and their cooldowns (25 to 400: 200 twice as quick), how fast it walks (25 to 400). nil for 100.\nWith \
             the shooter kit (c.kit = \"shooter\"):\n- freed: for a captive. Set true: the cage bursts, it runs off.\n- flying: for a \
             gunship, up in the air fighting. Only to read.\nFor a piece of a level's file:\n- light: a lamp's brightness, all its lights \
             together, 0 (off) to 1 (the start). Their colors, places and reach are the file's.\n- parts: a figure of parts posed, as \
@@ -637,6 +641,11 @@ pub const API: &[Item] = &[
             player.\n- x, y, z: on the ground there unless z is given (a kind with fixed = true stays wherever it is put).\n- a place \
             (level.places.west): it stands there, facing its way if it has one.\n- a thing: where that thing stands (a checkpoint).\nA kit \
             stands its player there still and on its feet, facing the way it did (thing:face turns it)." },
+    Item { of: "thing", name: "cooldown", what: Method { params: &[("name", "string")], returns: "integer, integer" },
+        doc: "How long a weapon still waits before it attacks again, with the RPG kit (c.kit = \"rpg\"): two numbers, the ticks left and the \
+            whole of its cooldown (0 and the weapon's cooldown while it waits for nothing).\nname is a weapon of c.weapons, or for a hero an \
+            action whose weapon it is: local left, whole = player:cooldown(\"shoot\").\nEach weapon waits on its own: a sword on its \
+            cooldown does not hold back a bow. For a cooldown circle on the HUD: 1 - left / whole is how far round it is." },
     Item { of: "thing", name: "attack", what: Method { params: &[("weapon", "string"), ("target?", "Thing|Point")], returns: "" },
         doc: "It attacks with a weapon of c.weapons, with the shooter kit (c.kit = \"shooter\"). It starts at the tick's end, then waits the \
             weapon's cooldown before the next.\n- A blow: at the target, or the first in reach in front.\n- A shot: at the target, or the \
@@ -939,8 +948,9 @@ pub const API: &[Item] = &[
             the level while it is open (level.state.held = true) and move it in on_tick (input:repeated).\nA menu is a panel the \
             pointer can be over: with a name (name = \"shop\") input.pointer.hud says it, index the row." },
     Item { of: "frame", name: "grid", what: Method { params: &[("grid", "Grid")], returns: "" },
-        doc: "Draws an inventory's slots in rows, on a plate: cells, each { icon =, model =, count =, dim = } (an icon of c.icons, or a \
-            model file of the game shown from the front, a number at its corner, darker when dim) or false for an empty slot; columns across (up to 8 unless said), cell its size in UI voxels (18), at \
+        doc: "Draws an inventory's slots in rows, on a plate: cells, each { icon =, model =, count =, dim =, border = } (an icon of c.icons, or a \
+            model file of the game shown from the front, a number at its corner, darker when dim, its frame in the border's color: an \
+            item's rarity) or false for an empty slot; columns across (up to 8 unless said), cell its size in UI voxels (18), at \
             the chosen slot (from 1) edged in yellow, an optional title. In the middle unless x and y say where. With a name it is a panel the \
             pointer says (input.pointer.hud), index the slot." },
     Item { of: "frame", name: "text", what: Method { params: &[("text", "string"), ("x", "number"), ("y", "number"), ("color?", "Color"), ("size?", "integer")], returns: "" },

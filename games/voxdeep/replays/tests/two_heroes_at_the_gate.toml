@@ -6,8 +6,8 @@ ticks = 900
 outcome = "quit"
 score = 40
 input = "none:40;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;left:10;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;right:20;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;down+dodge:2;none:12;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;up:30;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:5;attack:2;none:16;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;up:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;left:10;shoot:2;none:16;shoot:2;none:16;shoot:2;none:16;right:20;shoot:2;none:16;shoot:2;none:16;shoot:2;none:56;attack:2;none:5;attack:2;none:5;attack:2;none:16;attack:2;none:5;attack:2;none:1"
-checks = ["377177b13ec7d933", "34a58781f5e21fbb", "8c3da7408bca64f0", "baa373e179322b96", "fe6411bb3584c04e", "ad715f05019f7fb3", "4af5e52a189acb11", "fa3179a89e55298d", "0bd7484a3326ab1f", "4a955dc29c707e00", "d9865f0c571b1407", "02bf49c9da377712", "75a0c1a21409f6a8", "1d2c390dd05a9b8c", "93ac7b8bfa28704a"]
-final_state = "93ac7b8bfa28704a"
+checks = ["377177b13ec7d933", "34a58781f5e21fbb", "8c3da7408bca64f0", "baa373e179322b96", "fe6411bb3584c04e", "ad715f05019f7fb3", "4af5e52a189acb11", "fa3179a89e55298d", "0bd7484a3326ab1f", "4a955dc29c707e00", "70a8994d232c7938", "06d5c4b8e5930b43", "88a3a77dbeacd569", "a4e96e2261c642de", "34411a11aa09476e"]
+final_state = "34411a11aa09476e"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"

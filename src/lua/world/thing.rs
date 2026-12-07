@@ -287,6 +287,18 @@ impl UserData for ThingRef {
                 Ok(())
             })
         });
+        // A weapon's cooldown: the ticks left and the whole of it.
+        m.add_method("cooldown", |lua, t, name: String| {
+            look(lua, |h| {
+                let id = match handle_seat(t.0) {
+                    Some(1) => h.host.player_id(),
+                    Some(seat) => h.host.seat_figure(seat),
+                    None => Some(crate::sim::things::Id::from_raw(t.0)),
+                };
+                let id = id.ok_or_else(|| mlua::Error::runtime("thing:cooldown: the player has no figure here"))?;
+                h.host.cooldown(id, &name).map_err(|e| mlua::Error::runtime(format!("thing:cooldown: {e}")))
+            })
+        });
         m.add_method("attack", |lua, t, (weapon, target): (String, Option<Value>)| {
             let at = match target.filter(|v| !v.is_nil()) {
                 Some(v) => {
