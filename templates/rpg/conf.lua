@@ -123,6 +123,10 @@ function conf(c)
     -- the pointer, on a foe into reach and strikes; the right button
     -- shoots where it points (click and back are the mouse's buttons).
     pointer_walk = "click", pointer_attack = "attack", pointer_aims = { back = "shoot" },
+    -- The keys walk along the level's axes: seen across a corner every wall
+    -- and corridor runs slanted, and one key walks along it (up: up and to
+    -- the right). "screen" would walk up the screen, two keys along a wall.
+    key_ways = "level",
     speed = 90, accel = 900, dodge_speed = 240, dodge_time = 14, dodge_cooldown = 30,
   }
   c.things.hero2 = { like = "hero", model = "hero2.vvx" }

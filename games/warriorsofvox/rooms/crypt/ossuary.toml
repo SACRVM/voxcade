@@ -102,7 +102,7 @@ at = [152, 72, 16]
 facing = "south"
 
 [[thing]]
-kind = "slinger"
+kind = "goblin"
 at = [120, 56, 16]
 
 [[thing]]

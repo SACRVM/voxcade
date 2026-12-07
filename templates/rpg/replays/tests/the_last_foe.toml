@@ -1,13 +1,13 @@
-# Voxcade replay: My Game, 600 ticks, won, score 0
+# Voxcade replay: My Game, 600 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "b83079f316d6a10e"
+fingerprint = "e56239bdb8c23fd1"
 ticks = 600
-outcome = "won"
+outcome = "quit"
 score = 0
 input = "right+up:10;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:278"
-checks = ["ff7ac1d033e96469", "b434defb5a4f24c3", "e8a85cc2e28d7f2e", "75efc8b199760799", "5db21709f798f476", "350520b98ab94b73", "95684f0477f93b4e", "c88a58341d4358f1", "42560a998b34a25d", "1c73c91b57ca2742"]
-final_state = "1c73c91b57ca2742"
+checks = ["14b953ccfae1f093", "1477a8c7a9d60dcf", "c09e6d0cb586333d", "681b5938299549e6", "09e49311e11efd24", "410fa5dfaa2fa3c9", "a8d24b54afe58790", "6f2f6f92815f102d", "a074f3f1b48fbefc", "1a727938a37e9fd5"]
+final_state = "1a727938a37e9fd5"
 scenario = "last_foe"
 
 [fingerprint_parts]
@@ -16,7 +16,7 @@ scenario = "last_foe"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "chest.vvx" = "224dadca2cfa8ba2"
 "coin.vvx" = "0209ca3fdab37cab"
-"conf.lua" = "44432cc6c0454aa8"
+"conf.lua" = "7d8d727d7c41f774"
 "ember.vvx" = "8664db017765607e"
 "enchant.lua" = "5bbd7c3973c4fec9"
 "gear.lua" = "c05a0aa22c287274"

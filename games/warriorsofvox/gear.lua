@@ -16,7 +16,7 @@ gear.SLOTS = { "melee", "ranged", "armour", "artifact1", "artifact2", "artifact3
 gear.ARTIFACTS = { "artifact1", "artifact2", "artifact3" }
 gear.BAG_SIZE = 24
 gear.START = { melee = "short_sword", ranged = "hunting_bow", armour = "travel_coat", artifact1 = "healing_charm" }
-gear.START_ARROWS = 20
+gear.START_ARROWS = 40
 gear.MAX_ARROWS = 99          -- as c.items' stack for each bow's arrows
 gear.BASE_HP = 100            -- a hero's health before its armour
 

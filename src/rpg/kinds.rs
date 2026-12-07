@@ -136,6 +136,9 @@ pub struct HeroRules {
     /// Ticks of the dodge, from its start, nothing hurts it (unset: all).
     pub dodge_invulnerable: Option<u32>,
     pub dodge_cooldown: u32,
+    /// The ways its direction keys walk: `"screen"` (up is up the screen)
+    /// or `"level"` (each key along the level's axis clockwise of it).
+    pub key_ways: KeyWays,
     /// The action that, held, walks it to the pointer (a mouse button's),
     /// in a game with one (`c.pointer`).
     pub pointer_walk: Option<String>,
@@ -163,6 +166,7 @@ impl Default for HeroRules {
             dodge_time: 18,
             dodge_invulnerable: None,
             dodge_cooldown: 30,
+            key_ways: KeyWays::Screen,
             pointer_walk: None,
             pointer_attack: None,
             pointer_aims: BTreeMap::new(),
@@ -179,6 +183,19 @@ impl HeroRules {
     fn fights(&self) -> Fights {
         Fights { armor: self.armor, mass: self.mass, invulnerable: self.invulnerable, blink: self.blink, rotation_speed: self.rotation_speed }
     }
+}
+
+/// The ways a hero's direction keys walk.
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum KeyWays {
+    /// Up is up the screen, whatever way the camera looks.
+    #[default]
+    Screen,
+    /// Each key walks along the level's axis clockwise of it: with the
+    /// camera across a corner (`c.camera.yaw = 45`) up walks up and to
+    /// the right, along a wall, where up the screen walks into it.
+    Level,
 }
 
 /// A name, or a list of names in order.
@@ -759,6 +776,9 @@ impl Rules {
                         ("buffer", r.buffer.to_string()), ("dodge_speed", r.dodge_speed.to_string()), ("dodge_time", r.dodge_time.to_string()),
                         ("dodge_invulnerable", r.dodge_invulnerable.unwrap_or(r.dodge_time).to_string()), ("dodge_cooldown", r.dodge_cooldown.to_string()),
                     ]);
+                    if r.key_ways == KeyWays::Level {
+                        keys.push(("key_ways", "\"level\"".to_string()));
+                    }
                     if let Some(a) = &r.pointer_walk {
                         keys.push(("pointer_walk", format!("\"{a}\"")));
                     }

@@ -23,6 +23,7 @@ local ALL_DOWN = 150      -- ticks every hero lies down before a life is lost
 local XP_PER_LEVEL = 50   -- experience for the next level: this times the level
 local LAVA_EVERY = 20     -- ticks between the lava's bites
 local LAVA_BITE = 9       -- what each bite takes
+local AUTOSAVE = 3         -- the slot the game saves itself in (c.saves.slots)
 local LORD_GOLD = 150     -- gold to every hero when a mission's lord falls
 local MISSIONS = { crypt = "THE CRYPT", ruin = "THE RUIN" }
 local LORDS = { warden = { name = "THE WARDEN", drop = "warden_axe", slam = "warden_slam" },
@@ -38,6 +39,18 @@ function on_level_start(how)
     local fallen = 0
     for _ in pairs(world.state.cleared) do fallen = fallen + 1 end
     level.state.shop = loot.stock(2 + 2 * fallen)
+    -- Back from a mission, the game saves itself in the last slot (the
+    -- first two are the player's own; a run just begun saves nothing, or
+    -- beginning anew would take the last run's place).
+    if world.state.been_out then
+      local best = 1
+      for _, p in ipairs(world.players) do
+        if p and p.state.level and p.state.level > best then best = p.state.level end
+      end
+      world:save(AUTOSAVE, { label = ("Camp, level %d, %d of 2 lords down"):format(best, fallen) })
+    end
+  else
+    world.state.been_out = true
   end
 end
 
@@ -62,7 +75,6 @@ local function lord_down(thing)
   t:launch({ x = 0, y = -1 }, 30, 10)
   for _, p in ipairs(level:players()) do
     p.state.gold = p.state.gold + LORD_GOLD
-    p.state.score = p.state.score + LORD_GOLD
   end
   world.state.cleared[level.name] = true
   level.state.lord_down = world.tick
@@ -98,7 +110,6 @@ function on_touch(a, b, where)
   if not a.seat or not a.state.worn or a.state.down_at then return end
   if b.kind == "coin" then
     a.state.gold = a.state.gold + b.props.gold
-    a.state.score = a.state.score + b.props.gold
     b:remove()
   elseif b.kind == "quiver" then
     gear.add_arrows(a, b.state.arrows or 6)

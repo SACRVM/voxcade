@@ -89,7 +89,7 @@ at = [56, 104, 16]
 facing = "south"
 
 [[thing]]
-kind = "imp"
+kind = "goblin"
 at = [152, 104, 16]
 
 [[thing]]
@@ -103,7 +103,7 @@ at = [184, 72, 16]
 light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
 
 [[thing]]
-kind = "slinger"
+kind = "ghoul"
 at = [56, 56, 16]
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides
@@ -112,14 +112,6 @@ density = 3
 on = "moss"
 apart = 48
 seed = 21
-as = "voxels"
-
-[[scatter]]           # models over the blocks: on their tops, sides or undersides
-model = "decor/lava_rock.vvx"
-density = 2.5
-on = "lava"
-apart = 56
-seed = 22
 as = "voxels"
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides

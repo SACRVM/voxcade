@@ -92,14 +92,6 @@ seed = 21
 as = "voxels"
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides
-model = "decor/lava_rock.vvx"
-density = 2.5
-on = "lava"
-apart = 56
-seed = 22
-as = "voxels"
-
-[[scatter]]           # models over the blocks: on their tops, sides or undersides
 model = "decor/bones.vvx"
 density = 1
 on = "moss"

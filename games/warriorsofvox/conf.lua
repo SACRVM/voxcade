@@ -16,11 +16,9 @@ function conf(c)
   c.kit = "rpg"
   c.players = 4                                          -- up to four, each with START or Return
   c.player.kind = { "hero", "hero2", "hero3", "hero4" }  -- each seat's figure
-  c.scored = true                                        -- the gold found is the score: the high score table
-  c.high_scores = {
-    { "VOX", 3000 }, { "AXE", 2700 }, { "BOW", 2400 }, { "ORC", 2100 }, { "GEM", 1800 },
-    { "KEY", 1500 }, { "RUN", 1200 }, { "TOR", 900 }, { "MOS", 600 }, { "RAT", 300 },
-  }
+  -- No score and no table: a hero's progress is kept by saving (the title
+  -- offers CONTINUE, the pause menu SAVE and LOAD; main.lua saves on its
+  -- own in the last slot whenever the heroes come back to the camp).
   c.saves = { slots = 3, version = 1 }
   c.state.player = {
     hp = 100,                                   -- hit points (gear.lua raises the most with armour)
@@ -125,21 +123,21 @@ function conf(c)
   -- The warden's: a sweep, and a slam all round with a long wind-up
   -- (main.lua draws its warning on the floor).
   c.weapons.warden_sweep = { label = "Sweep", animation = "sweep", model = "weapons/hammer.vvx", reach = 26, cone = 150,
-                             damage = 20, windup = 24, strike = 5, recovery = 30, cooldown = 40, knockback = 160,
+                             damage = 16, windup = 26, strike = 5, recovery = 34, cooldown = 50, knockback = 160,
                              stagger = 20, sound = "swing" }
   c.weapons.warden_slam = { like = "warden_sweep", label = "Slam", animation = "slam", reach = 44, cone = 360,
-                            damage = 28, windup = 60, strike = 4, recovery = 50, cooldown = 120,
+                            damage = 22, windup = 64, strike = 4, recovery = 56, cooldown = 150,
                             knockback = { 220, 80 }, stagger = 30, sound = "hit" }
   -- The ember lord's: a cut, a ring of fire round him (its warning on the
   -- floor too), and bolts of fire thrown from afar.
   c.weapons.lord_cut = { label = "Cut", animation = "slash", model = "weapons/magma_blade.vvx", reach = 30, cone = 140,
-                         damage = 22, windup = 22, strike = 5, recovery = 26, cooldown = 36, knockback = 170,
+                         damage = 17, windup = 24, strike = 5, recovery = 32, cooldown = 46, knockback = 170,
                          stagger = 20, sound = "swing" }
   c.weapons.lord_ring = { like = "lord_cut", label = "Ring of Fire", animation = "slam", reach = 52, cone = 360,
-                          damage = 26, windup = 64, recovery = 48, cooldown = 150, knockback = { 240, 90 },
+                          damage = 20, windup = 64, recovery = 54, cooldown = 170, knockback = { 240, 90 },
                           stagger = 30, sound = "hit" }
   c.weapons.lord_bolt = { label = "Firebolt", animation = "cast", model = "weapons/magma_blade.vvx", projectile = "ember",
-                          speed = 170, life = 1.8, damage = 14, windup = 30, strike = 1, recovery = 20, cooldown = 90,
+                          speed = 170, life = 1.8, damage = 10, windup = 32, strike = 1, recovery = 22, cooldown = 110,
                           jitter = 30, sound = "shoot" }
 
   -- The heroes: the keys move them, the kit fights for them, the humanoid
@@ -152,6 +150,10 @@ function conf(c)
     -- the pointer, on a foe into reach and strikes; the right button
     -- shoots where it points (click and back are the mouse's buttons).
     pointer_walk = "click", pointer_attack = "attack", pointer_aims = { back = "shoot" },
+    -- The keys walk along the level's axes: seen across a corner every wall
+    -- and corridor runs slanted, and one key walks along it (up: up and to
+    -- the right). "screen" would walk up the screen, two keys along a wall.
+    key_ways = "level",
     speed = 90, accel = 900, dodge_speed = 240, dodge_time = 14, dodge_cooldown = 30,
   }
   c.things.hero2 = { like = "hero", model = "hero2.vvx" }
@@ -181,14 +183,14 @@ function conf(c)
     distance = 100, range = 170, props = { xp = 35, power = 2, loot = "imp" },
   }
   c.things.warden = {
-    behavior = "fighter", model = "warden.vvx", rig = "humanoid", hp = 900, height = 44, width = 16,
+    behavior = "fighter", model = "warden.vvx", rig = "humanoid", hp = 380, height = 44, width = 16,
     team = "foes", rotates = "free", weapon = { "warden_sweep", "warden_slam" }, speed = 30, sight = 170,
-    lose_sight = 500, armor = 30, mass = 4, rotation_speed = 240, immune = { "stagger" },
+    lose_sight = 500, armor = 15, mass = 4, rotation_speed = 240, immune = { "stagger" },
     family = { "foes", "lords" }, props = { xp = 300, power = 4, loot = "warden" }, effect = "burst", sound = "hit",
   }
   c.things.ember_lord = {
-    like = "warden", model = "ember_lord.vvx", hp = 1000, weapon = { "lord_cut", "lord_ring", "lord_bolt" },
-    speed = 34, armor = 25, range = 200, props = { xp = 400, power = 5, loot = "ember_lord" },
+    like = "warden", model = "ember_lord.vvx", hp = 460, weapon = { "lord_cut", "lord_ring", "lord_bolt" },
+    speed = 34, armor = 15, range = 200, props = { xp = 400, power = 5, loot = "ember_lord" },
   }
 
   c.things.arrow = { behavior = "projectile", model = "arrow.vvx", rotates = "free" }

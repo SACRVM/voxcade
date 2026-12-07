@@ -92,7 +92,7 @@ kind = "ghoul"
 at = [72, 72, 16]
 
 [[thing]]
-kind = "slinger"
+kind = "goblin"
 at = [136, 72, 16]
 
 [[thing]]

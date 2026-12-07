@@ -243,7 +243,6 @@ CRYPT_SCATTER = [
 ]
 RUIN_SCATTER = [
     'model = "decor/rubble.vvx"\ndensity = 3\non = "moss"\napart = 48\nseed = 21\nas = "voxels"\n',
-    'model = "decor/lava_rock.vvx"\ndensity = 2.5\non = "lava"\napart = 56\nseed = 22\nas = "voxels"\n',
     'model = "decor/bones.vvx"\ndensity = 1\non = "moss"\napart = 64\nseed = 23\nas = "voxels"\n',
 ]
 
@@ -294,7 +293,7 @@ D...........D
 #...h...g..#
 D...PPP....#
 D...PPP..c.#
-D......s...#
+D......g...#
 #.x........#
 #..........#
 ############
@@ -306,7 +305,7 @@ D......s...#
 #....o.o....#
 #.....g.....#
 #.P.......P.#
-#...h...s...#
+#...h...g...#
 #...........#
 #.P.......P.#
 #...........#
@@ -320,7 +319,7 @@ D......s...#
 #...P..P.h.D
 #...P..P...D
 #...PP.P...#
-#...s......#
+#...h......#
 #.x......o.#
 #####DDD####
 """),
@@ -371,10 +370,10 @@ RRRRRRRRRRRRRRRR
     "islands": ([], """
 RRRRRDDDRRRRR
 R~~~~...~~~~R
-R~~~...s.~~~R
+R~~~...g.~~~R
 R~~.....~~~~R
 D...~~~....bR
-D.g.~~~..i..R
+D.g.~~~..h..R
 D...~~~.....R
 Rb...~~..x..R
 R~~.....~~~~R
@@ -386,10 +385,10 @@ RRRRRRRRRRRRR
 R.ww..ww..w.R
 R.p.......p.R
 D.....g.....D
-D..x..p..i..D
+D..x..p..g..D
 D...........D
 Rbp.......pbR
-R..s......w.R
+R..h......w.R
 R~~.......~~R
 R~~~.....~~~R
 RRRRRDDDRRRRR
@@ -399,10 +398,10 @@ RRRRDDDRRRR
 R~~~...~~~R
 R~~~...~~~R
 R~~b...b~~R
-R~~~.i.~~~R
+R~~~.h.~~~R
 R~~~...~~~R
 R~~~...~~~R
-R~~~.s.~~~R
+R~~~.g.~~~R
 R~~b...b~~R
 R~~~...~~~R
 RRRRDDDRRRR

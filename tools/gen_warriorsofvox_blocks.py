@@ -55,13 +55,14 @@ DIRT = hexc("#4a3b2d")
 ROCK = [hexc("#5a5249"), hexc("#665d52"), hexc("#4e4740")]
 LAVA = hexc("#ff6a1a")
 LAVA_HOT = hexc("#ffb43c")
+LAVA_COOL = hexc("#e2500f")
 CRUST = hexc("#2b2224")
 GRASS = hexc("#4f7a34")
 GRASS_TALL = hexc("#568238")
 FLOWER = hexc("#e0c95c")
 FLOWER_PALE = hexc("#c9d2e6")
 GRAVEL = [hexc("#8a7d68"), hexc("#a39479"), hexc("#82765f")]
-GLOWS = {LAVA, LAVA_HOT}
+GLOWS = {LAVA, LAVA_HOT, LAVA_COOL}
 
 
 class Block:
@@ -739,26 +740,19 @@ def rock():
 # -------------------------------------------------------------------- lava
 
 def lava():
-    """Molten rock three voxels under the floor's top: glowing, hotter in
-    spots, plates of crust drifting on it (by chance)."""
+    """Molten rock three voxels under the floor's top, all of it glowing:
+    hotter in soft clouds, a cooler deeper red in others, as it flows. (No
+    plates of dark crust on it: small dark squares all over the glow read
+    as dirt, the owner's word was worse.)"""
     frames = []
-    for k in range(3):
+    for k in range(4):
         rng = random.Random(2800 + k)
         b = Block()
         b.fill((0, 0, 0), (15, 15, 12), LAVA)
-        for _ in range(rng.randint(3, 6)):
-            x, y, r = rng.randint(0, 15), rng.randint(0, 15), rng.uniform(1.0, 2.5)
-            for px in range(N):
-                for py in range(N):
-                    if (px - x) ** 2 + (py - y) ** 2 <= r * r:
-                        b.v[(px, py, 12)] = LAVA_HOT
-        for _ in range(rng.randint(1, 3)):
-            x0, y0 = rng.randint(0, 12), rng.randint(0, 12)
-            w, d = rng.randint(2, 4), rng.randint(2, 4)
-            b.fill((x0, y0, 12), (x0 + w, y0 + d, 12), CRUST)
-            b.cut((x0, y0, 12), (x0, y0, 12))
+        patches(b, rng, 12, LAVA_COOL, rng.randint(1, 2), 2.0, 4.0)
+        patches(b, rng, 12, LAVA_HOT, rng.randint(2, 3), 1.5, 3.0)
         frames.append(b)
-    save("lava", frames, weights=[3, 2, 2])
+    save("lava", frames)
 
 
 grained(STONE + PLINTH + COPING + list(DAMP.values()) + [RUSTY])

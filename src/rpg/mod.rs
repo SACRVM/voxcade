@@ -587,7 +587,11 @@ impl Rpg {
 
     /// The way the keys or the stick lean, on the ground, turned with the
     /// camera: its length the lean (1 at most).
-    fn leaning(&self, stick: [i8; 2], keys: Option<&Input>) -> Vec3 {
+    ///
+    /// `along_level`: the keys walk along the level's axes instead (a
+    /// kind's `key_ways = "level"`), each along the axis clockwise of its
+    /// way on the screen; the stick leans as the screen shows it always.
+    fn leaning(&self, stick: [i8; 2], keys: Option<&Input>, along_level: bool) -> Vec3 {
         let (sin, cos) = self.sim.yaw_sin_cos();
         let (forward, right) = (Vec3::new(sin, cos, 0.0), Vec3::new(cos, -sin, 0.0));
         if stick != [0, 0] {
@@ -595,6 +599,19 @@ impl Rpg {
             return if v.length() > 1.0 { v.normalize() } else { v };
         }
         let Some(k) = keys else { return Vec3::ZERO };
+        let (forward, right) = if along_level {
+            // The camera's way turned on clockwise to the next quarter
+            // turn: its sine and cosine there, exactly.
+            let (sin, cos) = match (self.sim.yaw().rem_euclid(360.0) / 90.0).ceil() as i32 % 4 {
+                1 => (1.0, 0.0),
+                2 => (0.0, -1.0),
+                3 => (-1.0, 0.0),
+                _ => (0.0, 1.0),
+            };
+            (Vec3::new(sin, cos, 0.0), Vec3::new(cos, -sin, 0.0))
+        } else {
+            (forward, right)
+        };
         let mut wish = Vec3::ZERO;
         for (held, way) in [(k.up, forward), (k.down, -forward), (k.right, right), (k.left, -right)] {
             if held {
@@ -623,7 +640,12 @@ impl Rpg {
         let flat = |p: Vec3| (p - pos).truncate().extend(0.0);
         let point = met.at.map(|(at, _)| Vec3::new(at[0] as f32, at[1] as f32, at[2] as f32) / 16.0);
         let team = self.team_of(id);
-        let foe = met.thing.and_then(|key| self.things.iter().find(|o| o.id.raw() == key)).filter(|o| o.id != id && self.standing(o.id) && self.foes(team, o.id));
+        // The foe the pointer is on, or the nearest within half the hero's
+        // height of where it meets the ground: a click just beside a foe
+        // means the foe.
+        let on = met.thing.and_then(|key| self.things.iter().find(|o| o.id.raw() == key)).filter(|o| o.id != id && self.standing(o.id) && self.foes(team, o.id));
+        let beside = || point.and_then(|p| self.nearest_foe(id, team, p, t.body.height * 0.5, None)).and_then(|f| self.things.get(f));
+        let foe = on.or_else(beside);
         let action = |name: &str| self.rules.action(name);
         let mut begun = Vec::new();
         for (button, attack) in &r.pointer_aims {
@@ -669,8 +691,8 @@ impl Rpg {
         let down = self.hp_of(id) <= 0;
         let still = Input::default();
         let input = if down { &still } else { input };
-        let keys = self.leaning(input.moves, Some(input));
-        let aim = self.leaning(input.aim, None);
+        let keys = self.leaning(input.moves, Some(input), r.key_ways == kinds::KeyWays::Level);
+        let aim = self.leaning(input.aim, None, false);
         // Presses: the ones of this tick join the waiting ones.
         let held_now = input.actions;
         // The pointer: where it walks the hero, and the attacks it begins.

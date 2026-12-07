@@ -1,31 +1,30 @@
 format = "voxcade voxel 1"
 size = [16, 16, 16]
-weights = [3, 2, 2]
 
 [palette]
 a = { color = "#ff6a1a", glow = 1.0 }
-b = { color = "#ffb43c", glow = 1.0 }
-c = "#2b2224"
+b = { color = "#e2500f", glow = 1.0 }
+c = { color = "#ffb43c", glow = 1.0 }
 
 [[frame]]
 layers = """
 aaaaaaaaaaaaaaaa *16
 *12
 
-bbaaaaaaaaaaaaaa *3
-aaaaabbbaaaaaaaa
-aaababbbaaaaaaaa
-aabbbbbbbaaabbba
-aaabaabbbaabbbbb
-aaaaaabbbaabbbbb
-aaaaaaaaaaabbbbb
-aaaaaaaaaaaabbba
-aaaaaaaaaaaaaaaa
-aaaaaaacccaaaaaa
-aaaaaaacccaaaaaa
-aaaaaaa.ccaaaaaa
+aaaabbbbbbccccca
+aaaabbbbbacccaaa
+aaaabbbbbbacaaaa
+aaaabbabbaaaaaaa
 aaaaaaaaaaaaaaaa
 aaaaaaaaaaaaaaaa
+aaaaaaaaaaaaacac
+aaaaaaaaaaaaacca
+aaaaaaaaaaaaaccc
+aaaaaaaaaaaaaaaa *3
+ababaaaaaaaaaaaa
+abbbaaaaaaaaaaaa
+abbaaaaaaaaaaaaa
+abbaaaaaaaaaaaaa
 """
 
 [[frame]]
@@ -33,43 +32,57 @@ layers = """
 aaaaaaaaaaaaaaaa *16
 *12
 
-bbaaaaaaaaaaaaaa
-bbbaaaaaaaaaaaaa
-bbaaaaaaaaaaaaaa
-bbbaaaaaaaaaaaaa
-bbbaaaaaaccccabb
-bbbaaaaaaccccbbb
-aaaaaaaaa.cccbbb
-aaaaaaaaaaaaabbb
-aaaaaaaaaaaaaabb
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaaaaaaa
-aaaaaaaaaaccccaa
-aaaaaaaaaaccccaa
-aaaaabbbbaccccaa
-aaaaabbbbbccccaa
-aaaaabbbba.cccaa
-"""
-
-[[frame]]
-layers = """
-aaaaaaaaaaaaaaaa *16
-*12
-
-aaaaaabbbaaaaaaa
-aaaaaaabaaaaaaaa
-aaaaaaaaaabbbaaa
-aaaaaaaaaabbbaaa
-aaaaabbbaabbbaaa
-aaaaabbbaaaaaaaa
-aaaaabbbaaaaaaaa
-acccaaaaabaaaaaa
-acccaaaabbbaaaaa
-acccaaaaabaaaaaa
+cccccaaaacccccaa
+ccccaaaaaaccaaaa
 acccaaaaaaaaaaaa
-a.cccaaaacccaaaa
-aacccaaaacccaaaa
-aacccaaaa.ccaaaa
-bb.ccaaaaaaaaaaa
+accaaaaaaaaaaaaa
+aaaaaaaaaaaaaaaa
+abbabaaaaaaaaaaa
+abbbbbaaaaaaaaaa
+abbbbaaaaaaaaaaa
+bbbbbaaaaaaaaaaa
+bbbbaaaaaaaaaaaa
+bbbbaaaaaaaaaaaa
 bbbaaaaaaaaaaaaa
+abaaaaaaaaaaaaaa
+cccaaaaaaaaaaaaa
+ccaaaaaaaaaaaaaa
+cccaaaaaaaaaaaaa
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*12
+
+aaaaaaaaaaaaaaaa *7
+aaccaaaaaaaaaaaa
+aaccaaaaaaaaaaaa
+aaaccaaaaaaaaaaa
+aaacbbaaaacaaaaa
+aabbbbbaacccaaab
+aabbbbbaccccabbb
+aaabbbbaaccccbcb
+aaaabbaaaacaaccb
+aaaaaaaaaaaaaccc
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*12
+
+aaaaaaaaaacccccc
+aaaaaaaaaaaccccc
+abaaaaaaaaccccca
+bbbaaaaaaaacacaa
+abbbaaaaabbbaaaa
+abbaaaaabbbbaaaa
+aaaaaaaabbbbaaaa
+aaaaaaaaabbbaaaa
+aaaaaaaaaaaaaaaa *4
+aaaccaaaaaaaaaaa
+aaaccccaaaaaaaaa
+aacccccaaaaaaaaa
+aaacccaaaaaaaaaa
 """

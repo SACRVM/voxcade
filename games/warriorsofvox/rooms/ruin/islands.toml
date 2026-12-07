@@ -72,7 +72,7 @@ width = 3
 height = 2
 
 [[thing]]
-kind = "slinger"
+kind = "goblin"
 at = [120, 136, 16]
 
 [[thing]]
@@ -85,7 +85,7 @@ kind = "goblin"
 at = [40, 88, 16]
 
 [[thing]]
-kind = "imp"
+kind = "ghoul"
 at = [152, 88, 16]
 
 [[thing]]
@@ -109,14 +109,6 @@ density = 3
 on = "moss"
 apart = 48
 seed = 21
-as = "voxels"
-
-[[scatter]]           # models over the blocks: on their tops, sides or undersides
-model = "decor/lava_rock.vvx"
-density = 2.5
-on = "lava"
-apart = 56
-seed = 22
 as = "voxels"
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides

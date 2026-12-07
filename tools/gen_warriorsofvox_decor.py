@@ -993,21 +993,26 @@ def fieldstone_model(path, seed):
 
 
 def lava_rock_model(path):
-    """A crag of black basalt, cracks of glowing rock down it."""
-    size = (12, 12, 18)
+    """Basalt standing out of the lava: three or four square columns of
+    uneven height close together, flat on top as basalt breaks, the rock
+    glowing where it meets the lava. (A cone of it read as a heap.)"""
+    size = (13, 13, 14)
     f = Fig(size)
     rng = random.Random(59)
-    for z in range(size[2]):
-        r = 5.5 * (1 - z / size[2]) + 0.5
-        cx, cy = 6 + rng.uniform(-0.6, 0.6), 6 + rng.uniform(-0.6, 0.6)
-        for x in range(size[0]):
-            for y in range(size[1]):
-                if (x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r:
-                    f.put((x, y, z), BASALT if rng.random() < 0.85 else ROCKS[2])
-    for z in range(1, 9):
-        for p in list(f.v):
-            if p[2] == z and p[1] == max(q[1] for q in f.v if q[2] == z and q[0] == p[0]) and p[0] == 6 + z % 2:
-                f.v[p] = EMBERS
+    for x0, y0, w, d, h in ((1, 2, 5, 5, 11), (6, 1, 4, 5, 7), (5, 6, 5, 5, 14), (1, 7, 4, 4, 5), (10, 5, 3, 4, 4)):
+        tone = BASALT if rng.random() < 0.7 else ROCKS[2]
+        for x in range(x0, x0 + w):
+            for y in range(y0, y0 + d):
+                for z in range(h):
+                    f.put((x, y, z), grain(tone, (x, y, z), 0.09, 0.02))
+        # Its foot in the lava glows, and a crack up one side.
+        for x in range(x0, x0 + w):
+            for y in range(y0, y0 + d):
+                if (x in (x0, x0 + w - 1) or y in (y0, y0 + d - 1)) and rng.random() < 0.6:
+                    f.put((x, y, 0), EMBERS)
+        cx = rng.randint(x0, x0 + w - 1)
+        for z in range(1, rng.randint(2, max(3, h // 2))):
+            f.put((cx, y0, z), EMBERS)
     save(path, size, [f])
 
 

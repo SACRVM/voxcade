@@ -16,27 +16,27 @@ local loot = {}
 loot.TABLES = {
   goblin = {
     { weight = 50, gold = { 2, 4 } },
-    { weight = 12, arrows = 6 },
+    { weight = 20, arrows = 8 },
     { weight = 10, item = "any" },
-    { weight = 28, nothing = true },
+    { weight = 20, nothing = true },
   },
   slinger = {
     { weight = 40, gold = { 2, 5 } },
-    { weight = 25, arrows = 8 },
+    { weight = 30, arrows = 10 },
     { weight = 10, item = "any" },
-    { weight = 25, nothing = true },
+    { weight = 17, nothing = true },
   },
   ghoul = {
     { weight = 45, gold = { 3, 7 } },
-    { weight = 10, arrows = 6 },
+    { weight = 18, arrows = 8 },
     { weight = 20, item = "any" },
-    { weight = 25, nothing = true },
+    { weight = 17, nothing = true },
   },
   imp = {
     { weight = 45, gold = { 3, 7 } },
-    { weight = 10, arrows = 6 },
+    { weight = 18, arrows = 8 },
     { weight = 20, item = "any" },
-    { weight = 25, nothing = true },
+    { weight = 17, nothing = true },
   },
   warden = {                     -- a lord rolls this table four times, and drops its own blade too
     { weight = 50, gold = { 10, 20 } },
@@ -48,7 +48,7 @@ loot.TABLES = {
   },
   chest = {                      -- a chest rolls this table three times
     { weight = 40, gold = { 5, 10 } },
-    { weight = 20, arrows = 10 },
+    { weight = 25, arrows = 15 },
     { weight = 40, item = "any" },
   },
 }

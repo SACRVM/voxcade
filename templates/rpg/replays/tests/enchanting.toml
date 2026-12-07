@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 240 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "aabbb9b4cb631e4b"
+fingerprint = "ac2133f4e8c13fc6"
 ticks = 240
 outcome = "quit"
 score = 0
@@ -16,7 +16,7 @@ scenario = "enchanting"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "chest.vvx" = "224dadca2cfa8ba2"
 "coin.vvx" = "0209ca3fdab37cab"
-"conf.lua" = "44432cc6c0454aa8"
+"conf.lua" = "7d8d727d7c41f774"
 "ember.vvx" = "8664db017765607e"
 "enchant.lua" = "5bbd7c3973c4fec9"
 "gear.lua" = "c05a0aa22c287274"

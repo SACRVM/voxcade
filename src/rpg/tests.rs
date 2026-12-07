@@ -579,3 +579,29 @@ fn a_step_down_of_a_voxel_is_no_jump_to_the_figure() {
     }
     assert!(body(&g, hero).pos.z < 1.5 && body(&g, hero).pos.x > 60.0, "down on the path: {}", body(&g, hero).pos);
 }
+
+/// With the camera across a corner a hero's keys walk along the level's
+/// axes where its kind says `key_ways = "level"`: up east (up and to the
+/// right on the screen), right south; the stick leans as the screen
+/// shows. Without the word, up walks up the screen: north-east.
+#[test]
+fn the_keys_walk_along_the_levels_axes_where_the_kind_says() {
+    let mut cfg = config(&[]);
+    cfg.camera.yaw = 45.0;
+    let walked = |cfg: &GameConfig, input: Input| {
+        let mut g = game(floor(), cfg, &[("hero", IVec3::new(80, 80, 1))]);
+        let hero = g.hero.unwrap();
+        let from = body(&g, hero).pos;
+        run(&mut g, &input, 30);
+        (body(&g, hero).pos - from).truncate()
+    };
+    let up = walked(&cfg, Input { up: true, ..Input::default() });
+    assert!(up.x > 10.0 && up.y > 10.0, "up the screen is north-east: {up}");
+    cfg.things.get_mut("hero").unwrap().insert("key_ways".into(), "level".into());
+    let up = walked(&cfg, Input { up: true, ..Input::default() });
+    assert!(up.x > 15.0 && up.y.abs() < 0.5, "up walks east, along the level: {up}");
+    let right = walked(&cfg, Input { right: true, ..Input::default() });
+    assert!(right.y < -15.0 && right.x.abs() < 0.5, "right walks south: {right}");
+    let stick = walked(&cfg, Input { moves: [0, 127], ..Input::default() });
+    assert!(stick.x > 10.0 && stick.y > 10.0, "the stick leans as the screen shows: {stick}");
+}

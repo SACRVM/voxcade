@@ -8,7 +8,7 @@ local gear = require("gear")
 
 local hud = {}
 
-hud.POTION_COOLDOWN = 20 * 60   -- ticks between potions (main.lua drinks them)
+hud.POTION_COOLDOWN = 15 * 60   -- ticks between potions (main.lua drinks them)
 hud.POTION_HEAL = 50            -- percent of the most health a potion gives back
 
 local TEXT, DIM, GOLD = { 236, 230, 214 }, { 190, 184, 170 }, { 240, 196, 72 }
