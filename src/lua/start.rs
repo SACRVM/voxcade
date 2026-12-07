@@ -104,6 +104,7 @@ impl<K: Kit> LuaGame<K> {
                 hud: host::HudState::new(cfg),
                 songs: Arc::new(songs),
                 music: Default::default(),
+                seed: 0,
             },
             sandbox,
             code: Code::default(),

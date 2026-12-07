@@ -142,6 +142,7 @@ impl<G: Game> Session<G> {
             slots,
             started_from: None,
             scenario: None,
+            random_seeds: false,
             evals: Vec::new(),
             begun: false,
             files,
@@ -152,6 +153,10 @@ impl<G: Game> Session<G> {
         session.rebuild_bank();
         session.place_props();
         // A save asked for in the first on_level_start.
+        // A game on the player's own save slots (a window, the IDE's PLAY)
+        // draws a seed for every run; the tools play seed 0 unless told.
+        session.random_seeds = session.slots.on_disk_now();
+        session.fresh_seed();
         session.saves_due();
         Ok(session)
     }

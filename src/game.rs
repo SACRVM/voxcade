@@ -647,6 +647,14 @@ pub trait Game: Sized + 'static {
     /// (`Session::set_controls`): input like the keys, never game state.
     fn set_controls(&mut self, _controls: &crate::controls::Controls) {}
 
+    /// The run's seed (`world.seed`), and set before its first tick
+    /// (`Session::set_seed`): a random level's layout comes of it.
+    fn seed(&self) -> u64 {
+        0
+    }
+
+    fn set_seed(&mut self, _seed: u64) {}
+
     /// The seats after the first for the next tick (`Session::set_seat`;
     /// seat 2 first): who sits there, what they hold and play with. Input
     /// like the keys: a game of one never hears of it.

@@ -113,7 +113,12 @@ impl<G: Game> Session<G> {
         if let Some(level) = level {
             levels.start = levels.find(level).with_context(|| format!("no level {level}"))?;
         }
+        let seed = self.game.seed();
         self.game = super::load::begun::<G>(&self.files, &self.cfg, &self.models, Arc::new(levels), place, &self.slots, &self.songs)?;
+        // Its seed kept (a scenario's, `--seed`'s), a fresh one where the
+        // session draws them.
+        self.game.set_seed(seed);
+        self.fresh_seed();
         self.cue = (self.game.music().map(|c| c.song), self.game.music_silent());
         // The game anew: its music decided again at the next feed (the
         // song that plays going on where it is the same).
@@ -218,6 +223,18 @@ impl<G: Game> Session<G> {
     /// next tick (`controls` in Lua) and a recording notes the change. A
     /// window sets its player's before every tick it plays; a replay sets
     /// what it recorded.
+    pub fn set_seed(&mut self, seed: u64) {
+        self.game.set_seed(seed);
+    }
+
+    /// A seed of its own for the run begun now, where this session draws
+    /// them (`random_seeds`: a window, the IDE's PLAY).
+    pub fn fresh_seed(&mut self) {
+        if self.random_seeds {
+            self.game.set_seed(crate::net::machine::random());
+        }
+    }
+
     pub fn set_controls(&mut self, controls: Controls) {
         if controls != self.controls {
             self.game.set_controls(&controls);

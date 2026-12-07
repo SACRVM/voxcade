@@ -750,6 +750,14 @@ impl<K: Kit> Game for LuaGame<K> {
         }
     }
 
+    fn seed(&self) -> u64 {
+        self.stage.seed
+    }
+
+    fn set_seed(&mut self, seed: u64) {
+        self.stage.seed = seed;
+    }
+
     fn set_controls(&mut self, controls: &crate::controls::Controls) {
         self.stage.controls = controls.clone();
     }

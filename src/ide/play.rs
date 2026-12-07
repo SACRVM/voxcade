@@ -862,6 +862,9 @@ impl<G: Game> Play<G> {
     /// very run a fresh load begins).
     fn as_begun(&self) -> Result<Session<G>> {
         let mut fresh = self.load()?;
+        // With the run's seed, as it began (no fresh one drawn meanwhile).
+        let draws = std::mem::take(&mut fresh.random_seeds);
+        fresh.set_seed(self.game.game.seed());
         let begun = if self.game.on_title() {
             fresh.begin_title()
         } else if let Some(text) = &self.game.started_from {
@@ -871,6 +874,7 @@ impl<G: Game> Play<G> {
         } else {
             Ok(())
         };
+        fresh.random_seeds = draws;
         begun.map(|()| fresh)
     }
 
@@ -1378,6 +1382,8 @@ mod tests {
         let dir = Path::new("games/voxkeep");
         let mut play = Play::<crate::Voxcade>::start(dir, device, queue, None, None).unwrap();
         let mut shot = Session::<crate::Voxcade>::load(dir).unwrap();
+        // (PLAY draws a seed for its run, as a window does.)
+        shot.set_seed(play.game.game.seed());
         let right = crate::input::Input { right: true, ..Default::default() };
         play.step(90, &right);
         for _ in 0..90 {

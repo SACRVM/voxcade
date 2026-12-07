@@ -77,6 +77,8 @@ pub const HELPED: &str = "GOD";
 pub struct Begin {
     pub scenario: Option<String>,
     pub lines: Vec<String>,
+    /// The run's seed (`--seed N`, `world.seed`).
+    pub seed: Option<u64>,
 }
 
 impl Begin {
@@ -86,18 +88,23 @@ impl Begin {
         match flag {
             "--scenario" => self.scenario = Some(value.to_string()),
             "--do" => self.lines.push(value.to_string()),
+            // (A number the parser checked: `cli::parse`.)
+            "--seed" => self.seed = value.parse().ok(),
             _ => return false,
         }
         true
     }
 
     pub fn is_empty(&self) -> bool {
-        self.scenario.is_none() && self.lines.is_empty()
+        self.scenario.is_none() && self.lines.is_empty() && self.seed.is_none()
     }
 
     /// Begins a fresh run of `game` so: its scenario, then each line, whose
     /// answer `told` hears. A mistake in either ends it.
     pub fn apply<G: Game>(&self, game: &mut Session<G>, mut told: impl FnMut(&str, &str)) -> Result<()> {
+        if let Some(seed) = self.seed {
+            game.set_seed(seed);
+        }
         if let Some(name) = &self.scenario {
             game.start_scenario(name).with_context(|| format!("the scenario {name}"))?;
         }
@@ -279,6 +286,9 @@ pub struct Session<G: Game> {
     /// The scenario the run began from (`--scenario`, the IDE's
     /// SCENARIOS), by name.
     pub scenario: Option<String>,
+    /// Whether a fresh run draws a seed of its own (a window, the IDE's
+    /// PLAY); else it keeps the one it has (0, or set: `set_seed`).
+    pub random_seeds: bool,
     /// The console lines run so far, in order (a recording takes each with
     /// the step it came after).
     pub evals: Vec<String>,

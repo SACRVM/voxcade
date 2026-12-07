@@ -408,6 +408,10 @@ pub(super) fn parse_run(args: &[String]) -> Result<Call> {
         match flag {
             "--join" => net = Some(Networked::Join(value.clone())),
             "--input" => keys = Some(value.clone()),
+            "--seed" => {
+                number::<u64>("--seed", value)?;
+                begin.flag(flag, value);
+            }
             flag if begin.flag(flag, value) => {}
             _ => bail!("unknown option {flag}"),
         }
@@ -803,6 +807,10 @@ pub(super) fn parse_inspect(args: &[String]) -> Result<Call> {
     while let Some((flag, _)) = f.next()? {
         let value = f.value(flag)?;
         match flag {
+            "--seed" => {
+                number::<u64>("--seed", value)?;
+                begin.flag(flag, value);
+            }
             flag if begin.flag(flag, value) => {}
             "--frames" => frames = number("--frames N", value)?,
             "--input" => input = value.clone(),
@@ -903,6 +911,10 @@ pub(super) fn shot_options(args: &[String]) -> Result<headless::ShotOptions> {
     while let Some((flag, _)) = f.next()? {
         let value = f.value(flag)?;
         match flag {
+            "--seed" => {
+                number::<u64>("--seed", value)?;
+                opts.begin.flag(flag, value);
+            }
             flag if opts.begin.flag(flag, value) => {}
             "--frames" => opts.frames = Some(number("--frames N", value)?),
             "--replay" => opts.replay = Some(PathBuf::from(value)),

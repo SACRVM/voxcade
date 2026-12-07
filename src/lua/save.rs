@@ -11,6 +11,11 @@
 //! note, never a failed load.
 
 use std::collections::BTreeMap;
+/// Whether a save's number says nothing (`seed` 0: not written).
+fn is_zero(v: &u64) -> bool {
+    *v == 0
+}
+
 
 use anyhow::{Context, Result, bail};
 use glam::IVec3;
@@ -36,6 +41,9 @@ pub struct SaveData {
     pub ticks: u64,
     /// The random generator's state (hex).
     pub rng: String,
+    /// The run's seed (`world.seed`), 0 unless it had one.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub seed: u64,
     pub states: States,
     /// Each level's `level.kept`, by the level's name.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]

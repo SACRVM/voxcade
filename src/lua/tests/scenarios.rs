@@ -127,7 +127,7 @@ fn scenarios_and_console_lines_say_what_went_wrong() {
     for (name, says) in [
         ("gone", "no scenario 'gone' (the game's: bare, broken, nowhere, odd, plain)"),
         ("plain", "scenarios/plain.lua: a scenario gives back a table"),
-        ("odd", "scenarios/odd.lua: no field called 'start' (about, level, place, setup, as_left)"),
+        ("odd", "scenarios/odd.lua: no field called 'start' (about, level, place, setup, as_left, seed)"),
         ("bare", "scenarios/bare.lua: a scenario says where the run begins (level = \"name\", place = \"name\") or sets it up"),
         ("nowhere", "scenarios/nowhere.lua: level = \"zz\" is none of the game's levels"),
         ("broken", "scenarios/broken.lua:3:"),
@@ -200,4 +200,47 @@ end
     let top = said(&mut g, "player.state");
     assert!(top.contains("plain = 7") && top.contains("hp = 3") && top.contains("score = 0"), "{top}");
     assert!(g.evals.iter().all(|line| !line.contains("score =")), "the replay keeps the lines, not the answers");
+}
+
+/// The run's seed (`world.seed`): 0 in the tools unless set, a scenario's
+/// `seed` sets it, a replay keeps it and plays it again (a run of another
+/// seed differs where the code reads it), a save keeps it.
+#[test]
+fn a_runs_seed_is_kept_by_its_replay_and_its_save() {
+    use crate::replay::{Recorder, check};
+    let main = "function on_tick() world.state.n = (world.state.n or 0) + world.seed % 7 end\n";
+    let dir = levels_folder("seeded", main, &[("a", &[])]);
+    let conf = std::fs::read_to_string(dir.join("conf.lua")).unwrap().replacen("function conf(c)", "function conf(c)\n  c.saves = { slots = 1 }", 1);
+    std::fs::write(dir.join("conf.lua"), conf).unwrap();
+    std::fs::create_dir_all(dir.join("scenarios")).unwrap();
+    std::fs::write(dir.join("scenarios/twelve.lua"), "return { about = \"seed 12\", seed = 12, setup = function() end }\n").unwrap();
+    let mut g = game_in(&dir);
+    assert_eq!(g.eval("world.seed").unwrap(), "0", "0 in the tools");
+    g.set_seed(40);
+    let mut recorder = Recorder::default();
+    for _ in 0..30 {
+        g.step(&Input::default());
+        recorder.record(&g);
+    }
+    assert_eq!(g.eval("world.state.n").unwrap(), "150", "40 % 7 a tick");
+    let replay = recorder.replay(&g).unwrap();
+    assert_eq!(replay.seed, 40);
+    std::fs::create_dir_all(dir.join("replays")).unwrap();
+    replay.save(&dir.join("replays/forty.toml")).unwrap();
+    assert!(check::<LuaGame>(&dir, false).unwrap(), "played again with its seed");
+    let mut s = game_in(&dir);
+    s.start_scenario("twelve").unwrap();
+    assert_eq!(s.eval("world.seed").unwrap(), "12", "the scenario's");
+    std::fs::write(dir.join("scenarios/bad.lua"), "return { about = \"x\", seed = -1, setup = function() end }\n").unwrap();
+    let e = format!("{:#}", game_in(&dir).start_scenario("bad").unwrap_err());
+    assert!(e.contains("seed is a whole number, 0 or more"), "{e}");
+    // A save keeps it.
+    let mut g = game_in(&dir);
+    g.set_seed(99);
+    g.eval("world:save(1)").unwrap();
+    g.step(&Input::default());
+    let text = g.slots.read(1).unwrap().to_string();
+    let mut other = game_in(&dir);
+    other.start_from(&text).unwrap();
+    assert_eq!(other.eval("world.seed").unwrap(), "99");
 }

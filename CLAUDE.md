@@ -1178,6 +1178,13 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   in their own commits (with `check --update`): a second round on a man
   who fell this tick lands on the one who moved up among the enemies, the
   gunships slide on through hit stop.
+- The run's seed (`world.seed`; the RPG world draft §5): `Game::seed`,
+  `set_seed`, `Session::set_seed`, drawn for every fresh run by a session
+  on the player's own save slots (`random_seeds`, `fresh_seed`: the window,
+  the IDE's PLAY), kept through `begin_in`; `--seed N` for `run`, `shot`,
+  `inspect` (`Begin::seed`), a scenario's `seed`, a replay's `seed` and a
+  save's; hashed only once not 0 (test
+  `a_runs_seed_is_kept_by_its_replay_and_its_save`).
 - Several players (`docs/game-model.md`, "Several players";
   `docs/multiplayer.md`, its stages): `c.players` seats, each player a
   handle by its seat (`host::seat_handle`, seat 1 `PLAYER`), its state,

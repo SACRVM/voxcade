@@ -1698,6 +1698,13 @@ yet: areas' events, setting a light's colour or radius in code.
   fighters that wake on a foe in sight and find their way round walls,
   projectiles as things of a kind. A target is the nearest standing
   thing of another team: a fighter of team `"player"` is a companion.
+- **The run's seed** (`world.seed`, the RPG world draft §5): drawn by the
+  window and the IDE's PLAY as a run begins (`Session::random_seeds`, a
+  session on the player's own save slots), 0 in `shot`, `inspect` and
+  `check` unless `--seed N`; a scenario's `seed = 12` sets it; a replay
+  (`seed`), a save and the run sent to a guest keep it. In the state hash
+  only once it is not 0. A random level's layout comes of it; a game's
+  own chance stays `math.random`.
 - **Families** group kinds: `c.things.thug = { family = { "enemies" } }`.
   `level:things("enemies")` and `level:count("enemies")` take a family;
   later a family has handlers and state defaults its kinds share and may

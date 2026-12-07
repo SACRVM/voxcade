@@ -31,7 +31,7 @@ impl<K: Kit> LuaGame<K> {
                 let moved_on = self.stage.level != 0 || self.stage.visits.iter().enumerate().any(|(i, &v)| v != (i == 0) as u32);
                 let solid = self.stage.host.sim().world.pieces.is_some();
                 let remembers = !self.stage.records.is_empty() || self.stage.entered.is_some() || self.stage.away != 0;
-                if !remembers && script.state.is_none() && script.player.is_none() && script.level.is_none() && script.kept.is_empty() && script.data.is_empty() && !moved_on && !self.code.uses_music && self.stage.here.lights.is_empty() && !solid {
+                if !remembers && self.stage.seed == 0 && script.state.is_none() && script.player.is_none() && script.level.is_none() && script.kept.is_empty() && script.data.is_empty() && !moved_on && !self.code.uses_music && self.stage.here.lights.is_empty() && !solid {
                     let only = kit.state_hash();
                     for name in PARTS {
                         mark(name, only);
@@ -66,6 +66,10 @@ impl<K: Kit> LuaGame<K> {
             for &v in &stage.visits {
                 s.u64(v as u64);
             }
+        }
+        // The run's seed, only once it is not 0.
+        if stage.seed != 0 {
+            s.u64(0x7365_6564).u64(stage.seed);
         }
         // What the levels kept of how they were left (`memory`), only in a
         // game whose levels remember, so the others keep their replays.

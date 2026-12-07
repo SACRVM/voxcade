@@ -96,7 +96,14 @@ impl<K: Kit> LuaGame<K> {
         for key in table.pairs::<mlua::Value, mlua::Value>() {
             let (key, _) = key?;
             let key = key.to_string().unwrap_or_else(|_| "?".into());
-            anyhow::ensure!(["about", "level", "place", "setup", "as_left"].contains(&key.as_str()), "{path}: no field called '{key}' (about, level, place, setup, as_left)");
+            anyhow::ensure!(["about", "level", "place", "setup", "as_left", "seed"].contains(&key.as_str()), "{path}: no field called '{key}' (about, level, place, setup, as_left, seed)");
+        }
+        // The run's seed it begins with (`world.seed`).
+        if let Some(v) = table.raw_get::<Option<mlua::Value>>("seed")? {
+            match v {
+                mlua::Value::Integer(n) if n >= 0 => self.stage.seed = n as u64,
+                _ => anyhow::bail!("{path}: seed is a whole number, 0 or more (the run's seed, world.seed)"),
+            }
         }
         // A scenario that names where the run begins needs no setup.
         let setup: Option<Function> = table.raw_get("setup")?;

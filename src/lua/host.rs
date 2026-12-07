@@ -690,6 +690,10 @@ pub struct Stage {
     /// the game plays of its own choice with its clock (`music`).
     pub songs: Arc<Vec<crate::audio::music::Timing>>,
     pub music: Music,
+    /// The run's seed (`world.seed`): drawn by the window as a run begins,
+    /// 0 in `shot`, `inspect` and `check` unless given; a replay and a save
+    /// carry it.
+    pub seed: u64,
 }
 
 /// What the level being played holds of its things for the script, made

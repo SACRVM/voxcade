@@ -10,6 +10,8 @@ impl UserData for WorldView {
         f.add_meta_field(MetaMethod::Type, "world");
         f.add_field_function_get("state", |lua, _| plain_state(lua, "voxcade.state"));
         f.add_field_function_get("tick", |lua, _| look(lua, |h| Ok(h.host.sim().tick)));
+        // The run's seed: a random level's layout (a pool) comes of it.
+        f.add_field_function_get("seed", |lua, _| look(lua, |h| Ok(h.seed)));
         f.add_field_function_get("language", |lua, _| look(lua, |h| Ok(if looking(lua) { drawn_language(h) } else { language_of(h) })));
         f.add_field_function_get("levels", |lua, _| {
             let names: Vec<String> = look(lua, |h| Ok(h.levels.names().into_iter().map(String::from).collect()))?;

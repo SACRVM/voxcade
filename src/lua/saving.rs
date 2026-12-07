@@ -55,6 +55,7 @@ impl<K: Kit> LuaGame<K> {
             label: None,
             ticks: sim.tick,
             rng: format!("{:016x}", sim.rng.state()),
+            seed: stage.seed,
             states: save::States { world: write(&captured.state), player: write(&captured.player), level: write(&captured.level) },
             kept: captured.kept.iter().map(|(n, v)| (n.clone(), data::write(v))).collect(),
             visits: stage.levels.list.iter().zip(&stage.visits).filter(|(_, v)| **v > 0).map(|(l, v)| (l.name.clone(), *v)).collect(),
@@ -118,6 +119,7 @@ impl<K: Kit> LuaGame<K> {
     /// has (a level, an item) are dropped with a note.
     pub(super) fn load_save(&mut self, text: &str) -> Result<()> {
         let save = save::SaveData::read(text)?;
+        self.stage.seed = save.seed;
         let lua = self.sandbox.lua.clone();
         let read = |text: &str, what: &str| -> Result<Value> { data::read(text).with_context(|| format!("the save's {what}")) };
         // Its level, as it stood; one gone since: the first, as it starts.

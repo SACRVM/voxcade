@@ -79,6 +79,7 @@ fn game_on(world: World, cfg: GameConfig) -> Session<Shooter> {
         slots_at_start: BTreeMap::new(),
         started_from: None,
         scenario: None,
+        random_seeds: false,
         evals: Vec::new(),
         begun: false,
     }

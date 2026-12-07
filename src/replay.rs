@@ -42,6 +42,11 @@ pub const CHECK_EVERY: u64 = 60;
 /// 2 for one that carries its files (`files`).
 const VERSION: u32 = 2;
 
+/// Whether a replay's number says nothing (`seed` 0: not written).
+fn is_zero(v: &u64) -> bool {
+    *v == 0
+}
+
 /// A run as written to a file (TOML).
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct Replay {
@@ -94,6 +99,10 @@ pub struct Replay {
     /// played back from it as it is now.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scenario: Option<String>,
+    /// The run's seed (`world.seed`), set before its first tick: 0 unless
+    /// it had one.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub seed: u64,
     /// The console lines run during it, each after how many steps: played
     /// back there again.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -743,6 +752,7 @@ pub struct Recorder {
     menu_saves: Vec<[u64; 2]>,
     controls: Vec<ControlsAt>,
     scenario: Option<String>,
+    seed: u64,
     evals: Vec<EvalAt>,
     /// The sealed files it began on, their fingerprint and its parts
     /// (None: the folder), and the files applied since.
@@ -763,6 +773,7 @@ impl Recorder {
             self.began = true;
             self.from = game.started_from.clone();
             self.scenario = game.scenario.clone();
+            self.seed = game.game.seed();
             self.slots = game.slots_at_start.iter().map(|(n, t)| (n.to_string(), t.clone())).collect();
             self.files = game.files.set().map(|set| (set, game.fingerprint().unwrap_or_default(), game.fingerprint_files().unwrap_or_default()));
         }
@@ -865,6 +876,7 @@ impl Recorder {
             menu_saves: done.menu_saves,
             controls: self.controls.clone(),
             scenario: if self.began { self.scenario.clone() } else { game.scenario.clone() },
+            seed: if self.began { self.seed } else { game.game.seed() },
             evals: done.evals,
             // Only the seats someone sat on.
             seats: self
@@ -935,6 +947,8 @@ impl Playback {
         let nobody = Controls::nobody(game.actions());
         game.set_controls(nobody);
         game.fade_clock = replay.fades;
+        // Its seed before anything begins (a scenario's own over it).
+        game.set_seed(replay.seed);
         if let Some(from) = &replay.from {
             game.start_from(from)?;
         }
@@ -1890,6 +1904,7 @@ mod tests {
             menu_saves: Vec::new(),
             controls: Vec::new(),
             scenario: None,
+            seed: 0,
             evals: Vec::new(),
             seats: Vec::new(),
             files: Set::new(),

@@ -115,6 +115,7 @@ pub(super) const COMMANDS: &[Command] = &[
         opts: &[
             opt("--maker", "", "the maker's keys, which a player of the game does not have: F5 plays it again on the files as they are, F9 puts the run being played or the last one in the game's replays/ folder, 1 to 9 pick the song (the IDE's PLAY has them always)"),
             opt("--scenario", "NAME", "begin every run there (scenarios/NAME.lua: a late situation set up in code), past the title"),
+            opt("--seed", "N", "the run's seed (world.seed), not a random one"),
             opt("--do", "LINE", "run a line of Lua in the game before its first tick (again for more)"),
             opt("--host", "[PORT | internet]", "host a network game at once: on the LAN (port 26500 or the next free), or across the internet"),
             opt("--join", "ADDRESS[:PORT] | CODE | TICKET", "join a network game at once"),
@@ -308,6 +309,7 @@ pub(super) const COMMANDS: &[Command] = &[
             opt("--record", "FILE", "the run written as a replay"),
             opt("--sound", "FILE", "the sound written as a WAV, music and sounds as the window hands them to its mixer, a level change's fade played as a window plays it (its frames no ticks; with --screen title the title's, a title level of the game's own too), and what the mixer did in a line"),
             opt("--scenario", "NAME", "the run begun there, as for run"),
+            opt("--seed", "N", "the run's seed (world.seed; 0 unless given)"),
             opt("--do", "LINE", "a line of Lua before the first tick, as for run (again for more)"),
             opt("--out", "FILE", "where the PNG goes (default shots/shot.png)"),
             opt("--size", "WxH", "the picture's size (default 1920x1080)"),
@@ -341,6 +343,7 @@ pub(super) const COMMANDS: &[Command] = &[
             opt("--frames", "N", "ticks to play (default 60)"),
             opt("--input", "SCRIPT", "the player's keys (INPUT SCRIPT below)"),
             opt("--scenario", "NAME", "the run begun there, as for run"),
+            opt("--seed", "N", "the run's seed (world.seed; 0 unless given)"),
             opt("--do", "LINE", "a line of Lua before the first tick, as for run (again for more)"),
             opt("--record", "FILE", "with --host or --join: the run written as a replay (a guest's equals the host's); without the network, shot --record does it"),
             opt("--host", "PORT | internet", "host a network game in real time (UDP) playing N ticks, then say farewell once its guests have them all; internet: across the internet (iroh), printing its ticket, then its code from our server, letting in every machine that asks"),

@@ -364,6 +364,10 @@ pub const API: &[Item] = &[
             them in level.state). Snapshots, replays, saves and the state hash see it." },
     Item { of: "world", name: "tick", what: Field { ty: "integer", set: false }, doc: "Ticks since the run began (60 a second; none while \
             the game holds still)." },
+    Item { of: "world", name: "seed", what: Field { ty: "integer", set: false }, doc: "The run's seed: a number drawn as a run begins in a \
+            window, so each run differs, and a random level's layout comes of it. 0 in voxcade shot, inspect and check unless --seed N says; \
+            a scenario's seed = 12 sets it. A replay and a save keep it, so the run plays again the same. For your own randomness use \
+            math.random: it is the run's too." },
     Item { of: "world", name: "language", what: Field { ty: "string", set: false }, doc: "The language the player chose of the ones your \
             game speaks (c.languages = { \"de\", \"en\", \"fr\" }; SETTINGS offers them, the system's at first): \"de\", two small letters; \
             without c.languages \"en\". It can change while playing: pick your texts by it every picture (texts[world.language].hello). \
