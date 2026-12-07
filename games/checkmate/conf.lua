@@ -7,14 +7,14 @@ function conf(c)
   c.voxcade = "0.8.0"   -- the Voxcade its files are for (voxcade upgrade brings an older game up to date)
   c.title = "Checkmate"
   c.languages = { "en", "de", "fr" }
-  c.world.size = { 288, 224, 32 }   -- a table, the board in its middle: 8 by 8 squares of 12 voxels
-  c.player.spawn = { 144, 112 }
+  c.world.size = { 512, 376, 56 }   -- a table, the board in its middle: 8 by 8 squares of 20 voxels
+  c.player.spawn = { 256, 180 }
 
   c.camera.pitch = 52
-  c.camera.view_width = 240
+  c.camera.view_width = 392
   c.camera.snap = true
-  c.title_screen.at = { 112, 132 }   -- the board right of the menu, under the logo
-  c.title_screen.view_width = 230
+  c.title_screen.at = { 240, 242 }   -- the board right of the menu, under the logo
+  c.title_screen.view_width = 376
   c.title_screen.logo = { "CHECK", "MATE" }
   c.title_screen.logo_heights = { 28, 28 }   -- capitals, in UI voxels
   c.title_screen.logo_colors = { "#e8dcc0", "#e8dcc0" }   -- ivory, as the white pieces

@@ -1,13 +1,14 @@
-# A calm, thoughtful song in a minor key for a puzzle over a board: Checkmate's.
+# A thoughtful song with a pulse for a puzzle over a board: Checkmate's
+# (the owner: not quite so sleepy; it was calm at 70).
 # python3 tools/compose.py music/candlelight_study.compose.toml
 
 title = "Candlelight Study"
 out = ["candlelight_study.mml", "../games/checkmate/music/candlelight_study.mml"]
-style = "calm"
+style = "mysterious"
 key = "d"
-tempo = 70
+tempo = 104
 seed = 5
-moods = ["Peaceful", "Tender", "Melancholic"]
+moods = ["Mysterious", "Tender", "Hopeful"]
 scale = "minor"
-melody = "some"
+melody = "most"
 variation = "most"        # bars vary within a section (tools/compose.py)

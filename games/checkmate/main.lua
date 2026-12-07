@@ -12,19 +12,19 @@
 -- hints) in level.state. A puzzle solved scores once in a run: 500 and
 -- 250 a move to mate, less 250 a miss and 150 a hint, 100 at least.
 
-local TILE = 12                    -- voxels a square
-local BX, BY = 96, 56              -- the board's south-west corner in the world
+local TILE = 20                    -- voxels a square
+local BX, BY = 176, 100              -- the board's south-west corner in the world
 local TABLE_TOP = 2                -- the table's top voxel
 local SQUARE_TOP = 4               -- the squares' top voxel; pieces stand above it
-local RIM = 6                      -- the frame round the squares
+local RIM = 10                     -- the frame round the squares
 local GLIDE = 16                   -- ticks a move glides
-local HOP = { knight = 10 }        -- how high a piece lifts as it glides (voxels)
-local LIFT = 2
+local HOP = { knight = 26 }        -- how high a piece lifts as it glides (voxels)
+local LIFT = 3
 local INTRO = 40                   -- ticks before the other side's first move
 local WAIT = 14                    -- ticks the other side thinks
 local SOLVED = 200                 -- ticks the mate shows before the next puzzle
 local TOPPLE = 30                 -- ticks the mated king takes to fall
-local KING_DROP = 5               -- how far it sinks as it lies down: half its height less half its width
+local KING_DROP = 11              -- how far it sinks as it lies down: half its height less half its width
 local SAID = 120                   -- ticks a word shows
 local REPEAT_FIRST, REPEAT_AGAIN = 14, 5
 
@@ -41,14 +41,14 @@ local WORDS = {
   de = {
     PUZZLE = "RÄTSEL", ["MATE IN"] = "MATT IN", ["WHITE TO MOVE"] = "WEISS ZIEHT",
     ["BLACK TO MOVE"] = "SCHWARZ ZIEHT", MISSES = "FEHLER", HINTS = "TIPPS", SCORE = "PUNKTE",
-    ["NOT THE MOVE"] = "NICHT DER ZUG", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
+    ["NO MATE THAT WAY"] = "SO KEIN MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
     PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL",
     ["SOLVE IT FIRST"] = "ERST LÖSEN", ["FROM LICHESS.ORG, CC0"] = "VON LICHESS.ORG, CC0",
   },
   fr = {
     PUZZLE = "PROBLÈME", ["MATE IN"] = "MAT EN", ["WHITE TO MOVE"] = "LES BLANCS JOUENT",
     ["BLACK TO MOVE"] = "LES NOIRS JOUENT", MISSES = "ERREURS", HINTS = "INDICES", SCORE = "SCORE",
-    ["NOT THE MOVE"] = "PAS CE COUP", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
+    ["NO MATE THAT WAY"] = "PAS DE MAT AINSI", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
     PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES",
     ["SOLVE IT FIRST"] = "RÉSOLVEZ-LE D'ABORD", ["FROM LICHESS.ORG, CC0"] = "DE LICHESS.ORG, CC0",
   },
@@ -364,10 +364,12 @@ local GLYPHS = {
 
 local function inlay(ch, x, y, z)
   -- x, y the glyph's bottom-left, read from the south.
+  -- (Each of the figure's points two voxels square.)
   for row, bits in ipairs(GLYPHS[ch]) do
     for col = 1, 3 do
       if bits:sub(col, col) == "1" then
-        level:set_voxel(x + col - 1, y + 5 - row, z, INLAY)
+        local gx, gy = x + (col - 1) * 2, y + (5 - row) * 2
+        level:fill(gx, gy, z, gx + 1, gy + 1, z, INLAY)
       end
     end
   end
@@ -411,8 +413,8 @@ local function build_board(flip)
   for i = 0, 7 do
     local files = flip and string.char(104 - i) or string.char(97 + i)
     local ranks = flip and tostring(8 - i) or tostring(i + 1)
-    inlay(files, BX + i * TILE + 4, BY - RIM + 1, SQUARE_TOP)
-    inlay(ranks, BX - RIM + 2, BY + i * TILE + 3, SQUARE_TOP)
+    inlay(files, BX + i * TILE + 7, BY - RIM, SQUARE_TOP)
+    inlay(ranks, BX - RIM + 2, BY + i * TILE + 5, SQUARE_TOP)
   end
 end
 
@@ -457,7 +459,7 @@ local function start(n)
   s.anim, s.word, s.word_left, s.last = nil, nil, 0, nil
   s.history, s.legal, s.toppled = {}, {}, nil
   s.cursor = s.cursor or { 4, 1 }
-  level.camera:look_at(BX + 4 * TILE - 34, BY + 4 * TILE - 4)
+  level.camera:look_at(BX + 4 * TILE - 56, BY + 4 * TILE - 6)
 end
 
 local function tell(s, text)
@@ -615,7 +617,7 @@ local function try(s, m)
     glide(s, m, "answer")
   else
     s.misses = s.misses + 1
-    tell(s, "NOT THE MOVE")
+    tell(s, "NO MATE THAT WAY")
     level:sound("miss", s.pieces[m.from])
     s.chosen = nil
     slide_back(s, m)
@@ -804,7 +806,7 @@ local function corners(frame, sq, flip, color)
   local sf, sr = screen_of(sq, flip)
   local x, y, z = BX + sf * TILE, BY + sr * TILE, SQUARE_TOP + 1
   for _, c in ipairs({ { 0, 0, 1, 1 }, { TILE - 1, 0, -1, 1 }, { 0, TILE - 1, 1, -1 }, { TILE - 1, TILE - 1, -1, -1 } }) do
-    for i = 0, 2 do
+    for i = 0, 4 do
       frame:cube(x + c[1] + c[3] * i, y + c[2], z, color)
       frame:cube(x + c[1], y + c[2] + c[4] * i, z, color)
     end
@@ -813,8 +815,8 @@ end
 
 local function dot(frame, sq, flip, color, glow)
   local x, y = middle(sq, flip)
-  for dx = -1, 0 do
-    for dy = -1, 0 do
+  for dx = -2, 1 do
+    for dy = -2, 1 do
       frame:cube(x + dx, y + dy, SQUARE_TOP + 1, color, glow)
     end
   end
@@ -875,7 +877,7 @@ function on_draw(frame)
   frame:text(("%s %d  %s %d"):format(say("MISSES"), s.misses, say("HINTS"), s.hints), 4, 35, quiet)
   frame:text(("%s %06d"):format(say("SCORE"), player.state.score), 4, 44, gold)
   if s.word_left > 0 and s.word then
-    local color = s.word == "NOT THE MOVE" and { 240, 120, 100 } or gold
+    local color = s.word == "NO MATE THAT WAY" and { 240, 120, 100 } or gold
     frame:text(say(s.word), 4, 58, color)
   end
   local h = frame.height

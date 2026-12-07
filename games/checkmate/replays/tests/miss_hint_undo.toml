@@ -1,31 +1,31 @@
 # Voxcade replay: Checkmate, 403 ticks, quit, score 450
 version = 1
 game = "Checkmate"
-fingerprint = "05610ca88c5e08a6"
+fingerprint = "abe73605fb55d85a"
 ticks = 403
 outcome = "quit"
 score = 450
 input = "none:70;left:1;none:1;left:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:41;hint:1;none:1;hint:1;none:3;left:1;none:1;choose:1;none:61;undo:1;none:6;down:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:101"
-checks = ["fd23b7fdc2c29e24", "edafca62d37b624c", "33762e7c284499f6", "c1e268c4a78488fe", "b4974e4c1505063d", "6ae8c6dc7a655262"]
-final_state = "f0a34e4c1afa1cb9"
+checks = ["2ea329fd84d2e800", "fa6ab8899386f0c0", "e99a97db7a05e06e", "b52b5a4cfde6bcd5", "0ddddc2727a7783e", "1150b72866dc1479"]
+final_state = "276b40fd5abe0816"
 
 [fingerprint_parts]
-"black_bishop.vvx" = "449bf54fa0d3401f"
-"black_king.vvx" = "caa0354aa030ae8d"
-"black_knight.vvx" = "a3f0e91af581b890"
-"black_pawn.vvx" = "eb5aa69f537ab15b"
-"black_queen.vvx" = "81ba7e4b9e481671"
-"black_rook.vvx" = "747ed22ba37efab5"
-"conf.lua" = "4049e075131354e5"
-"main.lua" = "ab4125c6c6c69545"
-music = "ed8608ae718d8e4e"
+"black_bishop.vvx" = "0f706aca97ef133f"
+"black_king.vvx" = "ccf089bb54569260"
+"black_knight.vvx" = "64e821080811a0e7"
+"black_pawn.vvx" = "488ec9a0bce163c5"
+"black_queen.vvx" = "5db2330e6451db44"
+"black_rook.vvx" = "fa581745d36a3fdc"
+"conf.lua" = "79cfc5cd9e94bec7"
+"main.lua" = "b4a89ae4af10de05"
+music = "51744d52e9292cf4"
 "puzzles.txt" = "3d8d250b0d1cdc8e"
-"white_bishop.vvx" = "8f1de241bf309169"
-"white_king.vvx" = "946ce9c0c38463f1"
-"white_knight.vvx" = "8cce708f52caac8c"
-"white_pawn.vvx" = "fccf27579418c38d"
-"white_queen.vvx" = "d38af35a9f8b2bf8"
-"white_rook.vvx" = "fd7cc2f67be8f0e7"
+"white_bishop.vvx" = "a476ffb20e9ded90"
+"white_king.vvx" = "b55e6f6071c9e96c"
+"white_knight.vvx" = "d2a86862cfd899ba"
+"white_pawn.vvx" = "d06ea735d30bed14"
+"white_queen.vvx" = "00d1b3738027b1cf"
+"white_rook.vvx" = "f2f4b36c1083d761"
 
 [[controls]]
 at = 0
