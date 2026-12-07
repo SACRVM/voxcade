@@ -291,6 +291,49 @@ def path():
 
 RING = 4 * N
 
+def path_edge():
+    """A path's cell beside the lawn: the grass grows in over its edge, a
+    ragged line and no block's straight one. A frame for every way the
+    lawn can lie round the cell (north 1, east 2, south 4, west 8, added:
+    frame 5 has it north and south), which the level pins (`variant`): the
+    levels' generator does, a level drawn by hand picks them one by one.
+    The grass comes in 3 voxels at a cell's corners, so the line runs on
+    from cell to cell, and wanders between; two sides with grass round
+    their corner off."""
+    frames = []
+    for mask in range(1, 16):
+        rng = random.Random(1950 + mask)
+        b = Block()
+        b.fill((0, 0, 0), (15, 15, 14), DIRT)
+        b.fill((0, 0, 15), (15, 15, 15), GRAVEL[0])
+        patches(b, rng, 15, GRAVEL[2], 1, 1.5, 3.0)
+
+        def wander():
+            """How far the grass comes in along a side: 3 at both ends."""
+            deep, d = [3.0] * 16, 3.0
+            for i in range(1, 15):
+                d = min(6.0, max(1.5, d + rng.uniform(-1.0, 1.0)))
+                ends = min(i, 15 - i) / 4.0
+                deep[i] = 3.0 + (d - 3.0) * min(1.0, ends)
+            return deep
+        north, east, south, west = (wander() if mask & bit else None for bit in (1, 2, 4, 8))
+        for x in range(N):
+            for y in range(N):
+                grass = (north and 15 - y < north[x]) or (south and y < south[x]) or (east and 15 - x < east[y]) or (west and x < west[y])
+                # A corner of two grassy sides rounded off.
+                for a, c, da, dc in ((north, east, 15 - y, 15 - x), (north, west, 15 - y, x), (south, east, y, 15 - x), (south, west, y, x)):
+                    if a and c and da < 7 and dc < 7 and (7 - da) ** 2 + (7 - dc) ** 2 > 20:
+                        grass = True
+                if grass:
+                    b.v[(x, y, 15)] = GRASS
+        # The lawn's lighter patches reach into its rim.
+        for (x, y, z), c in list(b.v.items()):
+            if c == GRASS and mix(x // 3, y // 3, 0, 1950 + mask) < 0.3:
+                b.v[(x, y, z)] = GRASS_TALL
+        frames.append(b)
+    save("path_edge", frames)
+
+
 # ------------------------------------------------------------------- walls
 # The courses' heights, shared by the wall, its crown and its foot.
 
@@ -725,6 +768,7 @@ def main():
     moss_floor()
     grass()
     path()
+    path_edge()
     wall()
     wall_crown()
     wall_foot()

@@ -568,19 +568,96 @@ def pillar_broken_model(path):
 
 # -------------------------------------------------------------------- gate
 
+# The walls' own stonework for a model that stands in a wall (the blocks'
+# generator lays the same: gen_warriorsofvox_blocks.py's `masonry` and
+# `wall_crown`): courses at the wall's heights, a line of mortar under each
+# and between two stones, the stones' upper corners worn, the wall's tones.
+WALL_STONE = WALL + [hexc("#8a7660")]
+COPING = [hexc("#9a917f"), hexc("#a39a86"), hexc("#8f8674")]
+JOINT = hexc("#55535b")
+COURSE_FROM = (0, 5, 10)              # where a course begins, in every 16 up
+
+
+def wall_stone(f, rng, cells, own=None):
+    """Paints `cells` of f as the wall is built. `own(p)` gives a stone of
+    its own for a cell (a wedge of an arch's ring) or None."""
+    solid = set(f.v)
+    cuts, tones, worn = {}, {}, {}
+
+    def cut(key, run):
+        """The stone `run` lies in along a face's course: (its number, is
+        its last column, is its first or last-but-one)."""
+        if key not in cuts:
+            at, ends = rng.randint(-3, 0), []
+            while at < 64:
+                at += rng.randint(3, 4) if rng.random() < 0.15 else rng.randint(6, 11)
+                ends.append(at - 1)
+            cuts[key] = ends
+        ends = cuts[key]
+        i = next(k for k, e in enumerate(ends) if run <= e)
+        first = ends[i - 1] + 1 if i else -99
+        return i, run == ends[i], run in (first, ends[i] - 1)
+
+    def chance(table, key, odds):
+        if key not in table:
+            table[key] = rng.random() < odds
+        return table[key]
+
+    for p in sorted(cells):
+        x, y, z = p
+        mine = own(p) if own else None
+        if mine is not None:
+            other = any(add(p, d) in cells and own(add(p, d)) != mine for d in ((1, 0, 0), (0, 0, 1)))
+            if mine not in tones:
+                tones[mine] = rng.choice(WALL_STONE)
+            f.v[p] = MORTAR if other else grain(tones[mine], p)
+            continue
+        z0 = z // 16 * 16 + max(c for c in COURSE_FROM if c <= z % 16)
+        top = z + 1 == z // 16 * 16 + ([c for c in COURSE_FROM if c > z % 16] + [16])[0]
+        # The face it shows: front or back before a side.
+        if add(p, (0, -1, 0)) not in solid:
+            face, run = "front", x
+        elif add(p, (0, 1, 0)) not in solid:
+            face, run = "back", x
+        else:
+            face, run = ("west" if add(p, (-1, 0, 0)) not in solid else "east"), y
+        key = (z0, face, x if face in ("west", "east") else 0)
+        i, last, corner = cut(key, run)
+        if z == z0 or last or (top and corner and chance(worn, key + (i, run), 0.55)):
+            f.v[p] = MORTAR
+        else:
+            if key + (i,) not in tones:
+                tones[key + (i,)] = rng.choice(WALL_STONE)
+            f.v[p] = grain(tones[key + (i,)], p)
+
+
+def coping(f, z):
+    """Coping stones over the top at z and z + 1, as the wall's crown has
+    them: 8 across and deep, a joint a voxel lower along their west and
+    south edges."""
+    w, d = f.size[0], f.size[1]
+    for x in range(w):
+        for y in range(d):
+            f.v[(x, y, z)] = grain(JOINT, (x, y, z), 0.08, 0.0)
+            if x % 8 and y % 8:
+                tone = COPING[(x // 8 * 5 + y // 8 * 3) % len(COPING)]
+                f.v[(x, y, z)] = f.v[(x, y, z + 1)] = grain(tone, (x, y, z + 1))
+            else:
+                f.v.pop((x, y, z + 1), None)
+
+
 def gate_model(path):
-    """The camp's way out, a gatehouse set into the wall: as wide as the gap
-    of three cells it stands in (48) and as deep as the wall (16), so its
-    piers close the wall on both sides, and 40 high, a course over the
-    wall's crown. Its opening 24 wide and 26 high, a ring of wedge stones
-    round it and a keystone, flush with the wall's faces, the wall between
-    them a voxel back; a portcullis of iron bars in a slot in its middle,
-    shut (0) and raised into the arch (1), only its spikes below. The pivot
-    the middle of its foot."""
+    """The camp's way out: the wall itself with an arch in it. As wide as
+    the gap of three cells it stands in (48), as deep as the wall (16) and
+    as high (32), built as the wall is, its courses and its coping running
+    on from the wall's on both sides; its opening 24 wide and 26 high, a
+    ring of wedge stones round it and a lighter keystone; a portcullis of
+    iron bars in a slot in its middle, shut (0) and raised into the arch
+    (1), only its spikes below. The pivot the middle of its foot."""
     rng = random.Random(41)
-    size = (48, 16, 40)
+    size = (48, 16, 32)
     W, D, H = size
-    mid, spring, r_in, r_out = W / 2, 14.0, 12.0, 16.5
+    mid, spring, r_in, r_out = W / 2, 14.0, 12.0, 15.5
     left, right = int(mid - 12), int(mid + 11)            # the opening's first and last column
 
     def opening(x, z):
@@ -593,40 +670,29 @@ def gate_model(path):
 
     wall = Fig(size)
     for x in range(W):
-        for z in range(H):
-            if opening(x, z):
-                continue
-            for y in range(1, D - 1):
-                wall.put((x, y, z), MARK)
-    # The piers flush with the wall they close, a cornice along the top.
-    wall.box((0, 0, 0), (left - 3, D - 1, H - 1), MARK)
-    wall.box((right + 3, 0, 0), (W - 1, D - 1, H - 1), MARK)
-    wall.box((0, 0, H - 3), (W - 1, D - 1, H - 1), MARK)
-    for x in range(W):
-        for z in range(H):
-            if ring(x, z):
-                for y in range(0, D):
+        for z in range(H - 2):
+            if not opening(x, z):
+                for y in range(D):
                     wall.put((x, y, z), MARK)
     # The ring's own stones: wedges by the angle, of uneven width.
     cuts, a = [], rng.uniform(0.1, 0.2)
     while a < math.pi:
         cuts.append(a)
         a += rng.uniform(0.2, 0.3)
-    walls = blocks_by_courses(rng, (0, 0, 0), (W - 1, D - 1, H - 1), high=(4, 6), long=(5, 10))
 
-    def block(p):
-        x, y, z = p
+    def wedge(p):
+        x, _, z = p
         if ring(x, z):
-            ang = math.atan2(z + 0.5 - spring, x + 0.5 - mid)
-            return (99, segment(cuts, ang), 0)
-        return walls(p)
-    masonry(wall, block, WALL, rng, sink=0.1, chip=0.3)
-    # The keystone, of the lighter stone.
+            return ("ring", segment(cuts, math.atan2(z + 0.5 - spring, x + 0.5 - mid)))
+        return None
+    wall_stone(wall, rng, set(wall.v), wedge)
+    coping(wall, H - 2)
+    # The keystone, of the coping's lighter stone.
     for x in range(int(mid) - 2, int(mid) + 2):
-        for z in range(26, 32):
-            if not opening(x, z) and not (z == 31 and x in (int(mid) - 2, int(mid) + 1)):
+        for z in range(26, 30):
+            if not opening(x, z) and not (z == 29 and x in (int(mid) - 2, int(mid) + 1)):
                 for y in range(0, D):
-                    wall.v[(x, y, z)] = WALL[1]
+                    wall.v[(x, y, z)] = grain(COPING[1], (x, y, z))
 
     bars = tuple(left + 1 + 5 * i for i in range(5))      # each 2 wide: x and x + 1
     slot = D // 2 - 1                                     # the bars' two rows deep

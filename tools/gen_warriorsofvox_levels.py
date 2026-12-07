@@ -45,7 +45,7 @@ SIGNS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
 # Every room of a mission names the same blocks in the same order.
 BLOCKS = [("floor", "solid"), ("moss", "solid"), ("wall", "solid"), ("rock", "solid"), ("pillar", "solid"),
-          ("lava", "hazard"), ("grass", "solid"), ("path", "solid"), ("stairs", "solid")]
+          ("lava", "hazard"), ("grass", "solid"), ("path", "solid"), ("path_edge", "solid"), ("stairs", "solid")]
 
 TORCH = 'light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }'
 BRAZIER = 'light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }'
@@ -67,8 +67,9 @@ class Level:
         self.places = []
         self.doorways = []
 
-    def set(self, x, y, z, block, orientation=0):
-        self.cells[(x, y, z)] = (block, orientation)
+    def set(self, x, y, z, block, orientation=0, variant=0):
+        """`variant` pins one of the block's frames (from 1; 0: by chance)."""
+        self.cells[(x, y, z)] = (block, orientation) if not variant else (block, orientation, variant)
 
     def thing(self, **words):
         self.things.append(words)
@@ -100,6 +101,9 @@ class Level:
         out += "".join(f'{n} = "{k}"\n' for n, k in BLOCKS)
         out += "\n[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)\n"
         for c in pairs:
+            if len(c) == 3:
+                out += f'{sign[c]} = {{ block = "{c[0]}", variant = {c[2]} }}\n'
+                continue
             out += f'{sign[c]} = "{c[0]}"\n' if c[1] == 0 else f'{sign[c]} = {{ block = "{c[0]}", orientation = {c[1]} }}\n'
         out += '\n[cells]\nlayers = """\n'
         layers = []
@@ -501,6 +505,18 @@ def camp():
     for g in gates.values():
         for x in g:
             lv.set(x, D - 3, 0, "path")
+    # Where a path's cell has lawn beside it the grass grows in over its
+    # edge (blocks/path_edge.vvx: a frame for every way the lawn lies round).
+    def ground(x, y):
+        c = lv.cells.get((x, y, 0))
+        return c[0] if c else "path"                     # past the level's edge the path goes on
+    for x in range(W):
+        for y in range(D):
+            if ground(x, y) != "path":
+                continue
+            mask = sum(bit for bit, (dx, dy) in ((1, (0, 1)), (2, (1, 0)), (4, (0, -1)), (8, (-1, 0))) if ground(x + dx, y + dy) == "grass")
+            if mask:
+                lv.set(x, y, 0, "path_edge", variant=mask)
     # The merchant's platform: floor slabs a block up, steps up from the south.
     for x in range(3, 8):
         for y in range(5, 10):

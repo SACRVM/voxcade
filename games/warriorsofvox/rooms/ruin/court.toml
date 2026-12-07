@@ -12,6 +12,7 @@ pillar = "solid"
 lava = "hazard"
 grass = "solid"
 path = "solid"
+path_edge = "solid"
 stairs = "solid"
 
 [legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)

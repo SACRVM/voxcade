@@ -1,0 +1,364 @@
+format = "voxcade voxel 1"
+size = [16, 16, 16]
+
+[palette]
+a = "#4a3b2d"
+b = "#4f7a34"
+c = "#4a7331"
+d = "#548137"
+e = "#517a35"
+f = "#5b8a3b"
+g = "#568238"
+h = "#837763"
+i = "#7c705a"
+j = "#82765f"
+k = "#91836d"
+l = "#8a7d68"
+m = "#746955"
+n = "#7b6f5d"
+o = "#897c64"
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+bbbcbcbdbbbbddde
+ddbdccbdbdbbbbbf
+bccbcbddbdbbbbcg
+hbccbcddbdbbbbdh
+ijijjbbdbdhcegkl
+hijmhhhhdkklnhkk
+jjolhhhllklkhlll
+llkolhllhllllhhl
+kllhlnllnkllllhl
+kllhhhlllkkllhll
+kllllhlllllnlhll
+lklkllhhllllhlhl
+hlhlhlhlllnkhlll
+lhlllhlhlhkkknhk
+lhkkkhhhklkkkkhk
+lhkkllnhhkklllkl
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+kkkhlhllllllkgfc
+llklhllllhhllddf
+hhklllllnhhkldbg
+llhnllhlllllldde
+lklllhlkkkllllgb
+llkkklkllklllleb
+hlllllkllklklheb
+lhlhkllklkkkkhge
+lhklkhlkkkljjggg
+hhllkkllhlojjggf
+llkllklkljojjcbb
+llkknlllljkoodbb
+hhlklklllhlllbbb
+lhlllllhlkhhlegb
+lhllllllknllkggd
+lhlllhklklkkkgfb
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+bbbdbbddbgeebbcf
+cbbbbbdbdbcbbccb
+cbbbbcbcdbbddbcd
+lhhldbbcbdbddbdd
+lhnhkldclbbddccg
+lklhhlkkljbdbdbe
+lllhhllklkddbddg
+lllhllllkogfdbbb
+llhhhlllllegcccc
+llllhlklllgebbbb
+khhllnkllkddfffd
+llhhlklllkddgfgd
+hhhlkklllkldgfgd
+lhllklllkkllggfd
+khkkkllllllllgfd
+kllllkkkllhhlggc
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+lkkhlllllhlhkkkl
+lllkhlnlnnhhlnlk
+lhlkllknllhknllk
+hlllhllklklllllk
+llhhhhhllllllhhl
+klhllhnlllhlllhl
+nhhkklkkklhlnhhl
+llhlklllklhllhhh
+lklklhhhliillllh
+lklllllhljjillkh
+hkhhllkijjojokkl
+hhhlllkgebibddll
+lbbblbfggdbbbdcl
+egggggeffggfbdbg
+ggggggeffggfbdce
+fffgggfgfgggbddg
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+dbbbcbbcbcbbgeeb
+ggffgecbbbbbbdcc
+ggfgfgbbddlbcbcc
+lheglflllkllhhll
+hhhhlknkkkllllkl
+llhhhlhlkkklllkk
+kklhlllklllhllkh
+llllhhknkllnhllk
+lhkklhlllhlkllkk
+hhhkllhlllhlklll
+lllklhllllhllllk
+lhlkkhlhlllihhkk
+kcbkdlklkijiiilk
+dcbbcbhffjicegec
+bcddbdgffbbcegec
+cbcddbgfgdddefgc
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+lhllnlllllijjbbb
+hhlhklkkkjoojbbb
+hhklkhlllijolbcb
+hhhllkhlljhjjldc
+hhhllklllklllhbe
+llllllllklllklce
+lkkklhlhllllklbe
+lllkhlhlllllldbg
+llhlhlhlkklhcbbg
+llklhhhlllllhcce
+hhlkhchggbbcbccc
+nllbbbggfdbbbdbc
+ldbbddgegdbbcbcc
+bbbbdbfggbbbggeg
+bbbddbgffbbcefgg
+bbcdbdfggcbbfegg
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+eegbdbbbbbcbbbbb
+geebbbbbbbbcgffd
+fggbbcccbcbbffgb
+lfllcbbbbbcdfffc
+hkllhhgggbcbggfb
+llllklllkbdbgegb
+llllllllllbbgeed
+lllklhllhhbbgggb
+hhhlnlkkllbdffgb
+llhllhklkllbgggb
+llhllhljokkbbbbf
+llllhhiijolddbbg
+lbldlbljcbbbdbbg
+bbcfgfddbgeggggd
+cbcfgfddbggggegd
+bccfgfddbfgggeed
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+dcbnkhlkkhhhllhl
+bcbdlllkkkllhhhk
+dbbkkhllhllknllk
+bbdlkkhlhlhhhllk
+bbdekllklkhlhllk
+ddbehlllkkllllll
+cbbgllhhlnlkkkll
+cbbbklnlhhkklklk
+cbcclhhlllklhlll
+bcbcclllhhllhhhh
+fegcbkkllilolhhh
+gggbbkkllmjkokhh
+eegblllhljjjllll
+bcbbllllljkjllnh
+bbbllllklkkkllll
+bbblhklllllhlllh
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+gfgbbbbdbbbbgggb
+bbdddbdbdbddbbbb
+bbbbbbbcdcbdbdbc
+cbcccbhbbdbhbbdh
+bbcbhlhlkklmhlkl
+ddbhlhlhkijljllk
+dddhlhkloiijllll
+ggllllllooijjkkk
+eellkllhjjhjhlll
+egllllhhllhhhlhl
+bbkhhhhllklhlnll
+bbhllhlhkkklllhh
+dbllllklklklllhl
+cddkklkklklhllln
+cdblllkklllhkklh
+bbdhlhklllllkllh
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+gfflhlkkllhlnbbe
+bdbbhllkkkhllffg
+bbcchkkkkklllgfg
+bbbclhkkkklklefg
+cbdblhllllhlllfd
+ccbbblhlllllhefb
+cccccblllklllgfc
+bcbcblllhlhlddbg
+bbbbdolllklkddbg
+bdbbookklllldbdg
+bbccdkkklkhhlege
+dbbbilkklklheeee
+dbddklkkllhhlggg
+dbbbkkkklkhllggc
+dcdkkkkkllhllgec
+ccbkkkllkhlnnggb
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+fggbbbbccggedddc
+ddbgfgeeecbccbbb
+ddcegfgggbdcccbb
+dddgehkkkbdbbbcb
+ddbdklkkkllcbddb
+bbclllnklklhlbbd
+cccllhllllhhbbcb
+bclllhkllllbbbcg
+bchllnkllhlbdbcf
+cblhllllkllddddg
+bclhllhlkllgbbdb
+bbblllhlhlllbccc
+bbdlkklklllllccc
+ffglklllklkkkgec
+geglklllllkkffgb
+geelklklklklkgfb
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+bbclllkkkllhllkk
+dbcchnllklllllhh
+ddcchkklhhhlllll
+bbddbhkklhhhkhlk
+ccbbbcllhhhhlhll
+bbbcchlhhhlhlhll
+bbbbchlllhllkllk
+geebbhllklllllkh
+fggddllhlllhhhlh
+gggdbklllklkhhhl
+gffdhllkkkhlhllk
+fffddllcddbbclkl
+gggbddbbbdbdcbbh
+bbcbbbbddgggdbbe
+cbcbbddddggebbbe
+ccccbbdbdgggbbcg
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+bbbbddcbbbbdgegg
+bbccddbcbccdfeec
+bbccdcchklldfggb
+bbbbcdhhhlkklhgl
+geeblkllhhllhllk
+gfglhlllklllhllk
+gfghhhlhllhlllll
+ddllhlhllllhllkl
+bbblhlhlkkklklkl
+ccclhlnhhnklnlnn
+eeengfdbcklbhkkl
+ggegggdbcbbcclll
+ggefffbccbbbcbcl
+bccbbdbccbbbdbcb
+dbcbcbccddbcbbbd
+dddbcccdbbbbbbcb
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+cbckkkllllllkbdb
+fgghlkkllllkkgfb
+fffklllhhhhllegc
+gglllkllhjjihggc
+cbllhhllhmjhhkgg
+bclllhhlhiilhegg
+bchnllllhllkhggg
+bbclllllnlkkkbcb
+bbbkllllhllllbbd
+bbbkklllkkhllccc
+eeglllklkklkkggc
+eegdlllkklhkffgd
+eggbcclkkhhbggeb
+ggggeggggbbcbbbb
+eggggffgecbcbbcb
+egefgfffgbccdcbc
+"""
+
+[[frame]]
+layers = """
+aaaaaaaaaaaaaaaa *16
+*15
+
+gfeddbgggbbbbbdb
+efgbdbbdbbbbcbbd
+gfgbbbbdbbddbbbb
+fggbblklkkkddbbd
+ggegggklklkkfgfd
+gggeglllllklfgfb
+ggggfkhhhlllkgfc
+fffbklnhhhllkkff
+ggfbklkllllnkleg
+ggedlllnjjkolffe
+bccbllllljmlhbbc
+cbbbhkklljjjcbbc
+bdbdbklhhnjfcbbd
+ggecdbbbceggdcbb
+eeebdcbbbgggbbbb
+eeebdbbbcgggbbbb
+"""

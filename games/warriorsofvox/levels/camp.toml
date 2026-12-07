@@ -19,35 +19,44 @@ pillar = "solid"
 lava = "hazard"
 grass = "solid"
 path = "solid"
+path_edge = "solid"
 stairs = "solid"
 
 [legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
 g = "grass"
-p = "path"
+p = { block = "path_edge", variant = 8 }
+P = "path"
+a = { block = "path_edge", variant = 2 }
+b = { block = "path_edge", variant = 12 }
+c = { block = "path_edge", variant = 4 }
+d = { block = "path_edge", variant = 1 }
+e = { block = "path_edge", variant = 3 }
+f = { block = "path_edge", variant = 6 }
+h = { block = "path_edge", variant = 9 }
 r = "rock"
 w = "wall"
-P = "pillar"
-f = "floor"
+i = "pillar"
+F = "floor"
 s = "stairs"
 
 [cells]
 layers = """
-ggggggpppggggggpppgggggg
-ggggggpppggggggpppgggggg
-ggggggpppppggggpppgggggg
-ggggggggpppgggpppggggggg
-gggggggggppppppppggggggg
-gggggggggpppppppgggggggg
-ggggggggggppppgggggggggg
-ggggggggggppppgggggggggg
-gggggggggggpppgggggggggg
-gggggggggpppppgggggggggg
-ggggggggppppppgggggggggg
-ggggggpppppgppgggggggggg
-ggggggppppggppgggggggggg
-ggggggppggggppgggggggggg
-ggggggggggggppgggggggggg
-ggggggggggggppgggggggggg
+ggggggpPaggggggpPagggggg
+ggggggpPaggggggpPagggggg
+ggggggbcPdeggggpPfgggggg
+ggggggggbPaggghPaggggggg
+gggggggggpPdddPPfggggggg
+gggggggggbPPPPcfgggggggg
+ggggggggggpPPagggggggggg
+ggggggggggbPPagggggggggg
+gggggggggggpPagggggggggg
+ggggggggghdPPagggggggggg
+gggggggghPPcPagggggggggg
+gggggghdPPfgpagggggggggg
+ggggggpPcfggpagggggggggg
+ggggggbfggggpagggggggggg
+ggggggggggggpagggggggggg
+ggggggggggggbfgggggggggg
 gggggggggggggggggggggggg
 gggggggggggggggggggggggg
 
@@ -56,16 +65,16 @@ rrrrrr...rrrrrr...rrrrrr
 rrrwww...wwwwww...wwwrrr
 rr...................rrr
 rr....................rr
-rr.P.................rrr
+rr.i.................rrr
 rrr...................rr
-rr.................P.rrr
-rr.fffff.............rrr
-rrrfffff..............rr
-rr.fffff.............rrr
-rrrfffff..........P...rr
-rr.fffff.............rrr
+rr.................i.rrr
+rr.FFFFF.............rrr
+rrrFFFFF..............rr
+rr.FFFFF.............rrr
+rrrFFFFF..........i...rr
+rr.FFFFF.............rrr
 rr..sss...............rr
-rr.......P............rr
+rr.......i............rr
 rr.........r...rr..r..rr
 rrrrrrrrrrrrrrrrrrrrrrrr
 rrrrrrrrrrrrrrrrrrrrrrrr
@@ -75,13 +84,13 @@ rrrrrr...rrrrrr...rrrrrr
 rr.www...wwwwww...www.rr
 rr....................rr
 rr....................rr
-rr.P..................rr
+rr.i..................rr
 rr....................rr
 rr....................rr
 rr....................rr
 rr....................rr
 rr....................rr
-rr................P...rr
+rr................i...rr
 rr....................rr
 rr....................rr
 rr....................rr
