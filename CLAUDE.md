@@ -160,6 +160,12 @@ once set); with a pointer the mouse turns nothing else of the hero
 `an_aimed_action_attacks_towards_the_pointer`,
 `a_hero_looks_and_strikes_where_it_walks_whatever_the_mouse`); a blade's
 arc of light (`blade_arc`: slash and sweep, only the picture);
+`level:particles(at, { count, color | colors, speed, rise, spread,
+gravity, life, glow, fade })` (the owner's "ja bau die partikel funktion
+für lua", 2026-12-08; any game's, no kit's: `Sim::motes`,
+`ParticleKind::Mote`, voxels flying until their life is over or they
+meet the level, taking none of the game's random numbers; tests
+`src/lua/tests/particles.rs`; Warriors of Vox's camp fire);
 drops, chests, potions and a revive are the game's `main.lua`, the RPG
 template's too; the RPG template (ACTION RPG) carries a library of plain
 Lua modules a game copies and changes, the draft's §7: `items.lua` the

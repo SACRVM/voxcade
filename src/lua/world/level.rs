@@ -14,6 +14,56 @@ struct SpawnOptions {
     props: Option<Table>,
 }
 
+/// What `level:particles` takes besides where: every word optional, each
+/// in its range, a word it does not know a mistake naming those it does.
+fn particle_options(v: Value) -> mlua::Result<crate::sim::Motes> {
+    const WHAT: &str = "level:particles";
+    let mut m = crate::sim::Motes::default();
+    let t = match v {
+        Value::Nil => return Ok(m),
+        Value::Table(t) => t,
+        _ => return Err(mlua::Error::runtime(format!("{WHAT}: its second is a table of options, {{ count = 12, color = \"#ffb040\" }}"))),
+    };
+    let number = |v: &Value, key: &str, low: f32, high: f32| -> mlua::Result<f32> {
+        let n = match v {
+            Value::Integer(i) => *i as f32,
+            Value::Number(n) => *n as f32,
+            _ => return Err(mlua::Error::runtime(format!("{WHAT}: {key} is a number"))),
+        };
+        if !(low..=high).contains(&n) {
+            return Err(mlua::Error::runtime(format!("{WHAT}: {key} is from {low} to {high}, not {n}")));
+        }
+        Ok(n)
+    };
+    for pair in t.pairs::<Value, GivenValue>() {
+        let (k, GivenValue(v)) = pair?;
+        let key = k.to_string()?;
+        match key.as_str() {
+            "count" => m.count = number(&v, "count", 1.0, 200.0)? as usize,
+            "color" => m.colors = vec![color(Some(&v), "level:particles: color", [255; 4])?],
+            "colors" => {
+                let Value::Table(list) = &v else { return Err(mlua::Error::runtime(format!("{WHAT}: colors is a list of colors"))) };
+                m.colors = list.sequence_values::<GivenValue>().map(|c| color(Some(&c?.0), "level:particles: colors", [255; 4])).collect::<mlua::Result<_>>()?;
+                if m.colors.is_empty() {
+                    return Err(mlua::Error::runtime(format!("{WHAT}: colors is a list of one color at least")));
+                }
+            }
+            "speed" => m.speed = number(&v, "speed", 0.0, 2000.0)?,
+            "rise" => m.rise = number(&v, "rise", -2000.0, 2000.0)?,
+            "spread" => m.spread = number(&v, "spread", 0.0, 256.0)?,
+            "gravity" => m.gravity = number(&v, "gravity", -4.0, 4.0)?,
+            "life" => m.life = number(&v, "life", 0.05, 10.0)?,
+            "glow" => m.glow = number(&v, "glow", 0.0, 1.0)?,
+            "fade" => match v {
+                Value::Boolean(b) => m.fade = b,
+                _ => return Err(mlua::Error::runtime(format!("{WHAT}: fade is true or false"))),
+            },
+            other => return Err(mlua::Error::runtime(format!("{WHAT}: no '{other}' (it takes count, color, colors, speed, rise, spread, gravity, life, glow, fade)"))),
+        }
+    }
+    Ok(m)
+}
+
 fn spawn_options(v: Value) -> mlua::Result<SpawnOptions> {
     let mut o = SpawnOptions { z: None, facing: None, state: None, name: None, props: None };
     match v {
@@ -333,6 +383,15 @@ impl UserData for LevelView {
                     None => h.needed.load(&model).map_err(|e| mlua::Error::runtime(format!("level:effect: {e:#}")))?.frames.len(),
                 };
                 h.effects.push(crate::lua::host::Shown { model, at, age: 0, fps: fps.unwrap_or(crate::sim::things::EFFECT_FPS).max(0.1), frames });
+                Ok(())
+            })
+        });
+        m.add_function("particles", |lua, (_, GivenValue(at), GivenValue(options)): (AnyUserData, GivenValue, GivenValue)| {
+            level_here(lua, "level:particles")?;
+            let at = to_point(lua, &at, "level:particles")?;
+            let motes = particle_options(options)?;
+            change(lua, "level:particles", |h| {
+                h.host.sim_mut().motes(at, &motes);
                 Ok(())
             })
         });

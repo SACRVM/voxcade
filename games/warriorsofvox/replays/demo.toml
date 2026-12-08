@@ -1,7 +1,7 @@
 # Voxcade replay: Warriors of Vox, 1500 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "25e86c38842fd3a1"
+fingerprint = "860240c06ffef164"
 ticks = 1500
 outcome = "quit"
 score = 0
@@ -64,7 +64,7 @@ scenario = "the_warden"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "fcdf129126d30048"
-"main.lua" = "5f98edae9e1db1d2"
+"main.lua" = "1d468d802de8dded"
 "merchant.vvx" = "191f2aa945b88288"
 music = "befd9563c4aa2039"
 "potion.vvx" = "6640caf7e211c4eb"

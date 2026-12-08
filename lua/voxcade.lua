@@ -242,6 +242,18 @@
 ---@field name? string Its name in this level (level:thing(name) finds it).
 ---@field props? table What the game's code reads of this one thing, over its kind's props: only those its kind declares (c.things.NAME.props), each a number, string, boolean or table as there.
 
+---@class ParticleOptions How voxels fly (level:particles).
+---@field count? integer How many, 1 to 200 (8).
+---@field color? Color Their color (white).
+---@field colors? Color[] Colors they take in turn.
+---@field speed? number Voxels a second outwards at most (20).
+---@field rise? number Voxels a second upwards (20); below 0 down.
+---@field spread? number How far from the point they begin at most, in voxels (0).
+---@field gravity? number How it pulls them: 1 as everything, 0 not, below 0 upwards; -4 to 4 (1).
+---@field life? number Seconds each lives, a third more or less, 0.05 to 10 (1).
+---@field glow? number 0 to 1 (0).
+---@field fade? boolean They thin out as they age (true).
+
 ---@class World The whole run: its state, its time, how it ends.
 ---@field state table Your game's data for the whole run, from its start to its end. It holds numbers, strings, booleans and tables of those (each table once). No things: they live in their level (keep them in level.state). Snapshots, replays, saves and the state hash see it.
 ---@field tick integer Ticks since the run began (60 a second; none while the game holds still).
@@ -415,6 +427,19 @@ function Level:count(kind) end
 ---@param z number
 ---@return string|nil
 function Level:block(x, y, z) end
+
+---Sends voxels flying from a thing or a point: sparks over a fire, dust of a landing, splinters of a crate, drops of a fountain. Each is one voxel, flies its own way, and is gone when its life is over or it meets the level.
+---- count: how many, 1 to 200 (8). The game holds c.debris.max_particles at most.
+---- color: their Color, or colors: a list they take in turn (white).
+---- speed: voxels a second outwards at most, each its own way round (20). rise: voxels a second upwards (20; below 0 down).
+---- spread: how far from the point they begin at most, in voxels (0).
+---- gravity: how it pulls them, 1 as it pulls everything, 0 not at all, below 0 upwards (smoke), -4 to 4 (1).
+---- life: seconds each lives, a third more or less, 0.05 to 10 (1).
+---- glow: 0 to 1 (0). fade: they thin out as they age (true); false: whole to the end.
+---They take none of the game's random numbers: a fire's sparks change nothing that is rolled after them. Call it from on_tick or an event, as often as wanted: a few every few ticks make a fire burn.
+---@param at Thing|Point
+---@param options? ParticleOptions
+function Level:particles(at, options) end
 
 ---Plays a model's frames once (a puff, a sparkle), its feet where a thing stands or at a point, fps frames a second (12). Only shown: not part of the game.
 ---- model: any model file of the game, by its path in the game folder ("poof.vvx", "fx/poof.vvx"), as frame:model takes it. A file that is not there or is no model is a mistake at this call.

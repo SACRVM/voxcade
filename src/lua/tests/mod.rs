@@ -20,6 +20,7 @@ mod music_stop;
 mod music_tempo;
 mod picture;
 mod pointer;
+mod particles;
 mod pieces;
 mod pools;
 mod props;

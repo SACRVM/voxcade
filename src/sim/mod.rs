@@ -291,6 +291,35 @@ pub enum ParticleKind {
     Debris(u8),
     /// A voxel of a body; bounces, lies still, fades.
     Gib,
+    /// A voxel a game's code sent flying (`Sim::motes`, `level:particles`):
+    /// pulled down by `pull` hundredths of the game's gravity (below 0 it
+    /// rises), glowing `glow` of 255, fading as it ages or gone at once.
+    /// It flies until its life is over or it meets the level.
+    Mote { pull: i16, glow: u8, fades: bool },
+}
+
+/// What a game's code sends flying (`Sim::motes`): how many voxels, their
+/// colours (each one of them, in turn), how fast outwards at most and
+/// upwards (voxels a second), how far from the point they begin, how
+/// gravity pulls them (1 as it pulls everything, 0 not, below 0 upwards),
+/// how many seconds they live (a third more or less each) and how they look.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Motes {
+    pub count: usize,
+    pub colors: Vec<[u8; 4]>,
+    pub speed: f32,
+    pub rise: f32,
+    pub spread: f32,
+    pub gravity: f32,
+    pub life: f32,
+    pub glow: f32,
+    pub fade: bool,
+}
+
+impl Default for Motes {
+    fn default() -> Self {
+        Self { count: 8, colors: vec![[255; 4]], speed: 20.0, rise: 20.0, spread: 0.0, gravity: 1.0, life: 1.0, glow: 0.0, fade: true }
+    }
 }
 
 #[derive(Clone)]
@@ -321,6 +350,7 @@ impl Particle {
             ParticleKind::Smoke => (self.color, 0.0, 0.55 * left.sqrt()),
             ParticleKind::Dust => (self.color, 0.0, 0.7 * left),
             ParticleKind::Debris(_) | ParticleKind::Gib => (self.color, 0.0, 1.0),
+            ParticleKind::Mote { glow, fades, .. } => (self.color, glow as f32 / 255.0, if fades { left } else { 1.0 }),
         }
     }
 
@@ -723,6 +753,35 @@ impl Sim {
         self.drop_loose(&removed);
     }
 
+    /// Voxels a game's code sends flying from `at` (`level:particles`). No
+    /// draw of the game's random numbers: each one's way, speed and life
+    /// come from the tick and how many fly already, so sparks over a fire
+    /// change no loot that is rolled after them.
+    pub fn motes(&mut self, at: Vec3, m: &Motes) {
+        let kind = ParticleKind::Mote { pull: (m.gravity * 100.0).round().clamp(-3200.0, 3200.0) as i16, glow: (m.glow.clamp(0.0, 1.0) * 255.0).round() as u8, fades: m.fade };
+        for i in 0..m.count {
+            if self.particles_full() {
+                break;
+            }
+            let mut seed = self.tick.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ (self.particles.len() as u64).wrapping_mul(0xBF58_476D_1CE4_E5B9) ^ i as u64;
+            let mut chance = || {
+                // SplitMix64's step: a number from 0 up to 1.
+                seed = seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                let mut z = seed;
+                z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                ((z ^ (z >> 31)) >> 40) as f32 / (1u64 << 24) as f32
+            };
+            let (sin, cos) = math::sin_cos(chance() * std::f32::consts::TAU);
+            let out = Vec3::new(cos, sin, 0.0);
+            let from = at + out * m.spread * chance();
+            let vel = out * m.speed * chance() + Vec3::Z * m.rise * (0.6 + 0.8 * chance());
+            let life = m.life * (0.7 + 0.6 * chance());
+            let color = m.colors[i % m.colors.len().max(1)];
+            self.particles.push(Particle::new(from, vel, color, kind, life));
+        }
+    }
+
     pub fn sparks(&mut self, centre: Vec3, count: usize) {
         let k = self.effect_scale();
         for _ in 0..count {
@@ -870,6 +929,19 @@ impl Sim {
                     q.vel *= 0.9;
                     q.vel.z -= gravity * 0.05 * DT;
                     q.pos += q.vel * DT;
+                    return true;
+                }
+                // A game's own: slowed a little across, pulled as it says,
+                // gone where it meets the level.
+                ParticleKind::Mote { pull, .. } => {
+                    q.vel.x *= 0.98;
+                    q.vel.y *= 0.98;
+                    q.vel.z -= gravity * pull as f32 / 100.0 * DT;
+                    let next = q.pos + q.vel * DT;
+                    if world.blocks(next.floor().as_ivec3()) {
+                        return false;
+                    }
+                    q.pos = next;
                     return true;
                 }
                 _ => {}

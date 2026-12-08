@@ -23,6 +23,7 @@ local ALL_DOWN = 150      -- ticks every hero lies down before a life is lost
 local XP_PER_LEVEL = 50   -- experience for the next level: this times the level
 local LAVA_EVERY = 20     -- ticks between the lava's bites
 local LAVA_BITE = 9       -- what each bite takes
+local SPARKS = { "#ffd070", "#ff9a3a", "#ff6a24" }   -- a fire's sparks, hot to cooling
 local AUTOSAVE = 3         -- the slot the game saves itself in (c.saves.slots)
 local LORD_GOLD = 150     -- gold to every hero when a mission's lord falls
 local MISSIONS = { crypt = "THE CRYPT", ruin = "THE RUIN" }
@@ -192,6 +193,14 @@ function on_tick()
   end
   if screens.tick() then return end       -- a screen open holds the game
   heroes_down()
+  -- Sparks rise from a camp fire: one or two every few ticks, each on its
+  -- own way up and out, glowing, gone in a second or two.
+  if world.tick % 5 == 0 then
+    for _, fire in ipairs(level:things("campfire")) do
+      level:particles(fire, { count = 1 + world.tick // 5 % 2, colors = SPARKS, speed = 7, rise = 20, spread = 4,
+                              gravity = -0.03, life = 1.5, glow = 1 })
+    end
+  end
   for _, p in ipairs(level:players()) do
     if not p.state.down_at then
       if p.input:pressed("potion") then drink(p) end
@@ -300,27 +309,6 @@ local function lords(frame)
   return shown
 end
 
--- Sparks over a fire: a dozen glowing voxels, each rising from the
--- flames on its own wavering way and going out, again and again, each at
--- its own moment. Only drawn: worked out from the tick, nothing kept.
-local SPARKS, SPARK_LIFE, SPARK_RISE = 12, 110, 46
-local function sparks(frame, fire)
-  local now = world.tick + frame.alpha
-  for i = 1, SPARKS do
-    local age = (now + i * 37) % SPARK_LIFE / SPARK_LIFE        -- 0 new, 1 gone
-    local round = math.floor((now + i * 37) / SPARK_LIFE)        -- which of its flights
-    local turn = i * 2.4 + round * 1.7
-    local out = 2 + (i * 5 + round * 3) % 5                      -- how far from the middle it starts
-    local sway = math.sin(now / 11 + i) * (1 + 3 * age)
-    local x = fire.x + math.cos(turn) * out + sway
-    local y = fire.y + math.sin(turn) * out + math.cos(now / 13 + i * 2) * (1 + 2 * age)
-    local z = fire.z + 12 + SPARK_RISE * age * (0.6 + (i % 4) * 0.15)
-    -- Bright yellow as it leaves the flames, red and faint as it goes out.
-    local fade = 1 - age
-    frame:cube(math.floor(x), math.floor(y), math.floor(z), { 255, math.floor(110 + 130 * fade), math.floor(40 + 60 * fade), math.floor(255 * math.min(1, fade * 1.6)) }, fade)
-  end
-end
-
 function on_draw(frame)
   screens.draw(frame)
   show_keys(frame)
@@ -351,7 +339,6 @@ function on_draw(frame)
   end
   for _, f in ipairs(level:things("campfire")) do
     frame:light(f, 110 + 8 * math.sin((world.tick + frame.alpha) / 7), { 255, 150, 70 })
-    sparks(frame, f)
   end
   for _, t in ipairs(level:things("loot")) do
     local item = t.state.item

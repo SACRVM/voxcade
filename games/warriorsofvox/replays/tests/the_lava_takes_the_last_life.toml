@@ -1,7 +1,7 @@
 # Voxcade replay: Warriors of Vox, 420 ticks, game over, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "f005df19d83721fb"
+fingerprint = "82d97710c46d5cac"
 ticks = 420
 outcome = "game over"
 score = 0
@@ -64,7 +64,7 @@ scenario = "last_life"
 "levels/crypt.toml" = "6efb823e88d3453e"
 "levels/ruin.toml" = "13d482931a8382a2"
 "loot.lua" = "fcdf129126d30048"
-"main.lua" = "5f98edae9e1db1d2"
+"main.lua" = "1d468d802de8dded"
 "merchant.vvx" = "191f2aa945b88288"
 music = "befd9563c4aa2039"
 "potion.vvx" = "6640caf7e211c4eb"

@@ -275,6 +275,18 @@ const TYPES: &str = "\
 ---@field state? table Its first state (copied).
 ---@field name? string Its name in this level (level:thing(name) finds it).
 ---@field props? table What the game's code reads of this one thing, over its kind's props: only those its kind declares (c.things.NAME.props), each a number, string, boolean or table as there.
+
+---@class ParticleOptions How voxels fly (level:particles).
+---@field count? integer How many, 1 to 200 (8).
+---@field color? Color Their color (white).
+---@field colors? Color[] Colors they take in turn.
+---@field speed? number Voxels a second outwards at most (20).
+---@field rise? number Voxels a second upwards (20); below 0 down.
+---@field spread? number How far from the point they begin at most, in voxels (0).
+---@field gravity? number How it pulls them: 1 as everything, 0 not, below 0 upwards; -4 to 4 (1).
+---@field life? number Seconds each lives, a third more or less, 0.05 to 10 (1).
+---@field glow? number 0 to 1 (0).
+---@field fade? boolean They thin out as they age (true).
 ";
 
 pub const API: &[Item] = &[
@@ -542,6 +554,16 @@ pub const API: &[Item] = &[
         doc: "The kind of the level's block at a voxel: \"solid\", \"oneway\", \"ladder\", \"hazard\", or nil (nothing, decoration, a level \
             not made of blocks). What a block does is your code's: a hazard hurts because you say so. For a thing's whole body: \
             thing:in_block." },
+    Item { of: "level", name: "particles", what: Method { params: &[("at", "Thing|Point"), ("options?", "ParticleOptions")], returns: "" },
+        doc: "Sends voxels flying from a thing or a point: sparks over a fire, dust of a landing, splinters of a crate, drops of a \
+            fountain. Each is one voxel, flies its own way, and is gone when its life is over or it meets the level.\n- count: how \
+            many, 1 to 200 (8). The game holds c.debris.max_particles at most.\n- color: their Color, or colors: a list they take \
+            in turn (white).\n- speed: voxels a second outwards at most, each its own way round (20). rise: voxels a second \
+            upwards (20; below 0 down).\n- spread: how far from the point they begin at most, in voxels (0).\n- gravity: how it \
+            pulls them, 1 as it pulls everything, 0 not at all, below 0 upwards (smoke), -4 to 4 (1).\n- life: seconds each \
+            lives, a third more or less, 0.05 to 10 (1).\n- glow: 0 to 1 (0). fade: they thin out as they age (true); false: whole \
+            to the end.\nThey take none of the game's random numbers: a fire's sparks change nothing that is rolled after them. \
+            Call it from on_tick or an event, as often as wanted: a few every few ticks make a fire burn." },
     Item { of: "level", name: "effect", what: Method { params: &[("model", "string"), ("at", "Thing|Point"), ("fps?", "number")], returns: "" },
         doc: "Plays a model's frames once (a puff, a sparkle), its feet where a thing stands or at a point, fps frames a second (12). Only \
             shown: not part of the game.\n- model: any model file of the game, by its path in the game folder (\"poof.vvx\", \
