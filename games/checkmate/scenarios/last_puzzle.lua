@@ -1,6 +1,6 @@
--- The last puzzle, a mate in five, the ones before it open to play.
+-- The last puzzle (30, hard), the ones before it open to play.
 return {
-  about = "The last puzzle, a mate in five",
+  about = "The last puzzle (30, hard)",
   setup = function()
     world.state.puzzle = 30
     world.state.best = 29

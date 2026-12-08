@@ -19,6 +19,9 @@ const STILL: f32 = 0.2;
 /// Voxels round the point looked at too near it to take hold of (its
 /// bearing would swing with a voxel).
 const GRIP: f32 = 12.0;
+/// Degrees the script may turn the camera in a tick and have the picture
+/// glide; more is a cut (`orbit_settle`).
+const CUT: f32 = 30.0;
 /// How much nearer a step of zooming in comes (and farther, out).
 const ZOOM_STEP: f32 = 1.0 / 0.88;
 
@@ -92,7 +95,10 @@ impl<K: Kit> LuaGame<K> {
     pub(super) fn orbit_settle(&mut self) {
         let Some(now) = self.turned_now() else { return };
         let sim = self.stage.host.sim_mut();
-        let before = sim.orbit.map_or(now, |o| o.before);
+        // A turn the script makes of more than `CUT` degrees in a tick is a
+        // cut, not a swing across the screen in a picture or two.
+        let cut = sim.orbit.is_some_and(|o| ((now.yaw - o.now.yaw + 180.0).rem_euclid(360.0) - 180.0).abs() > CUT);
+        let before = sim.orbit.filter(|_| !cut).map_or(now, |o| o.before);
         sim.orbit = Some(Orbiting { now, before });
     }
 

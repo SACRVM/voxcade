@@ -1,13 +1,13 @@
-# Voxcade replay: Checkmate, 1908 ticks, quit, score 3000
+# Voxcade replay: Checkmate, 2432 ticks, quit, score 3500
 version = 1
 game = "Checkmate"
-fingerprint = "e3e70558a6a33aeb"
-ticks = 1908
+fingerprint = "374a1f56915a5771"
+ticks = 2432
 outcome = "quit"
-score = 3000
-input = "none:130;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:121;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:171;choose:1;none:136;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:30;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:121;choose:1;none:30;down:1;none:10;down:1;none:10;choose:1;none:171;choose:1;none:136;up:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:121;left:1;none:10;left:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:171;choose:1;none:6"
-checks = ["560393adc3199c44", "7b71fe251108da27", "ed23ef27a19c8d5e", "a93f9836d1879d83", "558fe4e169986d96", "8e40dc5578a14bf6", "6c943af57e1d956d", "b5dc387d1a2bb776", "69da89c72dd2365a", "10a1e31da8f12bb4", "7728b496e515e86d", "261c9ea18179bfd4", "75c0e5ee75aa1f73", "0352923233f006f7", "6d4e2c0401bef01e", "f27225a3b4203660", "88c98c5af9554672", "b3f700535acec1fa", "11a533390a4303e1", "9af0a62e0cc341d0", "fbda478aa591122a", "7d9bd3a57167b29e", "b0ac8942d132dcb5", "922cb7d46b396cc8", "e90308933fc826f0", "74711c6fc98c1b25", "169982db3bae69aa", "f4afb87c6ac345c1", "439557d845b71247", "205754ebddca269d", "877739071bb9240b"]
-final_state = "8bccf87fd07a5491"
+score = 3500
+input = "none:130;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:122;choose:1;none:30;left:1;none:10;choose:1;none:346;left:1;none:10;down:1;none:10;choose:1;none:30;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:122;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;choose:1;none:122;choose:1;none:30;right:1;none:10;choose:1;none:346;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;choose:1;none:122;right:1;none:10;down:1;none:10;choose:1;none:30;left:1;none:10;up:1;none:10;choose:1;none:122;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:216"
+checks = ["407acc91cff1338e", "d82625f01d48a063", "065d9a043472a7e0", "8156a9858d544a29", "d38b1ef293b3bb43", "89be5e1aebf49a31", "318eccca6388fe5a", "0d0c3ce483e7fad9", "0f12abdc39ca5722", "86a5457a8a5c7794", "13b2c13145475b09", "65ea2ac705bc4ff7", "71b012811b637077", "8db48725fd86038b", "75ea35ebd99e3551", "aefb0a280362eca3", "60a11111051205fe", "21e4a5a36d3e7608", "8050ac263b187467", "c9a2d77bddc26cec", "775adf13e293c94b", "0e832f4f334152f6", "49245f40b4650bf5", "007595d548236be6", "73d0143c87572d3b", "7aba4f1fc9177c92", "d0199779fcad0943", "21470d73319a77c6", "97590112a04b9e0e", "06d986a453fe5bf0", "3cb0ca181f466aef", "81066532c97ac246", "0740fc5a35f8d3c6", "33f6b634cc6186da", "cd9e952360e412bd", "c187a1679e6fbbcf", "cbb90aefe1c5c0da", "7aa53cc6a9e2cc52", "658f862152c07f27", "f2bd3ed75878858c"]
+final_state = "95d4ca9d0261e28a"
 
 [fingerprint_parts]
 "black_bishop.vvx" = "a1071dd3b8eac16d"
@@ -16,11 +16,11 @@ final_state = "8bccf87fd07a5491"
 "black_pawn.vvx" = "f49794739fc8aa13"
 "black_queen.vvx" = "7f428ddb87b655f6"
 "black_rook.vvx" = "1b1228671194ff18"
-"board.vvx" = "f6deafc4d43bdf83"
+"board.vvx" = "9f631fe6a9ce7e60"
 "conf.lua" = "999cbf2cee876232"
-"main.lua" = "0b35757ae113e7e9"
+"main.lua" = "87827e97c39e45f5"
 music = "51744d52e9292cf4"
-"puzzles.txt" = "3d8d250b0d1cdc8e"
+"puzzles.txt" = "f157608c9a7ce9d7"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"
@@ -44,5 +44,5 @@ turn = "MOUSE RIGHT"
 turn_left = "Q"
 turn_right = "E"
 undo = "Z"
-zoom_in = ""
-zoom_out = ""
+zoom_in = "WHEEL UP"
+zoom_out = "WHEEL DOWN"

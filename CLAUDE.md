@@ -218,8 +218,13 @@ shooter's things stay in `src/shooter/`.
 - Play More Blood: `cargo run --release -- run games/moreblood`; Sokovox:
   `-- run games/sokovox` (its models: `python3 tools/gen_sokovox.py`; a
   `shot --input "next:1;none:1;..."` reaches any level); Checkmate (chess
-  puzzles, mate in two to five, Lua alone: `-- run games/checkmate`; 30
-  puzzles from the Lichess database, CC0, in `puzzles.txt`, the rules of
+  puzzles, mate in two to five, Lua alone: `-- run games/checkmate`; 240
+  puzzles from the Lichess database, CC0, in `puzzles.txt`, three groups
+  of 80 by rating (`GROUPS`), a run 10 of each drawn by `world.seed` in
+  its first tick (the seed comes after `on_world_start`; `math.random` is
+  the same every run), easy first; the board 12 voxels thick, the
+  player's colour inlaid along the side it plays from (`board.vvx`'s
+  frames 0 and 1); the rules of
   chess in `main.lua`, the other side answering by the puzzle's line, a
   miss sliding back, any mate on the last move; the board a model on
   black ground, still, the camera going round its middle (`frame:camera`'s
@@ -230,7 +235,8 @@ shooter's things stay in `src/shooter/`.
   `main.lua`'s `arrange`, which also puts right any piece the position has not; the
   pieces from `python3 tools/gen_checkmate.py`, the board and the marks
   from `tools/gen_checkmate_board.py`, both only making what is missing; its
-  replay `tests/solve_all` solves all 30); Voxkeep (a
+  replay `tests/solve_all` solves the 30 of seed 0; the camera turned by
+  `c.camera.orbit`); Voxkeep (a
   castle at night, six rooms in
   `levels/`, a demo of going from level to level and of the jump & run
   kit's puzzles: bats to time, ferries over spikes, a lever and a lift,

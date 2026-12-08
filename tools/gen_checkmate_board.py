@@ -2,7 +2,9 @@
 """Makes Checkmate's board and the marks on its squares (games/checkmate):
 `board.vvx`, eight by eight squares of 27 voxels in maple and walnut, a
 frame round them with the files and ranks inlaid on all four sides (each
-read from its own side, since the board turns), and `marks/*.vvx`, a
+read from its own side, since the board turns), and in two frames the
+player's colour inlaid along the side it plays from (frame 0 white's,
+south, frame 1 black's, north), and `marks/*.vvx`, a
 square's ring, corners and dot in the colours the game shows them in.
 Models, not the level's voxels: the game turns the board freely.
 Like every generator here it only makes what is missing unless given
@@ -15,14 +17,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vvx  # noqa: E402
 
 GAME = Path(__file__).resolve().parent.parent / "games" / "checkmate"
-TILE, RIM, THICK = 27, 12, 5
+TILE, RIM, THICK = 27, 12, 12
 SIDE = 8 * TILE + 2 * RIM
 
 LIGHT = [(226, 206, 163), (223, 202, 159), (229, 209, 167)]   # maple
 DARK = [(128, 84, 47), (124, 81, 45), (132, 87, 49)]          # walnut
 FRAME = [(74, 47, 29), (69, 43, 26), (79, 51, 31)]
 INLAY = (201, 164, 106)
-COLOURS = LIGHT + DARK + FRAME + [INLAY]
+SIDES = [(232, 220, 192), (58, 44, 38)]    # the white and the black pieces' colours
+COLOURS = LIGHT + DARK + FRAME + [INLAY] + SIDES
+BAND = range(4, 8)                         # the layers the side's colour is inlaid in
+BAND_END = 8                               # voxels of frame left at each end of it
 
 GLYPHS = {
     "a": ["010", "101", "111", "101", "101"], "b": ["110", "101", "110", "101", "110"],
@@ -63,7 +68,21 @@ def glyph(ch, x, y, turned):
     return cells
 
 
-def board():
+def band(cells, side):
+    """The player's colour inlaid in the frame's side: white's along the
+    south (y 0), black's along the north."""
+    y = 0 if side == 0 else SIDE - 1
+    for x in range(BAND_END, SIDE - BAND_END):
+        for z in BAND:
+            cells[(x, y, z)] = 10 + side
+        # a line of the inlay's brass above and below, as the pieces' rings
+        cells[(x, y, BAND[0] - 1)] = 9
+        cells[(x, y, BAND[-1] + 1)] = 9
+
+
+def board(side):
+    """The board, with side's colour (0 white, 1 black) inlaid along the
+    side it plays from."""
     top = THICK - 1
     cells = {}
     for x in range(SIDE):
@@ -86,6 +105,7 @@ def board():
             cells[(x, y, top)] = 9
         for x, y in glyph("12345678"[i], 3, mid - 4, False) + glyph("12345678"[i], SIDE - RIM + 3, mid - 5, True):
             cells[(x, y, top)] = 9
+    band(cells, side)
     return [(x, y, z, c) for (x, y, z), c in cells.items()]
 
 
@@ -120,7 +140,7 @@ def main():
     force = "--force" in sys.argv
     path = GAME / "board.vvx"
     if fresh(path, force):
-        vvx.write_frames(path, (SIDE, SIDE, THICK), [board()], dict(enumerate(COLOURS)))
+        vvx.write_frames(path, (SIDE, SIDE, THICK), [board(0), board(1)], dict(enumerate(COLOURS)))
         print(path.name, SIDE, "by", SIDE, "by", THICK)
     shapes = {"ring": ring, "corners": corners, "dot": dot}
     wanted = [("ring", "gold"), ("ring", "red"), ("ring", "blue"), ("ring", "white"),

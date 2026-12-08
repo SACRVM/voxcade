@@ -6,8 +6,11 @@
 -- here in full (castling, en passant, promotion), so the board takes only
 -- legal moves and knows a mate when it sees one.
 --
--- What the run remembers (the puzzle played, those solved) lives in
--- world.state, the score in player.state, the puzzle being played (the
+-- A run plays 30 puzzles: 10 of each group (easy, medium, hard), drawn at
+-- random from the 80 of each as the run begins, easy first.
+--
+-- What the run remembers (its puzzles, the one played, those solved) lives
+-- in world.state, the score in player.state, the puzzle being played (the
 -- position, the pieces on their squares, what is moving, the misses and
 -- hints) in level.state. A puzzle solved scores once in a run: 500 and
 -- 250 a move to mate, less 250 a miss and 150 a hint, 100 at least.
@@ -16,8 +19,8 @@ local TILE = 27                    -- voxels a square (tools/gen_checkmate_board
 local CX, CY = 224.5, 224.5        -- the board's middle: its model's pivot voxel, where the camera looks
 local FIRST = -95                  -- the first square's middle from there, across and deep
 local BOARD_Z = 1                  -- the board lies on the ground's one layer
-local STAND = 6                    -- pieces and marks stand on its squares' top
-local TOP = 5.1                    -- the board's top over the ground the pointer meets
+local STAND = 13                   -- pieces and marks stand on its squares' top (the board 12 thick)
+local TOP = 12.1                   -- the board's top over the ground the pointer meets
 local GLIDE = 16                   -- ticks a move glides
 local HOP = { knight = 26 }        -- how high a piece lifts as it glides (voxels)
 local LIFT = 3
@@ -28,6 +31,8 @@ local TOPPLE = 30                 -- ticks the mated king takes to fall
 local KING_DROP = 11               -- how far it sinks as it lies down: half its height less half its width
 local SAID = 120                   -- ticks a word shows
 local REPEAT_FIRST, REPEAT_AGAIN = 14, 5
+local GROUPS = { 1300, 1750 }       -- the ratings the medium and the hard puzzles begin at
+local EACH = 10                     -- puzzles a run plays of each group
 
 local GROUND = "#08080a"
 
@@ -39,14 +44,14 @@ local WORDS = {
     PUZZLE = "RÄTSEL", ["MATE IN"] = "MATT IN", ["WHITE TO MOVE"] = "WEISS ZIEHT",
     ["BLACK TO MOVE"] = "SCHWARZ ZIEHT", MISSES = "FEHLER", HINTS = "TIPPS", SCORE = "PUNKTE",
     ["NO MATE THAT WAY"] = "SO KEIN MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
-    PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL", TURN = "DREHEN", ZOOM = "ZOOM",
+    EASY = "EINFACH", MEDIUM = "MITTEL", HARD = "SCHWER",
     ["SOLVE IT FIRST"] = "ERST LÖSEN", ["FROM LICHESS.ORG, CC0"] = "VON LICHESS.ORG, CC0",
   },
   fr = {
     PUZZLE = "PROBLÈME", ["MATE IN"] = "MAT EN", ["WHITE TO MOVE"] = "LES BLANCS JOUENT",
     ["BLACK TO MOVE"] = "LES NOIRS JOUENT", MISSES = "ERREURS", HINTS = "INDICES", SCORE = "SCORE",
     ["NO MATE THAT WAY"] = "PAS DE MAT AINSI", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
-    PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES", TURN = "TOURNER", ZOOM = "ZOOM",
+    EASY = "FACILE", MEDIUM = "MOYEN", HARD = "DIFFICILE",
     ["SOLVE IT FIRST"] = "RÉSOLVEZ-LE D'ABORD", ["FROM LICHESS.ORG, CC0"] = "DE LICHESS.ORG, CC0",
   },
 }
@@ -63,8 +68,40 @@ for line in (world:read("puzzles.txt") .. "\n"):gmatch("([^\n]*)\n") do
     local id, rating, mate, fen, moves = line:match("^([^;]+);(%d+);(%d+);([^;]+);(.+)$")
     local list = {}
     for m in moves:gmatch("%S+") do list[#list + 1] = m end
-    PUZZLES[#PUZZLES + 1] = { id = id, rating = tonumber(rating), mate = tonumber(mate), fen = fen, moves = list }
+    local r = tonumber(rating)
+    local group = r >= GROUPS[2] and 3 or r >= GROUPS[1] and 2 or 1
+    PUZZLES[#PUZZLES + 1] = { id = id, rating = r, mate = tonumber(mate), group = group, fen = fen, moves = list }
   end
+end
+local GROUP_NAMES = { "EASY", "MEDIUM", "HARD" }
+
+-- A run's puzzles: EACH of every group at random by the run's seed (a
+-- window draws one for every run; math.random is the same in every run),
+-- the groups in order.
+local function draw_run(seed)
+  local x = seed
+  local function random(lo, hi)
+    x = x * 6364136223846793005 + 1442695040888963407   -- Knuth's MMIX step, wrapping
+    return lo + (x >> 33) % (hi - lo + 1)
+  end
+  local run = {}
+  for g = 1, #GROUP_NAMES do
+    local pool = {}
+    for i, P in ipairs(PUZZLES) do
+      if P.group == g then pool[#pool + 1] = i end
+    end
+    for k = 1, math.min(EACH, #pool) do
+      local j = random(k, #pool)
+      pool[k], pool[j] = pool[j], pool[k]
+      run[#run + 1] = pool[k]
+    end
+  end
+  return run
+end
+
+-- The puzzle at place n of the run (the one played: world.state.puzzle).
+local function puzzle(n)
+  return PUZZLES[world.state.run[n or world.state.puzzle]]
 end
 
 -- Squares are 1 to 64: a1 1, h1 8, a8 57; file and rank from 0.
@@ -408,7 +445,7 @@ end
 -- the other side's first move waiting.
 local function start(n)
   local s = level.state
-  local P = PUZZLES[n]
+  local P = puzzle(n)
   world.state.puzzle = n
   s.pos = parse_fen(P.fen)
   s.player = other(s.pos.turn)
@@ -489,7 +526,7 @@ local function score(s)
   if done[n] then return end
   done[n] = true
   world.state.best = math.max(world.state.best, n)
-  local mate = PUZZLES[n].mate
+  local mate = puzzle(n).mate
   local points = 500 + 250 * mate - 250 * s.misses - 150 * s.hints
   player.state.score = player.state.score + math.max(100, points)
 end
@@ -503,7 +540,7 @@ end
 
 -- The other side plays the puzzle's next move.
 local function answer(s)
-  local m = find_move(s.pos, PUZZLES[world.state.puzzle].moves[s.ply])
+  local m = find_move(s.pos, puzzle().moves[s.ply])
   s.ply = s.ply + 1
   glide(s, m, "turn")
 end
@@ -550,6 +587,7 @@ end
 -- it has and the board lacks, is put right here, so the board always
 -- shows the position.
 local function arrange(s)
+  if not s.pos then return end
   if not s.anim then
     for sq = 1, 64 do
       local p, t = s.pos.board[sq], s.pieces[sq]
@@ -631,7 +669,7 @@ end
 
 -- The player's move: the puzzle's, or any mate on its last, or a miss.
 local function try(s, m)
-  local line = PUZZLES[world.state.puzzle].moves
+  local line = puzzle().moves
   local wanted = line[s.ply]
   local right = uci(m) == wanted
   if not right and m.promo and wanted and uci(m):sub(1, 4) == wanted:sub(1, 4) then
@@ -678,7 +716,7 @@ local function choose(s, sq)
     return
   end
   if not s.chosen then return end
-  local wanted = PUZZLES[world.state.puzzle].moves[s.ply]
+  local wanted = puzzle().moves[s.ply]
   local found
   for _, m in ipairs(moves_from(s, s.chosen)) do
     if m.to == sq then
@@ -751,18 +789,30 @@ local function go_to(n)
 end
 
 function on_world_start()
+  -- the run's puzzles are drawn as it begins to play: its seed is known then
   world.state.puzzle, world.state.done, world.state.best = 1, {}, 0
 end
 
 function on_level_start(how)
   local size = level.size
   level:fill(0, 0, 0, size.x - 1, size.y - 1, 0, GROUND)
-  start(world.state.puzzle)
-  arrange(level.state)
+  level.camera:look_at(CX, CY)
+  if world.state.run then
+    start(world.state.puzzle)
+    arrange(level.state)
+  else
+    set_board(level.state)   -- the pieces come with the run's puzzles (tick)
+  end
   music:play("candlelight_study")
 end
 
 local function tick()
+  -- the run's puzzles, drawn by its seed (an older run's too), at the place
+  -- in it the run stands at (1; a scenario's own)
+  if not world.state.run then
+    world.state.run = draw_run(world.seed)
+    return start(world.state.puzzle)
+  end
   local s, n = level.state, world.state.puzzle
   if s.word_left > 0 then s.word_left = s.word_left - 1 end
   if input.pointer and input.pointer.moved then s.keys = false end
@@ -772,7 +822,7 @@ local function tick()
   end
 
   if input:pressed("restart") then return start(n) end
-  local reachable = math.min(#PUZZLES, world.state.best + 1)
+  local reachable = math.min(#world.state.run, world.state.best + 1)
   if input:pressed("next") then
     if n < reachable then return go_to(n + 1) end
     tell(s, "SOLVE IT FIRST")
@@ -787,7 +837,7 @@ local function tick()
   elseif s.phase == "solved" then
     s.wait = s.wait - 1
     if s.wait <= 0 or (s.wait < SOLVED - 40 and input:pressed("choose")) then
-      if n == #PUZZLES then
+      if n == #world.state.run then
         world:win()
         return
       end
@@ -801,7 +851,7 @@ local function tick()
         s.hints = s.hints + 1
       end
       if s.hint >= 1 then
-        s.chosen = parse_square(PUZZLES[n].moves[s.ply]:sub(1, 2))
+        s.chosen = parse_square(puzzle(n).moves[s.ply]:sub(1, 2))
       end
     end
     if input:pressed("choose") then
@@ -833,8 +883,9 @@ end
 
 function on_draw(frame)
   local s = level.state
-  local P = PUZZLES[world.state.puzzle]
-  frame:model("board.vvx", s.board, 0)
+  frame:model("board.vvx", s.board, s.flip and 1 or 0)   -- the player's colour along its side
+  if not s.pos then return end
+  local P = puzzle()
   for sq, t in pairs(s.pieces) do
     local p = t.kind
     local own = p:sub(1, 6) == "white_" and 0 or 180
@@ -874,17 +925,17 @@ function on_draw(frame)
   end
 
   local white, quiet, gold = { 236, 228, 210 }, { 150, 138, 120 }, { 255, 214, 90 }
-  frame:text(("%s %d/%d"):format(say("PUZZLE"), world.state.puzzle, #PUZZLES), 4, 4, white)
+  frame:text(("%s %d/%d  %s"):format(say("PUZZLE"), world.state.puzzle, #world.state.run, say(GROUP_NAMES[P.group])), 4, 4, white)
   frame:text(("%s %d"):format(say("MATE IN"), P.mate), 4, 13, gold)
   frame:text(say(s.player == "w" and "WHITE TO MOVE" or "BLACK TO MOVE"), 4, 22, white)
-  frame:text(("%s %d  %s %d"):format(say("MISSES"), s.misses, say("HINTS"), s.hints), 4, 35, quiet)
-  frame:text(("%s %06d"):format(say("SCORE"), player.state.score), 4, 44, gold)
+  -- the score and how it went, top right
+  local right = function(text, y, color) frame:text(text, frame.width - 4 - frame:text_width(text), y, color) end
+  right(("%s %06d"):format(say("SCORE"), player.state.score), 4, gold)
+  right(("%s %d  %s %d"):format(say("MISSES"), s.misses, say("HINTS"), s.hints), 13, quiet)
   if s.word_left > 0 and s.word then
     local color = s.word == "NO MATE THAT WAY" and { 240, 120, 100 } or gold
-    frame:text(say(s.word), 4, 58, color)
+    frame:text(say(s.word), 4, 35, color)
   end
   local h = frame.height
-  frame:text(("{choose} %s  {hint} %s  {undo} %s  {restart} %s"):format(say("PICK"), say("HINT"), say("UNDO"), say("RESTART")), 4, h - 30, quiet)
-  frame:text(("{previous}/{next} %s  {turn_left}/{turn_right} {turn} %s  {zoom_in}/{zoom_out} %s"):format(say("PUZZLES"), say("TURN"), say("ZOOM")), 4, h - 20, quiet)
   frame:text(("LICHESS.ORG/TRAINING/%s  %s"):format(P.id, say("FROM LICHESS.ORG, CC0")), 4, h - 10, { 110, 100, 90 })
 end

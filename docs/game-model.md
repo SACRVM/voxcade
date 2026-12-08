@@ -1664,7 +1664,8 @@ as `level.camera.yaw`, the sounds and things at rest do. The pointer's
 answer carries the yaw of the picture that gave it (`seen_yaw`, on the
 wire and as a replay's `yaw=`), so the ground held stays under it however
 late the answer comes; the picture glides between the ticks
-(`Orbiting::at`), and the meshes keep the faces of every way round at
+(`Orbiting::at`; a turn the script makes of more than 30 degrees in a
+tick is a cut, `orbit::CUT`), and the meshes keep the faces of every way round at
 once. One camera for all seats: every seat's keys, the first seat
 holding `grab`'s pointer. HELP's A CAMERA THAT ORBITS.
 `[[area]]` is a named box: `level.areas.NAME`,
