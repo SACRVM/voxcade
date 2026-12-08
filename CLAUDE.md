@@ -2421,6 +2421,8 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   the player turning it round that point, `c.camera.orbit` (the owner's
   "der perfekte Maus-Rotations-Standard", 2026-12-08; `src/lua/orbit.rs`:
   `grab` an action holding the ground under the pointer as a turntable,
+  the camera turning by the angle the pointer went round from tick to
+  tick, 20 degrees at most, `orbit::MOST_STEP`, so no reading leaps,
   keys, a stick, pitch and zoom ranges; from above only; its state
   `world.state.camera = { yaw, pitch, zoom }`, turned as the tick begins
   before the kits, `Sim::orbit` what `Sim::yaw`, the kits and

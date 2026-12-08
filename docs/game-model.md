@@ -1651,7 +1651,10 @@ A camera the player turns (`c.camera.orbit`, the owner's "der perfekte
 Maus-Rotations-Standard", 2026-12-08; `src/lua/orbit.rs`): round the
 point it looks at, seen from above only (a side view is a mistake at
 load). `grab` (an action: held, the ground under the pointer is taken
-hold of and stays under it as the camera turns, a turntable; up and down
+hold of and the camera turns by as much as the pointer goes round the
+point it looks at from tick to tick, a turntable, at most 20 degrees a
+tick, a reading too near that point or off the level beginning the count
+anew (the owner: a reading gone astray made the board leap); up and down
 the HUD tips it within `pitch`), `left`, `right` at `speed` degrees a
 second, a `stick`, `zoom_in` and `zoom_out` within `zoom` (a share of
 `c.camera`'s view, 2 twice as near); every action named is the game's,
@@ -1662,8 +1665,9 @@ level's `[camera] yaw` writes its yaw as the level begins), turned as the
 tick begins, before the ready-made rules, which walk by it (`Sim::yaw`),
 as `level.camera.yaw`, the sounds and things at rest do. The pointer's
 answer carries the yaw of the picture that gave it (`seen_yaw`, on the
-wire and as a replay's `yaw=`), so the ground held stays under it however
-late the answer comes; the picture glides between the ticks
+wire and as a replay's `yaw=`): the pointer's place round the point on
+the screen is the ground's bearing and that yaw, however late the answer
+comes; the picture glides between the ticks
 (`Orbiting::at`; a turn the script makes of more than 30 degrees in a
 tick is a cut, `orbit::CUT`), and the meshes keep the faces of every way round at
 once. One camera for all seats: every seat's keys, the first seat

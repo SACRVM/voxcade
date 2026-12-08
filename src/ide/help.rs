@@ -1704,7 +1704,7 @@ end
     },
     Topic {
         title: "A CAMERA THAT ORBITS",
-        text: "c.camera.orbit lets the player turn the camera round the point it looks at, as a turntable: held, the grab action takes hold of the ground under the pointer and turns it round, the ground staying under the pointer; up and down tips the view within pitch. left and right turn it at speed degrees a second, a stick may turn and tip it, zoom_in and zoom_out bring it nearer and farther within zoom (1 is c.camera's view, 2 twice as near). Name only what your game wants: grab alone is enough. How it is turned lives in world.state.camera = { yaw, pitch, zoom }, saved and replayed with the run; write a yaw there to turn it yourself. The ready-made rules' keys and level.camera.yaw follow it, so up still walks up the screen. Only for a camera that looks down.",
+        text: "c.camera.orbit lets the player turn the camera round the point it looks at, as a turntable: held, the grab action takes hold of the ground under the pointer and turns it round as far as the pointer goes round; up and down tips the view within pitch. left and right turn it at speed degrees a second, a stick may turn and tip it, zoom_in and zoom_out bring it nearer and farther within zoom (1 is c.camera's view, 2 twice as near). Name only what your game wants: grab alone is enough. How it is turned lives in world.state.camera = { yaw, pitch, zoom }, saved and replayed with the run; write a yaw there to turn it yourself. The ready-made rules' keys and level.camera.yaw follow it, so up still walks up the screen. Only for a camera that looks down.",
         conf: r##"c.player.kind = "hero"
 c.things.hero = {}
 c.things.post = { model = "post.vvx", fixed = true }

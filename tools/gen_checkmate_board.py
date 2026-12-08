@@ -2,9 +2,9 @@
 """Makes Checkmate's board and the marks on its squares (games/checkmate):
 `board.vvx`, eight by eight squares of 27 voxels in maple and walnut, a
 frame round them with the files and ranks inlaid on all four sides (each
-read from its own side, since the board turns), and in two frames the
-player's colour inlaid along the side it plays from (frame 0 white's,
-south, frame 1 black's, north), and `marks/*.vvx`, a
+read from its own side, since the board turns), white's colour inlaid
+along its side (south) and black's along its own (north), and
+`marks/*.vvx`, a
 square's ring, corners and dot in the colours the game shows them in.
 Models, not the level's voxels: the game turns the board freely.
 Like every generator here it only makes what is missing unless given
@@ -80,9 +80,8 @@ def band(cells, side):
         cells[(x, y, BAND[-1] + 1)] = 9
 
 
-def board(side):
-    """The board, with side's colour (0 white, 1 black) inlaid along the
-    side it plays from."""
+def board():
+    """The board, each side's colour inlaid along the side it plays from."""
     top = THICK - 1
     cells = {}
     for x in range(SIDE):
@@ -105,7 +104,8 @@ def board(side):
             cells[(x, y, top)] = 9
         for x, y in glyph("12345678"[i], 3, mid - 4, False) + glyph("12345678"[i], SIDE - RIM + 3, mid - 5, True):
             cells[(x, y, top)] = 9
-    band(cells, side)
+    band(cells, 0)
+    band(cells, 1)
     return [(x, y, z, c) for (x, y, z), c in cells.items()]
 
 
@@ -140,7 +140,7 @@ def main():
     force = "--force" in sys.argv
     path = GAME / "board.vvx"
     if fresh(path, force):
-        vvx.write_frames(path, (SIDE, SIDE, THICK), [board(0), board(1)], dict(enumerate(COLOURS)))
+        vvx.write_frames(path, (SIDE, SIDE, THICK), [board()], dict(enumerate(COLOURS)))
         print(path.name, SIDE, "by", SIDE, "by", THICK)
     shapes = {"ring": ring, "corners": corners, "dot": dot}
     wanted = [("ring", "gold"), ("ring", "red"), ("ring", "blue"), ("ring", "white"),

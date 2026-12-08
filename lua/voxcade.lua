@@ -1225,7 +1225,7 @@ function on_pickup(thing, item) end
 ---@field above number How far over it. (from 0 to 4096)
 
 ---@class Conf.camera.orbit
----@field grab string The action whose button, held, takes hold of the ground under the pointer and turns the view round the point it looks at, that spot staying under the pointer (a turntable); moved up and down it tips the view within pitch.
+---@field grab string The action whose button, held, takes hold of the ground under the pointer and turns the view round the point it looks at by as much as the pointer goes round it (a turntable; 20 degrees a tick at most); moved up and down it tips the view within pitch.
 ---@field left string The actions that, held, turn the view anticlockwise and clockwise round that point.
 ---@field right string
 ---@field speed number Degrees a second the keys turn it, and a stick at full lean. (from 1 to 3600)
@@ -1249,7 +1249,7 @@ function on_pickup(thing, item) end
 ---@field hold number[] How far apart the players in play may be, across and deep, in voxels ({ 240, 150 }; { 240 } across only, a side view): a move that would take the two furthest apart further is cut short, as the edge of an arcade machine's screen held them. The game's rules hold them apart, whatever the window's size. (each above 0, up to 65536)
 ---@field rotates string How the game sets things down: on the grid in quarter turns (the default), or rotated freely (rotates = "free": a level's pieces at any bearing, rotation = 30). The game's choice for every level, and what the level editor offers; a level turned off the quarter turns in a game on the grid does not load.
 ---@field aspect number The picture's shape, its width over its height (2.39 a film's): the scene is drawn into the largest rectangle of that shape the window holds, in its middle, black bars on the other two sides; the HUD and the menus lie inside it too. Unset: the window's shape. (from 0.25 to 4)
----@field orbit Conf.camera.orbit The player turns the camera round the point it looks at: the ground taken hold of with the pointer staying under it, keys and a stick, nearer and farther. Seen from above only. How it is turned now is world.state.camera; the controls of the ready-made rules follow it.
+---@field orbit Conf.camera.orbit The player turns the camera round the point it looks at: the ground taken hold of going round with the pointer, keys and a stick, nearer and farther. Seen from above only. How it is turned now is world.state.camera; the controls of the ready-made rules follow it.
 
 ---@class Conf.light
 ---@field sun number[] Direction the sunlight travels (towards the ground). (each from -1000 to 1000; [3] from -1000 to below 0)

@@ -12,10 +12,13 @@ use crate::sim::{Grip, Orbiting, Turned};
 /// Degrees the view tips for a UI voxel the pointer moves up or down while
 /// it holds the ground.
 const TIP: f32 = 0.6;
-/// Degrees the ground held may lie off the pointer before the view turns:
+/// Degrees the pointer must go round before the view turns:
 /// the place it meets comes in sixteenths of a voxel, and a still pointer
 /// so holds the view still.
 const STILL: f32 = 0.2;
+/// The most degrees the pointer turns the camera in a tick (1200 a second):
+/// a reading gone astray is no leap.
+const MOST_STEP: f32 = 20.0;
 /// Voxels round the point looked at too near it to take hold of (its
 /// bearing would swing with a voxel).
 const GRIP: f32 = 12.0;
@@ -153,32 +156,38 @@ impl<K: Kit> LuaGame<K> {
                 gripped = Some(picture.and_then(|p| i.pointer.as_ref()?.checked(p)));
             }
         }
-        // The ground held stays under the pointer: turned by as much as the
-        // ground under it now lies round from it, from the yaw the picture
-        // it was seen in had (however late the answer came).
+        // The ground held goes round with the pointer: the camera turns by
+        // the angle the pointer went round the point it looks at since the
+        // tick before, measured on the screen (the ground's bearing and the
+        // yaw of the picture that answered, however late it came); a step
+        // at most `MOST_STEP`, and none from a reading too near that point
+        // or off the level (it begins anew after it).
         let grip = match gripped {
             Some(Some(p)) => {
                 let centre = self.stage.host.sim().cam_target;
-                let bearing = p.level.as_ref().and_then(|m| m.at).and_then(|(at, _)| {
-                    let (x, y) = (at[0] as f32 / 16.0 - centre.x, at[1] as f32 / 16.0 - centre.y);
-                    (x * x + y * y >= GRIP * GRIP).then(|| crate::sim::math::atan2(y, x).to_degrees())
-                });
                 let seen = p.seen_yaw.map_or(t.yaw, |y| f32::from(y) / 100.0);
+                let round = p.level.as_ref().and_then(|m| m.at).and_then(|(at, _)| {
+                    let (x, y) = (at[0] as f32 / 16.0 - centre.x, at[1] as f32 / 16.0 - centre.y);
+                    (x * x + y * y >= GRIP * GRIP).then(|| crate::sim::math::atan2(y, x).to_degrees() + seen)
+                });
                 match self.stage.host.sim().grip {
                     Some(g) => {
-                        if let (Some(held), Some(now)) = (g.bearing, bearing) {
-                            let slid = (now - held + 180.0).rem_euclid(360.0) - 180.0;
-                            let aim = seen + slid;
-                            if ((aim - t.yaw + 180.0).rem_euclid(360.0) - 180.0).abs() > STILL {
-                                t.yaw = aim;
+                        let mut kept = round;
+                        if let (Some(before), Some(now)) = (g.round, round) {
+                            let went = (now - before + 180.0).rem_euclid(360.0) - 180.0;
+                            if went.abs() > STILL {
+                                t.yaw += went.clamp(-MOST_STEP, MOST_STEP);
+                            } else {
+                                // a still pointer turns nothing, a slow one adds up
+                                kept = Some(before);
                             }
                         }
                         if orbit.pitch.is_some() {
                             t.pitch += (p.y - g.y) as f32 * TIP;
                         }
-                        Some(Grip { bearing: g.bearing.or(bearing), y: p.y })
+                        Some(Grip { round: kept, y: p.y })
                     }
-                    None => Some(Grip { bearing, y: p.y }),
+                    None => Some(Grip { round, y: p.y }),
                 }
             }
             // Held off the picture: the hold kept, nothing turned.

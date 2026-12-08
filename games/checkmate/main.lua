@@ -79,7 +79,10 @@ local GROUP_NAMES = { "EASY", "MEDIUM", "HARD" }
 -- window draws one for every run; math.random is the same in every run),
 -- the groups in order.
 local function draw_run(seed)
-  local x = seed
+  -- a window's seed is any 64-bit number, which Lua may hold as a float
+  local low = math.tointeger(math.floor(seed % 4294967296)) or 0
+  local high = math.tointeger(math.floor(seed / 4294967296 % 4294967296)) or 0
+  local x = low ~ (high << 32)
   local function random(lo, hi)
     x = x * 6364136223846793005 + 1442695040888963407   -- Knuth's MMIX step, wrapping
     return lo + (x >> 33) % (hi - lo + 1)
@@ -883,7 +886,7 @@ end
 
 function on_draw(frame)
   local s = level.state
-  frame:model("board.vvx", s.board, s.flip and 1 or 0)   -- the player's colour along its side
+  frame:model("board.vvx", s.board, 0)
   if not s.pos then return end
   local P = puzzle()
   for sq, t in pairs(s.pieces) do

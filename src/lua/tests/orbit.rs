@@ -47,39 +47,49 @@ fn near(a: f32, b: f32) -> bool {
     ((a - b + 180.0).rem_euclid(360.0) - 180.0).abs() < 0.05
 }
 
-/// The ground taken hold of stays under the pointer: the camera turns by
-/// as much as the ground under it lies round from it, from the yaw of the
-/// picture that answered, so a late answer (an older picture over the
-/// network) turns it no further; still, it stays still; let go, it stays.
+/// The ground taken hold of goes round with the pointer: the camera turns
+/// by the angle the pointer went round the middle since the tick before,
+/// on the screen (the ground's bearing and the yaw of the picture that
+/// answered), so a late answer (an older picture over the network) turns
+/// it no further; a reading gone astray turns it 20 degrees at most, and
+/// one too near the middle none; still, it stays still; let go, it stays.
 #[test]
-fn the_ground_taken_hold_of_stays_under_the_pointer() {
+fn the_ground_taken_hold_of_goes_round_with_the_pointer() {
     let dir = orbiting("grip", ALL);
     let mut g = game_in(&dir);
     assert_eq!(yaw(&mut g), 0.0, "the game's camera at first");
     g.step(&pointing(&g, -90.0, 0.0, 50, true));
     assert_eq!(yaw(&mut g), 0.0, "taking hold turns nothing");
-    // The pointer moved: the ground under it lies 30 degrees round.
-    g.step(&pointing(&g, -60.0, 0.0, 50, true));
-    assert!(near(yaw(&mut g), 30.0), "turned by 30: {}", yaw(&mut g));
+    // The pointer went 10 degrees round.
+    g.step(&pointing(&g, -80.0, 0.0, 50, true));
+    assert!(near(yaw(&mut g), 10.0), "turned by 10: {}", yaw(&mut g));
     // The picture turned so has the held ground under the pointer again.
-    g.step(&pointing(&g, -90.0, 30.0, 50, true));
-    assert!(near(yaw(&mut g), 30.0), "held still: {}", yaw(&mut g));
+    g.step(&pointing(&g, -90.0, 10.0, 50, true));
+    assert!(near(yaw(&mut g), 10.0), "held still: {}", yaw(&mut g));
     // An answer from an older picture says the same place: no further.
-    g.step(&pointing(&g, -60.0, 0.0, 50, true));
-    assert!(near(yaw(&mut g), 30.0), "a late answer: {}", yaw(&mut g));
+    g.step(&pointing(&g, -80.0, 0.0, 50, true));
+    assert!(near(yaw(&mut g), 10.0), "a late answer: {}", yaw(&mut g));
+    // A reading half round the board: no leap, 20 degrees at most.
+    g.step(&pointing(&g, 80.0, 10.0, 50, true));
+    assert!(near(yaw(&mut g), 30.0), "20 at most: {}", yaw(&mut g));
+    // Slowly, a tenth of a degree a tick, it adds up.
+    for i in 1..=30 {
+        g.step(&pointing(&g, 60.0 + i as f32 * 0.1, 30.0, 50, true));
+    }
+    assert!(near(yaw(&mut g), 33.0), "a slow drag adds up: {}", yaw(&mut g));
     let now = yaw(&mut g);
     assert_eq!(g.camera().yaw, now, "the picture's yaw");
     // Up and down the HUD tips it, within its range.
-    g.step(&pointing(&g, -90.0, 30.0, 40, true));
+    g.step(&pointing(&g, 60.0, 33.0, 40, true));
     assert_eq!(said(&mut g, "return world.state.camera.pitch"), "54");
     for _ in 0..10 {
-        g.step(&pointing(&g, -90.0, 30.0, 0, true));
+        g.step(&pointing(&g, 60.0, 33.0, 0, true));
     }
     assert_eq!(said(&mut g, "return world.state.camera.pitch"), "30", "no lower than its range");
     // Let go: nothing turns, the hold is gone.
-    g.step(&pointing(&g, 0.0, 30.0, 0, false));
-    g.step(&pointing(&g, 10.0, 30.0, 0, true));
-    assert!(near(yaw(&mut g), 30.0), "a new hold turns nothing at first: {}", yaw(&mut g));
+    g.step(&pointing(&g, 0.0, 33.0, 0, false));
+    g.step(&pointing(&g, 10.0, 33.0, 0, true));
+    assert!(near(yaw(&mut g), 33.0), "a new hold turns nothing at first: {}", yaw(&mut g));
 }
 
 /// The keys turn it at its speed, the zoom steps within its range, and a

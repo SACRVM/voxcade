@@ -604,12 +604,14 @@ impl Orbiting {
     }
 }
 
-/// The ground taken hold of: its bearing round the point the camera looks
-/// at (degrees anticlockwise from east, None: too near it or off the
-/// level), and where the pointer was up and down the tick before.
+/// The ground taken hold of: where the pointer was round the point the
+/// camera looks at as last counted, on the screen (the ground's bearing,
+/// degrees anticlockwise from east, and the yaw of the picture it was seen
+/// in; None: too near that point or off the level), and where it was up and
+/// down the tick before.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Grip {
-    pub bearing: Option<f32>,
+    pub round: Option<f32>,
     pub y: i32,
 }
 
