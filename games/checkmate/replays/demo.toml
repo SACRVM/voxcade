@@ -1,13 +1,13 @@
-# Voxcade replay: Checkmate, 843 ticks, quit, score 3000
+# Voxcade replay: Checkmate, 1908 ticks, quit, score 3000
 version = 1
 game = "Checkmate"
 fingerprint = "69d368cf764dce71"
-ticks = 843
+ticks = 1908
 outcome = "quit"
 score = 3000
-input = "none:70;left:1;none:1;left:1;none:1;left:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:111;choose:1;none:76;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:111;choose:1;none:76;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;left:1;none:1;left:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:111;choose:1;none:6"
-checks = ["3f80f067a9dc4941", "da568ca20b53cb3c", "afb794c2d5f8eb71", "fcb18297fb633f03", "cea15339d0e25fd7", "c577d996f5c18686", "89ff7e1ce36bd8e2", "985cea53b7824fb3", "8ec505d82678d9f6", "ce1ce193c50c16a8", "fdd2d4c5946af4f7", "ebf2a98e0207a36b", "da32c4c152efc52b", "a00a2a1657622bec"]
-final_state = "352de742d9033aab"
+input = "none:130;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:121;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:171;choose:1;none:136;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:30;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:121;choose:1;none:30;down:1;none:10;down:1;none:10;choose:1;none:171;choose:1;none:136;up:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:121;left:1;none:10;left:1;none:10;choose:1;none:30;up:1;none:10;choose:1;none:171;choose:1;none:6"
+checks = ["3f80f067a9dc4941", "33f16ea679b67d08", "00caf427df31e211", "75cea2e4cffc57a4", "7e5819706830bc54", "44bb08fc47d77e50", "5c9cbb1b7e15026f", "22065945b766d08c", "9745372ffbdeda96", "6fbf674c7ab64890", "083646f0ab3df6e8", "51a08130dd873804", "22ddafdf20b758fd", "33b6d9e12dca3245", "e7998cf1ce59236b", "8f7c3dbb1c010ed3", "8f6600851b174943", "6c47fb0b2eff9847", "791df15d22ecb73a", "e685ef408a55dc82", "a76c450144037229", "08ae312326083f2c", "675fffa1c0ce0652", "6b8b0755b6640295", "a31f3d0af881d888", "6cba343ea7a351cd", "feaded0e9a01b5dd", "f41687f93bc6d8ff", "248650ef2e85d82f", "f2aecce44b9435c3", "e5329c1a5edbea10"]
+final_state = "6d9c2e5d0ed3fce9"
 
 [fingerprint_parts]
 "black_bishop.vvx" = "a1071dd3b8eac16d"
@@ -40,7 +40,7 @@ next = "N"
 pause = "ESCAPE"
 previous = "B"
 restart = "R"
-turn = ""
-turn_left = ""
-turn_right = ""
+turn = "MOUSE RIGHT"
+turn_left = "Q"
+turn_right = "E"
 undo = "Z"
