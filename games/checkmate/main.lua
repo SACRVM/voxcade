@@ -19,7 +19,9 @@ local BOARD_Z = 1                  -- the board lies on the ground's one layer
 local STAND = 6                    -- pieces and marks stand on its squares' top
 local TOP = 5.1                    -- the board's top over the ground the pointer meets
 local TURN = 2                     -- degrees a tick the keys and a stick at full lean turn the camera round
-local DRAG = 0.6                   -- degrees a UI voxel the mouse drags it
+local DRAG = 0.6                   -- degrees a UI voxel the mouse drags it up and down
+local STILL = 0.2                  -- degrees the held spot may lie off the pointer (its place comes in sixteenths of a voxel)
+local GRIP = 12                    -- voxels round the board's middle too near to take hold of
 local PITCH, LOWEST, HIGHEST = 62, 22, 89   -- the camera's look down: at first, and how low and high it goes
 local WIDTH, NEAREST, FARTHEST = 640, 250, 900   -- voxels the view shows across the board's middle
 local ZOOM = 0.88                  -- a wheel's notch or a trigger's press narrows the view so much
@@ -762,6 +764,17 @@ end
 -- stick and the right mouse button held and dragged (across round, up and
 -- down lower and higher), nearer and farther by the wheel and the
 -- triggers.
+-- Where on the ground round the board's middle the pointer is, in degrees
+-- counter-clockwise from east as seen from above; nil too near the middle
+-- to say, or off the level.
+local function grip(pt)
+  local at = pt.at
+  if not at then return nil end
+  local dx, dy = at.x - CX, at.y - CY
+  if dx * dx + dy * dy < GRIP * GRIP then return nil end
+  return math.deg(math.atan(dy, dx))
+end
+
 local function move_camera(s)
   local w = world.state
   w.pitch, w.width = w.pitch or PITCH, w.width or WIDTH   -- a run begun before they were
@@ -772,13 +785,18 @@ local function move_camera(s)
     a = a - input.aim.x * TURN
     pitch = pitch + input.aim.y * TURN
   end
+  -- The mouse takes hold of the board where it points and turns it round
+  -- its middle, that spot staying under the pointer (a turntable); up and
+  -- down tips it nearer and farther.
   local pt = input.pointer
   if input:held("turn") and pt then
+    local held = grip(pt)
     if s.drag then
-      a = a + (pt.x - s.drag[1]) * DRAG
+      local slid = s.drag[1] and held and (held - s.drag[1] + 180) % 360 - 180
+      if slid and math.abs(slid) > STILL then a = a - slid end
       pitch = pitch + (pt.y - s.drag[2]) * DRAG
     end
-    s.drag = { pt.x, pt.y }
+    s.drag = { s.drag and s.drag[1] or held, pt.y }
   else
     s.drag = nil
   end

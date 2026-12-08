@@ -1,7 +1,7 @@
 # Voxcade replay: Checkmate, 403 ticks, quit, score 450
 version = 1
 game = "Checkmate"
-fingerprint = "97a482d381b8d6dc"
+fingerprint = "74bf26321f4211ea"
 ticks = 403
 outcome = "quit"
 score = 450
@@ -18,7 +18,7 @@ final_state = "ec24777d8aa1d86f"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "f6deafc4d43bdf83"
 "conf.lua" = "999cbf2cee876232"
-"main.lua" = "3fb52649a1adfbfd"
+"main.lua" = "222beb4b4908303a"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "3d8d250b0d1cdc8e"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"
