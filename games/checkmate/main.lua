@@ -366,8 +366,11 @@ local function is_piece(t)
   return t.kind:sub(1, 6) == "white_" or t.kind:sub(1, 6) == "black_"
 end
 
+-- Born on its square: a thing set anywhere else first would be drawn
+-- gliding from there (and on the title, where no tick runs, for ever).
 local function spawn_piece(s, sq)
-  s.pieces[sq] = level:spawn(kind_of(s.pos.board[sq]), CX, CY, { z = STAND, facing = { x = 0, y = 1 } })
+  local mx, my = spot(sq)
+  s.pieces[sq] = level:spawn(kind_of(s.pos.board[sq]), CX + mx, CY + my, { z = STAND, facing = { x = 0, y = 1 } })
 end
 
 -- Puts every piece of the position on the board, as things (where each
@@ -388,7 +391,8 @@ local function set_board(s)
   s.board = level:spawn("board", CX, CY, { z = BOARD_Z, facing = { x = 0, y = 1 } })
   s.squares = {}
   for sq = 1, 64 do
-    s.squares[sq] = level:spawn("square", CX, CY, { z = STAND, facing = { x = 0, y = 1 } })
+    local mx, my = spot(sq)
+    s.squares[sq] = level:spawn("square", CX + mx, CY + my, { z = STAND, facing = { x = 0, y = 1 } })
   end
 end
 
