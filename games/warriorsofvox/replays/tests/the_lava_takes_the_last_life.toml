@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 420 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "c11e0e587a7c5d93"
+fingerprint = "f005df19d83721fb"
 ticks = 420
 outcome = "quit"
 score = 0
 input = "down:400;none:20"
-checks = ["756509e768b7998d", "bd623e1fd64d2778", "29e13f31f790d365", "1241cd819fc7e061", "2a9d5364209ac290", "1eb20f10a7fa7cd3", "931a3e128cb33f5a"]
-final_state = "931a3e128cb33f5a"
+checks = ["dcff16670171da86", "c5e0bd0c7ee97be3", "498ba0bd094ae91e", "b3ffa8bd38c3e3f2", "929afbcfcc4f12f9", "fa44f2e9b62dabbc", "b105f17cd40846df"]
+final_state = "b105f17cd40846df"
 scenario = "last_life"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ scenario = "last_life"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "0686c495e3c01411"
+"conf.lua" = "dc3228d3659e1c74"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"

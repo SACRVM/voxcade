@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 1500 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "b80a4a517c4d26f2"
+fingerprint = "25e86c38842fd3a1"
 ticks = 1500
 outcome = "quit"
 score = 0
 input = "none:30;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;right+down:6;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up+dodge:2;none:30;right+down:4;attack:2;none:8;attack:2;none:8;attack:2;none:4"
-checks = ["6c1637e372bb8bfe", "d73f1c2036a495ec", "be4127503339c79e", "53f2d9ec7631c6f9", "ebcbd3a7fe89cc2f", "75b693ae6e4d3ff5", "eaf0727381462c1a", "f1dc9a6549b6aa6d", "225aebf28b76763d", "2d3850c0b04312ca", "38a57f02f8704664", "bb191c20e4df3817", "c07e369be9e61445", "c14de99a09e7c980", "d021cfef9d0852f3", "c2d23403501e6ac7", "5f106a60ff0f29d3", "a309205a8058990a", "4c009ffc9192adbf", "de19254d86a2fd58", "661792507ddefcbe", "e826924055059fce", "d2833c7285be3ea8", "df9d2dfcee097d65", "ca18be82b9e3b7da"]
-final_state = "ca18be82b9e3b7da"
+checks = ["4477859703414b5e", "7b8f81d1a2981fd9", "16d080ba6b46f6b7", "84ce5d26b2186bd8", "97b7b92e9b321af7", "825ad41b6761d66e", "cfff4cf02b7bf3f2", "92e0cfca7da13d53", "2fcc8060bf9a2b0e", "bd28d812f9942743", "3f4c24d5e07cf303", "3678a02d1b7e0619", "0e8f31b6c5cab77d", "740087e1bdb6971a", "e743bb6a8c01249b", "6031e174bc1efa5c", "ac19e6a7a9fb97a6", "2337f1c67b0ecb73", "22afce4d97a8abba", "60b3c14bf178dc8b", "6ace71e8b86283af", "d63e5b7db2b4db32", "7751e652216fc91a", "10da64b545548078", "2ed1312ea8a90a55"]
+final_state = "2ed1312ea8a90a55"
 scenario = "the_warden"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ scenario = "the_warden"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "0686c495e3c01411"
+"conf.lua" = "dc3228d3659e1c74"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"

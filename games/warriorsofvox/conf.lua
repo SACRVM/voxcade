@@ -93,7 +93,7 @@ function conf(c)
                               windup = 14, recovery = 26, knockback = 220, combo = "" }
   c.weapons.bow = {
     label = "Hunting Bow", animation = "bow", model = "weapons/hunting_bow.vvx", hand = "left",
-    projectile = "arrow", speed = 300, life = 0.8, damage = 8,
+    projectile = "arrow", speed = 300, life = 0.8, damage = 10,
     windup = 6, strike = 1, recovery = 6, cooldown = 10, ammo = 99, aim_assist = 20, knockback = 40, sound = "shoot",
   }
   c.weapons.recurve = { like = "bow", label = "Recurve Bow", model = "weapons/recurve_bow.vvx", speed = 360,
@@ -123,21 +123,21 @@ function conf(c)
   -- The warden's: a sweep, and a slam all round with a long wind-up
   -- (main.lua draws its warning on the floor).
   c.weapons.warden_sweep = { label = "Sweep", animation = "sweep", model = "weapons/hammer.vvx", reach = 26, cone = 150,
-                             damage = 16, windup = 26, strike = 5, recovery = 34, cooldown = 50, knockback = 160,
-                             stagger = 20, sound = "swing" }
+                             damage = 12, windup = 28, strike = 5, recovery = 36, cooldown = 70, knockback = 140,
+                             stagger = 10, sound = "swing" }
   c.weapons.warden_slam = { like = "warden_sweep", label = "Slam", animation = "slam", reach = 44, cone = 360,
-                            damage = 22, windup = 64, strike = 4, recovery = 56, cooldown = 150,
-                            knockback = { 220, 80 }, stagger = 30, sound = "hit" }
+                            damage = 18, windup = 70, strike = 4, recovery = 60, cooldown = 200,
+                            knockback = { 200, 80 }, stagger = 14, sound = "hit" }
   -- The ember lord's: a cut, a ring of fire round him (its warning on the
   -- floor too), and bolts of fire thrown from afar.
   c.weapons.lord_cut = { label = "Cut", animation = "slash", model = "weapons/magma_blade.vvx", reach = 30, cone = 140,
-                         damage = 17, windup = 24, strike = 5, recovery = 32, cooldown = 46, knockback = 170,
-                         stagger = 20, sound = "swing" }
+                         damage = 13, windup = 28, strike = 5, recovery = 36, cooldown = 70, knockback = 150,
+                         stagger = 10, sound = "swing" }
   c.weapons.lord_ring = { like = "lord_cut", label = "Ring of Fire", animation = "slam", reach = 52, cone = 360,
-                          damage = 20, windup = 64, recovery = 54, cooldown = 170, knockback = { 240, 90 },
-                          stagger = 30, sound = "hit" }
+                          damage = 16, windup = 70, recovery = 60, cooldown = 220, knockback = { 210, 90 },
+                          stagger = 14, sound = "hit" }
   c.weapons.lord_bolt = { label = "Firebolt", animation = "cast", model = "weapons/magma_blade.vvx", projectile = "ember",
-                          speed = 170, life = 1.8, damage = 10, windup = 32, strike = 1, recovery = 22, cooldown = 110,
+                          speed = 150, life = 1.8, damage = 8, windup = 36, strike = 1, recovery = 24, cooldown = 150,
                           jitter = 30, sound = "shoot" }
 
   -- The heroes: the keys move them, the kit fights for them, the humanoid
@@ -183,14 +183,14 @@ function conf(c)
     distance = 100, range = 170, props = { xp = 35, power = 2, loot = "imp" },
   }
   c.things.warden = {
-    behavior = "fighter", model = "warden.vvx", rig = "humanoid", hp = 380, height = 44, width = 16,
+    behavior = "fighter", model = "warden.vvx", rig = "humanoid", hp = 240, height = 44, width = 16,
     team = "foes", rotates = "free", weapon = { "warden_sweep", "warden_slam" }, speed = 30, sight = 170,
-    lose_sight = 500, armor = 15, mass = 4, rotation_speed = 240, immune = { "stagger" },
+    lose_sight = 500, armor = 10, mass = 4, rotation_speed = 240, immune = { "stagger" },
     family = { "foes", "lords" }, props = { xp = 300, power = 4, loot = "warden" }, effect = "burst", sound = "hit",
   }
   c.things.ember_lord = {
-    like = "warden", model = "ember_lord.vvx", hp = 460, weapon = { "lord_cut", "lord_ring", "lord_bolt" },
-    speed = 34, armor = 15, range = 200, props = { xp = 400, power = 5, loot = "ember_lord" },
+    like = "warden", model = "ember_lord.vvx", hp = 300, weapon = { "lord_cut", "lord_ring", "lord_bolt" },
+    speed = 34, armor = 10, range = 200, props = { xp = 400, power = 5, loot = "ember_lord" },
   }
 
   c.things.arrow = { behavior = "projectile", model = "arrow.vvx", rotates = "free" }

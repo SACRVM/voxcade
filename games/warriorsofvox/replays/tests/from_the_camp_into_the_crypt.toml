@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 600 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "8b856d24d6b6fd1a"
+fingerprint = "5f2bf0bba0d2f62e"
 ticks = 600
 outcome = "quit"
 score = 0
 input = "left:50;left+up:60;left:25;none:40;up:30;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:13"
-checks = ["bbdcd68f64c36eb0", "5017b2dda96766a8", "f8147098bd7395dd", "8e39d3e65ac6c8fa", "538283f7d8b16cb1", "202c2b1acb8413c0", "042b997ef60b119e", "c2e12e8e2e64e583", "5d60a2c081575175", "99368fe1a3d0f2d1"]
-final_state = "99368fe1a3d0f2d1"
+checks = ["bbdcd68f64c36eb0", "d2a0722f1ae1e2a7", "d36d4e2a38ae8d65", "e418e4abd94e8866", "f1a29814bf5ae872", "f0b083dfbe9ac245", "a1a5c01ae5af6888", "bbd92fc0d4049fd9", "0b30720ffcf4b534", "e849d49b3e50b7cf"]
+final_state = "e849d49b3e50b7cf"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -23,7 +23,7 @@ final_state = "99368fe1a3d0f2d1"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "0686c495e3c01411"
+"conf.lua" = "dc3228d3659e1c74"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"

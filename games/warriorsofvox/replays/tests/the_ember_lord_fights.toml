@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 500 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "3343317129cba725"
+fingerprint = "95f19e6fe1112ee8"
 ticks = 500
 outcome = "quit"
 score = 0
 input = "none:20;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;down+dodge:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:94"
-checks = ["00d0240869dd1e71", "46a01961867197d1", "fb3f972ac9b7c086", "62d3f5eaccdd9bd5", "56423eba3df80682", "7a8007f750a8283f", "edf0b2e39e291b83", "e375df61572120b5"]
-final_state = "a57665738a137f63"
+checks = ["edfea6ed0e86f51a", "28836bcf6ce855d3", "6de3e1f90232307c", "e44d2f8976f79797", "c663248e95f85ae5", "0b054d35354b42c8", "8df979eb78c180df", "10570d40b67e23b6"]
+final_state = "2fbfcebed3dcbb77"
 scenario = "the_ember_lord"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ scenario = "the_ember_lord"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "0686c495e3c01411"
+"conf.lua" = "dc3228d3659e1c74"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
