@@ -5,9 +5,9 @@ fingerprint = "17476b81f28be157"
 ticks = 900
 outcome = "quit"
 score = 0
-input = "right+up:20;right:10;right+up:110;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:532"
-checks = ["fac2d25780c148cf", "5922e1d297077d69", "99e2143865456889", "ee1285e5c9bd5547", "75581b092ad92e6a", "8cc040adea1ea6d5", "089fad1e313b05d9", "dff3552f6db234c0", "cc754df5178387b9", "1663f6019015ec3e", "f30a5c55c9ef42e1", "f6f3119076744d86", "b9b46ea39616569f", "a0c4f107086f21ad", "5356c3fa7732a639"]
-final_state = "5356c3fa7732a639"
+input = "up:20;right+up:10;up:110;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:532"
+checks = ["1635f3b50014284e", "1d02490bc67c3bee", "d664bfc6b396707d", "fc9d20e19b49aaff", "4a5fefb4c30ffee4", "8d77e5a3662cd97d", "6e064a54c0a0d92b", "4adf7ae2592de2cd", "5a89f56664e77171", "b97abfc32391fa74", "0109ea6aafcb9a49", "48e4baa9a244ca85", "9ba984c44ce13a1e", "c948d7806d216286", "2f3b901a5a79ea69"]
+final_state = "2f3b901a5a79ea69"
 
 [fingerprint_parts]
 "arrow.vvx" = "f789fb4976c695f0"
@@ -70,7 +70,7 @@ shoot = "X"
 
 [[seats]]
 seat = 2
-input = "none:20;right:30;right+up:100;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;dodge:2;none:494"
+input = "none:20;right+up:30;up:100;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;dodge:2;none:494"
 
 [[seats.controls]]
 at = 0

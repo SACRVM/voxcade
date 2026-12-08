@@ -5,9 +5,9 @@ fingerprint = "95f19e6fe1112ee8"
 ticks = 500
 outcome = "quit"
 score = 0
-input = "none:20;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;down+dodge:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:94"
-checks = ["edfea6ed0e86f51a", "28836bcf6ce855d3", "6de3e1f90232307c", "e44d2f8976f79797", "c663248e95f85ae5", "0b054d35354b42c8", "8df979eb78c180df", "10570d40b67e23b6"]
-final_state = "2fbfcebed3dcbb77"
+input = "none:20;left+up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right+down+dodge:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:94"
+checks = ["13cc01947000dbdb", "2b90e8167eb033fb", "34eda4a638fa9f9f", "7bec609bea099e21", "5d20dfd6c2946246", "056dba9d04c9e6f8", "c028f2a4bf6b4e21", "d8ee54c55be4d11c"]
+final_state = "e9d0a160aadfe814"
 scenario = "the_ember_lord"
 
 [fingerprint_parts]

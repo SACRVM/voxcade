@@ -1,13 +1,13 @@
-# Voxcade replay: My Game, 1500 ticks, quit, score 90
+# Voxcade replay: My Game, 1500 ticks, quit, score 0
 version = 1
 game = "My Game"
 fingerprint = "17476b81f28be157"
 ticks = 1500
 outcome = "quit"
-score = 90
-input = "right+up:20;right:10;right+up:110;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;shoot:2;none:10;shoot:2;none:10;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;artifact1:2;none:20;potion:2;none:20;left+down:20;right:20;right+up:8;interact:2;none:60;left:20;right:20;none:30;bag:2;none:20;bag:2;none:40;right+up:60;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:508"
-checks = ["4a8290c4c8ba784e", "69fc5e8507392b88", "2c80dd06011d36ea", "dfef9e780bb05b70", "a86e56415ecb77f6", "7619040d799b9d24", "c4c8b665341b4b0f", "1846cf4f5305fae7", "003932065276dad6", "432a71f02b847533", "c2ab5b8844f3e319", "6cbfbc32c1fe2417", "6cfab45f896b9225", "67e984a2b512d5ec", "633ad63f47f774d5", "45250aeedc1b3d2d", "9cf1e65ae0ff9b2c", "c8e17834b4b522f9", "329542c86012e75c", "eefbc39d97755dfe", "14e88a77056c410e", "f4c232b914be03eb", "e7b9a0adc7f44353", "12b68104a829c53d", "d94f8c202b2c0d66"]
-final_state = "d94f8c202b2c0d66"
+score = 0
+input = "up:20;right+up:10;up:110;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;shoot:2;none:10;shoot:2;none:10;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;artifact1:2;none:20;potion:2;none:20;down:20;right+up:20;up:8;interact:2;none:60;left+down:20;right+up:20;none:30;bag:2;none:20;bag:2;none:40;up:60;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:24;attack:2;none:6;attack:2;none:6;attack:2;none:508"
+checks = ["62b5c7bc8c923f5d", "61c584fe8776c81d", "237118466a93ad77", "c482a8f0a7eb69b6", "9a5e999e332797f9", "f7b55d26bc987e32", "598e546eb56ac413", "4e7abde08c82e5a4", "bbf5871b004edc7e", "41d3b8e1a437dab3", "aa08c313821c011b", "53f325386a942f05", "e1092e31c8de7a84", "e2266047e661b5f2", "dc3d6e0ef322684e", "c3b555392b2685b1", "64237b93e473b5bf", "e3ae1884faaa1ae4", "9e054a92b73d0d9a", "1b53775c70f158d2", "4fed737ae29bed09", "d8f6b066f4a133a2", "0aa936c361a495db", "5732418a8e315907", "f04ee44e8f65d951"]
+final_state = "f04ee44e8f65d951"
 
 [fingerprint_parts]
 "arrow.vvx" = "f789fb4976c695f0"

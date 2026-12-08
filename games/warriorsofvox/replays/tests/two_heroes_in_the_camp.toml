@@ -5,9 +5,9 @@ fingerprint = "5f2bf0bba0d2f62e"
 ticks = 400
 outcome = "quit"
 score = 0
-input = "none:30;up:40;left:30;attack:2;none:30;shoot:2;none:30;right:40;none:196"
-checks = ["9199ca4c3d78e156", "f8d87790a71b87b1", "a37ca1b7caed5b19", "63e17e6038b5e81f", "0826334050f992aa", "86aada16d3f74879"]
-final_state = "5d821546a476f29f"
+input = "none:30;left+up:40;left+down:30;attack:2;none:30;shoot:2;none:30;right+up:40;none:196"
+checks = ["d5cd72dcbc83916b", "abff6149d5085235", "b0cfdcc79565273b", "8e8caac2acb6127c", "c3aec53d6866207e", "a52f3225a4ac281c"]
+final_state = "e9d088ca9ea9ab3c"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -115,7 +115,7 @@ shoot = "X"
 
 [[seats]]
 seat = 2
-input = "none:60;up:40;right:40;attack:2;none:20;dodge:2;none:40;left:60;none:136"
+input = "none:60;left+up:40;right+up:40;attack:2;none:20;dodge:2;none:40;left+down:60;none:136"
 
 [[seats.controls]]
 at = 0

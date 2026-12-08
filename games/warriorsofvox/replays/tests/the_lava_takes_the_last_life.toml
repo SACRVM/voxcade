@@ -1,13 +1,13 @@
-# Voxcade replay: Warriors of Vox, 420 ticks, quit, score 0
+# Voxcade replay: Warriors of Vox, 420 ticks, game over, score 0
 version = 1
 game = "Warriors of Vox"
 fingerprint = "f005df19d83721fb"
 ticks = 420
-outcome = "quit"
+outcome = "game over"
 score = 0
-input = "down:400;none:20"
-checks = ["dcff16670171da86", "c5e0bd0c7ee97be3", "498ba0bd094ae91e", "b3ffa8bd38c3e3f2", "929afbcfcc4f12f9", "fa44f2e9b62dabbc", "b105f17cd40846df"]
-final_state = "b105f17cd40846df"
+input = "right+down:400;none:20"
+checks = ["638f602a558a1a87", "50ff457b4d37eb86", "6a317e6606ee12c7", "1759dbe81ba8c2f8", "356784889aa41fb2", "c46ec823d6f53802", "309a0c7bac0bb3e8"]
+final_state = "309a0c7bac0bb3e8"
 scenario = "last_life"
 
 [fingerprint_parts]

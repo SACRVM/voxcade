@@ -5,9 +5,9 @@ fingerprint = "5f2bf0bba0d2f62e"
 ticks = 600
 outcome = "quit"
 score = 0
-input = "left:50;left+up:60;left:25;none:40;up:30;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:13"
-checks = ["bbdcd68f64c36eb0", "d2a0722f1ae1e2a7", "d36d4e2a38ae8d65", "e418e4abd94e8866", "f1a29814bf5ae872", "f0b083dfbe9ac245", "a1a5c01ae5af6888", "bbd92fc0d4049fd9", "0b30720ffcf4b534", "e849d49b3e50b7cf"]
-final_state = "e849d49b3e50b7cf"
+input = "left+down:50;left:60;left+down:25;none:40;left+up:30;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;right+up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;left+up:20;attack:2;none:8;attack:2;none:8;attack:2;none:24;attack:2;none:8;attack:2;none:8;attack:2;none:24;shoot:2;none:20;shoot:2;none:20;attack:2;none:8;attack:2;none:8;attack:2;none:13"
+checks = ["14c2f9a24ed76803", "8fff8e348059bf6c", "792eabf9330c2be6", "4862cf85a5870bc4", "2a78e7181b86eaad", "61135e984571e1e2", "67556eae3e467c45", "9c00996572509c9b", "f667b433d0352b4d", "8e1a3e2392a45157"]
+final_state = "8e1a3e2392a45157"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"

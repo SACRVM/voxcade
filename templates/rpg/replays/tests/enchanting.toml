@@ -5,8 +5,8 @@ fingerprint = "ac2133f4e8c13fc6"
 ticks = 240
 outcome = "quit"
 score = 0
-input = "none:5;dodge:2;none:5;dodge:2;none:5;dodge:2;none:5;down:2;none:3;dodge:2;none:5;right:2;none:3;dodge:2;none:5;down:2;none:3;right:2;none:3;dodge:2;none:10;interact:2;none:10;bag:2;none:154"
-checks = ["a799f6b6d05899c1", "27fcb960eda4b792", "d4171f44583fff2a", "e5ed8ab6b8b9990f"]
+input = "none:5;dodge:2;none:5;dodge:2;none:5;dodge:2;none:5;right+down:2;none:3;dodge:2;none:5;right+up:2;none:3;dodge:2;none:5;right+down:2;none:3;right+up:2;none:3;dodge:2;none:10;interact:2;none:10;bag:2;none:154"
+checks = ["743ee6fcd456a354", "27fcb960eda4b792", "d4171f44583fff2a", "e5ed8ab6b8b9990f"]
 final_state = "e5ed8ab6b8b9990f"
 scenario = "enchanting"
 

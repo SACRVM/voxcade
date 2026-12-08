@@ -5,9 +5,9 @@ fingerprint = "25e86c38842fd3a1"
 ticks = 200
 outcome = "quit"
 score = 0
-input = "none:20;right+down:60;none:120"
-checks = ["d9fbd905392d98b7", "129d7f15e18ae50c", "1b117739d81dd91c"]
-final_state = "06e931b876f219e3"
+input = "none:20;right:60;none:120"
+checks = ["10e0054884c535d1", "fa85c85a7a93da74", "0693f8d190980e6b"]
+final_state = "cfd7563421a14af0"
 scenario = "the_warden"
 
 [fingerprint_parts]
