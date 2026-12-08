@@ -355,6 +355,38 @@ impl<K: Kit> LuaGame<K> {
         Ok(world::piece_pose(&v, model, &self.stage.parts, &self.stage.rigs, &world::piece_name(&self.stage, id))?)
     }
 
+    /// The things that send voxels flying send this tick's (a kind's
+    /// `particles`, a level's piece's): each as long as it lives, but
+    /// while its state says `particles = false`.
+    fn spray(&mut self) {
+        let stage = &self.stage;
+        let mut due = Vec::new();
+        for id in stage.host.ids() {
+            let Some(t) = stage.host.get(id) else { continue };
+            let piece = stage.here.pieces.get(&id.raw());
+            let Some(e) = piece.map_or(stage.kinds[t.kind].particles.as_ref(), |p| p.particles.as_ref()) else { continue };
+            if stage.here.dead.contains(&id.raw()) {
+                continue;
+            }
+            let count = e.due(stage.host.sim().tick, id.raw() as u64);
+            if count > 0 {
+                // A piece's way exactly, a thing's as it is drawn.
+                let forward = if piece.is_some() || stage.kinds[t.kind].free_turn { t.body.facing } else { t.body.look.as_vec2().extend(0.0) };
+                due.push((id.raw(), e.clone(), t.body.pos, forward, count));
+            }
+        }
+        if due.is_empty() {
+            return;
+        }
+        let data = self.registry("voxcade.data").ok();
+        for (id, e, pos, forward, count) in due {
+            let off = data.as_ref().and_then(|d| d.raw_get::<Option<Table>>(id).ok().flatten()).is_some_and(|state| matches!(state.raw_get::<mlua::Value>(world::PARTICLES), Ok(mlua::Value::Boolean(false))));
+            if !off {
+                self.stage.host.sim_mut().spray(&e, pos, forward, count);
+            }
+        }
+    }
+
     fn registry(&self, name: &str) -> Result<Table> {
         Ok(self.sandbox.lua.named_registry_value(name)?)
     }
@@ -906,6 +938,7 @@ impl<K: Kit> Game for LuaGame<K> {
             e.age += 1;
             e.frame() < e.frames
         });
+        self.spray();
         self.stage.hud.tick();
         // A run that ended tells the script nothing more (its rules may
         // still settle the scene).

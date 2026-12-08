@@ -41,6 +41,8 @@ pub struct Kind {
     pub names: std::collections::BTreeMap<String, crate::sim::things::Named>,
     /// The families it belongs to.
     pub families: Vec<String>,
+    /// Voxels its things send flying as long as they live (`particles`).
+    pub particles: Option<std::sync::Arc<crate::sim::Emitter>>,
     /// What shows and sounds when one of its things goes.
     pub effect: Option<crate::sim::things::Effect>,
     pub sound: Option<&'static str>,

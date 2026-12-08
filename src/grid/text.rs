@@ -409,6 +409,9 @@ fn thing_text(t: &Thing) -> String {
     if let Some((key, value)) = lights_field(&t.lights) {
         out += &format!("{key} = {value}\n");
     }
+    if let Some(p) = &t.particles {
+        out += &format!("particles = {}\n", prop_text(&toml::Value::Table(p.clone())));
+    }
     if let Some(value) = props_text(&t.props) {
         out += &format!("props = {value}\n");
     }
@@ -966,7 +969,7 @@ fn thing_edits(src: &str, s: &Section, was: &Thing, now: &Thing, edits: &mut Vec
     }
     if was.props != now.props {
         // Its line after the thing's last, in the order the writer's are.
-        let after = ["lights", "light", "scatter", "shadow_only", "solid", "roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
+        let after = ["particles", "lights", "light", "scatter", "shadow_only", "solid", "roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
         field(src, s, "props", props_text(&now.props), after, &mut mine)?;
     }
     if was.lights != now.lights {
@@ -985,6 +988,10 @@ fn thing_edits(src: &str, s: &Section, was: &Thing, now: &Thing, edits: &mut Vec
             }
             (None, None) => {}
         }
+    }
+    if was.particles != now.particles {
+        let after = ["lights", "light", "scatter", "shadow_only", "solid", "roll", "pitch", "rotation", "facing", "at"].into_iter().find(|k| s.table.contains_key(k));
+        field(src, s, "particles", now.particles.as_ref().map(|p| prop_text(&toml::Value::Table(p.clone()))), after, &mut mine)?;
     }
     if was.group != now.group {
         // The thing's last line (the writer's too), else after its last.
@@ -1498,7 +1505,7 @@ fn read_set_down(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> R
     if let Some(item) = top.get("thing") {
         for t in vvx::tables(item).ok_or_else(|| r.fail(item.span(), "things must be tables: [[thing]] with kind (or model) and at"))? {
             r.renamed(t, &[("turn", "rotation")], "a thing")?;
-            r.only(t, &["name", "kind", "model", "at", "facing", "rotation", "pitch", "roll", "solid", "baked", "shadow_only", "light", "lights", "scatter", "props", "group"], "a thing")?;
+            r.only(t, &["name", "kind", "model", "at", "facing", "rotation", "pitch", "roll", "solid", "baked", "shadow_only", "light", "lights", "particles", "scatter", "props", "group"], "a thing")?;
             let line = line_of_table(r, t);
             let here = |why: &str| if line > 0 { anyhow!("line {line}: {why}") } else { anyhow!("{why}") };
             let name = text(t, "name", "a thing")?;
@@ -1607,10 +1614,25 @@ fn read_set_down(r: &Reader, top: &toml_edit::Table, level: &mut GridLevel) -> R
             {
                 return Err(r.fail(t.get("group").and_then(Item::span), "a thing's group must be a name in quotes, no spaces at its ends, no quotes or backslashes (group = \"forest\")"));
             }
+            // Voxels it sends flying: a piece's, its words the emitter's.
+            let particles = match t.get("particles") {
+                None => None,
+                Some(item) => {
+                    let toml::Value::Table(table) = prop_item(r, item, "particles")? else { return Err(r.fail(item.span(), "particles must be a table: particles = { rate = 6, color = \"#ffb040\", rise = 20 }")) };
+                    crate::sim::Emitter::from_toml(&table).map_err(|why| r.fail(item.span(), format!("particles: {why}")))?;
+                    if kind != PIECE {
+                        return Err(r.fail(item.span(), format!("particles on a thing of a kind: they are its kind's (c.things.{kind}.particles); in a level's file a piece's (a model or a light set down)")));
+                    }
+                    if baked || shadow_only {
+                        return Err(r.fail(item.span(), "particles come from a piece that stands in the level: not from a baked one (its voxels are the level's) nor one only casting a shadow"));
+                    }
+                    Some(table)
+                }
+            };
             if !props.is_empty() && kind == PIECE {
                 return Err(r.fail(t.get("props").and_then(Item::span), "props need a kind: a piece (a model or a light set down) has none to declare them (c.things.NAME.props); a thing with props has kind = \"NAME\""));
             }
-            level.things.push(Thing { kind, at: triple(t, "at", "a thing")?, name, model, facing, pitch, roll, lights, solid, baked, shadow_only, scatter, props, group, line });
+            level.things.push(Thing { kind, at: triple(t, "at", "a thing")?, name, model, facing, pitch, roll, lights, particles, solid, baked, shadow_only, scatter, props, group, line });
         }
     }
     if let Some(item) = top.get("place") {

@@ -287,6 +287,9 @@ const TYPES: &str = "\
 ---@field life? number Seconds each lives, a third more or less, 0.05 to 10 (1).
 ---@field glow? number 0 to 1 (0).
 ---@field fade? boolean They thin out as they age (true).
+---@field bounce? number The share of its speed one keeps where it meets the level, 0 to 1 (0: it is gone there).
+---@field way? number[] The way they fly, { x, y, z }, in place of each its own way round; rise is 0 then unless said.
+---@field cone? number How wide they fly round way, degrees across, 0 to 360 (30).
 ";
 
 pub const API: &[Item] = &[
@@ -562,7 +565,11 @@ pub const API: &[Item] = &[
             upwards (20; below 0 down).\n- spread: how far from the point they begin at most, in voxels (0).\n- gravity: how it \
             pulls them, 1 as it pulls everything, 0 not at all, below 0 upwards (smoke), -4 to 4 (1).\n- life: seconds each \
             lives, a third more or less, 0.05 to 10 (1).\n- glow: 0 to 1 (0). fade: they thin out as they age (true); false: whole \
-            to the end.\nThey take none of the game's random numbers: a fire's sparks change nothing that is rolled after them. \
+            to the end.\n- bounce: the share of its speed one keeps where it meets the level, 0 to 1 (0: it is gone there): 0.4 \
+            lets gravel hop and come to rest.\n- way: the way they fly, { x, y, z }, in place of each its own way round (a jet, \
+            a blade's sparks, a chimney's smoke); rise is 0 then unless said. cone: how wide round way, degrees across, 0 to \
+            360 (30).\nA thing that sends them all the time needs no call: its kind's particles (c.things.NAME.particles), a \
+            level's piece's.\nThey take none of the game's random numbers: a fire's sparks change nothing that is rolled after them. \
             Call it from on_tick or an event, as often as wanted: a few every few ticks make a fire burn." },
     Item { of: "level", name: "effect", what: Method { params: &[("model", "string"), ("at", "Thing|Point"), ("fps?", "number")], returns: "" },
         doc: "Plays a model's frames once (a puff, a sparkle), its feet where a thing stands or at a point, fps frames a second (12). Only \
@@ -628,7 +635,9 @@ pub const API: &[Item] = &[
             frame:model's pose: { leaf = { rotation = 90 } } swings a door's leaf open, { lamp = { glow = 0 } } puts a lamp out; the name \
             of a pose its figure keeps ([pose.NAME] in its file, SAVE POSE in the voxel editor): \"open\"; nil at rest. Drawn so every picture, for this visit of the level: keep what must stay open in world.state and set it again in \
             on_level_start. A solid piece still blocks where its model stands at rest. Only a level's piece is posed by its state for now, \
-            not a thing of a kind. What changes only for the eye (a lamp blinking, the part under the pointer lit) is frame:pose's." },
+            not a thing of a kind. What changes only for the eye (a lamp blinking, the part under the pointer lit) is frame:pose's.\nFor a \
+            thing that sends voxels flying (its kind's particles, a level's piece's):\n- particles: false switches them off (a torch \
+            put out), nil or true on again." },
     Item { of: "thing", name: "x", what: Field { ty: "number", set: false }, doc: "Where it stands: the middle of its feet. A piece's is the \
             middle of the cell its file's at names (at + 0.5): a cube for it goes at math.floor(thing.x) + dx." },
     Item { of: "thing", name: "y", what: Field { ty: "number", set: false }, doc: "Where it stands: the middle of its feet. A piece's is the \
@@ -1559,6 +1568,7 @@ pub const KIND_KEYS: &[(&str, &str, &str)] = &[
     ("names", "table", "Which of its props name something, checked as the game loads and at level:spawn: names = { to = \"level\", at = \"place\", works = \"things\" }.\n- \"level\": a level of the game.\n- \"place\": a place in the level its \"level\" prop names, else in its own (\"start\" always).\n- \"thing\": a named thing of its level; \"things\": a list of them.\n\"\" (or {}) names nothing. The level editor offers the names there are."),
     ("family", "string|string[]", "A family, or a list of them: level:things(\"enemies\") finds them, thing.families says them."),
     ("effect", "string|table", "Shown once where one of its things goes: a model (\"poof.vvx\", or { model = \"poof.vvx\", fps = 20 }), or \"burst\": it bursts into its voxels."),
+    ("particles", "table", "Voxels its things send flying as long as they live: particles = { rate = 6, at = { 0, 0, 8 }, colors = { \"#ffd060\", \"#ff7a20\" }, rise = 20, gravity = -0.05, glow = 1 }.\n- rate: how many a second, 0.1 to 600.\n- at: from where, voxels from its pivot in its model's own directions, { x, y, z }; it turns round with the thing, as way does.\n- the rest as level:particles takes them (color, colors, speed, rise, spread, gravity, life, glow, fade, bounce, way, cone), no count.\nthing.state.particles = false switches one thing's off, nil or true on again. A level's piece takes the same table in its file."),
     ("sound", "string", "Heard where one of its things goes: a sound's name (sounds/NAME.toml)."),
     ("reach", "number", "Touched within this many voxels on the ground, not by its box: a pickup, a helipad."),
     ("team", "string", "Its team: the rounds, blows and blasts of a team hurt the other teams, not its own."),

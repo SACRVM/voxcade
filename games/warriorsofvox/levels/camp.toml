@@ -148,12 +148,14 @@ model = "decor/sconce.vvx"
 at = [88, 237, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [152, 237, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/gate_arch.vvx"
@@ -172,12 +174,14 @@ model = "decor/sconce.vvx"
 at = [232, 237, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [296, 237, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/barrels.vvx"

@@ -100,36 +100,42 @@ model = "decor/sconce.vvx"
 at = [18, 104, 28]
 facing = "west"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [152, 18, 28]
 facing = "south"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [40, 18, 28]
 facing = "south"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [189, 104, 28]
 facing = "east"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [152, 157, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/sconce.vvx"
 at = [40, 157, 28]
 facing = "north"
 light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }
+particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[scatter]]           # models over the blocks: on their tops, sides or undersides
 model = "decor/candles.vvx"

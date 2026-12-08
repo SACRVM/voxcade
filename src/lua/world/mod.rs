@@ -866,6 +866,10 @@ fn seat_state(lua: &Lua, seat: usize) -> mlua::Result<Value> {
 
 /// The key of a piece's light in its state (`thing.state.light`).
 pub const LIGHT: &str = "light";
+/// The state key that switches a thing's emitter off (`thing.state.particles
+/// = false`; a kind's or a piece's `particles`): the script's own key, kept
+/// with its state.
+pub const PARTICLES: &str = "particles";
 
 /// The key of a piece's pose in its state (`thing.state.parts`): its
 /// figure's parts by name, each a rotation, as `frame:model`'s pose.

@@ -44,6 +44,9 @@ pub struct Def {
     /// voxels (`BURST`); a sound event.
     pub effect: Option<Effect>,
     pub sound: Option<String>,
+    /// Voxels its things send flying as long as they live (`particles = {
+    /// rate = 6, ... }`): a fire's sparks, a fountain's drops.
+    pub particles: Option<std::sync::Arc<super::Emitter>>,
     /// Touched by what stands this close to it on the ground, not by its
     /// box (a pickup, a helipad).
     pub reach: Option<f32>,
@@ -259,7 +262,7 @@ impl Effect {
 
 /// The keys every kind has besides `like`, `behavior`, `model` and `hp`
 /// (`Def`): a behavior's own numbers are the rest.
-pub const COMMON: [&str; 15] = ["props", "names", "family", "effect", "sound", "reach", "team", "immune", "rotates", "spin", "frames", "fps", "swing", "rig", "persistent"];
+pub const COMMON: [&str; 16] = ["props", "names", "family", "effect", "sound", "reach", "team", "immune", "rotates", "spin", "frames", "fps", "swing", "rig", "persistent", "particles"];
 
 /// The player's team (a kind's `team` names others).
 pub const PLAYER_TEAM: &str = "player";
@@ -321,6 +324,7 @@ fn piece() -> Def {
         names: BTreeMap::new(),
         families: Vec::new(),
         effect: None,
+        particles: None,
         sound: None,
         reach: None,
         team: None,
@@ -516,6 +520,11 @@ fn own_defs(cfg: &GameConfig, behaviors: &[&str]) -> Result<Vec<Def>> {
                 Some(_) => bail!(effect_is()),
             };
             let sound = text("sound", &mut params)?;
+            let particles = match params.remove("particles") {
+                None => None,
+                Some(toml::Value::Table(t)) => Some(std::sync::Arc::new(super::Emitter::from_toml(&t).map_err(|why| anyhow::anyhow!("{}: {why}", what("particles")))?)),
+                Some(_) => bail!("{}: what its things send flying, {{ rate = 6, color = \"#ffb040\", rise = 20 }}", what("particles")),
+            };
             let reach = params.remove("reach").map(|r| r.as_float().or_else(|| r.as_integer().map(|i| i as f64)).map(|r| r as f32).with_context(|| format!("{}: a length in voxels, a number", what("reach")))).transpose()?;
             let team = text("team", &mut params)?;
             let immune = match params.remove("immune") {
@@ -604,7 +613,7 @@ fn own_defs(cfg: &GameConfig, behaviors: &[&str]) -> Result<Vec<Def>> {
                 let near = crate::audio::words::near(key, known).map(|k| format!(" (did you mean `{k}`?)")).unwrap_or_default();
                 bail!("{}: not a setting of a kind without a behavior (the script's: model, hp, fixed, solid, width, height, facing and {}){near}", what(key), COMMON.join(", "));
             }
-            Ok(Def { name, behavior, model, hp, props, names, families, effect, sound, reach, team, immune, free_turn, facing, spin, fixed, solid, persistent, frames, fps, swing, rig, params })
+            Ok(Def { name, behavior, model, hp, props, names, families, effect, sound, particles, reach, team, immune, free_turn, facing, spin, fixed, solid, persistent, frames, fps, swing, rig, params })
         })
         .collect()
 }

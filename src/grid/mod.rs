@@ -328,6 +328,11 @@ pub struct Thing {
     pub roll: f64,
     #[serde(skip)]
     pub lights: Vec<ThingLight>,
+    /// Voxels a piece sends flying as long as it stands (`particles =
+    /// { rate = 6, ... }`), as the file writes them: `sim::Emitter`'s
+    /// words, checked as the file is read.
+    #[serde(skip)]
+    pub particles: Option<toml::Table>,
     #[serde(skip)]
     pub solid: bool,
     #[serde(skip)]
@@ -372,7 +377,7 @@ impl PartialEq for Thing {
     fn eq(&self, o: &Self) -> bool {
         (&self.kind, self.at, &self.name, &self.model, self.facing, self.pitch, self.roll, &self.lights, self.solid, self.shadow_only, self.scatter, &self.props)
             == (&o.kind, o.at, &o.name, &o.model, o.facing, o.pitch, o.roll, &o.lights, o.solid, o.shadow_only, o.scatter, &o.props)
-            && self.group == o.group
+            && self.group == o.group && self.particles == o.particles
     }
 }
 
@@ -776,6 +781,7 @@ fn made_of(game: &Files, cfg: &BlocksConfig, path: &Path, level: GridLevel, name
             pitch: t.pitch as f32,
             roll: t.roll as f32,
             lights: t.lights.iter().map(|l| crate::levels::PieceLight { at: IVec3::from(l.at.unwrap_or_default()), radius: l.radius as f32, color: l.rgb(), shape: l.shape() }).collect(),
+            particles: t.particles.as_ref().and_then(|p| crate::sim::Emitter::from_toml(p).ok()).map(std::sync::Arc::new),
             solid: t.solid && t.model.is_some(),
             shadow_only: t.shadow_only && t.model.is_some(),
             index,

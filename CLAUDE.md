@@ -161,11 +161,24 @@ once set); with a pointer the mouse turns nothing else of the hero
 `a_hero_looks_and_strikes_where_it_walks_whatever_the_mouse`); a blade's
 arc of light (`blade_arc`: slash and sweep, only the picture);
 `level:particles(at, { count, color | colors, speed, rise, spread,
-gravity, life, glow, fade })` (the owner's "ja bau die partikel funktion
-für lua", 2026-12-08; any game's, no kit's: `Sim::motes`,
+gravity, life, glow, fade, bounce, way, cone })` (the owner's "ja bau die
+partikel funktion für lua", 2026-12-08; any game's, no kit's: `Sim::motes`,
 `ParticleKind::Mote`, voxels flying until their life is over or they
-meet the level, taking none of the game's random numbers; tests
-`src/lua/tests/particles.rs`; Warriors of Vox's camp fire);
+meet the level, taking none of the game's random numbers; the owner's
+"ja bau alle drei, mit den stücken im level" the same day: `bounce` the
+share of its speed one keeps where it meets the level, 0 gone there,
+`way` with `cone` a jet in place of each its own way round, and a thing
+that sends them as long as it lives without a line of code, a kind's
+`c.things.NAME.particles = { rate, at, ... }` and a level's piece's
+`particles = { ... }`, one reader, `sim::Emitter::from_toml`, the
+numbers' ranges `sim::MOTE_WORDS`, `Emitter::due` so many a tick from the
+tick's number alone, nothing kept, `LuaGame::spray` after the effects in
+a tick, `Sim::spray` turning `at` and `way` round with the thing; the
+script's own state key `particles = false` puts one thing's out,
+`world::PARTICLES`, no engine state; not built: particles bigger than a
+voxel, colors changing over a life, wind; tests
+`src/lua/tests/particles.rs`; Warriors of Vox's camp fire, torches and
+braziers);
 drops, chests, potions and a revive are the game's `main.lua`, the RPG
 template's too; the RPG template (ACTION RPG) carries a library of plain
 Lua modules a game copies and changes, the draft's §7: `items.lua` the

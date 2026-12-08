@@ -479,7 +479,16 @@ facing = [0, -1]
   sun's shadow map as drawn, never drawn itself; no light with it; with
   `solid = true` too it blocks as a solid piece does; the editor shows it
   as a ghost, SHADOW ONLY in its rows; GAME VIEW and the IDE's picture
-  only cast it); one with only a light is a light alone. Optional, left
+  only cast it); one with only a light is a light alone. A piece may
+  send voxels flying as long as it stands, `particles = { rate = 2, at =
+  [0, -1, 11], colors = ["#ffd070", "#ff6a24"], rise = 9, gravity =
+  -0.03, life = 0.8, glow = 1 }` (2026-12-08: a torch's sparks, a
+  chimney's smoke, a fountain; `rate` a second, `at` from its pivot in
+  its model's own directions, the rest `level:particles`' words without
+  `count`, `way` turning round with the piece; `thing.state.particles =
+  false` in the game's code puts it out; not a baked piece's, nor one
+  only casting a shadow; a thing of a kind takes its kind's,
+  `c.things.NAME.particles`). Optional, left
   out unless on: older files read as before (no format step); an older
   engine refuses the key by name, as any key it does not know. A level may have
   its own daylight, `[light]` with `c.light`'s words, and its own

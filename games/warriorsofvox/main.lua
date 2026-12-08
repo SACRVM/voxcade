@@ -23,7 +23,6 @@ local ALL_DOWN = 150      -- ticks every hero lies down before a life is lost
 local XP_PER_LEVEL = 50   -- experience for the next level: this times the level
 local LAVA_EVERY = 20     -- ticks between the lava's bites
 local LAVA_BITE = 9       -- what each bite takes
-local SPARKS = { "#ffd070", "#ff9a3a", "#ff6a24" }   -- a fire's sparks, hot to cooling
 local AUTOSAVE = 3         -- the slot the game saves itself in (c.saves.slots)
 local LORD_GOLD = 150     -- gold to every hero when a mission's lord falls
 local MISSIONS = { crypt = "THE CRYPT", ruin = "THE RUIN" }
@@ -193,14 +192,6 @@ function on_tick()
   end
   if screens.tick() then return end       -- a screen open holds the game
   heroes_down()
-  -- Sparks rise from a camp fire: one or two every few ticks, each on its
-  -- own way up and out, glowing, gone in a second or two.
-  if world.tick % 5 == 0 then
-    for _, fire in ipairs(level:things("campfire")) do
-      level:particles(fire, { count = 1 + world.tick // 5 % 2, colors = SPARKS, speed = 7, rise = 20, spread = 4,
-                              gravity = -0.03, life = 1.5, glow = 1 })
-    end
-  end
   for _, p in ipairs(level:players()) do
     if not p.state.down_at then
       if p.input:pressed("potion") then drink(p) end

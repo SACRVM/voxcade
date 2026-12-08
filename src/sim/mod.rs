@@ -294,15 +294,20 @@ pub enum ParticleKind {
     /// A voxel a game's code sent flying (`Sim::motes`, `level:particles`):
     /// pulled down by `pull` hundredths of the game's gravity (below 0 it
     /// rises), glowing `glow` of 255, fading as it ages or gone at once.
-    /// It flies until its life is over or it meets the level.
-    Mote { pull: i16, glow: u8, fades: bool },
+    /// It flies until its life is over or it meets the level, where it is
+    /// gone, or bounces keeping `bounce` of 255 of its speed and comes to
+    /// lie.
+    Mote { pull: i16, glow: u8, fades: bool, bounce: u8 },
 }
 
 /// What a game's code sends flying (`Sim::motes`): how many voxels, their
 /// colours (each one of them, in turn), how fast outwards at most and
 /// upwards (voxels a second), how far from the point they begin, how
 /// gravity pulls them (1 as it pulls everything, 0 not, below 0 upwards),
-/// how many seconds they live (a third more or less each) and how they look.
+/// how many seconds they live (a third more or less each) and how they
+/// look; `bounce`, the share of its speed one keeps where it meets the
+/// level (0: it is gone there); `way`, the way they fly (none: each its
+/// own way round, and up by `rise`) within `cone` degrees round it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Motes {
     pub count: usize,
@@ -314,11 +319,141 @@ pub struct Motes {
     pub life: f32,
     pub glow: f32,
     pub fade: bool,
+    pub bounce: f32,
+    pub way: Option<Vec3>,
+    pub cone: f32,
 }
 
 impl Default for Motes {
     fn default() -> Self {
-        Self { count: 8, colors: vec![[255; 4]], speed: 20.0, rise: 20.0, spread: 0.0, gravity: 1.0, life: 1.0, glow: 0.0, fade: true }
+        Self { count: 8, colors: vec![[255; 4]], speed: 20.0, rise: 20.0, spread: 0.0, gravity: 1.0, life: 1.0, glow: 0.0, fade: true, bounce: 0.0, way: None, cone: 30.0 }
+    }
+}
+
+/// The words of `Motes` as a game writes them, each with its range
+/// (`level:particles`, a kind's and a level's thing's `particles`).
+pub const MOTE_WORDS: [(&str, f32, f32); 9] = [
+    ("count", 1.0, 200.0),
+    ("speed", 0.0, 2000.0),
+    ("rise", -2000.0, 2000.0),
+    ("spread", 0.0, 256.0),
+    ("gravity", -4.0, 4.0),
+    ("life", 0.05, 10.0),
+    ("glow", 0.0, 1.0),
+    ("bounce", 0.0, 1.0),
+    ("cone", 0.0, 360.0),
+];
+
+impl Motes {
+    /// Sets the number `key` names (one of `MOTE_WORDS`), in its range;
+    /// None: no such number.
+    pub fn set(&mut self, key: &str, n: f32) -> Option<Result<(), String>> {
+        let &(_, low, high) = MOTE_WORDS.iter().find(|w| w.0 == key)?;
+        if !(low..=high).contains(&n) {
+            return Some(Err(format!("{key} is from {low} to {high}, not {n}")));
+        }
+        match key {
+            "count" => self.count = n as usize,
+            "speed" => self.speed = n,
+            "rise" => self.rise = n,
+            "spread" => self.spread = n,
+            "gravity" => self.gravity = n,
+            "life" => self.life = n,
+            "glow" => self.glow = n,
+            "bounce" => self.bounce = n,
+            _ => self.cone = n,
+        }
+        Some(Ok(()))
+    }
+
+    /// Flying a way, they rise only if the game says so.
+    pub fn aimed(&mut self, way: Vec3, rise_said: bool) -> Result<(), String> {
+        if way.length_squared() < 1e-6 {
+            return Err("way is a way they fly, { x, y, z }, not nowhere".to_string());
+        }
+        self.way = Some(way.normalize());
+        if !rise_said {
+            self.rise = 0.0;
+        }
+        Ok(())
+    }
+}
+
+/// Voxels a thing sends flying as long as it lives (a kind's `particles`,
+/// a level's piece's): `rate` a second, from `at`, voxels from its pivot
+/// voxel in its model's own directions (turning round with it, as its
+/// `way` does), as `motes` says (its `count` is not read).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Emitter {
+    pub motes: Motes,
+    pub rate: f32,
+    pub at: Vec3,
+}
+
+/// The words an emitter takes, for its mistakes.
+pub const EMITTER_WORDS: &str = "rate, at, color, colors, speed, rise, spread, gravity, life, glow, fade, bounce, way, cone";
+
+impl Emitter {
+    /// From its table as `conf.lua` or a level's file writes it; the
+    /// mistake names the word.
+    pub fn from_toml(t: &toml::Table) -> Result<Self, String> {
+        let mut e = Emitter { motes: Motes::default(), rate: 0.0, at: Vec3::ZERO };
+        let number = |v: &toml::Value| v.as_float().or_else(|| v.as_integer().map(|i| i as f64)).map(|n| n as f32);
+        let triple = |v: &toml::Value, key: &str| -> Result<Vec3, String> {
+            let list: Vec<f32> = v.as_array().map(|a| a.iter().filter_map(number).collect()).unwrap_or_default();
+            match list[..] {
+                [x, y, z] if v.as_array().is_some_and(|a| a.len() == 3) => Ok(Vec3::new(x, y, z)),
+                _ => Err(format!("{key} is three numbers, {{ x, y, z }}")),
+            }
+        };
+        let color = |v: &toml::Value, key: &str| {
+            let written = match v {
+                toml::Value::String(s) => crate::color::Written::Text(s.clone()),
+                toml::Value::Array(a) if a.iter().all(|n| number(n).is_some()) => crate::color::Written::Numbers(a.iter().filter_map(|n| number(n).map(f64::from)).collect()),
+                other => crate::color::Written::Other(format!("a {}", other.type_str())),
+            };
+            crate::color::read(written, crate::color::SeeThrough::Yes).map(|c| c.bytes()).map_err(|why| format!("{key}: {why}"))
+        };
+        let mut way = None;
+        for (key, v) in t {
+            match key.as_str() {
+                "rate" => match number(v) {
+                    Some(n) if (0.1..=600.0).contains(&n) => e.rate = n,
+                    _ => return Err("rate is how many a second, 0.1 to 600".to_string()),
+                },
+                "at" => e.at = triple(v, "at")?,
+                "way" => way = Some(triple(v, "way")?),
+                "color" => e.motes.colors = vec![color(v, "color")?],
+                "colors" => {
+                    e.motes.colors = v.as_array().ok_or("colors is a list of colors")?.iter().map(|c| color(c, "colors")).collect::<Result<_, _>>()?;
+                    if e.motes.colors.is_empty() {
+                        return Err("colors is a list of one color at least".to_string());
+                    }
+                }
+                "fade" => e.motes.fade = v.as_bool().ok_or("fade is true or false")?,
+                "count" => return Err("count is level:particles': a thing that sends them all the time says rate, how many a second".to_string()),
+                key => match number(v).and_then(|n| e.motes.set(key, n)) {
+                    Some(set) => set?,
+                    None if number(v).is_none() && MOTE_WORDS.iter().any(|w| w.0 == key) => return Err(format!("{key} is a number")),
+                    None => return Err(format!("no '{key}' (it takes {EMITTER_WORDS})")),
+                },
+            }
+        }
+        if e.rate == 0.0 {
+            return Err("rate is missing: how many a second (rate = 6)".to_string());
+        }
+        if let Some(way) = way {
+            e.motes.aimed(way, t.contains_key("rise"))?;
+        }
+        Ok(e)
+    }
+
+    /// How many it sends in tick `tick`: `rate` a second evenly, begun at
+    /// its own moment (`phase`: a thing's number), nothing kept between
+    /// ticks.
+    pub fn due(&self, tick: u64, phase: u64) -> usize {
+        let sent = |t: u64| ((t as f64 * self.rate as f64 + (phase % 60) as f64) / 60.0).floor() as u64;
+        (sent(tick + 1) - sent(tick)) as usize
     }
 }
 
@@ -350,7 +485,7 @@ impl Particle {
             ParticleKind::Smoke => (self.color, 0.0, 0.55 * left.sqrt()),
             ParticleKind::Dust => (self.color, 0.0, 0.7 * left),
             ParticleKind::Debris(_) | ParticleKind::Gib => (self.color, 0.0, 1.0),
-            ParticleKind::Mote { glow, fades, .. } => (self.color, glow as f32 / 255.0, if fades { left } else { 1.0 }),
+            ParticleKind::Mote { glow, fades, .. } => (self.color, glow as f32 / 255.0, if fades { left.min(1.0) } else { 1.0 }),
         }
     }
 
@@ -758,8 +893,26 @@ impl Sim {
     /// come from the tick and how many fly already, so sparks over a fire
     /// change no loot that is rolled after them.
     pub fn motes(&mut self, at: Vec3, m: &Motes) {
-        let kind = ParticleKind::Mote { pull: (m.gravity * 100.0).round().clamp(-3200.0, 3200.0) as i16, glow: (m.glow.clamp(0.0, 1.0) * 255.0).round() as u8, fades: m.fade };
-        for i in 0..m.count {
+        self.fly(at, m, m.count, m.way);
+    }
+
+    /// What a thing's emitter sends this tick (`Emitter::due`), the thing
+    /// at `pos` (its pivot voxel's middle on the floor), its model's
+    /// forward `forward`: the emitter's `at` and `way` turn with it.
+    pub fn spray(&mut self, e: &Emitter, pos: Vec3, forward: Vec3, count: usize) {
+        let turned = |w: Vec3| Vec3::new(w.x * forward.y + w.y * forward.x, -w.x * forward.x + w.y * forward.y, w.z);
+        self.fly(pos + Vec3::Z * 0.5 + turned(e.at), &e.motes, count, e.motes.way.map(turned));
+    }
+
+    fn fly(&mut self, at: Vec3, m: &Motes, count: usize, way: Option<Vec3>) {
+        let byte = |share: f32| (share.clamp(0.0, 1.0) * 255.0).round() as u8;
+        let kind = ParticleKind::Mote { pull: (m.gravity * 100.0).round().clamp(-3200.0, 3200.0) as i16, glow: byte(m.glow), fades: m.fade, bounce: byte(m.bounce) };
+        // Two ways across the way they fly, to open the cone round it.
+        let across = way.map(|w| {
+            let u = if w.z.abs() < 0.9 { Vec3::new(-w.y, w.x, 0.0).normalize() } else { Vec3::X };
+            (w, u, w.cross(u))
+        });
+        for i in 0..count {
             if self.particles_full() {
                 break;
             }
@@ -775,7 +928,16 @@ impl Sim {
             let (sin, cos) = math::sin_cos(chance() * std::f32::consts::TAU);
             let out = Vec3::new(cos, sin, 0.0);
             let from = at + out * m.spread * chance();
-            let vel = out * m.speed * chance() + Vec3::Z * m.rise * (0.6 + 0.8 * chance());
+            let flying = match across {
+                // Its own way round, and up.
+                None => out * m.speed * chance(),
+                // Within the cone round the way: at least half the speed.
+                Some((w, u, v)) => {
+                    let (off_sin, off_cos) = math::sin_cos((m.cone * 0.5).to_radians() * chance());
+                    (w * off_cos + (u * cos + v * sin) * off_sin) * m.speed * (0.5 + 0.5 * chance())
+                }
+            };
+            let vel = flying + Vec3::Z * m.rise * (0.6 + 0.8 * chance());
             let life = m.life * (0.7 + 0.6 * chance());
             let color = m.colors[i % m.colors.len().max(1)];
             self.particles.push(Particle::new(from, vel, color, kind, life));
@@ -933,15 +1095,40 @@ impl Sim {
                 }
                 // A game's own: slowed a little across, pulled as it says,
                 // gone where it meets the level.
-                ParticleKind::Mote { pull, .. } => {
+                ParticleKind::Mote { pull, bounce, .. } => {
                     q.vel.x *= 0.98;
                     q.vel.y *= 0.98;
                     q.vel.z -= gravity * pull as f32 / 100.0 * DT;
                     let next = q.pos + q.vel * DT;
-                    if world.blocks(next.floor().as_ivec3()) {
+                    if !world.blocks(next.floor().as_ivec3()) {
+                        q.pos = next;
+                        return true;
+                    }
+                    if bounce == 0 {
                         return false;
                     }
-                    q.pos = next;
+                    // Back off what it met, axis by axis, with that share
+                    // of its speed; on the ground it loses speed across
+                    // too, and slower than a fall of one tick it lies.
+                    let keeps = bounce as f32 / 255.0;
+                    let mut pos = q.pos;
+                    for axis in [2, 0, 1] {
+                        let mut trial = pos;
+                        trial[axis] = next[axis];
+                        if world.blocks(trial.floor().as_ivec3()) {
+                            q.vel[axis] = -q.vel[axis] * keeps;
+                            if axis == 2 {
+                                q.vel.x *= 0.7;
+                                q.vel.y *= 0.7;
+                                if q.vel.z.abs() < gravity * DT * 2.0 {
+                                    q.vel = Vec3::ZERO;
+                                }
+                            }
+                        } else {
+                            pos = trial;
+                        }
+                    }
+                    q.pos = pos;
                     return true;
                 }
                 _ => {}

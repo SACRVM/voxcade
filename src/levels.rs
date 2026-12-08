@@ -56,6 +56,8 @@ pub struct Piece {
     pub pitch: f32,
     pub roll: f32,
     pub lights: Vec<PieceLight>,
+    /// Voxels it sends flying as long as it stands (`particles`).
+    pub particles: Option<Arc<crate::sim::Emitter>>,
     pub solid: bool,
     /// Only in the sun's shadow map, never drawn (`grid::Thing`).
     pub shadow_only: bool,

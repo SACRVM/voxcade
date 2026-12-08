@@ -47,8 +47,13 @@ SIGNS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 BLOCKS = [("floor", "solid"), ("moss", "solid"), ("wall", "solid"), ("rock", "solid"), ("pillar", "solid"),
           ("lava", "hazard"), ("grass", "solid"), ("path", "solid"), ("path_edge", "solid"), ("stairs", "solid")]
 
-TORCH = 'light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }'
-BRAZIER = 'light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }'
+# A flame's sparks: a few a second, glowing, rising and gone (a piece's
+# `particles`, sent by the engine as long as the piece stands).
+SPARKS = 'colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1'
+TORCH = ('light = { at = [0, -1, 10], radius = 72, color = "#ffa452", falloff = 2, fog = 0 }\n'
+         'particles = { rate = 2, at = [0, -1, 11], speed = 3, rise = 9, life = 0.8, %s }' % SPARKS)
+BRAZIER = ('light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }\n'
+           'particles = { rate = 5, at = [0, 0, 13], speed = 5, rise = 14, spread = 2, life = 1.1, %s }' % SPARKS)
 STONE_LIGHT = 'light = { at = [0, 1, 14], radius = 46, color = "#8fd4ff", falloff = 2, fog = 0 }'
 GATE_LIGHT = 'light = { at = [0, 0, 30], radius = 60, color = "#ffb060", falloff = 2 }'
 

@@ -210,7 +210,10 @@ function conf(c)
   c.things.chest = { model = "decor/chest.vvx", fixed = true, solid = true, reach = 22, props = { power = 2 } }
   c.things.merchant = { model = "merchant.vvx", rig = "humanoid", fixed = true, reach = 30 }
   c.things.stall = { model = "camp/stall.vvx", fixed = true, solid = true }
-  c.things.campfire = { model = "decor/campfire.vvx", fixed = true, frames = { idle = { first = 0, last = 3, fps = 9 } } }
+  -- Its sparks: the engine sends them as long as the fire stands.
+  c.things.campfire = { model = "decor/campfire.vvx", fixed = true, frames = { idle = { first = 0, last = 3, fps = 9 } },
+                        particles = { rate = 18, at = { 0, 0, 3 }, colors = { "#ffd070", "#ff9a3a", "#ff6a24" }, speed = 7, rise = 20,
+                                      spread = 4, gravity = -0.03, life = 1.5, glow = 1 } }
   -- (The gate is the portcullis in the arch, which is the level's own
   -- voxels: its body fits the opening under the arch, or it would stand
   -- in the stone and be lifted onto the wall.)

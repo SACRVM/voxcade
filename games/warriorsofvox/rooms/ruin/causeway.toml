@@ -69,11 +69,13 @@ height = 2
 model = "decor/brazier.vvx"
 at = [72, 104, 16]
 light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+particles = { rate = 5, at = [0, 0, 13], speed = 5, rise = 14, spread = 2, life = 1.1, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 model = "decor/brazier.vvx"
 at = [184, 104, 16]
 light = { at = [0, 0, 13], radius = 90, color = "#ff8a3a", falloff = 2, fog = 0 }
+particles = { rate = 5, at = [0, 0, 13], speed = 5, rise = 14, spread = 2, life = 1.1, colors = ["#ffd070", "#ff9a3a", "#ff6a24"], gravity = -0.03, glow = 1 }
 
 [[thing]]
 kind = "imp"

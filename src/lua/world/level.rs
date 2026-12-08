@@ -24,42 +24,48 @@ fn particle_options(v: Value) -> mlua::Result<crate::sim::Motes> {
         Value::Table(t) => t,
         _ => return Err(mlua::Error::runtime(format!("{WHAT}: its second is a table of options, {{ count = 12, color = \"#ffb040\" }}"))),
     };
-    let number = |v: &Value, key: &str, low: f32, high: f32| -> mlua::Result<f32> {
-        let n = match v {
-            Value::Integer(i) => *i as f32,
-            Value::Number(n) => *n as f32,
-            _ => return Err(mlua::Error::runtime(format!("{WHAT}: {key} is a number"))),
-        };
-        if !(low..=high).contains(&n) {
-            return Err(mlua::Error::runtime(format!("{WHAT}: {key} is from {low} to {high}, not {n}")));
-        }
-        Ok(n)
+    let fail = |why: String| mlua::Error::runtime(format!("{WHAT}: {why}"));
+    let number = |v: &Value| match v {
+        Value::Integer(i) => Some(*i as f32),
+        Value::Number(n) => Some(*n as f32),
+        _ => None,
     };
+    let (mut way, mut rise_said) = (None, false);
     for pair in t.pairs::<Value, GivenValue>() {
         let (k, GivenValue(v)) = pair?;
         let key = k.to_string()?;
         match key.as_str() {
-            "count" => m.count = number(&v, "count", 1.0, 200.0)? as usize,
             "color" => m.colors = vec![color(Some(&v), "level:particles: color", [255; 4])?],
             "colors" => {
-                let Value::Table(list) = &v else { return Err(mlua::Error::runtime(format!("{WHAT}: colors is a list of colors"))) };
+                let Value::Table(list) = &v else { return Err(fail("colors is a list of colors".to_string())) };
                 m.colors = list.sequence_values::<GivenValue>().map(|c| color(Some(&c?.0), "level:particles: colors", [255; 4])).collect::<mlua::Result<_>>()?;
                 if m.colors.is_empty() {
-                    return Err(mlua::Error::runtime(format!("{WHAT}: colors is a list of one color at least")));
+                    return Err(fail("colors is a list of one color at least".to_string()));
                 }
             }
-            "speed" => m.speed = number(&v, "speed", 0.0, 2000.0)?,
-            "rise" => m.rise = number(&v, "rise", -2000.0, 2000.0)?,
-            "spread" => m.spread = number(&v, "spread", 0.0, 256.0)?,
-            "gravity" => m.gravity = number(&v, "gravity", -4.0, 4.0)?,
-            "life" => m.life = number(&v, "life", 0.05, 10.0)?,
-            "glow" => m.glow = number(&v, "glow", 0.0, 1.0)?,
             "fade" => match v {
                 Value::Boolean(b) => m.fade = b,
-                _ => return Err(mlua::Error::runtime(format!("{WHAT}: fade is true or false"))),
+                _ => return Err(fail("fade is true or false".to_string())),
             },
-            other => return Err(mlua::Error::runtime(format!("{WHAT}: no '{other}' (it takes count, color, colors, speed, rise, spread, gravity, life, glow, fade)"))),
+            "way" => {
+                let Value::Table(list) = &v else { return Err(fail("way is the way they fly, { x, y, z }".to_string())) };
+                let xyz: Vec<f32> = list.sequence_values::<GivenValue>().filter_map(|n| n.ok().and_then(|n| number(&n.0))).collect();
+                let [x, y, z] = xyz[..] else { return Err(fail("way is the way they fly, { x, y, z }".to_string())) };
+                way = Some(Vec3::new(x, y, z));
+            }
+            key => {
+                rise_said |= key == "rise";
+                let known = crate::sim::MOTE_WORDS.iter().any(|w| w.0 == key);
+                match number(&v).and_then(|n| m.set(key, n)) {
+                    Some(set) => set.map_err(fail)?,
+                    None if known => return Err(fail(format!("{key} is a number"))),
+                    None => return Err(fail(format!("no '{key}' (it takes count, color, colors, speed, rise, spread, gravity, life, glow, fade, bounce, way, cone)"))),
+                }
+            }
         }
+    }
+    if let Some(way) = way {
+        m.aimed(way, rise_said).map_err(fail)?;
     }
     Ok(m)
 }
