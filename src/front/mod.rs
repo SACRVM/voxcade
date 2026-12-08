@@ -333,9 +333,10 @@ impl Front {
     /// A mouse button down for the menus, `row` the row of the page under
     /// the pointer (`row_at`): bound while CONTROLS waits for a key (a game
     /// of one's, the keyboard's bindings), else over a page the left one
-    /// confirming the row under it, the right going back. Whether it was
+    /// confirming the row under it (a volume set to the bar clicked, so
+    /// the mouse alone changes it), the right going back. Whether it was
     /// the menus'.
-    pub fn menu_click(&mut self, button: sdl3::mouse::MouseButton, row: Option<usize>, settings: &mut Settings, commands: &mut Vec<Command>) -> bool {
+    pub fn menu_click(&mut self, button: sdl3::mouse::MouseButton, row: Option<(usize, f32)>, settings: &mut Settings, commands: &mut Vec<Command>) -> bool {
         if self.menu.rebinding.is_some() {
             if self.menu.page() == Some(Page::Controls)
                 && let Some(i) = crate::mouse::Mouse::index(button)
@@ -349,9 +350,13 @@ impl Front {
         }
         match button {
             sdl3::mouse::MouseButton::Left => {
-                if let Some(row) = row {
+                if let Some((row, across)) = row {
                     self.menu.choose(row);
-                    commands.extend(self.menu.nav(Nav::Confirm, settings));
+                    // A volume's bars take the click where it lands.
+                    match self.menu.point(across, settings) {
+                        Some(changed) => commands.extend(changed),
+                        None => commands.extend(self.menu.nav(Nav::Confirm, settings)),
+                    }
                 }
             }
             sdl3::mouse::MouseButton::Right => commands.extend(self.menu.nav(Nav::Back, settings)),
@@ -371,15 +376,30 @@ impl Front {
         true
     }
 
+    /// The wheel turned `y` notches (above 0: up) over a row of an open
+    /// page: its value a step up or down, as right and left. Whether a
+    /// page was open.
+    pub fn menu_wheel(&mut self, y: f32, row: Option<(usize, f32)>, settings: &mut Settings, commands: &mut Vec<Command>) -> bool {
+        if !self.menu.is_open() {
+            return false;
+        }
+        if let Some((row, _)) = row.filter(|_| y != 0.0) {
+            self.menu.choose(row);
+            commands.extend(self.menu.nav(if y > 0.0 { Nav::Right } else { Nav::Left }, settings));
+        }
+        true
+    }
+
     /// The row of the open page under the pointer at `at` (the HUD's
     /// measure; None off the picture), among the rows as drawn (`rows`,
-    /// `Session::menu_rows`); none while CONTROLS waits for a key.
-    pub fn row_at(&self, at: Option<[f32; 2]>, rows: impl FnOnce() -> Vec<crate::ui::RowBox>) -> Option<usize> {
+    /// `Session::menu_rows`), and how far across it from its left; none
+    /// while CONTROLS waits for a key.
+    pub fn row_at(&self, at: Option<[f32; 2]>, rows: impl FnOnce() -> Vec<crate::ui::RowBox>) -> Option<(usize, f32)> {
         if !self.menu.is_open() || self.menu.rebinding.is_some() {
             return None;
         }
         let [x, y] = at?;
-        rows().into_iter().find(|&(_, rx, ry, w, h)| x >= rx && y >= ry && x < rx + w && y < ry + h).map(|(i, ..)| i)
+        rows().into_iter().find(|&(_, rx, ry, w, h)| x >= rx && y >= ry && x < rx + w && y < ry + h).map(|(i, rx, ..)| (i, x - rx))
     }
 }
 

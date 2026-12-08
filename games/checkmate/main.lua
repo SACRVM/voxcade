@@ -12,11 +12,14 @@
 -- hints) in level.state. A puzzle solved scores once in a run: 500 and
 -- 250 a move to mate, less 250 a miss and 150 a hint, 100 at least.
 
-local TILE = 20                    -- voxels a square
-local BX, BY = 176, 100              -- the board's south-west corner in the world
-local TABLE_TOP = 2                -- the table's top voxel
-local SQUARE_TOP = 4               -- the squares' top voxel; pieces stand above it
-local RIM = 10                     -- the frame round the squares
+local TILE = 27                    -- voxels a square (tools/gen_checkmate_board.py)
+local CX, CY = 224.5, 224.5        -- where the board turns about: its model's pivot voxel
+local FIRST = -95                  -- the first square's middle from there, across and deep
+local BOARD_Z = 1                  -- the board lies on the ground's one layer
+local STAND = 6                    -- pieces and marks stand on its squares' top
+local PARALLAX = 2.7               -- the pointer meets the ground behind where it meets the board's top
+local TURN = 2                     -- degrees a tick the keys turn the board
+local DRAG = 0.6                   -- degrees a UI voxel the mouse drags it
 local GLIDE = 16                   -- ticks a move glides
 local HOP = { knight = 26 }        -- how high a piece lifts as it glides (voxels)
 local LIFT = 3
@@ -24,15 +27,11 @@ local INTRO = 40                   -- ticks before the other side's first move
 local WAIT = 14                    -- ticks the other side thinks
 local SOLVED = 200                 -- ticks the mate shows before the next puzzle
 local TOPPLE = 30                 -- ticks the mated king takes to fall
-local KING_DROP = 11              -- how far it sinks as it lies down: half its height less half its width
+local KING_DROP = 11               -- how far it sinks as it lies down: half its height less half its width
 local SAID = 120                   -- ticks a word shows
 local REPEAT_FIRST, REPEAT_AGAIN = 14, 5
 
-local LIGHT = { "#e2cea3", "#dfca9f", "#e5d1a7" }   -- maple
-local DARK = { "#80542f", "#7c512d", "#845731" }    -- walnut
-local FRAME = { "#4a2f1d", "#452b1a", "#4f331f" }
-local INLAY = "#c9a46a"
-local TABLE = { "#5b3a24", "#56371f", "#603e27", "#523420" }
+local GROUND = "#08080a"
 
 local NAMES = { k = "king", q = "queen", r = "rook", b = "bishop", n = "knight", p = "pawn" }
 
@@ -42,14 +41,14 @@ local WORDS = {
     PUZZLE = "RÄTSEL", ["MATE IN"] = "MATT IN", ["WHITE TO MOVE"] = "WEISS ZIEHT",
     ["BLACK TO MOVE"] = "SCHWARZ ZIEHT", MISSES = "FEHLER", HINTS = "TIPPS", SCORE = "PUNKTE",
     ["NO MATE THAT WAY"] = "SO KEIN MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
-    PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL",
+    PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL", TURN = "DREHEN",
     ["SOLVE IT FIRST"] = "ERST LÖSEN", ["FROM LICHESS.ORG, CC0"] = "VON LICHESS.ORG, CC0",
   },
   fr = {
     PUZZLE = "PROBLÈME", ["MATE IN"] = "MAT EN", ["WHITE TO MOVE"] = "LES BLANCS JOUENT",
     ["BLACK TO MOVE"] = "LES NOIRS JOUENT", MISSES = "ERREURS", HINTS = "INDICES", SCORE = "SCORE",
     ["NO MATE THAT WAY"] = "PAS DE MAT AINSI", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
-    PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES",
+    PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES", TURN = "TOURNER",
     ["SOLVE IT FIRST"] = "RÉSOLVEZ-LE D'ABORD", ["FROM LICHESS.ORG, CC0"] = "DE LICHESS.ORG, CC0",
   },
 }
@@ -330,111 +329,67 @@ local function square_at_screen(sf, sr, flip)
   return square(sf, sr)
 end
 
--- The middle of a square in the world.
-local function middle(sq, flip)
-  local sf, sr = screen_of(sq, flip)
-  return BX + sf * TILE + TILE / 2, BY + sr * TILE + TILE / 2
+-- The board is a model the game turns (world.state.angle, degrees
+-- clockwise seen from above; the player's side nearest at 0), so a square
+-- is a place on the board, from the point it turns about, and the world
+-- sees it turned.
+local function spot(sq)
+  return FIRST + file_of(sq) * TILE, FIRST + rank_of(sq) * TILE
 end
 
--- A speck for a voxel, the same every time.
-local function speck(x, y, z)
-  local h = (x * 374761393 + y * 668265263 + z * 1274126177) & 0x7fffffff
-  h = ((h ~ (h >> 13)) * 1274126177) & 0x7fffffff
-  return h ~ (h >> 16)
+local function angle(s)
+  return (world.state.angle + (s.flip and 180 or 0)) % 360
 end
 
-local function grain(set, x, y, z, along)
-  -- Wood: the grain runs along one axis, a few tones in streaks.
-  local streak = along == "x" and speck(0, y, z) or speck(x, 0, z)
-  local s = (streak + speck(x // 5, y // 5, z)) % 7
-  return set[s % #set + 1]
+local function turned(mx, my, a)
+  local r = math.rad(a)
+  local c, n = math.cos(r), math.sin(r)
+  return CX + mx * c + my * n, CY - mx * n + my * c
 end
 
--- Small figures in the frame's wood: letters and digits of 3 by 5.
-local GLYPHS = {
-  a = { "010", "101", "111", "101", "101" }, b = { "110", "101", "110", "101", "110" },
-  c = { "011", "100", "100", "100", "011" }, d = { "110", "101", "101", "101", "110" },
-  e = { "111", "100", "110", "100", "111" }, f = { "111", "100", "110", "100", "100" },
-  g = { "011", "100", "101", "101", "011" }, h = { "101", "101", "111", "101", "101" },
-  ["1"] = { "010", "110", "010", "010", "111" }, ["2"] = { "110", "001", "010", "100", "111" },
-  ["3"] = { "110", "001", "010", "001", "110" }, ["4"] = { "101", "101", "111", "001", "001" },
-  ["5"] = { "111", "100", "110", "001", "110" }, ["6"] = { "011", "100", "110", "101", "010" },
-  ["7"] = { "111", "001", "010", "010", "010" }, ["8"] = { "010", "101", "010", "101", "010" },
-}
-
-local function inlay(ch, x, y, z)
-  -- x, y the glyph's bottom-left, read from the south.
-  -- (Each of the figure's points two voxels square.)
-  for row, bits in ipairs(GLYPHS[ch]) do
-    for col = 1, 3 do
-      if bits:sub(col, col) == "1" then
-        local gx, gy = x + (col - 1) * 2, y + (5 - row) * 2
-        level:fill(gx, gy, z, gx + 1, gy + 1, z, INLAY)
-      end
-    end
-  end
-end
-
-local function build_table()
-  local size = level.size
-  for x = 0, size.x - 1 do
-    for y = 0, size.y - 1 do
-      level:set_voxel(x, y, TABLE_TOP, grain(TABLE, x, y // 16, TABLE_TOP, "x"))
-    end
-  end
-  level:fill(0, 0, 0, size.x - 1, size.y - 1, TABLE_TOP - 1, TABLE[1])
-end
-
--- The board: its frame with the files and ranks inlaid as the player
--- sees them, and the squares.
-local function build_board(flip)
-  local x0, y0, x1, y1 = BX - RIM, BY - RIM, BX + 8 * TILE + RIM - 1, BY + 8 * TILE + RIM - 1
-  for x = x0, x1 do
-    for y = y0, y1 do
-      for z = TABLE_TOP + 1, SQUARE_TOP do
-        local along = (y < BY or y >= BY + 8 * TILE) and "x" or "y"
-        level:set_voxel(x, y, z, grain(FRAME, x, y, z, along))
-      end
-    end
-  end
-  for sf = 0, 7 do
-    for sr = 0, 7 do
-      local sq = square_at_screen(sf, sr, flip)
-      local dark = (file_of(sq) + rank_of(sq)) % 2 == 0
-      local set = dark and DARK or LIGHT
-      local x, y = BX + sf * TILE, BY + sr * TILE
-      for lx = 0, TILE - 1 do
-        for ly = 0, TILE - 1 do
-          level:set_voxel(x + lx, y + ly, SQUARE_TOP, grain(set, x + lx, y + ly, sf * 8 + sr, (sf + sr) % 2 == 0 and "x" or "y"))
-        end
-      end
-    end
-  end
-  for i = 0, 7 do
-    local files = flip and string.char(104 - i) or string.char(97 + i)
-    local ranks = flip and tostring(8 - i) or tostring(i + 1)
-    inlay(files, BX + i * TILE + 7, BY - RIM, SQUARE_TOP)
-    inlay(ranks, BX - RIM + 2, BY + i * TILE + 5, SQUARE_TOP)
-  end
+-- The square at a point of the world, on the board as it is turned.
+local function square_at(x, y, a)
+  local r = math.rad(a)
+  local c, n = math.cos(r), math.sin(r)
+  local dx, dy = x - CX, y - CY
+  local f = math.floor((dx * c - dy * n - FIRST) / TILE + 0.5)
+  local k = math.floor((dx * n + dy * c - FIRST) / TILE + 0.5)
+  if f < 0 or f > 7 or k < 0 or k > 7 then return nil end
+  return square(f, k)
 end
 
 local function kind_of(p)
   return (side_of(p) == "w" and "white_" or "black_") .. NAMES[p:lower()]
 end
 
--- Puts every piece of the position on the board, as things.
+local function is_piece(t)
+  return t.kind:sub(1, 6) == "white_" or t.kind:sub(1, 6) == "black_"
+end
+
+local function spawn_piece(s, sq)
+  local x, y = turned(0, 0, 0)
+  s.pieces[sq] = level:spawn(kind_of(s.pos.board[sq]), x, y, { z = STAND, facing = { x = 0, y = 1 } })
+end
+
+-- Puts every piece of the position on the board, as things (where each
+-- stands is arrange's).
 local function set_pieces(s)
   for _, t in ipairs(level:things()) do
-    t:remove()
+    if is_piece(t) then t:remove() end
   end
   s.pieces = {}
   for sq = 1, 64 do
-    local p = s.pos.board[sq]
-    if p ~= "." then
-      local x, y = middle(sq, s.flip)
-      local way = (side_of(p) == "w") == not s.flip and { x = 0, y = 1 } or { x = 0, y = -1 }
-      s.pieces[sq] = level:spawn(kind_of(p), x, y, { z = SQUARE_TOP + 1, facing = way })
-    end
+    if s.pos.board[sq] ~= "." then spawn_piece(s, sq) end
+  end
+end
+
+-- The board and a thing on each square (a mark is drawn there, and the
+-- pointer over one says its square), once a level.
+local function set_board(s)
+  s.board = level:spawn("board", CX, CY, { z = BOARD_Z, facing = { x = 0, y = 1 } })
+  s.squares = {}
+  for sq = 1, 64 do
+    s.squares[sq] = level:spawn("square", CX, CY, { z = STAND, facing = { x = 0, y = 1 } })
   end
 end
 
@@ -451,7 +406,7 @@ local function start(n)
   s.pos = parse_fen(P.fen)
   s.player = other(s.pos.turn)
   s.flip = s.player == "b"
-  build_board(s.flip)
+  if not s.board then set_board(s) end
   set_pieces(s)
   s.ply = 1                 -- the next move of the puzzle's line
   s.phase, s.wait = "intro", INTRO
@@ -459,7 +414,7 @@ local function start(n)
   s.anim, s.word, s.word_left, s.last = nil, nil, 0, nil
   s.history, s.legal, s.toppled = {}, {}, nil
   s.cursor = s.cursor or { 4, 1 }
-  level.camera:look_at(BX + 4 * TILE - 56, BY + 4 * TILE - 6)
+  level.camera:look_at(CX - 75, CY + 6)
 end
 
 local function tell(s, text)
@@ -486,10 +441,15 @@ local function slide_back(s, m)
   s.phase = "anim"
 end
 
+-- The square of the piece a move takes, or nil.
+local function taken_square(s, m)
+  return m.ep or (s.pos.board[m.to] ~= "." and m.to) or nil
+end
+
 -- The move lands: the board takes it, the things follow.
 local function land(s, m)
-  local taken = m.ep or (s.pos.board[m.to] ~= "." and m.to) or nil
-  if taken then
+  local taken = taken_square(s, m)
+  if taken and s.pieces[taken] then
     s.pieces[taken]:remove()
     s.pieces[taken] = nil
   end
@@ -499,17 +459,10 @@ local function land(s, m)
   if m.castle then
     s.pieces[m.castle[2]], s.pieces[m.castle[1]] = s.pieces[m.castle[1]], nil
   end
-  local side = side_of(s.pos.board[m.from])
   s.pos = play(s.pos, m)
   if m.promo then
     moving:remove()
-    local x, y = middle(m.to, s.flip)
-    local way = (side == "w") == not s.flip and { x = 0, y = 1 } or { x = 0, y = -1 }
-    s.pieces[m.to] = level:spawn(kind_of(s.pos.board[m.to]), x, y, { z = SQUARE_TOP + 1, facing = way })
-  end
-  for _, part in ipairs(s.anim.list) do
-    local x, y = middle(part.to, s.flip)
-    s.pieces[part.to]:place(x, y, SQUARE_TOP + 1)
+    spawn_piece(s, m.to)
   end
   s.last = { m.from, m.to }
   if taken then
@@ -551,16 +504,87 @@ end
 -- screen (left, right, then towards the eye, then away), as a roll or a
 -- pitch of its model, which faces up the screen or down it.
 local function fall_way(s, sq)
-  local sf, sr = screen_of(sq, s.flip)
-  local up = (side_of(s.pos.board[sq]) == "w") == not s.flip
-  local face = up and 1 or -1
+  local f, r = file_of(sq), rank_of(sq)
+  local face = side_of(s.pos.board[sq]) == "w" and 1 or -1
+  local q = math.floor(angle(s) / 90 + 0.5) % 4
   for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, -1 }, { 0, 1 } }) do
-    local n = square_at_screen(sf + d[1], sr + d[2], s.flip)
-    if n and s.pos.board[n] == "." then
-      return { square = sq, t = 0, roll = 90 * d[1] * face, pitch = -90 * d[2] * face }
+    -- the screen's ways, on the board as it is turned
+    local df, dr = d[1], d[2]
+    for _ = 1, q do df, dr = -dr, df end
+    local nf, nr = f + df, r + dr
+    if nf >= 0 and nf <= 7 and nr >= 0 and nr <= 7 and s.pos.board[square(nf, nr)] == "." then
+      return { square = sq, t = 0, roll = 90 * df * face, pitch = -90 * dr * face }
     end
   end
   return { square = sq, t = 0, roll = 90 * face, pitch = 0 }
+end
+
+-- Where a gliding piece is on the board, and how high over it.
+local function gliding(a, part)
+  local span = part.back and GLIDE * 2 or GLIDE
+  local x0, y0 = spot(part.from)
+  local x1, y1 = spot(part.to)
+  local k = math.min(1, a.t / span)
+  local lift
+  if part.back then
+    k = 1 - math.abs(1 - 2 * k)          -- out and back
+    lift = LIFT * 4 * k * (1 - k)
+    k = k * 0.7
+  else
+    lift = part.hop * 4 * k * (1 - k)
+  end
+  local e = k * k * (3 - 2 * k)            -- eased
+  return x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, lift
+end
+
+-- Sets every thing where it stands on the board as it is turned: the
+-- squares' things, the pieces (one gliding where its glide has it, the
+-- mated king sinking as it falls). A piece the position has not, or one
+-- it has and the board lacks, is put right here, so the board always
+-- shows the position.
+local function arrange(s)
+  local a = angle(s)
+  if not s.anim then
+    for sq = 1, 64 do
+      local p, t = s.pos.board[sq], s.pieces[sq]
+      if t and (p == "." or t.kind ~= kind_of(p)) then
+        t:remove()
+        s.pieces[sq], t = nil, nil
+      end
+      if p ~= "." and not t then spawn_piece(s, sq) end
+    end
+    for _, t in ipairs(level:things()) do
+      if is_piece(t) then
+        local mine = false
+        for _, own in pairs(s.pieces) do
+          if own == t then mine = true break end
+        end
+        if not mine then t:remove() end
+      end
+    end
+  end
+  s.board:place(CX, CY, BOARD_Z)
+  for sq = 1, 64 do
+    local mx, my = spot(sq)
+    local x, y = turned(mx, my, a)
+    s.squares[sq]:place(x, y, STAND)
+    local t = s.pieces[sq]
+    if t then
+      local z = STAND
+      if s.toppled and s.toppled.square == sq then
+        local k = s.toppled.t / TOPPLE
+        z = z - KING_DROP * k * k
+      end
+      t:place(x, y, z)
+    end
+  end
+  if s.anim then
+    for _, part in ipairs(s.anim.list) do
+      local mx, my, lift = gliding(s.anim, part)
+      local x, y = turned(mx, my, a)
+      part.thing:place(x, y, STAND + lift)
+    end
+  end
 end
 
 -- One tick of a glide.
@@ -568,18 +592,15 @@ local function step_glide(s)
   local a = s.anim
   a.t = a.t + 1
   local span = a.list[1].back and GLIDE * 2 or GLIDE
-  for _, part in ipairs(a.list) do
-    local x0, y0 = middle(part.from, s.flip)
-    local x1, y1 = middle(part.to, s.flip)
-    local k = a.t / span
-    if part.back then
-      k = 1 - math.abs(1 - 2 * k)          -- out and back
-      k = k * 0.7
+  -- what the move takes goes as the piece reaches it, never inside it
+  local taken = not a.list[1].back and taken_square(s, a.move)
+  if taken and s.pieces[taken] then
+    local mx, my = gliding(a, a.list[1])
+    local tx, ty = spot(taken)
+    if math.abs(mx - tx) < TILE and math.abs(my - ty) < TILE then
+      s.pieces[taken]:remove()
+      s.pieces[taken] = nil
     end
-    local e = k * k * (3 - 2 * k)            -- eased
-    local lift = part.hop * 4 * k * (1 - k)
-    if part.back then lift = LIFT * 4 * (k / 0.7) * (1 - k / 0.7) end
-    part.thing:place(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, SQUARE_TOP + 1 + lift)
   end
   if a.t < span then return end
   if a.list[1].back then
@@ -683,16 +704,17 @@ end
 local function pointed(s)
   local pt = input.pointer
   if not pt then return nil end
-  if pt.thing then
+  if pt.thing and pt.thing ~= s.board then
     for sq, t in pairs(s.pieces) do
+      if t == pt.thing then return sq end
+    end
+    for sq, t in ipairs(s.squares) do
       if t == pt.thing then return sq end
     end
   end
   local at = pt.at
-  if not at then return nil end
-  local sf, sr = math.floor((at.x - BX) / TILE), math.floor((at.y - BY) / TILE)
-  if sf < 0 or sf > 7 or sr < 0 or sr > 7 then return nil end
-  return square_at_screen(sf, sr, s.flip)
+  if not at or pt.thing ~= s.board then return nil end
+  return square_at(at.x, at.y - PARALLAX, angle(s))
 end
 
 -- The cursor of the keys and the pad: a press steps a square, held it
@@ -700,12 +722,14 @@ end
 local function steer(s)
   local d = input.dir
   local x, y = d.x, d.y
+  -- the screen's ways, on the board as the player turned it
+  for _ = 1, math.floor(world.state.angle / 90 + 0.5) % 4 do x, y = -y, x end
   if x == 0 and y == 0 then
-    s.held = 0
+    s.stepping = 0
     return
   end
-  s.held = (s.held or 0) + 1
-  if s.held == 1 or (s.held >= REPEAT_FIRST and (s.held - REPEAT_FIRST) % REPEAT_AGAIN == 0) then
+  s.stepping = (s.stepping or 0) + 1
+  if s.stepping == 1 or (s.stepping >= REPEAT_FIRST and (s.stepping - REPEAT_FIRST) % REPEAT_AGAIN == 0) then
     s.cursor[1] = math.max(0, math.min(7, s.cursor[1] + x))
     s.cursor[2] = math.max(0, math.min(7, s.cursor[2] + y))
     s.keys = true
@@ -720,27 +744,41 @@ end
 
 function on_world_start()
   world.state.puzzle, world.state.done, world.state.best = 1, {}, 0
+  world.state.angle = 0
 end
 
 function on_level_start(how)
-  build_table()
+  local size = level.size
+  level:fill(0, 0, 0, size.x - 1, size.y - 1, 0, GROUND)
   start(world.state.puzzle)
+  arrange(level.state)
   music:play("candlelight_study")
 end
 
-function on_tick()
+-- The board turned: the keys, a pad's triggers, the right mouse button
+-- held and dragged.
+local function turn_board(s)
+  local a = world.state.angle
+  if input:held("turn_left") then a = a + TURN end
+  if input:held("turn_right") then a = a - TURN end
+  local pt = input.pointer
+  if input:held("turn") and pt then
+    if s.drag then a = a + (pt.x - s.drag) * DRAG end
+    s.drag = pt.x
+  else
+    s.drag = nil
+  end
+  world.state.angle = a % 360
+end
+
+local function tick()
   local s, n = level.state, world.state.puzzle
+  turn_board(s)
   if s.word_left > 0 then s.word_left = s.word_left - 1 end
   if input.pointer and input.pointer.moved then s.keys = false end
   steer(s)
   if s.toppled and s.toppled.t < TOPPLE then
-    -- The mated king falls over: turned about its middle, it is lowered
-    -- as it turns, so it comes to lie on the board.
-    local tp = s.toppled
-    tp.t = tp.t + 1
-    local k = tp.t / TOPPLE
-    local x, y = middle(tp.square, s.flip)
-    s.pieces[tp.square]:place(x, y, SQUARE_TOP + 1 - KING_DROP * k * k)
+    s.toppled.t = s.toppled.t + 1      -- the mated king falls over (arrange, on_draw)
   end
 
   if input:pressed("restart") then return start(n) end
@@ -788,38 +826,15 @@ function on_tick()
   end
 end
 
--- Marks on the board: a ring round a square, a dot in its middle.
-local function ring(frame, sq, flip, color, glow)
-  local sf, sr = screen_of(sq, flip)
-  local x, y, z = BX + sf * TILE, BY + sr * TILE, SQUARE_TOP + 1
-  for i = 0, TILE - 1 do
-    frame:cube(x + i, y, z, color, glow)
-    frame:cube(x + i, y + TILE - 1, z, color, glow)
-    if i > 0 and i < TILE - 1 then
-      frame:cube(x, y + i, z, color, glow)
-      frame:cube(x + TILE - 1, y + i, z, color, glow)
-    end
-  end
+function on_tick()
+  tick()
+  arrange(level.state)
 end
 
-local function corners(frame, sq, flip, color)
-  local sf, sr = screen_of(sq, flip)
-  local x, y, z = BX + sf * TILE, BY + sr * TILE, SQUARE_TOP + 1
-  for _, c in ipairs({ { 0, 0, 1, 1 }, { TILE - 1, 0, -1, 1 }, { 0, TILE - 1, 1, -1 }, { TILE - 1, TILE - 1, -1, -1 } }) do
-    for i = 0, 4 do
-      frame:cube(x + c[1] + c[3] * i, y + c[2], z, color)
-      frame:cube(x + c[1], y + c[2] + c[4] * i, z, color)
-    end
-  end
-end
-
-local function dot(frame, sq, flip, color, glow)
-  local x, y = middle(sq, flip)
-  for dx = -2, 1 do
-    for dy = -2, 1 do
-      frame:cube(x + dx, y + dy, SQUARE_TOP + 1, color, glow)
-    end
-  end
+-- Marks on the board: a ring round a square, its corners, a dot in its
+-- middle, each a model drawn at the square's thing, turned as the board.
+local function mark(frame, s, sq, name)
+  frame:model("marks/" .. name .. ".vvx", s.squares[sq], 0, { rotation = angle(s) })
 end
 
 local function model_of(p)
@@ -829,45 +844,44 @@ end
 function on_draw(frame)
   local s = level.state
   local P = PUZZLES[world.state.puzzle]
+  local a = angle(s)
+  frame:model("board.vvx", s.board, 0, { rotation = a })
   for sq, t in pairs(s.pieces) do
-    local p = s.pos.board[sq]
-    if s.anim then
-      -- a piece on its way is still on its first square in the position
-      p = s.pos.board[sq]
-    end
+    local p = t.kind
+    local own = p:sub(1, 6) == "white_" and a or a + 180
     if s.toppled and s.toppled.square == sq then
       local k = s.toppled.t / TOPPLE
       local e = k * k * (3 - 2 * k)
-      frame:model(model_of(p), t, 0, { roll = s.toppled.roll * e, pitch = s.toppled.pitch * e })
+      frame:model(p .. ".vvx", t, 0, { rotation = own, roll = s.toppled.roll * e, pitch = s.toppled.pitch * e })
     else
-      frame:model(model_of(p), t, 0)
+      frame:model(p .. ".vvx", t, 0, { rotation = own })
     end
   end
   if s.last then
-    corners(frame, s.last[1], s.flip, { 235, 190, 90 })
-    corners(frame, s.last[2], s.flip, { 235, 190, 90 })
+    mark(frame, s, s.last[1], "corners_amber")
+    mark(frame, s, s.last[2], "corners_amber")
   end
   if s.phase == "turn" or s.phase == "anim" then
     local k = king_square(s.pos.board, s.pos.turn)
-    if k and in_check(s.pos, s.pos.turn) then ring(frame, k, s.flip, { 230, 70, 50 }, 0.6) end
+    if k and in_check(s.pos, s.pos.turn) then mark(frame, s, k, "ring_red") end
   end
   if s.phase == "turn" and s.chosen then
-    ring(frame, s.chosen, s.flip, { 255, 214, 90 }, 0.5)
+    mark(frame, s, s.chosen, "ring_gold")
     if s.hint < 1 or s.hint >= 2 then
       for _, m in ipairs(moves_from(s, s.chosen)) do
         if s.pos.board[m.to] ~= "." then
-          corners(frame, m.to, s.flip, { 120, 220, 140 })
+          if not (s.last and (s.last[1] == m.to or s.last[2] == m.to)) then mark(frame, s, m.to, "corners_green") end
         else
-          dot(frame, m.to, s.flip, { 120, 220, 140 }, 0.4)
+          mark(frame, s, m.to, "dot_green")
         end
       end
     end
     if s.hint >= 2 then
-      ring(frame, parse_square(P.moves[s.ply]:sub(3, 4)), s.flip, { 110, 180, 255 }, 0.6)
+      mark(frame, s, parse_square(P.moves[s.ply]:sub(3, 4)), "ring_blue")
     end
   end
   if s.keys and s.phase == "turn" then
-    ring(frame, square_at_screen(s.cursor[1], s.cursor[2], s.flip), s.flip, { 245, 245, 245 }, 0.3)
+    mark(frame, s, square_at_screen(s.cursor[1], s.cursor[2], s.flip), "ring_white")
   end
 
   local white, quiet, gold = { 236, 228, 210 }, { 150, 138, 120 }, { 255, 214, 90 }
@@ -881,7 +895,7 @@ function on_draw(frame)
     frame:text(say(s.word), 4, 58, color)
   end
   local h = frame.height
-  frame:text(("{choose} %s  {hint} %s  {undo} %s  {restart} %s  {previous}/{next} %s"):format(
-    say("PICK"), say("HINT"), say("UNDO"), say("RESTART"), say("PUZZLES")), 4, h - 20, quiet)
+  frame:text(("{choose} %s  {hint} %s  {undo} %s  {restart} %s"):format(say("PICK"), say("HINT"), say("UNDO"), say("RESTART")), 4, h - 30, quiet)
+  frame:text(("{previous}/{next} %s  {turn_left}/{turn_right} {turn} %s"):format(say("PUZZLES"), say("TURN")), 4, h - 20, quiet)
   frame:text(("LICHESS.ORG/TRAINING/%s  %s"):format(P.id, say("FROM LICHESS.ORG, CC0")), 4, h - 10, { 110, 100, 90 })
 end

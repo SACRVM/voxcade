@@ -221,8 +221,13 @@ shooter's things stay in `src/shooter/`.
   puzzles, mate in two to five, Lua alone: `-- run games/checkmate`; 30
   puzzles from the Lichess database, CC0, in `puzzles.txt`, the rules of
   chess in `main.lua`, the other side answering by the puzzle's line, a
-  miss sliding back, any mate on the last move; the pieces from
-  `python3 tools/gen_checkmate.py`, which only makes what is missing; its
+  miss sliding back, any mate on the last move; the board a model on
+  black ground the player turns freely (Q and E, a pad's triggers, the
+  right mouse button dragged; `world.state.angle`), the pieces and the
+  marks things and models set on it every tick by `main.lua`'s
+  `arrange`, which also puts right any piece the position has not; the
+  pieces from `python3 tools/gen_checkmate.py`, the board and the marks
+  from `tools/gen_checkmate_board.py`, both only making what is missing; its
   replay `tests/solve_all` solves all 30); Voxkeep (a
   castle at night, six rooms in
   `levels/`, a demo of going from level to level and of the jump & run
@@ -1340,7 +1345,10 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   (`src/mouse.rs`, the IDE's PLAY's too: a click carries the answers of its moment, a
   wheel notch a press with a tick between, the text a sort a tick,
   `TypedQueue`); the engine's menus take the mouse (`ui::menu_rows`,
-  `Menu::choose`). Typing is a player's state key, `p.state.typing`
+  `Menu::choose`; a click on a volume's bars sets it there and the
+  wheel over a row steps its value, so the mouse alone sets the sound:
+  `Menu::point`, `Front::menu_wheel`, test
+  `a_click_on_a_volumes_bars_sets_it`). Typing is a player's state key, `p.state.typing`
   (`SeatState::typing`, hashed and saved only when set). Wire version 2
   (`wire::input`: keys alone as before, a flag bit for more; a guest's
   text goes as `Ask::Typed`, once and in order; the host keeps the first

@@ -562,6 +562,29 @@ impl Menu {
         }
     }
 
+    /// The pointer pressed `across` the chosen row from its left: a
+    /// volume takes the bar it is on (left of the first: none), as
+    /// `ui::menus::setting` draws them. None: no such row, the click
+    /// confirms.
+    pub fn point(&mut self, across: f32, settings: &mut Settings) -> Option<Option<Command>> {
+        let (page, cursor) = *self.stack.last()?;
+        let item = *self.items(page, settings).get(cursor)?;
+        let v = match item {
+            Item::Music => &mut settings.music,
+            Item::Sound => &mut settings.sound,
+            _ => return None,
+        };
+        let bar = (across - crate::ui::VOLUME_BARS_AT) / crate::ui::VOLUME_BAR;
+        if bar < -1.0 {
+            return Some(None);
+        }
+        let next = (bar.floor() as i32 + 1).clamp(0, VOLUME_STEPS as i32) as u8;
+        Some((next != *v).then(|| {
+            *v = next;
+            Command::Changed
+        }))
+    }
+
     #[cfg(test)]
     pub fn selected(&self) -> Option<Item> {
         let (page, cursor) = *self.stack.last()?;
@@ -1110,6 +1133,26 @@ mod tests {
         let mut m = Menu { stack: vec![(Page::Audio, 0)], ..Menu::default() };
         assert_eq!(m.nav(Nav::Right, &mut s), None);
         assert_eq!(s.music, VOLUME_STEPS);
+    }
+
+    /// The mouse alone sets a volume: a click on its bars takes the bar
+    /// clicked, left of the first none; on another row a click confirms.
+    #[test]
+    fn a_click_on_a_volumes_bars_sets_it() {
+        let mut s = Settings::default();
+        let mut m = Menu { stack: vec![(Page::Audio, 0)], ..Menu::default() };
+        let bar = |n: f32| crate::ui::VOLUME_BARS_AT + n * crate::ui::VOLUME_BAR + 1.0;
+        assert_eq!(m.point(bar(2.0), &mut s), Some(Some(Command::Changed)));
+        assert_eq!(s.music, 3, "the third bar");
+        assert_eq!(m.point(bar(2.0), &mut s), Some(None), "there already");
+        assert_eq!(m.point(bar(-1.0), &mut s), Some(Some(Command::Changed)));
+        assert_eq!(s.music, 0, "just left of the first: off");
+        assert_eq!(m.point(bar(40.0), &mut s), Some(Some(Command::Changed)));
+        assert_eq!(s.music, VOLUME_STEPS, "past the last: full");
+        assert_eq!(m.point(20.0, &mut s), Some(None), "on its name: nothing");
+        assert_eq!(s.music, VOLUME_STEPS);
+        let mut m = Menu { stack: vec![(Page::Settings, 0)], ..Menu::default() };
+        assert_eq!(m.point(bar(2.0), &mut s), None, "no volume: the click confirms");
     }
 
     /// SHOW FPS in the settings' VIDEO turns the frame counter on and off; it

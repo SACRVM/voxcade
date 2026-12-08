@@ -1,33 +1,34 @@
 # Voxcade replay: Checkmate, 479 ticks, quit, score 1750
 version = 1
 game = "Checkmate"
-fingerprint = "ee81137731bb4c44"
+fingerprint = "ea131f7fb8ede204"
 ticks = 479
 outcome = "quit"
 score = 1750
 input = "none:70;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;right:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;down:1;none:1;down:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:111;choose:1;none:6"
-checks = ["ecc5cc5514212258", "d4b3954714c2d557", "3ac9953b92006abf", "843d5377243ba2c0", "0dd1292413395035", "025384bb2f469f00", "61a2cd6b95ebf2b1"]
-final_state = "c497db8e0adf0b44"
+checks = ["309a8cb5c2e3b09e", "2146b233fa916459", "c09ccdaaf0ccd47e", "f1abc8479b9b586a", "06490a973404ac0a", "5357de2328eb283d", "4f13f8ed9b1f666e"]
+final_state = "107cbb7e7d9c91f9"
 scenario = "mate_in_five"
 
 [fingerprint_parts]
-"black_bishop.vvx" = "0f706aca97ef133f"
-"black_king.vvx" = "ccf089bb54569260"
-"black_knight.vvx" = "64e821080811a0e7"
-"black_pawn.vvx" = "488ec9a0bce163c5"
-"black_queen.vvx" = "5db2330e6451db44"
-"black_rook.vvx" = "fa581745d36a3fdc"
-"conf.lua" = "79cfc5cd9e94bec7"
-"main.lua" = "b4a89ae4af10de05"
+"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_king.vvx" = "46f29896e29ffa58"
+"black_knight.vvx" = "f4189c6e5441d9c5"
+"black_pawn.vvx" = "f49794739fc8aa13"
+"black_queen.vvx" = "7f428ddb87b655f6"
+"black_rook.vvx" = "1b1228671194ff18"
+"board.vvx" = "f6deafc4d43bdf83"
+"conf.lua" = "c13f7589785f33ce"
+"main.lua" = "fdffcdbccf5a9264"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "3d8d250b0d1cdc8e"
 "scenarios/mate_in_five.lua" = "c68a672aa5e1cd5f"
-"white_bishop.vvx" = "a476ffb20e9ded90"
-"white_king.vvx" = "b55e6f6071c9e96c"
-"white_knight.vvx" = "d2a86862cfd899ba"
-"white_pawn.vvx" = "d06ea735d30bed14"
-"white_queen.vvx" = "00d1b3738027b1cf"
-"white_rook.vvx" = "f2f4b36c1083d761"
+"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_king.vvx" = "dd57593645de7c5b"
+"white_knight.vvx" = "8d95024052c57bae"
+"white_pawn.vvx" = "1efed30d50ea9fca"
+"white_queen.vvx" = "ab2c255313ff10c5"
+"white_rook.vvx" = "80cb296f5047153a"
 
 [[controls]]
 at = 0
@@ -41,4 +42,7 @@ next = "N"
 pause = "ESCAPE"
 previous = "B"
 restart = "R"
+turn = ""
+turn_left = ""
+turn_right = ""
 undo = "Z"

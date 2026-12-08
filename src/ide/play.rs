@@ -479,7 +479,7 @@ impl<G: Game> Play<G> {
             Some(_) => {}
             None => self.mouse.at = None,
         }
-        if let Some(row) = self.menu_row() {
+        if let Some((row, _)) = self.menu_row() {
             self.front.menu.choose(row);
         }
     }
@@ -504,7 +504,7 @@ impl<G: Game> Play<G> {
     }
 
     /// The row of the page open under the mouse, as last drawn.
-    fn menu_row(&self) -> Option<usize> {
+    fn menu_row(&self) -> Option<(usize, f32)> {
         self.front.row_at(self.mouse_place(), || self.game.menu_rows(&self.front.menu, &self.settings, self.aspect()))
     }
 
@@ -523,6 +523,10 @@ impl<G: Game> Play<G> {
             return;
         }
         if self.front.wheel_bind(notches, &mut self.settings, &mut commands) {
+            return self.commands(commands);
+        }
+        let row = self.menu_row();
+        if self.front.menu_wheel(notches, row, &mut self.settings, &mut commands) {
             return self.commands(commands);
         }
         if !self.front.menu.is_open() {

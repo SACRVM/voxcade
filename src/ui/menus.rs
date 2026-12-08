@@ -51,6 +51,11 @@ thread_local! {
     static ROWS: std::cell::RefCell<Option<Vec<RowBox>>> = const { std::cell::RefCell::new(None) };
 }
 
+/// Where a volume's bars begin from its row's left edge, and how far
+/// apart they are (`setting`, `Menu::point`).
+pub const VOLUME_BARS_AT: f32 = 9.0 + 120.0;
+pub const VOLUME_BAR: f32 = 5.0;
+
 /// A menu's row and where it lies: its index, x, y, width, height.
 pub type RowBox = (usize, f32, f32, f32, f32);
 
@@ -716,7 +721,8 @@ pub(super) fn row(out: &mut Vec<Instance>, view: &MenuView, i: usize, label: &st
     ROWS.with(|rows| {
         if let Some(rows) = rows.borrow_mut().as_mut() {
             let s = scale as f32;
-            rows.push((i, x - 9.0 * s, y - 2.0, 9.0 * s + text_width(label, scale).max(150.0), 7.0 * s + 4.0));
+            // Wide enough for a setting's value beside it (a volume's bars).
+            rows.push((i, x - 9.0 * s, y - 2.0, 9.0 * s + text_width(label, scale).max(172.0), 7.0 * s + 4.0));
         }
     });
     // Over the bright sand of the title dark letters read, over a dark
@@ -754,7 +760,7 @@ pub(super) fn setting(out: &mut Vec<Instance>, view: &MenuView, item: Item, x: f
                 for dy in 0..7 {
                     for dx in 0..3 {
                         for z in 0..depth {
-                            voxel(out, x + i as f32 * 5.0 + dx as f32, y + dy as f32, z as f32, c);
+                            voxel(out, x + i as f32 * VOLUME_BAR + dx as f32, y + dy as f32, z as f32, c);
                         }
                     }
                 }

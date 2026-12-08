@@ -55,6 +55,12 @@ impl<G: Game> App<G> {
             }
             // CONTROLS waiting for a key binds a notch (`Front::wheel_bind`).
             Event::MouseWheel { y, .. } if self.game.has_pointer() && self.front.wheel_bind(y, &mut self.settings, commands) => {}
+            // Over a page's row the wheel steps its value (a volume).
+            Event::MouseWheel { y, direction, .. } if self.game.has_pointer() && self.front.menu.is_open() => {
+                let flip = if matches!(direction, sdl3::mouse::MouseWheelDirection::Flipped) { -1.0 } else { 1.0 };
+                let row = self.mouse.at.and_then(|at| self.menu_row_at(at));
+                self.front.menu_wheel(y * flip, row, &mut self.settings, commands);
+            }
             Event::MouseWheel { y, direction, .. } if self.game.has_pointer() && self.front.playing && !self.front.menu.is_open() => {
                 let flip = if matches!(direction, sdl3::mouse::MouseWheelDirection::Flipped) { -1.0 } else { 1.0 };
                 self.front.played_with = Device::Keyboard;
@@ -232,7 +238,7 @@ impl<G: Game> App<G> {
             self.front.played_with = Device::Keyboard;
             self.attract.input();
         }
-        if let Some(row) = self.menu_row_at(at) {
+        if let Some((row, _)) = self.menu_row_at(at) {
             self.front.menu.choose(row);
         }
     }
@@ -260,7 +266,7 @@ impl<G: Game> App<G> {
     }
 
     /// The engine's menu row under window point `at`, if one is.
-    fn menu_row_at(&self, at: [f32; 2]) -> Option<usize> {
+    fn menu_row_at(&self, at: [f32; 2]) -> Option<(usize, f32)> {
         self.front.row_at(self.hud_at(at), || self.game.menu_rows(&self.front.menu, &self.settings, self.display.screen.aspect()))
     }
 
