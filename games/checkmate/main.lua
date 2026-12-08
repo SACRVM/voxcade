@@ -13,13 +13,16 @@
 -- 250 a move to mate, less 250 a miss and 150 a hint, 100 at least.
 
 local TILE = 27                    -- voxels a square (tools/gen_checkmate_board.py)
-local CX, CY = 224.5, 224.5        -- where the board turns about: its model's pivot voxel
+local CX, CY = 224.5, 224.5        -- the board's middle: its model's pivot voxel, where the camera looks
 local FIRST = -95                  -- the first square's middle from there, across and deep
 local BOARD_Z = 1                  -- the board lies on the ground's one layer
 local STAND = 6                    -- pieces and marks stand on its squares' top
-local PARALLAX = 2.7               -- the pointer meets the ground behind where it meets the board's top
-local TURN = 2                     -- degrees a tick the keys turn the board
+local TOP = 5.1                    -- the board's top over the ground the pointer meets
+local TURN = 2                     -- degrees a tick the keys and a stick at full lean turn the camera round
 local DRAG = 0.6                   -- degrees a UI voxel the mouse drags it
+local PITCH, LOWEST, HIGHEST = 62, 22, 89   -- the camera's look down: at first, and how low and high it goes
+local WIDTH, NEAREST, FARTHEST = 640, 250, 900   -- voxels the view shows across the board's middle
+local ZOOM = 0.88                  -- a wheel's notch or a trigger's press narrows the view so much
 local GLIDE = 16                   -- ticks a move glides
 local HOP = { knight = 26 }        -- how high a piece lifts as it glides (voxels)
 local LIFT = 3
@@ -41,14 +44,14 @@ local WORDS = {
     PUZZLE = "RÄTSEL", ["MATE IN"] = "MATT IN", ["WHITE TO MOVE"] = "WEISS ZIEHT",
     ["BLACK TO MOVE"] = "SCHWARZ ZIEHT", MISSES = "FEHLER", HINTS = "TIPPS", SCORE = "PUNKTE",
     ["NO MATE THAT WAY"] = "SO KEIN MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
-    PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL", TURN = "DREHEN",
+    PICK = "WÄHLEN", UNDO = "ZURÜCK", RESTART = "NEU", HINT = "TIPP", PUZZLES = "RÄTSEL", TURN = "DREHEN", ZOOM = "ZOOM",
     ["SOLVE IT FIRST"] = "ERST LÖSEN", ["FROM LICHESS.ORG, CC0"] = "VON LICHESS.ORG, CC0",
   },
   fr = {
     PUZZLE = "PROBLÈME", ["MATE IN"] = "MAT EN", ["WHITE TO MOVE"] = "LES BLANCS JOUENT",
     ["BLACK TO MOVE"] = "LES NOIRS JOUENT", MISSES = "ERREURS", HINTS = "INDICES", SCORE = "SCORE",
     ["NO MATE THAT WAY"] = "PAS DE MAT AINSI", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
-    PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES", TURN = "TOURNER",
+    PICK = "CHOISIR", UNDO = "ANNULER", RESTART = "RECOMMENCER", HINT = "INDICE", PUZZLES = "PROBLÈMES", TURN = "TOURNER", ZOOM = "ZOOM",
     ["SOLVE IT FIRST"] = "RÉSOLVEZ-LE D'ABORD", ["FROM LICHESS.ORG, CC0"] = "DE LICHESS.ORG, CC0",
   },
 }
@@ -329,31 +332,28 @@ local function square_at_screen(sf, sr, flip)
   return square(sf, sr)
 end
 
--- The board is a model the game turns (world.state.angle, degrees
--- clockwise seen from above; the player's side nearest at 0), so a square
--- is a place on the board, from the point it turns about, and the world
--- sees it turned.
+-- The board lies still, white's side south; the camera goes round its
+-- middle (world.state.angle, degrees; pitch and zoom too), so a square is
+-- a place on the board from its middle.
 local function spot(sq)
   return FIRST + file_of(sq) * TILE, FIRST + rank_of(sq) * TILE
 end
 
+-- How far the board seems turned on the screen, clockwise: the camera's
+-- turn the other way, and half round for black.
 local function angle(s)
   return (world.state.angle + (s.flip and 180 or 0)) % 360
 end
 
-local function turned(mx, my, a)
-  local r = math.rad(a)
-  local c, n = math.cos(r), math.sin(r)
-  return CX + mx * c + my * n, CY - mx * n + my * c
+-- The camera's yaw (as c.camera.yaw: 0 looks north, white's side nearest).
+local function yaw(s)
+  return -angle(s)
 end
 
--- The square at a point of the world, on the board as it is turned.
-local function square_at(x, y, a)
-  local r = math.rad(a)
-  local c, n = math.cos(r), math.sin(r)
-  local dx, dy = x - CX, y - CY
-  local f = math.floor((dx * c - dy * n - FIRST) / TILE + 0.5)
-  local k = math.floor((dx * n + dy * c - FIRST) / TILE + 0.5)
+-- The square at a point of the world.
+local function square_at(x, y)
+  local f = math.floor((x - CX - FIRST) / TILE + 0.5)
+  local k = math.floor((y - CY - FIRST) / TILE + 0.5)
   if f < 0 or f > 7 or k < 0 or k > 7 then return nil end
   return square(f, k)
 end
@@ -367,8 +367,7 @@ local function is_piece(t)
 end
 
 local function spawn_piece(s, sq)
-  local x, y = turned(0, 0, 0)
-  s.pieces[sq] = level:spawn(kind_of(s.pos.board[sq]), x, y, { z = STAND, facing = { x = 0, y = 1 } })
+  s.pieces[sq] = level:spawn(kind_of(s.pos.board[sq]), CX, CY, { z = STAND, facing = { x = 0, y = 1 } })
 end
 
 -- Puts every piece of the position on the board, as things (where each
@@ -537,13 +536,11 @@ local function gliding(a, part)
   return x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, lift
 end
 
--- Sets every thing where it stands on the board as it is turned: the
--- squares' things, the pieces (one gliding where its glide has it, the
+-- Sets every thing where it stands on the board: the squares' things, the pieces (one gliding where its glide has it, the
 -- mated king sinking as it falls). A piece the position has not, or one
 -- it has and the board lacks, is put right here, so the board always
 -- shows the position.
 local function arrange(s)
-  local a = angle(s)
   if not s.anim then
     for sq = 1, 64 do
       local p, t = s.pos.board[sq], s.pieces[sq]
@@ -566,7 +563,7 @@ local function arrange(s)
   s.board:place(CX, CY, BOARD_Z)
   for sq = 1, 64 do
     local mx, my = spot(sq)
-    local x, y = turned(mx, my, a)
+    local x, y = CX + mx, CY + my
     s.squares[sq]:place(x, y, STAND)
     local t = s.pieces[sq]
     if t then
@@ -581,8 +578,7 @@ local function arrange(s)
   if s.anim then
     for _, part in ipairs(s.anim.list) do
       local mx, my, lift = gliding(s.anim, part)
-      local x, y = turned(mx, my, a)
-      part.thing:place(x, y, STAND + lift)
+      part.thing:place(CX + mx, CY + my, STAND + lift)
     end
   end
 end
@@ -714,7 +710,10 @@ local function pointed(s)
   end
   local at = pt.at
   if not at or pt.thing ~= s.board then return nil end
-  return square_at(at.x, at.y - PARALLAX, angle(s))
+  -- the ground it meets lies behind the board's top, away from the eye
+  local back = TOP / math.tan(math.rad(world.state.pitch))
+  local r = math.rad(yaw(s))
+  return square_at(at.x - math.sin(r) * back, at.y - math.cos(r) * back)
 end
 
 -- The cursor of the keys and the pad: a press steps a square, held it
@@ -744,7 +743,7 @@ end
 
 function on_world_start()
   world.state.puzzle, world.state.done, world.state.best = 1, {}, 0
-  world.state.angle = 0
+  world.state.angle, world.state.pitch, world.state.width = 0, PITCH, WIDTH
 end
 
 function on_level_start(how)
@@ -755,25 +754,40 @@ function on_level_start(how)
   music:play("candlelight_study")
 end
 
--- The board turned: the keys, a pad's triggers, the right mouse button
--- held and dragged.
-local function turn_board(s)
-  local a = world.state.angle
+-- The camera round the board's middle: turned by the keys, the right
+-- stick and the right mouse button held and dragged (across round, up and
+-- down lower and higher), nearer and farther by the wheel and the
+-- triggers.
+local function move_camera(s)
+  local w = world.state
+  w.pitch, w.width = w.pitch or PITCH, w.width or WIDTH   -- a run begun before they were
+  local a, pitch, width = w.angle, w.pitch, w.width
   if input:held("turn_left") then a = a + TURN end
   if input:held("turn_right") then a = a - TURN end
+  if controls.device == "gamepad" then
+    a = a - input.aim.x * TURN
+    pitch = pitch + input.aim.y * TURN
+  end
   local pt = input.pointer
   if input:held("turn") and pt then
-    if s.drag then a = a + (pt.x - s.drag) * DRAG end
-    s.drag = pt.x
+    if s.drag then
+      a = a + (pt.x - s.drag[1]) * DRAG
+      pitch = pitch + (pt.y - s.drag[2]) * DRAG
+    end
+    s.drag = { pt.x, pt.y }
   else
     s.drag = nil
   end
-  world.state.angle = a % 360
+  if input:repeated("zoom_in") then width = width * ZOOM end
+  if input:repeated("zoom_out") then width = width / ZOOM end
+  w.angle = a % 360
+  w.pitch = math.max(LOWEST, math.min(HIGHEST, pitch))
+  w.width = math.max(NEAREST, math.min(FARTHEST, width))
 end
 
 local function tick()
   local s, n = level.state, world.state.puzzle
-  turn_board(s)
+  move_camera(s)
   if s.word_left > 0 then s.word_left = s.word_left - 1 end
   if input.pointer and input.pointer.moved then s.keys = false end
   steer(s)
@@ -832,9 +846,9 @@ function on_tick()
 end
 
 -- Marks on the board: a ring round a square, its corners, a dot in its
--- middle, each a model drawn at the square's thing, turned as the board.
+-- middle, each a model drawn at the square's thing.
 local function mark(frame, s, sq, name)
-  frame:model("marks/" .. name .. ".vvx", s.squares[sq], 0, { rotation = angle(s) })
+  frame:model("marks/" .. name .. ".vvx", s.squares[sq], 0)
 end
 
 local function model_of(p)
@@ -844,11 +858,11 @@ end
 function on_draw(frame)
   local s = level.state
   local P = PUZZLES[world.state.puzzle]
-  local a = angle(s)
-  frame:model("board.vvx", s.board, 0, { rotation = a })
+  frame:camera{ look_at = { CX, CY, STAND }, yaw = yaw(s), pitch = world.state.pitch or PITCH, width = world.state.width or WIDTH }
+  frame:model("board.vvx", s.board, 0)
   for sq, t in pairs(s.pieces) do
     local p = t.kind
-    local own = p:sub(1, 6) == "white_" and a or a + 180
+    local own = p:sub(1, 6) == "white_" and 0 or 180
     if s.toppled and s.toppled.square == sq then
       local k = s.toppled.t / TOPPLE
       local e = k * k * (3 - 2 * k)
@@ -896,6 +910,6 @@ function on_draw(frame)
   end
   local h = frame.height
   frame:text(("{choose} %s  {hint} %s  {undo} %s  {restart} %s"):format(say("PICK"), say("HINT"), say("UNDO"), say("RESTART")), 4, h - 30, quiet)
-  frame:text(("{previous}/{next} %s  {turn_left}/{turn_right} {turn} %s"):format(say("PUZZLES"), say("TURN")), 4, h - 20, quiet)
+  frame:text(("{previous}/{next} %s  {turn_left}/{turn_right} {turn} %s  {zoom_in}/{zoom_out} %s"):format(say("PUZZLES"), say("TURN"), say("ZOOM")), 4, h - 20, quiet)
   frame:text(("LICHESS.ORG/TRAINING/%s  %s"):format(P.id, say("FROM LICHESS.ORG, CC0")), 4, h - 10, { 110, 100, 90 })
 end

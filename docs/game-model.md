@@ -777,13 +777,14 @@ held, as dialogue and shops always were; light is the picture's, so
   the state hash, replays, the sounds' places and `level.camera` do not
   see it (a replay draws every tick and comes out the same);
   `frame:to_screen` after it goes by it; on the title the title's camera
-  stays. A picture's camera does not turn round yet (`yaw` is refused: a
-  turned view is not what scenes need now; a level turns its camera by its
-  file's `[camera] yaw`, and `frame:camera` keeps that yaw). Faces: a
+  stays. `yaw` turns the view round the point it looks at (degrees as
+  `c.camera.yaw`, 0 north; left out, the level's yaw, its file's `[camera]
+  yaw` or `c.camera.yaw`): a board seen from any side (Checkmate's camera
+  going round its middle). Faces: a
   picture moved or zoomed looks along the very rays of the game's camera
   (perspective at its pitch and field of view: moving and zooming change
   only where the eye is), so the meshes stay as they are and cost
-  nothing; a picture at another `pitch` or `fov` adds the faces its rays
+  nothing; a picture at another `pitch`, `fov` or `yaw` adds the faces its rays
   can hit (a low angle, the undersides), from then on, the level built
   anew with them once (a hitch of a mesh build, More Blood's 44 ms, the
   first time). Models out of view are left out once the picture's camera

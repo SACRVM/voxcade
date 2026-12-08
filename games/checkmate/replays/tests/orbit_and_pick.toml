@@ -1,0 +1,50 @@
+# Voxcade replay: Checkmate, 197 ticks, quit, score 0
+version = 1
+game = "Checkmate"
+fingerprint = "3ae7b9995d118665"
+ticks = 197
+outcome = "quit"
+score = 0
+input = "none:100;turn_left:25;turn+pointer=160,100+picture=52708+thing=73+at=3834,3389,16,4:1;turn+pointer=160,90+picture=52708+thing=73+at=3559,3619,16,4:1;turn+pointer=160,80+picture=52708+thing=73+at=3243,3885,16,4:1;turn+pointer=160,70+picture=52708+thing=73+at=2845,4219,16,4:1;turn+pointer=160,60+picture=52708+thing=73+at=2300,4676,16,4:1;none:2;zoom_in:1;none:1;zoom_in:1;none:1;zoom_in:1;none:10;pointer=220,93+picture=52708+thing=143+at=4444,4600,16,4:2;choose+pointer=220,93+picture=52708+thing=143+at=4444,4600,16,4:1;pointer=220,93+picture=52708+thing=143+at=4444,4600,16,4:5;pointer=235,113+picture=52708+thing=121+at=5047,4325,16,4:2;choose+pointer=235,113+picture=52708+thing=121+at=5047,4325,16,4:1;pointer=235,113+picture=52708+thing=73+at=5047,4325,16,4:14;pointer=235,113+picture=52708+thing=143+at=5047,4325,16,4:5;pointer=235,113+picture=52708+thing=73+at=5047,4325,16,4:20"
+checks = ["845de7f43e5a64ce", "e0a54bfcf2289ac2", "af565abf8920d166"]
+final_state = "dc4aa2572c60c6b6"
+scenario = "mate_in_five"
+
+[fingerprint_parts]
+"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_king.vvx" = "46f29896e29ffa58"
+"black_knight.vvx" = "f4189c6e5441d9c5"
+"black_pawn.vvx" = "f49794739fc8aa13"
+"black_queen.vvx" = "7f428ddb87b655f6"
+"black_rook.vvx" = "1b1228671194ff18"
+"board.vvx" = "f6deafc4d43bdf83"
+"conf.lua" = "999cbf2cee876232"
+"main.lua" = "052f317241ee299a"
+music = "51744d52e9292cf4"
+"puzzles.txt" = "3d8d250b0d1cdc8e"
+"scenarios/mate_in_five.lua" = "c68a672aa5e1cd5f"
+"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_king.vvx" = "dd57593645de7c5b"
+"white_knight.vvx" = "8d95024052c57bae"
+"white_pawn.vvx" = "1efed30d50ea9fca"
+"white_queen.vvx" = "ab2c255313ff10c5"
+"white_rook.vvx" = "80cb296f5047153a"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+choose = "SPACE"
+hint = "H"
+next = "N"
+pause = "ESCAPE"
+previous = "B"
+restart = "R"
+turn = "MOUSE RIGHT"
+turn_left = "Q"
+turn_right = "E"
+undo = "Z"
+zoom_in = "WHEEL UP"
+zoom_out = "WHEEL DOWN"

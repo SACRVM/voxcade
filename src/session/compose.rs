@@ -452,12 +452,12 @@ impl<G: Game> Session<G> {
         out.fade = 1.0;
     }
 
-    /// Another pitch or field of view than the camera's (a picture the
-    /// game set), or a window wider than the meshes' faces were chosen for
+    /// Another pitch, field of view or yaw than the camera's (a picture
+    /// the game set), or a window wider than the meshes' faces were chosen for
     /// (`camera::corner_rays`): the faces its rays can hit kept in the
     /// meshes from now on, built anew once.
     fn keep_faces_seen(&self, cam: &crate::config::CameraConfig, aspect: f32, set_by_the_game: bool) {
-        let other = set_by_the_game && (cam.pitch != self.cfg.camera.pitch || cam.fov != self.cfg.camera.fov);
+        let other = set_by_the_game && (cam.pitch != self.cfg.camera.pitch || cam.fov != self.cfg.camera.fov || cam.yaw != self.camera().yaw);
         if other || aspect > camera::WIDEST_KEPT {
             let mut seen = self.seen_faces.get();
             for (s, o) in seen.iter_mut().zip(mesh::face_mask(&camera::corner_rays(cam, aspect), self.sun())) {

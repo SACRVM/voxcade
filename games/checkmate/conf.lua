@@ -35,7 +35,7 @@ function conf(c)
   -- The mouse picks a piece and its square; the keys and a pad move a
   -- cursor over the board.
   c.pointer = "system"
-  c.actions = { "choose", "undo", "restart", "hint", "next", "previous", "turn_left", "turn_right", "turn" }
+  c.actions = { "choose", "undo", "restart", "hint", "next", "previous", "turn_left", "turn_right", "turn", "zoom_in", "zoom_out" }
   c.keys = {
     choose = { "Space", "Return", "mouse_left" },
     undo = { "Z", "Y", "Backspace" },   -- Z and Y: the key says Z on US and German keyboards alike
@@ -45,7 +45,9 @@ function conf(c)
     previous = { "B" },
     turn_left = { "Q" },
     turn_right = { "E" },
-    turn = { "mouse_right" },           -- held and dragged, it turns the board
+    turn = { "mouse_right" },           -- held and dragged, the camera goes round the board and up and down
+    zoom_in = { "wheel_up", "=", "PageUp" },
+    zoom_out = { "wheel_down", "-", "PageDown" },
   }
   c.pad = {
     choose = { "south" },
@@ -54,8 +56,8 @@ function conf(c)
     hint = { "north" },
     next = { "rightshoulder" },
     previous = { "leftshoulder" },
-    turn_left = { "lefttrigger" },
-    turn_right = { "righttrigger" },
+    zoom_in = { "righttrigger" },       -- the right stick turns the camera (main.lua)
+    zoom_out = { "lefttrigger" },
   }
 
   -- Points for puzzles solved (main.lua); the high score table to beat.

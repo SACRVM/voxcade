@@ -273,6 +273,9 @@ pub struct PictureCamera {
     /// Degrees below the horizon, and the field of view up and down.
     pub pitch: Option<f32>,
     pub fov: Option<f32>,
+    /// Degrees round the vertical axis, as `c.camera.yaw` (0 looks north,
+    /// +y): the view turns round the point it looks at.
+    pub yaw: Option<f32>,
 }
 
 impl PictureCamera {
@@ -290,6 +293,9 @@ impl PictureCamera {
         }
         if let Some(fov) = self.fov {
             cam.fov = fov;
+        }
+        if let Some(yaw) = self.yaw {
+            cam.yaw = yaw;
         }
         cam
     }

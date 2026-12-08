@@ -177,7 +177,7 @@ pub(super) fn color_of(v: &Value, key: &str, why: &'static str) -> Result<[f32; 
     crate::color::read(written(v), crate::color::SeeThrough::No(why)).map(|c| c.unit()).map_err(|e| format!("{key}: {e}"))
 }
 
-/// `frame:camera{ look_at =, width =, height =, pitch =, fov = }`: what it
+/// `frame:camera{ look_at =, width =, height =, pitch =, fov =, yaw = }`: what it
 /// sets of this picture's camera, the rest the game's (`c.camera`). A thing
 /// to look at is where it is drawn (at `alpha` into the tick, its middle).
 pub(super) fn picture_camera(lua: &Lua, t: &Table, alpha: f32) -> mlua::Result<crate::session::PictureCamera> {
@@ -194,7 +194,7 @@ pub(super) fn picture_camera(lua: &Lua, t: &Table, alpha: f32) -> mlua::Result<c
         let (key, GivenValue(v)) = pair?;
         let key = match &key {
             Value::String(s) => s.to_str()?.to_string(),
-            _ => return Err(fail("its keys are look_at, width, height, pitch and fov".into())),
+            _ => return Err(fail("its keys are look_at, width, height, pitch, fov and yaw".into())),
         };
         match key.as_str() {
             "look_at" => {
@@ -246,9 +246,16 @@ pub(super) fn picture_camera(lua: &Lua, t: &Table, alpha: f32) -> mlua::Result<c
                 }
                 cam.fov = Some(n);
             }
-            "yaw" | "rotation" => return Err(fail(format!("{key}: the camera does not turn round yet (it looks the way c.camera says)"))),
+            "yaw" => {
+                let n = number(&v, "yaw", "degrees round the vertical axis (0 looks north, +y)")?;
+                if !(-360.0..=360.0).contains(&n) {
+                    return Err(fail(format!("yaw = {n}: degrees round the vertical axis, from -360 to 360")));
+                }
+                cam.yaw = Some(n);
+            }
+            "rotation" => return Err(fail("rotation: the camera's turn is its yaw, as c.camera.yaw".into())),
             "aspect" => return Err(fail("aspect: the picture's shape is the game's, c.camera.aspect in conf.lua".into())),
-            other => return Err(fail(format!("no '{other}': it sets look_at, width, height, pitch and fov"))),
+            other => return Err(fail(format!("no '{other}': it sets look_at, width, height, pitch, fov and yaw"))),
         }
     }
     if cam.width.is_some() && cam.height.is_some() {

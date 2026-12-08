@@ -89,6 +89,7 @@
 ---@field height? number Or how many it shows from bottom to top there (not both).
 ---@field pitch? number Degrees below the horizon, -89 (looking up) to 90 (straight down).
 ---@field fov? number The field of view up and down, 10 to 100 degrees.
+---@field yaw? number Degrees round the vertical axis, as c.camera.yaw (0 looks north, +y): the view turns round the point it looks at.
 
 ---@class MenuRow A row of a menu (frame:menu).
 ---@field text string What it says.
@@ -814,7 +815,8 @@ function Frame:fog(fog) end
 ---- look_at: the point the view centers on, { x, y, z } in voxels (z left out: the camera's height), or a thing.
 ---- width: how many voxels the picture shows across there; or height, from bottom to top.
 ---- pitch: degrees below the horizon. fov: the field of view.
----Only this picture: nothing is kept and nothing smoothed. Call it in every picture the scene lasts and work a pan out from your clock (world.tick + frame.alpha, music.beat). The game's rules, the sounds and level.camera do not see it; frame:to_screen after it goes by it. The camera does not turn round yet. Another pitch or fov than c.camera's needs faces the game's own view never shows: the level is built anew with them once, a moment's hitch the first time.
+---- yaw: degrees round the vertical axis, as c.camera.yaw: the view turns round the point it looks at (a board turned round, a room seen from its other side).
+---Only this picture: nothing is kept and nothing smoothed. Call it in every picture the scene lasts and work a pan out from your clock (world.tick + frame.alpha, music.beat). The game's rules, the sounds and level.camera do not see it; frame:to_screen after it goes by it. Another pitch, fov or yaw than c.camera's needs faces the game's own view never shows: the level is built anew with them once, a moment's hitch the first time.
 ---@param camera PictureCamera
 function Frame:camera(camera) end
 

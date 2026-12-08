@@ -111,7 +111,7 @@ fn a_game_sets_its_daylight() {
 /// seen from there (`look_at`, `width`; without `look_at` still on what the
 /// game's camera follows; a point without its height at the camera's),
 /// the next without it from the game's camera, as if it never was; a wrong
-/// key or value, and a turn round (yaw), say so.
+/// key or value says so.
 #[test]
 fn a_picture_sets_its_camera() {
     use crate::camera;
@@ -150,7 +150,8 @@ fn a_picture_sets_its_camera() {
     assert_eq!(g.compose(0.0, 16.0 / 9.0, Scene::Play, None).view_proj, plain(&g), "the next picture without it: the game's camera");
     assert_eq!(g.face_mask(), game_in(&code_world("camera-none", "function on_tick() end\n", &[])).face_mask(), "moved and zoomed: the same faces");
     for (bad, want) in [
-        ("frame:camera{ yaw = 30 }", "does not turn round yet"),
+        ("frame:camera{ yaw = 400 }", "from -360 to 360"),
+        ("frame:camera{ rotation = 30 }", "its yaw"),
         ("frame:camera{ width = 0 }", "above 0"),
         ("frame:camera{ width = 40, height = 30 }", "not both"),
         ("frame:camera{ pitch = 120 }", "from -89"),
@@ -170,6 +171,32 @@ fn a_picture_sets_its_camera() {
 
 /// `frame:to_screen` after `frame:camera` says where a point shows in the
 /// picture's camera: the point looked at in the middle.
+/// `frame:camera`'s yaw turns the view round the point it looks at, as
+/// `c.camera.yaw` would, for that picture alone; the faces the turned view
+/// can hit join the meshes from then on (`seen_faces`).
+#[test]
+fn a_picture_turns_its_camera_round_the_point_it_looks_at() {
+    use crate::camera;
+    let main = "function on_draw(frame)\n\
+                  if world.tick == 2 then frame:camera{ look_at = { 10, 20, 3 }, yaw = 135 } end\n\
+                end\n";
+    let mut g = game_in(&code_world("camera-yaw", main, &[]));
+    let before = g.face_mask();
+    steps(&mut g, 2);
+    let f = g.compose(0.0, 16.0 / 9.0, Scene::Play, None);
+    assert_eq!(halted(&g), "");
+    let mut cam = g.cfg.camera.clone();
+    cam.yaw = 135.0;
+    let at = glam::Vec3::new(10.0, 20.0, 3.0);
+    assert_eq!(f.view_proj, camera::view_proj(&cam, at, 16.0 / 9.0), "turned round the point");
+    assert_eq!(f.eye, camera::eye(&cam, at, 16.0 / 9.0));
+    let after = g.face_mask();
+    assert!(after.iter().zip(before).any(|(a, b)| *a && !b), "the turned view's faces join the meshes: {before:?} to {after:?}");
+    steps(&mut g, 1);
+    let f = g.compose(0.0, 16.0 / 9.0, Scene::Play, None);
+    assert_eq!(f.view_proj, camera::view_proj(&g.cfg.camera, g.view_target(0.0), 16.0 / 9.0), "the next picture: the game's camera");
+}
+
 #[test]
 fn to_screen_goes_by_the_pictures_camera() {
     let main = "function on_draw(frame)\n\

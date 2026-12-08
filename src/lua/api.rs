@@ -123,6 +123,7 @@ const TYPES: &str = "\
 ---@field height? number Or how many it shows from bottom to top there (not both).
 ---@field pitch? number Degrees below the horizon, -89 (looking up) to 90 (straight down).
 ---@field fov? number The field of view up and down, 10 to 100 degrees.
+---@field yaw? number Degrees round the vertical axis, as c.camera.yaw (0 looks north, +y): the view turns round the point it looks at.
 
 ---@class MenuRow A row of a menu (frame:menu).
 ---@field text string What it says.
@@ -970,10 +971,11 @@ pub const API: &[Item] = &[
         doc: "Moves the camera for this picture, for a scene: a zoom, a cut, a slow pan. What you leave out is the game's camera's \
             (c.camera): { width = 80 } zooms in on what the camera follows and keeps following it.\n- look_at: the point the view centers \
             on, { x, y, z } in voxels (z left out: the camera's height), or a thing.\n- width: how many voxels the picture shows across \
-            there; or height, from bottom to top.\n- pitch: degrees below the horizon. fov: the field of view.\nOnly this picture: nothing \
+            there; or height, from bottom to top.\n- pitch: degrees below the horizon. fov: the field of view.\n- yaw: degrees round the vertical axis, as c.camera.yaw: the view \
+            turns round the point it looks at (a board turned round, a room seen from its other side).\nOnly this picture: nothing \
             is kept and nothing smoothed. Call it in every picture the scene lasts and work a pan out from your clock (world.tick + \
-            frame.alpha, music.beat). The game's rules, the sounds and level.camera do not see it; frame:to_screen after it goes by it. The \
-            camera does not turn round yet. Another pitch or fov than c.camera's needs faces the game's own view never shows: the level is \
+            frame.alpha, music.beat). The game's rules, the sounds and level.camera do not see it; frame:to_screen after it goes by it. \
+            Another pitch, fov or yaw than c.camera's needs faces the game's own view never shows: the level is \
             built anew with them once, a moment's hitch the first time." },
     Item { of: "frame", name: "hud", what: Method { params: &[("name", "string"), ("x", "number"), ("y", "number"), ("width", "number"), ("height", "number")], returns: "" },
         doc: "Names a rectangle of this picture's HUD the pointer can be over: x and y its top left, in UI voxels as frame:text's. Nothing \

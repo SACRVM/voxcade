@@ -222,10 +222,12 @@ shooter's things stay in `src/shooter/`.
   puzzles from the Lichess database, CC0, in `puzzles.txt`, the rules of
   chess in `main.lua`, the other side answering by the puzzle's line, a
   miss sliding back, any mate on the last move; the board a model on
-  black ground the player turns freely (Q and E, a pad's triggers, the
-  right mouse button dragged; `world.state.angle`), the pieces and the
-  marks things and models set on it every tick by `main.lua`'s
-  `arrange`, which also puts right any piece the position has not; the
+  black ground, still, the camera going round its middle (`frame:camera`'s
+  `yaw`, `pitch`, `width`): Q and E, the right stick, the right mouse
+  button dragged round and up and down, the wheel, `=`/`-` and the
+  triggers nearer and farther (`world.state.angle`, `pitch`, `width`),
+  the pieces and the marks things and models set on it every tick by
+  `main.lua`'s `arrange`, which also puts right any piece the position has not; the
   pieces from `python3 tools/gen_checkmate.py`, the board and the marks
   from `tools/gen_checkmate_board.py`, both only making what is missing; its
   replay `tests/solve_all` solves all 30); Voxkeep (a
@@ -2407,9 +2409,11 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   meshes are built anew once, test
   `a_window_wider_than_the_faces_were_chosen_for_adds_its_faces`); if you
   change camera or sun handling, rebuild all meshes. A game sets its camera per picture (`frame:camera` in
-  `on_draw`: `look_at`, `width`/`height`, `pitch`, `fov`, no yaw yet;
+  `on_draw`: `look_at`, `width`/`height`, `pitch`, `fov`, `yaw` the
+  view turned round the point it looks at, test
+  `a_picture_turns_its_camera_round_the_point_it_looks_at`;
   `session::PictureCamera`, `Viewing`; only the picture): moved or zoomed
-  it looks along the same rays (no more faces); another pitch or fov
+  it looks along the same rays (no more faces); another pitch, fov or yaw
   adds its rays' faces from then on (`Session::seen_faces`, the window,
   `shot` and the IDE rebuild the meshes once when `face_mask` grows), and
   a game whose code calls it leaves models out of view only once the
@@ -2723,8 +2727,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   the upgrade step "the camera across a corner" saying so (notes only);
   tests `across_a_corner_what_nothing_turns_faces_the_camera`,
   `the_hold_across_a_corner_is_measured_along_the_screen`,
-  `a_hero_pressing_into_a_wall_slides_along_it`. Not built: a picture's own
-  yaw (`frame:camera`), 90 and 270 from the side.
+  `a_hero_pressing_into_a_wall_slides_along_it`. Not built: 90 and 270 from the side.
 - World voxels are palette indices (0 empty). Moving things are instanced
   cubes built in `Session::compose` and the game's `Game::draw` (through
   `session::Drawing`), on the voxel grid by default: one cell each,
