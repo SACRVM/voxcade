@@ -605,3 +605,60 @@ fn the_keys_walk_along_the_levels_axes_where_the_kind_says() {
     let stick = walked(&cfg, Input { moves: [0, 127], ..Input::default() });
     assert!(stick.x > 10.0 && stick.y > 10.0, "the stick leans as the screen shows: {stick}");
 }
+
+/// One click sends the hero: it walks to the point by itself, the button
+/// let go, as such games are played; the keys take it over; a wall in the
+/// way and it gives up instead of leaning on it for good.
+#[test]
+fn a_click_sends_the_hero_and_it_walks_there_by_itself() {
+    let cfg = mouse_config();
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(40, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let click = |g: &Rpg, at: Vec3| {
+        let mut i = press(g, "click");
+        i.pointer = pointing(at, None);
+        i
+    };
+    let i = click(&g, Vec3::new(110.0, 80.0, 1.0));
+    g.run(&i);
+    // The pointer wanders off, no button held: it goes where it was sent.
+    let idle = Input { pointer: pointing(Vec3::new(20.0, 20.0, 1.0), None), ..Input::default() };
+    run(&mut g, &idle, 150);
+    let at = body(&g, hero).pos;
+    assert!((at.x - 110.0).abs() < 3.0 && (at.y - 80.5).abs() < 3.0, "one click walked it there: {at}");
+    // Sent again, the keys take it over and the goal is forgotten.
+    let i = click(&g, Vec3::new(40.0, 80.0, 1.0));
+    g.run(&i);
+    run(&mut g, &Input { up: true, ..Input::default() }, 20);
+    let taken = body(&g, hero).pos;
+    run(&mut g, &Input::default(), 60);
+    assert!((body(&g, hero).pos - taken).length() < 4.0, "the keys took it over: it stands where they left it");
+    // A wall between it and where it is sent: it stops trying.
+    let mut world = floor();
+    for y in 0..160 {
+        for z in 1..20 {
+            world.set_raw(IVec3::new(70, y, z), 1);
+        }
+    }
+    let mut g = game(world, &cfg, &[("hero", IVec3::new(40, 80, 1))]);
+    let hero = g.hero.unwrap();
+    let i = click(&g, Vec3::new(110.0, 80.0, 1.0));
+    g.run(&i);
+    run(&mut g, &Input::default(), 200);
+    let Brain::Hero(h) = &g.things.get(hero).unwrap().brain else { panic!() };
+    assert!(h.goal.is_none() && body(&g, hero).pos.x < 70.0, "it gave up at the wall: {}", body(&g, hero).pos);
+}
+
+/// A click on a foe sends the hero into reach for one blow; held, it
+/// strikes on (`the_pointer_held_on_a_foe_walks_in_and_strikes`).
+#[test]
+fn a_click_on_a_foe_walks_in_and_strikes_once() {
+    let cfg = mouse_config();
+    let mut g = game(floor(), &cfg, &[("hero", IVec3::new(40, 80, 1)), ("dummy", IVec3::new(110, 80, 1))]);
+    let dummy = first(&g, "dummy");
+    let mut i = press(&g, "click");
+    i.pointer = pointing(body(&g, dummy).pos, Some(dummy));
+    g.run(&i);
+    run(&mut g, &Input::default(), 300);
+    assert_eq!(g.things.get(dummy).unwrap().hp, 90, "one blow of the sword, no more");
+}

@@ -236,7 +236,25 @@ pub struct Hero {
     /// An attack the pointer began, waiting to be taken: its action and
     /// the point it goes towards (`pointer_attack`, `pointer_aims`).
     aimed: Option<(usize, Vec3)>,
+    /// Where a click sent it (`pointer_walk`): it walks there by itself,
+    /// the button let go, until it is there, the keys walk it, it dodges
+    /// or something has stopped it for `STUCK` ticks (`stuck` counts).
+    goal: Option<Goal>,
+    stuck: u8,
 }
+
+/// Where a click sent a hero.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Goal {
+    /// A point of the level.
+    Point(Vec3),
+    /// A foe: into its reach, then a blow.
+    Foe(Id),
+}
+
+/// Ticks a hero walking to where a click sent it may make no way (a wall
+/// between) before it gives the goal up.
+const STUCK: u8 = 20;
 
 /// A fighter between ticks.
 #[derive(Clone, Debug)]
@@ -623,60 +641,79 @@ impl Rpg {
 
     /// What the pointer asks of a hero this tick (`pointer_walk`,
     /// `pointer_attack`, `pointer_aims` of its kind): the way it walks,
-    /// its length the lean, and the attacks it begins, each with the point
-    /// it goes towards. `newly`: the actions pressed this tick.
+    /// its length the lean; the attacks it begins, each with the point it
+    /// goes towards; and where it is sent from now on. `newly`: the
+    /// actions pressed this tick.
     ///
-    /// Held on a foe (a standing thing of another team the pointer is on),
-    /// `pointer_walk` walks into the reach of `pointer_attack`'s weapon and
-    /// attacks from there, again and again while held; held elsewhere it
-    /// walks to where the pointer meets the level. An action of
-    /// `pointer_aims` pressed begins its attack towards the pointer.
-    fn pointer_wish(&self, id: Id, r: &kinds::HeroRules, input: &Input, newly: u32) -> (Vec3, Vec<(usize, Vec3)>) {
-        let none = (Vec3::ZERO, Vec::new());
-        let Some(met) = input.pointer.as_deref().and_then(|p| p.level.as_ref()) else { return none };
-        let Some(t) = self.things.get(id) else { return none };
-        let Brain::Hero(h) = &t.brain else { return none };
+    /// As such games are played: a click of `pointer_walk` sends the hero
+    /// to where the pointer meets the level, and it walks there by itself;
+    /// held, it follows the pointer. A click on a foe (a standing thing of
+    /// another team the pointer is on or just beside) sends it into the
+    /// reach of `pointer_attack`'s weapon for one blow; held, it strikes
+    /// on. An action of `pointer_aims` pressed begins its attack towards
+    /// the pointer.
+    fn pointer_wish(&self, id: Id, r: &kinds::HeroRules, input: &Input, newly: u32) -> (Vec3, Vec<(usize, Vec3)>, Option<Goal>) {
+        let Some(t) = self.things.get(id) else { return (Vec3::ZERO, Vec::new(), None) };
+        let Brain::Hero(h) = &t.brain else { return (Vec3::ZERO, Vec::new(), None) };
         let pos = t.body.pos;
         let flat = |p: Vec3| (p - pos).truncate().extend(0.0);
-        let point = met.at.map(|(at, _)| Vec3::new(at[0] as f32, at[1] as f32, at[2] as f32) / 16.0);
         let team = self.team_of(id);
+        let a_foe = |o: Id| o != id && self.standing(o) && self.foes(team, o);
+        let action = |name: &str| self.rules.action(name);
+        let met = input.pointer.as_deref().and_then(|p| p.level.as_ref());
+        let point = met.and_then(|m| m.at).map(|(at, _)| Vec3::new(at[0] as f32, at[1] as f32, at[2] as f32) / 16.0);
         // The foe the pointer is on, or the nearest within half the hero's
         // height of where it meets the ground: a click just beside a foe
         // means the foe.
-        let on = met.thing.and_then(|key| self.things.iter().find(|o| o.id.raw() == key)).filter(|o| o.id != id && self.standing(o.id) && self.foes(team, o.id));
-        let beside = || point.and_then(|p| self.nearest_foe(id, team, p, t.body.height * 0.5, None)).and_then(|f| self.things.get(f));
-        let foe = on.or_else(beside);
-        let action = |name: &str| self.rules.action(name);
+        let on = met.and_then(|m| m.thing).and_then(|key| self.things.iter().find(|o| o.id.raw() == key)).map(|o| o.id).filter(|&o| a_foe(o));
+        let foe = on.or_else(|| point.and_then(|p| self.nearest_foe(id, team, p, t.body.height * 0.5, None)));
         let mut begun = Vec::new();
         for (button, attack) in &r.pointer_aims {
             if let (Some(b), Some(a)) = (action(button), action(attack))
                 && newly >> b & 1 == 1
-                && let Some(at) = foe.map(|o| o.body.pos).or(point)
+                && let Some(at) = foe.and_then(|o| self.things.get(o)).map(|o| o.body.pos).or(point)
             {
                 begun.push((a, at));
             }
         }
         let held = r.pointer_walk.as_deref().and_then(action).is_some_and(|a| input.actions >> a & 1 == 1);
-        if !held {
-            return (Vec3::ZERO, begun);
+        let strike = r.pointer_attack.as_deref().and_then(action);
+        // Held (a click is its first tick), the pointer says where to; let
+        // go, the hero goes on to where it was sent.
+        let mut goal = h.goal;
+        if held {
+            goal = match (foe.filter(|_| strike.is_some()), point) {
+                (Some(o), _) => Some(Goal::Foe(o)),
+                (None, Some(p)) => Some(Goal::Point(p)),
+                (None, None) => goal,
+            };
         }
-        if let (Some(o), Some(a)) = (foe, r.pointer_attack.as_deref().and_then(action)) {
-            let to = flat(o.body.pos);
-            let reach = self.weapon_for(h, r, a).map_or(0.0, |w| self.rules.weapons[w].rules.reach);
-            let near = self.rules.kinds[t.kind].width * 0.5 + self.rules.kinds[o.kind].width * 0.5 + reach * 0.7;
-            if to.length() > near {
-                return (to.normalize(), begun);
+        match goal {
+            Some(Goal::Foe(o)) if a_foe(o) => {
+                let (Some(other), Some(a)) = (self.things.get(o), strike) else { return (Vec3::ZERO, begun, None) };
+                let to = flat(other.body.pos);
+                let reach = self.weapon_for(h, r, a).map_or(0.0, |w| self.rules.weapons[w].rules.reach);
+                let near = self.rules.kinds[t.kind].width * 0.5 + self.rules.kinds[other.kind].width * 0.5 + reach * 0.7;
+                if to.length() > near {
+                    return (to.normalize(), begun, goal);
+                }
+                // In reach: a blow; that done, a click's errand is over.
+                if h.fight.act.is_none() {
+                    begun.push((a, other.body.pos));
+                } else if !held {
+                    goal = None;
+                }
+                (Vec3::ZERO, begun, goal)
             }
-            // In reach: strike (while nothing else of it is under way).
-            if h.fight.act.is_none() {
-                begun.push((a, o.body.pos));
+            // To the point: slower over the last voxels, there within one.
+            Some(Goal::Point(p)) => {
+                let to = flat(p);
+                let far = to.length();
+                if far > 1.5 { (to / far * (far / 6.0).min(1.0), begun, goal) } else { (Vec3::ZERO, begun, None) }
             }
-            return (Vec3::ZERO, begun);
+            // (A foe that fell or is gone is no goal.)
+            _ => (Vec3::ZERO, begun, None),
         }
-        // To the point: slower over the last voxels, there within one.
-        let to = point.map_or(Vec3::ZERO, flat);
-        let far = to.length();
-        (if far > 1.5 { to / far * (far / 6.0).min(1.0) } else { Vec3::ZERO }, begun)
     }
 
     /// One hero's tick: its presses waiting, its dodge, its attack, its walk.
@@ -700,7 +737,7 @@ impl Rpg {
             Some(Brain::Hero(h)) => h.held,
             _ => 0,
         };
-        let (go, pointed) = if down { (Vec3::ZERO, Vec::new()) } else { self.pointer_wish(id, &r, input, held_now & !held_before) };
+        let (go, pointed, goal) = if down { (Vec3::ZERO, Vec::new(), None) } else { self.pointer_wish(id, &r, input, held_now & !held_before) };
         // (The keys and the stick before the pointer.)
         let wish = if keys != Vec3::ZERO { keys } else { go };
         let rules = self.rules.clone();
@@ -729,6 +766,8 @@ impl Rpg {
                     h.pressed.push((bit, 0));
                 }
             }
+            // (The keys take the hero over: where a click sent it is forgotten.)
+            h.goal = if keys != Vec3::ZERO { None } else { goal };
             for &(action, at) in &pointed {
                 if !h.pressed.iter().any(|p| p.0 == action) {
                     h.pressed.push((action, 0));
@@ -774,6 +813,7 @@ impl Rpg {
             f.dodge = r.dodge_time.max(1);
             f.dodge_safe = r.dodge_invulnerable.unwrap_or(r.dodge_time);
             f.dodge_way = if wish != Vec3::ZERO { wish.normalize() } else { b.facing };
+            h.goal = None;
             (f.staggerable, f.steady) = (true, 0);
             sounds.push(("dodge", b.pos));
         }
@@ -830,6 +870,13 @@ impl Rpg {
         }
         turn(b, f.way, fights.rotation_speed);
         b.advance_in(world, &physics, half, &[]);
+        // Sent somewhere by a click and making no way (a wall between): it
+        // gives up, or it would lean on the wall for good.
+        let making_way = (b.pos - b.prev).truncate().length() > 0.05;
+        h.stuck = if h.goal.is_some() && walk != Vec3::ZERO && !making_way { h.stuck + 1 } else { 0 };
+        if h.stuck >= STUCK {
+            (h.goal, h.stuck) = (None, 0);
+        }
         for (name, at) in sounds {
             self.sim.sound(name, at, 0.8);
         }
@@ -1743,6 +1790,11 @@ impl Game for Rpg {
                     if let Some((a, at)) = x.aimed {
                         h.u64(u64::MAX - 1).u64(a as u64).vec3(at);
                     }
+                    match x.goal {
+                        Some(Goal::Point(at)) => h.u64(u64::MAX - 2).vec3(at).u64(x.stuck as u64),
+                        Some(Goal::Foe(foe)) => h.u64(u64::MAX - 3).u64(foe.raw() as u64).u64(x.stuck as u64),
+                        None => &mut h,
+                    };
                 }
                 Brain::Fighter(x) => {
                     fight(&mut h, &x.fight);

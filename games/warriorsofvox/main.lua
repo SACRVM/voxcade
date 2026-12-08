@@ -277,7 +277,8 @@ local function lords(frame)
     for _, t in ipairs(level:things(kind)) do
       local seen = false
       for _, p in ipairs(level:players()) do seen = seen or p:near(t, 240) end
-      if seen and t.state.full then
+      -- (Not over the bag or the merchant: an open screen has the picture.)
+      if seen and t.state.full and not screens.is_open() then
         shown = true
         local bw = 180
         local x = (frame.width - bw) // 2
@@ -297,6 +298,27 @@ local function lords(frame)
     end
   end
   return shown
+end
+
+-- Sparks over a fire: a dozen glowing voxels, each rising from the
+-- flames on its own wavering way and going out, again and again, each at
+-- its own moment. Only drawn: worked out from the tick, nothing kept.
+local SPARKS, SPARK_LIFE, SPARK_RISE = 12, 110, 46
+local function sparks(frame, fire)
+  local now = world.tick + frame.alpha
+  for i = 1, SPARKS do
+    local age = (now + i * 37) % SPARK_LIFE / SPARK_LIFE        -- 0 new, 1 gone
+    local round = math.floor((now + i * 37) / SPARK_LIFE)        -- which of its flights
+    local turn = i * 2.4 + round * 1.7
+    local out = 2 + (i * 5 + round * 3) % 5                      -- how far from the middle it starts
+    local sway = math.sin(now / 11 + i) * (1 + 3 * age)
+    local x = fire.x + math.cos(turn) * out + sway
+    local y = fire.y + math.sin(turn) * out + math.cos(now / 13 + i * 2) * (1 + 2 * age)
+    local z = fire.z + 12 + SPARK_RISE * age * (0.6 + (i % 4) * 0.15)
+    -- Bright yellow as it leaves the flames, red and faint as it goes out.
+    local fade = 1 - age
+    frame:cube(math.floor(x), math.floor(y), math.floor(z), { 255, math.floor(110 + 130 * fade), math.floor(40 + 60 * fade), math.floor(255 * math.min(1, fade * 1.6)) }, fade)
+  end
 end
 
 function on_draw(frame)
@@ -329,6 +351,7 @@ function on_draw(frame)
   end
   for _, f in ipairs(level:things("campfire")) do
     frame:light(f, 110 + 8 * math.sin((world.tick + frame.alpha) / 7), { 255, 150, 70 })
+    sparks(frame, f)
   end
   for _, t in ipairs(level:things("loot")) do
     local item = t.state.item

@@ -149,8 +149,9 @@ above it) in its state (the RPG world draft §3; tests
 a hero played with the mouse as the genre is (the owner's "ja bau die
 maussteuerung", 2026-12-07; a tick does not know which device pressed
 an action, so the mouse has actions of its own): `pointer_walk` (the
-action that, held, walks it to where the pointer meets the level, the
-keys and the stick first), `pointer_attack` (the attack made on a foe
+action whose click sends it to where the pointer meets the level, where
+it walks by itself, `Hero::goal`, given up after `STUCK` ticks at a wall;
+held it follows the pointer; the keys and the stick first), `pointer_attack` (the attack made on a foe
 it is held on, walking into reach), `pointer_aims` (action = attack:
 made towards the pointer), `Rpg::pointer_wish`, `Hero::aimed` (hashed
 once set); with a pointer the mouse turns nothing else of the hero
