@@ -383,7 +383,9 @@ pub const API: &[Item] = &[
     // world
     Item { of: "world", name: "state", what: Field { ty: "table", set: false }, doc: "Your game's data for the whole run, from its start to \
             its end. It holds numbers, strings, booleans and tables of those (each table once). No things: they live in their level (keep \
-            them in level.state). Snapshots, replays, saves and the state hash see it." },
+            them in level.state). Snapshots, replays, saves and the state hash see it.\nIn a game whose camera the player turns (c.camera.orbit) \
+            world.state.camera = { yaw, pitch, zoom } is how it is turned: the engine writes it every tick, and a yaw, pitch or zoom you \
+            write there is the camera's (world.state.camera.yaw = 180 shows the other side)." },
     Item { of: "world", name: "tick", what: Field { ty: "integer", set: false }, doc: "Ticks since the run began (60 a second; none while \
             the game holds still)." },
     Item { of: "world", name: "seed", what: Field { ty: "integer", set: false }, doc: "The run's seed: a number drawn as a run begins in a \
@@ -598,7 +600,8 @@ pub const API: &[Item] = &[
         doc: "The camera rests over this point from now on, following nothing, whatever spawns (follow follows a thing again): a room, a \
             boss arena, a scene, a field that scrolls by itself." },
     Item { of: "level.camera", name: "yaw", what: Field { ty: "number", set: false }, doc: "The way the camera looks in this level, degrees \
-            clockwise seen from above (0 north): the level file's [camera] yaw, else c.camera.yaw. Only to read.\nThe engine turns no keys \
+            clockwise seen from above (0 north): the level file's [camera] yaw, else c.camera.yaw; where the player turns the camera \
+            (c.camera.orbit), as it is turned now. Only to read.\nThe engine turns no keys \
             for a game in Lua alone: input.dir and input.move are the keys as pressed, screen directions. Seen from behind (180), a game \
             whose up walks north turns them: if level.camera.yaw == 180 then x, y = -x, -y end. The ready-made rules turn their own." },
     // player
@@ -1227,7 +1230,7 @@ Levels, places, items, kinds and families are named by strings (world:go_to(\"ha
 /// The order of a tick, as the engine runs it (`LuaGame::step`).
 pub const A_TICK: &str = "\
 A tick runs in this order:
-1. The music's clock goes on; the ready-made rules (c.kit) move their things, unless the level is held (level.state.held).
+1. The music's clock goes on; the camera the player turns (c.camera.orbit) turns by the keys and the pointer; the ready-made rules (c.kit) move their things, unless the level is held (level.state.held).
 2. on_player_join and on_player_leave, for the seats taken and left.
 3. The events, none dropped: what thing:hurt and thing:take did in the tick before (on_hit, on_pickup, and on_death where a hit brought hit points to 0), things whose hit points you set to 0 (on_death), then what the ready-made rules did this tick (on_hit, on_death, on_fall_out, on_pickup), then touches begun and ended (on_touch, on_touch_end) and on_interact.
 4. on_beat, for each beat of your game's song that began.

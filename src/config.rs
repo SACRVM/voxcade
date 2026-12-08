@@ -692,6 +692,9 @@ pub const RANGES: &[Bound] = &[
     within("camera.follow_height.above", 0.0, 4096.0),
     above("camera.hold[]", 0.0, SIDE),
     within("camera.aspect", 0.25, 4.0),
+    within("camera.orbit.speed", 1.0, 3600.0),
+    within("camera.orbit.pitch[]", 1.0, 90.0),
+    within("camera.orbit.zoom[]", 0.1, 10.0),
     within("light.sun[]", -1000.0, 1000.0),
     Bound { key: "light.sun[3]", low: -1000.0, high: 0.0, low_open: false, high_open: true },
     within("light.sun_color[]", 0.0, 255.0),
@@ -935,6 +938,68 @@ pub struct CameraConfig {
     /// HUD and the menus lie inside it too. Unset: the window's shape.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub aspect: Option<f32>,
+    /// The player turns the camera round the point it looks at: the
+    /// ground taken hold of with the pointer staying under it, keys and a
+    /// stick, nearer and farther. Seen from above only. How it is turned
+    /// now is `world.state.camera`; the controls of the ready-made rules
+    /// follow it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub orbit: Option<Orbit>,
+}
+
+/// How the player turns the camera (`c.camera.orbit`): each word an
+/// action of the game's (`c.actions`), each left out not there.
+#[derive(Deserialize, Serialize, Clone, Debug, PartialEq)]
+#[serde(default, deny_unknown_fields)]
+pub struct Orbit {
+    /// The action whose button, held, takes hold of the ground under the
+    /// pointer and turns the view round the point it looks at, that spot
+    /// staying under the pointer (a turntable); moved up and down it tips
+    /// the view within `pitch`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub grab: Option<String>,
+    /// The actions that, held, turn the view anticlockwise and clockwise
+    /// round that point.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub left: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub right: Option<String>,
+    /// Degrees a second the keys turn it, and a stick at full lean.
+    pub speed: f32,
+    /// A pad's stick that turns it (across) and tips it (up and down):
+    /// "left" or "right"; it then aims nothing else of the camera's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stick: Option<Stick>,
+    /// The least and the most degrees below the horizon the view may be
+    /// tipped to (`{ 22, 89 }`); unset, it keeps `c.camera.pitch`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pitch: Option<[f32; 2]>,
+    /// How much nearer and farther the view may come, as a share of what
+    /// `c.camera` shows (`{ 0.7, 2.5 }`: 0.7 shows more, 2.5 closer);
+    /// unset, it keeps its distance.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zoom: Option<[f32; 2]>,
+    /// The actions that bring it nearer and farther, a step each press
+    /// (a wheel's notch, a held key repeating).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zoom_in: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zoom_out: Option<String>,
+}
+
+impl Default for Orbit {
+    fn default() -> Self {
+        Self { grab: None, left: None, right: None, speed: 120.0, stick: None, pitch: None, zoom: None, zoom_in: None, zoom_out: None }
+    }
+}
+
+impl Orbit {
+    /// The actions it names, with the word naming each.
+    pub fn actions(&self) -> impl Iterator<Item = (&'static str, &str)> {
+        [("grab", &self.grab), ("left", &self.left), ("right", &self.right), ("zoom_in", &self.zoom_in), ("zoom_out", &self.zoom_out)]
+            .into_iter()
+            .filter_map(|(w, a)| a.as_deref().map(|a| (w, a)))
+    }
 }
 
 /// How a game sets things down (`c.camera.rotates`).
@@ -956,7 +1021,7 @@ impl Rotates {
 
 impl Default for CameraConfig {
     fn default() -> Self {
-        Self { pitch: 35.0, yaw: 0.0, fov: 40.0, view_width: 200.0, view_height: None, view_at_least: None, follow: 0.2, snap: true, follow_height: None, stop_at_edges: false, hold: None, rotates: Rotates::Quarter, aspect: None }
+        Self { pitch: 35.0, yaw: 0.0, fov: 40.0, view_width: 200.0, view_height: None, view_at_least: None, follow: 0.2, snap: true, follow_height: None, stop_at_edges: false, hold: None, rotates: Rotates::Quarter, aspect: None, orbit: None }
     }
 }
 

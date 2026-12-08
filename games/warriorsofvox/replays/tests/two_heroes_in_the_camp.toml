@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 400 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "87a2786e8f5de42d"
+fingerprint = "74a6eda7e128d69c"
 ticks = 400
 outcome = "quit"
 score = 0
 input = "none:30;left+up:40;left+down:30;attack:2;none:30;shoot:2;none:30;right+up:40;none:196"
-checks = ["d5cd72dcbc83916b", "abff6149d5085235", "b0cfdcc79565273b", "8e8caac2acb6127c", "c3aec53d6866207e", "a52f3225a4ac281c"]
-final_state = "e9d088ca9ea9ab3c"
+checks = ["e9769e2287ad0f4b", "7069ba21d29986d4", "ac20e87b44dc3eed", "9f3e0032c2f35c9b", "970e27d09986b90f", "12b3088d80ae21f9"]
+final_state = "d8a21fe92e33d77e"
 
 [fingerprint_parts]
 "arrow.vvx" = "2b7f802ca7b93554"
@@ -23,7 +23,7 @@ final_state = "e9d088ca9ea9ab3c"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "85f0603af79275dc"
+"conf.lua" = "3f82afbb2bfb3028"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -112,6 +112,9 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
+turn = ""
+zoom_in = ""
+zoom_out = ""
 
 [[seats]]
 seat = 2
@@ -135,3 +138,6 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
+turn = ""
+zoom_in = ""
+zoom_out = ""

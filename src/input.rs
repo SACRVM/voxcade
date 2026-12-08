@@ -73,6 +73,16 @@ pub struct Pointer {
     /// These are the answers of the moment a mouse button went down (a
     /// reading's, merged so it is kept); never in a tick played.
     pub press: bool,
+    /// The yaw of the camera in the picture that answered, in hundredths
+    /// of a degree from 0 to 35999 (`c.camera.orbit`: the ground taken
+    /// hold of stays under the pointer however late the answer comes);
+    /// None in a game whose camera the player does not turn.
+    pub seen_yaw: Option<u16>,
+}
+
+/// A yaw as a pointer's answer carries it (`Pointer::seen_yaw`).
+pub fn yaw_hundredths(yaw: f32) -> u16 {
+    ((yaw.rem_euclid(360.0) * 100.0).round() as u32 % 36000) as u16
 }
 
 /// A HUD panel the pointer is over (`frame:hud`, `frame:menu`,
@@ -239,7 +249,7 @@ impl Pointer {
     /// answer cannot be one (a name no panel has, `u` or `v` past the edge)
     /// is dropped, and its covering with it.
     pub fn checked(&self, picture: u16) -> Option<Pointer> {
-        if self.picture != Some(picture) {
+        if self.picture != Some(picture) || self.seen_yaw.is_some_and(|y| y >= 36000) {
             return None;
         }
         let panel = self.panel.clone().filter(|p| panel_name(&p.name) && p.u <= PANEL_STEPS && p.v <= PANEL_STEPS);

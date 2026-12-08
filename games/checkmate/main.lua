@@ -18,13 +18,6 @@ local FIRST = -95                  -- the first square's middle from there, acro
 local BOARD_Z = 1                  -- the board lies on the ground's one layer
 local STAND = 6                    -- pieces and marks stand on its squares' top
 local TOP = 5.1                    -- the board's top over the ground the pointer meets
-local TURN = 2                     -- degrees a tick the keys and a stick at full lean turn the camera round
-local DRAG = 0.6                   -- degrees a UI voxel the mouse drags it up and down
-local STILL = 0.2                  -- degrees the held spot may lie off the pointer (its place comes in sixteenths of a voxel)
-local GRIP = 12                    -- voxels round the board's middle too near to take hold of
-local PITCH, LOWEST, HIGHEST = 62, 22, 89   -- the camera's look down: at first, and how low and high it goes
-local WIDTH, NEAREST, FARTHEST = 640, 250, 900   -- voxels the view shows across the board's middle
-local ZOOM = 0.88                  -- a wheel's notch or a trigger's press narrows the view so much
 local GLIDE = 16                   -- ticks a move glides
 local HOP = { knight = 26 }        -- how high a piece lifts as it glides (voxels)
 local LIFT = 3
@@ -334,22 +327,31 @@ local function square_at_screen(sf, sr, flip)
   return square(sf, sr)
 end
 
--- The board lies still, white's side south; the camera goes round its
--- middle (world.state.angle, degrees; pitch and zoom too), so a square is
--- a place on the board from its middle.
+-- The board lies still, white's side south; the player turns the camera
+-- round its middle (c.camera.orbit: world.state.camera), so a square is a
+-- place on the board from its middle.
 local function spot(sq)
   return FIRST + file_of(sq) * TILE, FIRST + rank_of(sq) * TILE
 end
 
 -- How far the board seems turned on the screen, clockwise: the camera's
 -- turn the other way, and half round for black.
-local function angle(s)
-  return (world.state.angle + (s.flip and 180 or 0)) % 360
+local function angle()
+  return -level.camera.yaw % 360
 end
 
--- The camera's yaw (as c.camera.yaw: 0 looks north, white's side nearest).
-local function yaw(s)
-  return -angle(s)
+-- The camera turned to the side that plays: half round when the side
+-- changes, black's from behind its pieces at first.
+local function face_side(s)
+  local c = world.state.camera
+  if not c then
+    c = { yaw = 0, pitch = 62, zoom = 1 }
+    world.state.camera = c
+  end
+  if world.state.side ~= s.player then
+    c.yaw = world.state.side and (c.yaw + 180) % 360 or (s.flip and 180 or 0)
+    world.state.side = s.player
+  end
 end
 
 -- The square at a point of the world.
@@ -419,7 +421,8 @@ local function start(n)
   s.anim, s.word, s.word_left, s.last = nil, nil, 0, nil
   s.history, s.legal, s.toppled = {}, {}, nil
   s.cursor = s.cursor or { 4, 1 }
-  level.camera:look_at(CX - 75, CY + 6)
+  level.camera:look_at(CX, CY)
+  face_side(s)
 end
 
 local function tell(s, text)
@@ -511,7 +514,7 @@ end
 local function fall_way(s, sq)
   local f, r = file_of(sq), rank_of(sq)
   local face = side_of(s.pos.board[sq]) == "w" and 1 or -1
-  local q = math.floor(angle(s) / 90 + 0.5) % 4
+  local q = math.floor(angle() / 90 + 0.5) % 4
   for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, -1 }, { 0, 1 } }) do
     -- the screen's ways, on the board as it is turned
     local df, dr = d[1], d[2]
@@ -717,8 +720,8 @@ local function pointed(s)
   local at = pt.at
   if not at or pt.thing ~= s.board then return nil end
   -- the ground it meets lies behind the board's top, away from the eye
-  local back = TOP / math.tan(math.rad(world.state.pitch))
-  local r = math.rad(yaw(s))
+  local back = TOP / math.tan(math.rad(world.state.camera.pitch))
+  local r = math.rad(level.camera.yaw)
   return square_at(at.x - math.sin(r) * back, at.y - math.cos(r) * back)
 end
 
@@ -728,7 +731,7 @@ local function steer(s)
   local d = input.dir
   local x, y = d.x, d.y
   -- the screen's ways, on the board as the player turned it
-  for _ = 1, math.floor(world.state.angle / 90 + 0.5) % 4 do x, y = -y, x end
+  for _ = 1, math.floor((angle() - (s.flip and 180 or 0)) / 90 + 0.5) % 4 do x, y = -y, x end
   if x == 0 and y == 0 then
     s.stepping = 0
     return
@@ -749,7 +752,6 @@ end
 
 function on_world_start()
   world.state.puzzle, world.state.done, world.state.best = 1, {}, 0
-  world.state.angle, world.state.pitch, world.state.width = 0, PITCH, WIDTH
 end
 
 function on_level_start(how)
@@ -760,56 +762,8 @@ function on_level_start(how)
   music:play("candlelight_study")
 end
 
--- The camera round the board's middle: turned by the keys, the right
--- stick and the right mouse button held and dragged (across round, up and
--- down lower and higher), nearer and farther by the wheel and the
--- triggers.
--- Where on the ground round the board's middle the pointer is, in degrees
--- counter-clockwise from east as seen from above; nil too near the middle
--- to say, or off the level.
-local function grip(pt)
-  local at = pt.at
-  if not at then return nil end
-  local dx, dy = at.x - CX, at.y - CY
-  if dx * dx + dy * dy < GRIP * GRIP then return nil end
-  return math.deg(math.atan(dy, dx))
-end
-
-local function move_camera(s)
-  local w = world.state
-  w.pitch, w.width = w.pitch or PITCH, w.width or WIDTH   -- a run begun before they were
-  local a, pitch, width = w.angle, w.pitch, w.width
-  if input:held("turn_left") then a = a + TURN end
-  if input:held("turn_right") then a = a - TURN end
-  if controls.device == "gamepad" then
-    a = a - input.aim.x * TURN
-    pitch = pitch + input.aim.y * TURN
-  end
-  -- The mouse takes hold of the board where it points and turns it round
-  -- its middle, that spot staying under the pointer (a turntable); up and
-  -- down tips it nearer and farther.
-  local pt = input.pointer
-  if input:held("turn") and pt then
-    local held = grip(pt)
-    if s.drag then
-      local slid = s.drag[1] and held and (held - s.drag[1] + 180) % 360 - 180
-      if slid and math.abs(slid) > STILL then a = a - slid end
-      pitch = pitch + (pt.y - s.drag[2]) * DRAG
-    end
-    s.drag = { s.drag and s.drag[1] or held, pt.y }
-  else
-    s.drag = nil
-  end
-  if input:repeated("zoom_in") then width = width * ZOOM end
-  if input:repeated("zoom_out") then width = width / ZOOM end
-  w.angle = a % 360
-  w.pitch = math.max(LOWEST, math.min(HIGHEST, pitch))
-  w.width = math.max(NEAREST, math.min(FARTHEST, width))
-end
-
 local function tick()
   local s, n = level.state, world.state.puzzle
-  move_camera(s)
   if s.word_left > 0 then s.word_left = s.word_left - 1 end
   if input.pointer and input.pointer.moved then s.keys = false end
   steer(s)
@@ -880,7 +834,6 @@ end
 function on_draw(frame)
   local s = level.state
   local P = PUZZLES[world.state.puzzle]
-  frame:camera{ look_at = { CX, CY, STAND }, yaw = yaw(s), pitch = world.state.pitch or PITCH, width = world.state.width or WIDTH }
   frame:model("board.vvx", s.board, 0)
   for sq, t in pairs(s.pieces) do
     local p = t.kind

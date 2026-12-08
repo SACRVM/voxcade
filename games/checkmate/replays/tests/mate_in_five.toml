@@ -1,13 +1,13 @@
 # Voxcade replay: Checkmate, 479 ticks, quit, score 1750
 version = 1
 game = "Checkmate"
-fingerprint = "414a460fc863e62d"
+fingerprint = "df35d7dd727f4de4"
 ticks = 479
 outcome = "quit"
 score = 1750
 input = "none:70;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;right:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;down:1;none:1;down:1;none:1;down:1;none:1;down:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:61;choose:1;none:1;up:1;none:1;choose:1;none:111;choose:1;none:6"
-checks = ["845de7f43e5a64ce", "4922d2a453dba9b8", "fb78201c1b41d1cf", "1326e6778d576abf", "26a6f188e23761a9", "b0134d8849b0e3d4", "ec568fae5bc3b973"]
-final_state = "0c49f0439fc3b31a"
+checks = ["cef32ea8b6c5582c", "53c7dc595eba6a13", "5aee3fd28f706276", "a986e6b9522da429", "015f9d1992419af6", "75e022ec4b365122", "42d7ccc5791a54f8"]
+final_state = "dfa2958b064c7cb6"
 scenario = "mate_in_five"
 
 [fingerprint_parts]
@@ -19,7 +19,7 @@ scenario = "mate_in_five"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "f6deafc4d43bdf83"
 "conf.lua" = "999cbf2cee876232"
-"main.lua" = "222beb4b4908303a"
+"main.lua" = "0b35757ae113e7e9"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "3d8d250b0d1cdc8e"
 "scenarios/mate_in_five.lua" = "c68a672aa5e1cd5f"

@@ -1703,6 +1703,42 @@ end
 "##,
     },
     Topic {
+        title: "A CAMERA THAT ORBITS",
+        text: "c.camera.orbit lets the player turn the camera round the point it looks at, as a turntable: held, the grab action takes hold of the ground under the pointer and turns it round, the ground staying under the pointer; up and down tips the view within pitch. left and right turn it at speed degrees a second, a stick may turn and tip it, zoom_in and zoom_out bring it nearer and farther within zoom (1 is c.camera's view, 2 twice as near). Name only what your game wants: grab alone is enough. How it is turned lives in world.state.camera = { yaw, pitch, zoom }, saved and replayed with the run; write a yaw there to turn it yourself. The ready-made rules' keys and level.camera.yaw follow it, so up still walks up the screen. Only for a camera that looks down.",
+        conf: r##"c.player.kind = "hero"
+c.things.hero = {}
+c.things.post = { model = "post.vvx", fixed = true }
+c.pointer = "system"
+c.camera.pitch = 55
+c.actions = { "turn", "turn_left", "turn_right", "nearer", "farther" }
+c.keys = { turn = { "mouse_right" }, turn_left = { "Q" }, turn_right = { "E" },
+           nearer = { "wheel_up" }, farther = { "wheel_down" } }
+c.camera.orbit = { grab = "turn", left = "turn_left", right = "turn_right", speed = 120,
+                   pitch = { 30, 85 }, zoom = { 0.7, 2 }, zoom_in = "nearer", zoom_out = "farther" }"##,
+        files: &[("post.vvx", "format = \"voxcade voxel 1\"\nsize = [4, 4, 12]\n\n[palette]\na = { color = \"#b08850\" }\n\n[[frame]]\nlayers = \"\"\"\naaaa *4\n\"\"\" *12\n")],
+        code: r##"function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+  -- posts round the start, to see the turning by
+  for i = 0, 7 do
+    local a = math.rad(i * 45)
+    level:spawn("post", player.x + math.cos(a) * 50, player.y + math.sin(a) * 50)
+  end
+end
+
+function on_tick()
+  -- up walks up the screen, however the camera is turned
+  local r = math.rad(level.camera.yaw)
+  local d = input.dir
+  player:walk({ x = d.x * math.cos(r) + d.y * math.sin(r), y = d.y * math.cos(r) - d.x * math.sin(r) }, 40)
+end
+
+function on_draw(frame)
+  frame:model("hero.vvx", player)
+  frame:text(("YAW %d"):format(math.floor(world.state.camera.yaw)), 4, 4)
+end
+"##,
+    },
+    Topic {
         title: "A THING THAT STOPS YOU",
         text: "solid = true on a kind makes its things stop bodies, as a wall does: the player walks into the statue here and stops, and so do the ready-made rules' figures and their rounds. Only a thing that stands can be solid: give the kind fixed = true and a model, and no behavior. What stops is its model, where it stands and the way it faces, not its box. thing:place moves it (and what it stood on is free again), thing:remove takes it away; a player it is put onto is pushed aside.",
         conf: r##"c.player.kind = "hero"

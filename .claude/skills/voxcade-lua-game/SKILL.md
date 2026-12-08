@@ -447,8 +447,19 @@ c.things.crate = { model = "crate.vvx" }           -- no behavior: main.lua move
   camera follows and keeps following; a pan is your maths on
   `world.tick + frame.alpha` or `music.beat`, the engine eases nothing.
   `pitch` and `fov` too (another pitch builds the level's meshes anew
-  once, a hitch the first time); no turning round (`yaw` refused). Only
-  the picture: the rules never see it. HELP's A SCENE WITH BARS.
+  once, a hitch the first time); `yaw` turns it round the point it looks
+  at. Only the picture: the rules never see it. HELP's A SCENE WITH BARS.
+- A camera the player turns round what it looks at (a board, an RPG seen
+  from above): `c.camera.orbit = { grab = "turn", left =, right =, speed
+  =, stick =, pitch = { 30, 85 }, zoom = { 0.7, 2 }, zoom_in =, zoom_out =
+  }` (actions of the game's; `grab` held takes hold of the ground under
+  the pointer and turns it as a turntable). How it is turned is
+  `world.state.camera = { yaw, pitch, zoom }`, written by the engine,
+  yours to set (a side's view: `world.state.camera.yaw = 180`); the
+  ready-made rules' keys and `level.camera.yaw` follow it, a game in Lua
+  alone turns `input.dir` by `level.camera.yaw` itself. Don't build it
+  with `frame:camera`: the rules would not know. HELP's A CAMERA THAT
+  ORBITS; Checkmate and Warriors of Vox use it.
 - Feedback on hits and pickups: `screen:shake(amount)`,
   `world:hitstop(ticks)`, `screen:flash(strength)`, `frame:light`; how much
   and when is the voxcade-game-feel skill's subject.

@@ -111,7 +111,7 @@ where nothing is (`thing.name`, `thing.wall`, `level.next`, `music.song`).
 | `level:spawn(kind, x, y, options?)`, `level:thing(name or id)`, `level:things(kind or family?)`, `level:count(kind or family?)` | its things; `options`: `{ z =, name =, facing =, props =, state = }`; x and y inside the level (only a kind with `fixed = true` may wait outside, coming in from off the screen); a thing that died is no longer listed or counted (only its picture lingers until its rules take it away) |
 | `level:explode(at, radius)`, `level:sound(name, at, volume?)` | what happens in it (a sound by its file's name: `sounds/NAME.toml`, or one the engine or a kit brings) |
 | `level.camera:follow(thing)`, `level.camera:look_at(x, y)` | where the camera looks (one picture's camera: `frame:camera` in `on_draw`) |
-| `level.camera.yaw` | the way the camera looks in this level, degrees clockwise seen from above (0 north): the level file's `[camera] yaw`, else `c.camera.yaw`; only to read |
+| `level.camera.yaw` | the way the camera looks in this level, degrees clockwise seen from above (0 north): the level file's `[camera] yaw`, else `c.camera.yaw`, or as the player turned it (`c.camera.orbit`, `world.state.camera`); only to read |
 
 ### `player`: the one who plays
 
@@ -1647,6 +1647,26 @@ behind). A thing whose way nothing states (no `facing` of its kind, the
 file or `level:spawn`, no figure the kit stands sideways) rests facing
 the camera there (`Sim::rest_way`: north at 180), as it rests facing it
 at 0; nothing changes in a level without `[camera]`.
+A camera the player turns (`c.camera.orbit`, the owner's "der perfekte
+Maus-Rotations-Standard", 2026-12-08; `src/lua/orbit.rs`): round the
+point it looks at, seen from above only (a side view is a mistake at
+load). `grab` (an action: held, the ground under the pointer is taken
+hold of and stays under it as the camera turns, a turntable; up and down
+the HUD tips it within `pitch`), `left`, `right` at `speed` degrees a
+second, a `stick`, `zoom_in` and `zoom_out` within `zoom` (a share of
+`c.camera`'s view, 2 twice as near); every action named is the game's,
+checked at load, and one of them turns it. How it is turned is
+`world.state.camera = { yaw, pitch, zoom }`, a key of the engine's in the
+world's state (hashed, saved, replayed; the script may write it, a
+level's `[camera] yaw` writes its yaw as the level begins), turned as the
+tick begins, before the ready-made rules, which walk by it (`Sim::yaw`),
+as `level.camera.yaw`, the sounds and things at rest do. The pointer's
+answer carries the yaw of the picture that gave it (`seen_yaw`, on the
+wire and as a replay's `yaw=`), so the ground held stays under it however
+late the answer comes; the picture glides between the ticks
+(`Orbiting::at`), and the meshes keep the faces of every way round at
+once. One camera for all seats: every seat's keys, the first seat
+holding `grab`'s pointer. HELP's A CAMERA THAT ORBITS.
 `[[area]]` is a named box: `level.areas.NAME`,
 `area:holds(thing or point)`. Names given in the file are the things'
 names (`level:thing(name)`); unnamed ones keep their kind and number

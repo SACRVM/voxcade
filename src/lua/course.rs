@@ -274,8 +274,10 @@ impl<K: Kit> LuaGame<K> {
             lua.set_named_registry_value("voxcade.level", value::restore(&lua, v)?)?;
         }
         self.stage.entered = state.filter(|v| level.location.is_some() && !v.is_empty()).map(Arc::new);
+        self.orbit_enter()?;
         self.call_handler("on_level_start", how, None)?;
         self.stage.settle();
+        self.orbit_settle();
         self.seat_figures(true);
         self.built();
         self.arrive();

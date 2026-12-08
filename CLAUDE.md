@@ -2412,6 +2412,17 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   `on_draw`: `look_at`, `width`/`height`, `pitch`, `fov`, `yaw` the
   view turned round the point it looks at, test
   `a_picture_turns_its_camera_round_the_point_it_looks_at`;
+  the player turning it round that point, `c.camera.orbit` (the owner's
+  "der perfekte Maus-Rotations-Standard", 2026-12-08; `src/lua/orbit.rs`:
+  `grab` an action holding the ground under the pointer as a turntable,
+  keys, a stick, pitch and zoom ranges; from above only; its state
+  `world.state.camera = { yaw, pitch, zoom }`, turned as the tick begins
+  before the kits, `Sim::orbit` what `Sim::yaw`, the kits and
+  `Session::camera_at` read, the picture gliding by `Orbiting::at`,
+  `Sim::grip` the hold, hashed while held; the pointer's answer carries
+  its picture's yaw, `Pointer::seen_yaw`, wire version 3, a replay's
+  `yaw=`; the meshes keep every way's faces, `face_mask_for`; tests
+  `src/lua/tests/orbit.rs`; Checkmate and Warriors of Vox);
   `session::PictureCamera`, `Viewing`; only the picture): moved or zoomed
   it looks along the same rays (no more faces); another pitch, fov or yaw
   adds its rays' faces from then on (`Session::seen_faces`, the window,

@@ -175,3 +175,22 @@ pub(super) fn misspelt_handler(env: &Table) -> Result<()> {
     }
     Ok(())
 }
+
+/// The camera the player turns (`c.camera.orbit`) is seen from above, and
+/// every action it names is the game's.
+pub(super) fn check_orbit(cfg: &GameConfig, actions: &[&str]) -> Result<()> {
+    let Some(orbit) = &cfg.camera.orbit else { return Ok(()) };
+    if !crate::camera::from_above(&cfg.camera) {
+        anyhow::bail!("c.camera.orbit: the camera turns round the point it looks at seen from above only, and c.camera.pitch = {} looks from the side", cfg.camera.pitch);
+    }
+    for (word, action) in orbit.actions() {
+        if !actions.contains(&action) {
+            let near = crate::audio::words::nearest(action, actions.iter().copied()).map(|n| format!(" (did you mean \"{n}\"?)")).unwrap_or_default();
+            anyhow::bail!("c.camera.orbit.{word} = \"{action}\": no action of the game's (c.actions){near}");
+        }
+    }
+    if orbit.left.is_none() && orbit.right.is_none() && orbit.grab.is_none() && orbit.stick.is_none() && orbit.zoom_in.is_none() && orbit.zoom_out.is_none() {
+        anyhow::bail!("c.camera.orbit: nothing turns it: name a grab, left and right, a stick or zoom_in and zoom_out");
+    }
+    Ok(())
+}

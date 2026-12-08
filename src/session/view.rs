@@ -14,6 +14,15 @@ impl<G: Game> Session<G> {
     /// The game's camera in the level played: `c.camera`, turned by the
     /// level's own yaw (`[camera] yaw` in its file) where it states one.
     pub fn camera(&self) -> std::borrow::Cow<'_, crate::config::CameraConfig> {
+        self.camera_at(1.0)
+    }
+
+    /// `camera`, `alpha` of the way into the tick: as the player turned it
+    /// (`c.camera.orbit`), from a tick ago to now.
+    pub fn camera_at(&self, alpha: f32) -> std::borrow::Cow<'_, crate::config::CameraConfig> {
+        if let Some(o) = self.game.sim().orbit {
+            return std::borrow::Cow::Owned(turned(&self.cfg.camera, o.at(alpha)));
+        }
         match self.game.sim().world.yaw {
             Some(yaw) => std::borrow::Cow::Owned(crate::config::CameraConfig { yaw, ..self.cfg.camera.clone() }),
             None => std::borrow::Cow::Borrowed(&self.cfg.camera),
@@ -50,7 +59,19 @@ impl<G: Game> Session<G> {
             Some(yaw) => std::borrow::Cow::Owned(crate::config::CameraConfig { yaw, ..self.cfg.camera.clone() }),
             None => std::borrow::Cow::Borrowed(&self.cfg.camera),
         };
-        let rays = camera::corner_rays(&cam, cam.aspect.unwrap_or(camera::WIDEST_KEPT));
+        let mut rays = camera::corner_rays(&cam, cam.aspect.unwrap_or(camera::WIDEST_KEPT)).to_vec();
+        // A camera the player turns sees from every side and as far up or
+        // down as it may tip: the faces of all of it, made once.
+        if let Some(orbit) = &self.cfg.camera.orbit {
+            let [low, high] = orbit.pitch.unwrap_or([cam.pitch; 2]);
+            for step in 0..24 {
+                for pitch in [low, high, cam.pitch] {
+                    let t = crate::sim::Turned { yaw: step as f32 * 15.0, pitch, zoom: 1.0 };
+                    let round = turned(&cam, t);
+                    rays.extend(camera::corner_rays(&round, round.aspect.unwrap_or(camera::WIDEST_KEPT)));
+                }
+            }
+        }
         let mut mask = if self.game.moves_sun() {
             mesh::face_mask_any_sun(&rays)
         } else {
@@ -334,5 +355,19 @@ impl Viewing {
     pub fn view_proj(&self, picture: Option<&PictureCamera>) -> Mat4 {
         let (cam, target) = self.seen(picture);
         camera::view_proj(&cam, target, self.aspect)
+    }
+}
+
+/// The game's camera `cam` turned as `t` says: its yaw and pitch, and as
+/// much nearer as its zoom (what it shows each way shrunk by it).
+pub fn turned(cam: &crate::config::CameraConfig, t: crate::sim::Turned) -> crate::config::CameraConfig {
+    let zoom = t.zoom.max(0.01);
+    crate::config::CameraConfig {
+        yaw: t.yaw,
+        pitch: t.pitch,
+        view_width: cam.view_width / zoom,
+        view_height: cam.view_height.map(|h| h / zoom),
+        view_at_least: cam.view_at_least.map(|[w, h]| [w / zoom, h / zoom]),
+        ..cam.clone()
     }
 }

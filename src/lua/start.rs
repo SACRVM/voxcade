@@ -61,6 +61,7 @@ impl<K: Kit> LuaGame<K> {
         sandbox.provide("controls", ControlsView(0))?;
         sandbox.provide("music", world::MusicView)?;
         let actions = Arc::new(Self::actions(cfg));
+        check_orbit(cfg, &actions)?;
         let mut game = Self {
             stage: Stage {
                 host,
@@ -255,10 +256,12 @@ impl<K: Kit> LuaGame<K> {
             world::set_phase(&self.sandbox.lua, None);
             started?;
         }
+        self.orbit_enter()?;
         if let Some(start) = Sandbox::function(env, "on_level_start")? {
             self.with_world(|sb, _| sb.call_start::<()>(&start, "start"))?;
         }
         self.stage.settle();
+        self.orbit_settle();
         self.arrive();
         self.check_states().map_err(|e| anyhow::anyhow!("{e:#} (at the start)"))?;
         self.write_saves();

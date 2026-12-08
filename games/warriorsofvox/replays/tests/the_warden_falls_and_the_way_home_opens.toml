@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 200 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "5e677aeefb5984fd"
+fingerprint = "8c619c5384575651"
 ticks = 200
 outcome = "quit"
 score = 0
 input = "none:20;right:60;none:120"
-checks = ["10e0054884c535d1", "fa85c85a7a93da74", "0693f8d190980e6b"]
-final_state = "cfd7563421a14af0"
+checks = ["f82c350adb5fa846", "3a62a7625feb45c1", "d77d5ad5d676ddab"]
+final_state = "aa2825875358a7dd"
 scenario = "the_warden"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ scenario = "the_warden"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "85f0603af79275dc"
+"conf.lua" = "3f82afbb2bfb3028"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -114,6 +114,9 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
+turn = ""
+zoom_in = ""
+zoom_out = ""
 
 [[evals]]
 at = 0

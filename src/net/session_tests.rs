@@ -481,7 +481,7 @@ const LONG_PART: &str = "fenster_vorne_rechts_größer_al";
 /// among them.
 fn clicking_and_typing(picture: u16, crate_id: u32, wait: usize) -> Vec<crate::input::Input> {
     use crate::input::{Input, Met, Panel, Pointer, Typed};
-    let over = |name: &str, press: bool, [x, y]: [i32; 2]| Pointer { x, y, picture: Some(picture), panel: (!name.is_empty()).then(|| Panel { name: name.into(), index: 0, u: 250, v: 250 }), level: None, press };
+    let over = |name: &str, press: bool, [x, y]: [i32; 2]| Pointer { x, y, picture: Some(picture), panel: (!name.is_empty()).then(|| Panel { name: name.into(), index: 0, u: 250, v: 250 }), level: None, press, seen_yaw: None };
     let mut keys = vec![Input::default(); wait];
     let mut click = Input { actions: 1, ..Input::default() };
     click.pointer = Some(Box::new(over("door", true, [15, 20])));
@@ -549,7 +549,7 @@ fn gliding_and_pressing(picture: u16, wait: usize) -> Vec<crate::input::Input> {
     let door = |[x, y]: [f32; 2]| (10.0..=30.0).contains(&x) && (10.0..=50.0).contains(&y);
     let answer = |at: [f32; 2], press: bool| {
         let panel = door(at).then(|| Panel { name: "door".into(), index: 0, u: ((at[0] - 10.0) * 50.0) as u16, v: ((at[1] - 10.0) * 25.0) as u16 });
-        Pointer { x: at[0].round() as i32, y: at[1].round() as i32, picture: Some(picture), panel, level: None, press }
+        Pointer { x: at[0].round() as i32, y: at[1].round() as i32, picture: Some(picture), panel, level: None, press, seen_yaw: None }
     };
     let mut keys = vec![Input::default(); wait];
     let mut at = [40.0, 30.0];

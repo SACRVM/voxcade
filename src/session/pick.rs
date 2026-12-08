@@ -29,6 +29,8 @@ pub struct Pick {
 pub struct PickScene {
     pub view_proj: Mat4,
     pub picks: Vec<Pick>,
+    /// Its camera's yaw (`Pointer::seen_yaw`).
+    pub yaw: f32,
 }
 
 /// The most cells a pointer's ray walks through the level.

@@ -14,7 +14,9 @@ pub const MAX_DATAGRAM: usize = 1200;
 /// 2: inputs carry the sticks, the pointer's answers and text typed (a
 /// part's name up to `input::MOST_PART_NAME` bytes, 32; a build that took
 /// 16 drops a longer one's datagram as broken, never misreads it).
-pub const VERSION: u8 = 2;
+/// 3: a pointer's answer carries the yaw of the picture that answered
+/// (`Pointer::seen_yaw`, `c.camera.orbit`).
+pub const VERSION: u8 = 3;
 const MAGIC: &[u8; 3] = b"VXC";
 /// Bytes before a message's body: `VXC`, version, kind, key.
 pub const HEADER: usize = 3 + 1 + 1 + 8;
@@ -299,8 +301,11 @@ fn pointer(w: &mut Writer, p: &crate::input::Pointer) {
     // Under a panel the level's answers are none (`Pointer::checked`):
     // never both on the wire.
     let level = p.level.as_ref().filter(|_| p.panel.is_none());
-    let what = p.press as u8 | (p.panel.is_some() as u8) << 1 | (level.is_some() as u8) << 2;
+    let what = p.press as u8 | (p.panel.is_some() as u8) << 1 | (level.is_some() as u8) << 2 | (p.seen_yaw.is_some() as u8) << 3;
     w.u8(what);
+    if let Some(yaw) = p.seen_yaw {
+        w.varint(u64::from(yaw));
+    }
     if let Some(panel) = &p.panel {
         w.str(cut(&panel.name, crate::input::MOST_PANEL_NAME)).varint(panel.index as u64).varint(panel.u as u64).varint(panel.v as u64);
     }
@@ -337,9 +342,10 @@ fn read_pointer(r: &mut Reader) -> Read<crate::input::Pointer> {
         n => Some(u16::try_from(n - 1).map_err(|_| Broken)?),
     };
     let what = r.u8()?;
-    if what >> 3 != 0 {
+    if what >> 4 != 0 {
         return Err(Broken);
     }
+    let seen_yaw = if what & 8 != 0 { Some(u16::try_from(r.varint()?).ok().filter(|&y| y < 36000).ok_or(Broken)?) } else { None };
     let small = |r: &mut Reader| u16::try_from(r.varint()?).map_err(|_| Broken);
     let panel = if what & 2 != 0 { Some(Panel { name: r.str(crate::input::MOST_PANEL_NAME)?, index: small(r)?, u: small(r)?, v: small(r)? }) } else { None };
     let level = if what & 4 != 0 {
@@ -366,7 +372,7 @@ fn read_pointer(r: &mut Reader) -> Read<crate::input::Pointer> {
     } else {
         None
     };
-    Ok(Pointer { x, y, picture, panel, level, press: what & 1 != 0 })
+    Ok(Pointer { x, y, picture, panel, level, press: what & 1 != 0, seen_yaw })
 }
 
 fn read_input(r: &mut Reader) -> Read<Input> {
@@ -415,7 +421,7 @@ pub fn widest(pointer: bool) -> Input {
     i.typed = Some(Box::new(Typed { text: "#".repeat(crate::input::MOST_TYPED), erase: crate::input::MOST_ERASE, done: true, cancel: true }));
     if pointer {
         let met = Met { thing: Some(MOST_THING), part: Some("#".repeat(crate::input::MOST_PART_NAME)), area: u16::MAX, at: Some(([-MOST_POINT; 3], 255)) };
-        i.pointer = Some(Box::new(Pointer { x: -MOST_PLACE - 1, y: -MOST_PLACE - 1, picture: Some(u16::MAX), panel: None, level: Some(met), press: true }));
+        i.pointer = Some(Box::new(Pointer { x: -MOST_PLACE - 1, y: -MOST_PLACE - 1, picture: Some(u16::MAX), panel: None, level: Some(met), press: true, seen_yaw: Some(35999) }));
     }
     i
 }
@@ -436,6 +442,7 @@ pub fn carried(p: &crate::input::Pointer) -> crate::input::Pointer {
         m.part = m.part.take().filter(|n| n.len() <= crate::input::MOST_PART_NAME);
         m.at = m.at.filter(|(at, _)| at.iter().all(|v| v.abs() <= MOST_POINT));
     }
+    p.seen_yaw = p.seen_yaw.filter(|&y| y < 36000);
     p
 }
 
@@ -959,10 +966,10 @@ mod tests {
         assert_eq!(w.buf, old.buf, "as before");
         let met = crate::input::Met { thing: Some(7), part: Some("arm".into()), area: 1, at: Some(([16, -32, 48], 3)) };
         let mut all = Input { moves: [-127, 5], aim: [0, 127], ..keys.clone() };
-        all.pointer = Some(Box::new(crate::input::Pointer { x: -3, y: 400, picture: Some(65535), panel: None, level: Some(met), press: true }));
+        all.pointer = Some(Box::new(crate::input::Pointer { x: -3, y: 400, picture: Some(65535), panel: None, level: Some(met), press: true, seen_yaw: Some(12345) }));
         let panel = crate::input::Panel { name: "bag".into(), index: 3, u: 1000, v: 0 };
         let mut over = keys.clone();
-        over.pointer = Some(Box::new(crate::input::Pointer { x: 9, y: 9, picture: None, panel: Some(panel), level: None, press: false }));
+        over.pointer = Some(Box::new(crate::input::Pointer { x: 9, y: 9, picture: None, panel: Some(panel), level: None, press: false, seen_yaw: None }));
         all.typed = Some(Box::new(crate::input::Typed { text: "Nü!".into(), erase: 2, done: true, cancel: false }));
         for i in [keys, all, over, widest(true), widest(false)] {
             let mut w = Writer::bare();

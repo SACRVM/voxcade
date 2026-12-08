@@ -176,7 +176,7 @@ impl<G: Game> Session<G> {
         self.game.draw(&mut out);
         self.count_lights(sim.flares.len() + out.lights.len());
         let (cam, target) = viewing.seen(out.camera.as_ref());
-        *self.picked.borrow_mut() = PickScene { view_proj: camera::view_proj(&cam, target, aspect), picks: std::mem::take(&mut out.picks) };
+        *self.picked.borrow_mut() = PickScene { view_proj: camera::view_proj(&cam, target, aspect), picks: std::mem::take(&mut out.picks), yaw: cam.yaw };
     }
 
     /// A picture's lights, `asked` of them: past the renderer's
@@ -246,7 +246,7 @@ impl<G: Game> Session<G> {
         // How the play is seen unless the game sets this picture's camera
         // (`frame:camera`, in its `on_draw`).
         let viewing = matches!(scene, Scene::Play).then(|| Viewing {
-            cam: self.camera().into_owned(),
+            cam: self.camera_at(alpha).into_owned(),
             follows: self.view_target(alpha),
             shake: self.shaking().unwrap_or(Vec3::ZERO),
             aspect,
@@ -317,7 +317,7 @@ impl<G: Game> Session<G> {
         self.keep_faces_seen(&cam, aspect, picture.is_some());
         // The play as the pointer is answered from (`Session::point`).
         if viewing.is_some() {
-            *self.picked.borrow_mut() = PickScene { view_proj, picks };
+            *self.picked.borrow_mut() = PickScene { view_proj, picks, yaw: cam.yaw };
         }
         // The daylight the game set for this picture, else its level's,
         // else c.light's; the shadows fitted to its sun.

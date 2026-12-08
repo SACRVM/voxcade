@@ -259,7 +259,9 @@
 ---@field cone? number How wide they fly round way, degrees across, 0 to 360 (30).
 
 ---@class World The whole run: its state, its time, how it ends.
----@field state table Your game's data for the whole run, from its start to its end. It holds numbers, strings, booleans and tables of those (each table once). No things: they live in their level (keep them in level.state). Snapshots, replays, saves and the state hash see it.
+---Your game's data for the whole run, from its start to its end. It holds numbers, strings, booleans and tables of those (each table once). No things: they live in their level (keep them in level.state). Snapshots, replays, saves and the state hash see it.
+---In a game whose camera the player turns (c.camera.orbit) world.state.camera = { yaw, pitch, zoom } is how it is turned: the engine writes it every tick, and a yaw, pitch or zoom you write there is the camera's (world.state.camera.yaw = 180 shows the other side).
+---@field state table
 ---@field tick integer Ticks since the run began (60 a second; none while the game holds still).
 ---@field seed integer The run's seed: a number drawn as a run begins in a window, so each run differs, and a random level's layout comes of it. 0 in voxcade shot, inspect and check unless --seed N says; a scenario's seed = 12 sets it. A replay and a save keep it, so the run plays again the same. For your own randomness use math.random: it is the run's too.
 ---@field language string The language the player chose of the ones your game speaks (c.languages = { "de", "en", "fr" }; SETTINGS offers them, the system's at first): "de", two small letters; without c.languages "en". It can change while playing: pick your texts by it every picture (texts[world.language].hello). Replays carry it. Over the network each machine draws in its own: in on_draw it is the language of the machine drawing, in on_tick and the events the host's, so keep what a text says in a state and choose its words in on_draw.
@@ -475,7 +477,7 @@ function Level:clear_rounds(team) end
 function Level:sound(name, at, volume) end
 
 ---@class Camera Where the camera looks.
----The way the camera looks in this level, degrees clockwise seen from above (0 north): the level file's [camera] yaw, else c.camera.yaw. Only to read.
+---The way the camera looks in this level, degrees clockwise seen from above (0 north): the level file's [camera] yaw, else c.camera.yaw; where the player turns the camera (c.camera.orbit), as it is turned now. Only to read.
 ---The engine turns no keys for a game in Lua alone: input.dir and input.move are the keys as pressed, screen directions. Seen from behind (180), a game whose up walks north turns them: if level.camera.yaw == 180 then x, y = -x, -y end. The ready-made rules turn their own.
 ---@field yaw number
 local Camera = {}
@@ -1222,6 +1224,17 @@ function on_pickup(thing, item) end
 ---@field below number How far the feet may go under the camera's height, in voxels. (from 0 to 4096)
 ---@field above number How far over it. (from 0 to 4096)
 
+---@class Conf.camera.orbit
+---@field grab string The action whose button, held, takes hold of the ground under the pointer and turns the view round the point it looks at, that spot staying under the pointer (a turntable); moved up and down it tips the view within pitch.
+---@field left string The actions that, held, turn the view anticlockwise and clockwise round that point.
+---@field right string
+---@field speed number Degrees a second the keys turn it, and a stick at full lean. (from 1 to 3600)
+---@field stick string A pad's stick that turns it (across) and tips it (up and down): "left" or "right"; it then aims nothing else of the camera's.
+---@field pitch number[] The least and the most degrees below the horizon the view may be tipped to ({ 22, 89 }); unset, it keeps c.camera.pitch. (each from 1 to 90)
+---@field zoom number[] How much nearer and farther the view may come, as a share of what c.camera shows ({ 0.7, 2.5 }: 0.7 shows more, 2.5 closer); unset, it keeps its distance. (each from 0.1 to 10)
+---@field zoom_in string The actions that bring it nearer and farther, a step each press (a wheel's notch, a held key repeating).
+---@field zoom_out string
+
 ---@class Conf.camera
 ---@field pitch number Degrees below the horizon. 90 is straight top-down. (from -89 to 90)
 ---@field yaw number Degrees around the vertical axis. 0 looks north (+y). (from -360 to 360)
@@ -1236,6 +1249,7 @@ function on_pickup(thing, item) end
 ---@field hold number[] How far apart the players in play may be, across and deep, in voxels ({ 240, 150 }; { 240 } across only, a side view): a move that would take the two furthest apart further is cut short, as the edge of an arcade machine's screen held them. The game's rules hold them apart, whatever the window's size. (each above 0, up to 65536)
 ---@field rotates string How the game sets things down: on the grid in quarter turns (the default), or rotated freely (rotates = "free": a level's pieces at any bearing, rotation = 30). The game's choice for every level, and what the level editor offers; a level turned off the quarter turns in a game on the grid does not load.
 ---@field aspect number The picture's shape, its width over its height (2.39 a film's): the scene is drawn into the largest rectangle of that shape the window holds, in its middle, black bars on the other two sides; the HUD and the menus lie inside it too. Unset: the window's shape. (from 0.25 to 4)
+---@field orbit Conf.camera.orbit The player turns the camera round the point it looks at: the ground taken hold of with the pointer staying under it, keys and a stick, nearer and farther. Seen from above only. How it is turned now is world.state.camera; the controls of the ready-made rules follow it.
 
 ---@class Conf.light
 ---@field sun number[] Direction the sunlight travels (towards the ground). (each from -1000 to 1000; [3] from -1000 to below 0)

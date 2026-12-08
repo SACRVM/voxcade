@@ -473,7 +473,9 @@ impl<G: Game> Session<G> {
         let panel = self.game.panel_at(x, y, layout.width, layout.height);
         // Under a panel the level's answers are none: it covers.
         let level = if panel.is_some() { None } else { self.meets(x, y, layout.width, layout.height) };
-        crate::input::Pointer { x: place(x), y: place(y), picture: Some(crate::input::picture_mark(self.game.level_mark())), panel, level, press: false }
+        // The yaw it was seen at, where the player turns the camera by it.
+        let seen_yaw = self.cfg.camera.orbit.as_ref().map(|_| crate::input::yaw_hundredths(self.picked.borrow().yaw));
+        crate::input::Pointer { x: place(x), y: place(y), picture: Some(crate::input::picture_mark(self.game.level_mark())), panel, level, press: false, seen_yaw }
     }
 
     /// `input.aim` from the mouse for seat `seat`'s pointer `p` in a window

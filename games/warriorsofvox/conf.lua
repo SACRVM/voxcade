@@ -32,11 +32,12 @@ function conf(c)
   -- friend; potion drinks; artifact1 to 3 use the artifacts; bag opens the
   -- bag. In the bag and at the merchant: the arrows (or the mouse) choose,
   -- dodge (or a click) takes, interact or bag (or the right button) goes back.
-  c.actions = { "dodge", "interact", "potion", "artifact1", "artifact2", "artifact3", "bag", "click", "back" }
+  c.actions = { "dodge", "interact", "potion", "artifact1", "artifact2", "artifact3", "bag", "click", "back", "turn", "zoom_in", "zoom_out" }
   c.keys = {
     attack = { "Z", "J" }, shoot = { "X", "K" }, dodge = { "Space", "L" }, interact = { "E", "O" },
     potion = { "1", "7" }, artifact1 = { "2", "8" }, artifact2 = { "3", "9" }, artifact3 = { "4", "0" },
     bag = { "Tab", "I" }, click = { "mouse_left" }, back = { "mouse_right" },
+    turn = { "mouse_middle" }, zoom_in = { "wheel_up" }, zoom_out = { "wheel_down" },
   }
   c.pad = {
     attack = { "west" }, shoot = { "righttrigger" }, dodge = { "south" }, interact = { "east" },
@@ -228,6 +229,9 @@ function conf(c)
   c.camera.view_at_least = { 320, 200 }
   c.camera.stop_at_edges = false
   c.camera.hold = { 280, 170 }     -- how far apart the players can get: across, deep
+  -- The middle mouse button takes hold of the ground and turns the view
+  -- round the heroes; the wheel brings it nearer and farther.
+  c.camera.orbit = { grab = "turn", zoom = { 0.5, 1 }, zoom_in = "zoom_in", zoom_out = "zoom_out" }
 
   -- Underground: dark, the torches and braziers the light (the rooms'
   -- pieces), a thin fog their beams show in (thin: the beams cost a small

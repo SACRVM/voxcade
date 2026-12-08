@@ -35,6 +35,7 @@ pub mod host;
 mod inspect;
 pub mod lex;
 pub mod memory;
+mod orbit;
 mod sandbox;
 pub mod save;
 mod saving;
@@ -894,6 +895,12 @@ impl<K: Kit> Game for LuaGame<K> {
                 return;
             }
         };
+        // The camera the player turns (`c.camera.orbit`), before anything
+        // walks by its way.
+        if let Err(e) = self.orbit_turn(input) {
+            self.halt(e);
+            return;
+        }
         let seat_inputs: Vec<Option<Input>> = self.stage.seats.iter().skip(1).map(|s| s.next.clone()).collect();
         let seat_teams: Vec<Option<&'static str>> = self.stage.seats.iter().map(|s| s.team.as_deref().map(crate::names::intern)).collect();
         let ticked = match self.kit_mut() {
@@ -1001,6 +1008,7 @@ impl<K: Kit> Game for LuaGame<K> {
         // stops the game at the tick it became so.
         self.stage.settle();
         self.seat_figures(false);
+        self.orbit_settle();
         if let Err(e) = self.check_states() {
             let tick = self.stage.host.sim().tick;
             self.halt(anyhow::anyhow!("{e:#} (at the end of tick {tick})"));

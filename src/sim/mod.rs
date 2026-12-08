@@ -567,6 +567,50 @@ pub struct Sim {
     /// out of the level, `lifted_out`), for `Session::warnings` to take:
     /// only reported, in no hash.
     pub warnings: Vec<String>,
+    /// The camera as the player turned it (`c.camera.orbit`), now and a
+    /// tick ago for the picture between: `world.state.camera` as each
+    /// tick began, and again after `on_tick`. None in a game without.
+    pub orbit: Option<Orbiting>,
+    /// The ground the pointer holds while the camera is turned by it.
+    pub grip: Option<Grip>,
+}
+
+/// How the camera is turned (`world.state.camera`): its yaw and pitch in
+/// degrees as `c.camera`'s, and how near it comes (1: as `c.camera` shows).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Turned {
+    pub yaw: f32,
+    pub pitch: f32,
+    pub zoom: f32,
+}
+
+/// The camera turned now, and as it was a tick ago.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Orbiting {
+    pub now: Turned,
+    pub before: Turned,
+}
+
+impl Orbiting {
+    /// `alpha` of the way from a tick ago to now, the yaw the short way
+    /// round.
+    pub fn at(&self, alpha: f32) -> Turned {
+        let (a, b) = (self.before, self.now);
+        if alpha >= 1.0 {
+            return b;
+        }
+        let turn = (b.yaw - a.yaw + 180.0).rem_euclid(360.0) - 180.0;
+        Turned { yaw: a.yaw + turn * alpha, pitch: a.pitch + (b.pitch - a.pitch) * alpha, zoom: a.zoom + (b.zoom - a.zoom) * alpha }
+    }
+}
+
+/// The ground taken hold of: its bearing round the point the camera looks
+/// at (degrees anticlockwise from east, None: too near it or off the
+/// level), and where the pointer was up and down the tick before.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Grip {
+    pub bearing: Option<f32>,
+    pub y: i32,
 }
 
 impl Sim {
@@ -590,6 +634,8 @@ impl Sim {
             cfg: Arc::new(cfg.clone()),
             rng: Rng::new(0x5EED),
             warnings: Vec::new(),
+            orbit: None,
+            grip: None,
         }
     }
 
@@ -615,13 +661,19 @@ impl Sim {
     /// yaw`), else the game's (`c.camera.yaw`). Degrees clockwise seen from
     /// above, 0 looking north.
     pub fn yaw(&self) -> f32 {
-        self.world.yaw.unwrap_or(self.cfg.camera.yaw)
+        match self.orbit {
+            Some(o) => o.now.yaw,
+            None => self.world.yaw.unwrap_or(self.cfg.camera.yaw),
+        }
     }
 
     /// The sine and cosine of `yaw`: exact for a level's own (quarter
     /// turns: 180 is the way back, not a hair beside it), else
     /// `math::sin_cos`'s of the game's, as always.
     pub fn yaw_sin_cos(&self) -> (f32, f32) {
+        if let Some(o) = self.orbit {
+            return math::sin_cos(o.now.yaw.to_radians());
+        }
         match self.world.yaw.map(|y| (y.rem_euclid(360.0) / 90.0).round() as u8) {
             Some(1) => (1.0, 0.0),
             Some(2) => (0.0, -1.0),
@@ -638,9 +690,10 @@ impl Sim {
     /// elsewhere: such a thing faces south as it always did (towards the
     /// camera at the yaw 0).
     pub fn rest_way(&self) -> Option<Vec3> {
-        let turned = match self.world.yaw {
-            Some(yaw) => yaw.rem_euclid(360.0) != 0.0,
-            None => self.cfg.camera.yaw.rem_euclid(90.0) != 0.0,
+        let turned = match (self.orbit, self.world.yaw) {
+            (Some(o), _) => o.now.yaw.rem_euclid(90.0) != 0.0,
+            (None, Some(yaw)) => yaw.rem_euclid(360.0) != 0.0,
+            (None, None) => self.cfg.camera.yaw.rem_euclid(90.0) != 0.0,
         };
         let (sin, cos) = self.yaw_sin_cos();
         // (Adding 0 makes a -0 a 0: the same way, hashed alike.)

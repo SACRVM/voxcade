@@ -1,13 +1,13 @@
 # Voxcade replay: Warriors of Vox, 200 ticks, quit, score 0
 version = 1
 game = "Warriors of Vox"
-fingerprint = "7a7c672347a7856d"
+fingerprint = "617ca050645a3fa3"
 ticks = 200
 outcome = "quit"
 score = 0
 input = "none:10;dodge:2;none:10;right+down:2;none:6;right+down:2;none:6;dodge:2;none:10;interact:2;none:10;bag:2;none:10;dodge:2;none:10;dodge:2;none:20;bag:2;none:90"
-checks = ["5da7d429501bcb54", "59ce35ddf14e0384", "8bf9a152dda3cfa0"]
-final_state = "d691e056334011be"
+checks = ["a022ab3a9d970005", "1cdf7456654e9127", "c24ceae681fd7024"]
+final_state = "d77911f14a57f824"
 scenario = "camp"
 
 [fingerprint_parts]
@@ -24,7 +24,7 @@ scenario = "camp"
 "blocks/wall.vvx" = "23f203389e01fd0e"
 "camp/stall.vvx" = "6f98233c2becaa51"
 "coin.vvx" = "a94c9a478ae5b5e2"
-"conf.lua" = "85f0603af79275dc"
+"conf.lua" = "3f82afbb2bfb3028"
 "decor/banner.vvx" = "4e264b6b84f036cc"
 "decor/barrel.vvx" = "dad98bb2f0411892"
 "decor/barrels.vvx" = "889d43e0ac457b4b"
@@ -114,3 +114,6 @@ interact = "E"
 pause = "ESCAPE"
 potion = "Q"
 shoot = "X"
+turn = ""
+zoom_in = ""
+zoom_out = ""

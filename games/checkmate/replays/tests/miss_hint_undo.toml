@@ -1,13 +1,13 @@
 # Voxcade replay: Checkmate, 403 ticks, quit, score 450
 version = 1
 game = "Checkmate"
-fingerprint = "74bf26321f4211ea"
+fingerprint = "e3e70558a6a33aeb"
 ticks = 403
 outcome = "quit"
 score = 450
 input = "none:70;left:1;none:1;left:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:41;hint:1;none:1;hint:1;none:3;left:1;none:1;choose:1;none:61;undo:1;none:6;down:1;none:1;choose:1;none:1;up:1;none:1;choose:1;none:61;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:101"
-checks = ["1d45f727d4425822", "cbabb83ca23a6267", "bb6efdb8c78a8f32", "d0fe0cd255ffe1af", "3d617549e4c7517f", "87865ffa41478698"]
-final_state = "ec24777d8aa1d86f"
+checks = ["560393adc3199c44", "820c4de8c64870f4", "878fa9ae066fd7b2", "0a10fc08e18cd0b7", "175922f7ad599d8c", "01f53e8764002a52"]
+final_state = "b5ab34bf04d72eb1"
 
 [fingerprint_parts]
 "black_bishop.vvx" = "a1071dd3b8eac16d"
@@ -18,7 +18,7 @@ final_state = "ec24777d8aa1d86f"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "f6deafc4d43bdf83"
 "conf.lua" = "999cbf2cee876232"
-"main.lua" = "222beb4b4908303a"
+"main.lua" = "0b35757ae113e7e9"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "3d8d250b0d1cdc8e"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"

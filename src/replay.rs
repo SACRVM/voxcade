@@ -412,6 +412,11 @@ fn step_word(input: &mut Input, word: &str, value: &str, words: &Words) -> Resul
             anyhow::ensure!(n >= 0, "picture: from 0");
             pointer(input, words)?.picture = Some(n as u16);
         }
+        "yaw" => {
+            let n = numbers(1)?[0];
+            anyhow::ensure!((0.0..360.0).contains(&n), "yaw: degrees from 0 up to 360");
+            pointer(input, words)?.seen_yaw = Some(crate::input::yaw_hundredths(n as f32));
+        }
         "hud" => {
             anyhow::ensure!(crate::input::panel_name(value), "hud: a panel's name, letters, digits and _");
             pointer(input, words)?.panel.get_or_insert_with(Panel::default).name = value.to_string();
@@ -542,6 +547,9 @@ fn step_words(input: &Input) -> Vec<String> {
         out.push(format!("pointer={},{}", p.x, p.y));
         if let Some(n) = p.picture {
             out.push(format!("picture={n}"));
+        }
+        if let Some(y) = p.seen_yaw {
+            out.push(format!("yaw={}", decimal(f64::from(y) / 100.0)));
         }
         if let Some(panel) = &p.panel {
             out.push(format!("hud={}", panel.name));

@@ -15,6 +15,14 @@ function conf(c)
   c.camera.view_width = 640
   c.camera.snap = false             -- the board turns freely: nothing sits on the grid
   c.camera.rotates = "free"
+  -- The player turns the camera round the board's middle: the right mouse
+  -- button takes hold of the board and turns it as a turntable (up and
+  -- down tips the view), Q and E and the right stick turn it, the wheel,
+  -- = and - and the triggers bring it nearer and farther.
+  c.camera.orbit = {
+    grab = "turn", left = "turn_left", right = "turn_right", speed = 120, stick = "right",
+    pitch = { 22, 89 }, zoom = { 0.7, 2.5 }, zoom_in = "zoom_in", zoom_out = "zoom_out",
+  }
   c.title_screen.at = { 140, 262 }   -- the board right of the menu, under the logo
   c.title_screen.view_width = 640
   c.title_screen.logo = { "CHECK", "MATE" }
@@ -45,7 +53,7 @@ function conf(c)
     previous = { "B" },
     turn_left = { "Q" },
     turn_right = { "E" },
-    turn = { "mouse_right" },           -- held and dragged, the camera goes round the board and up and down
+    turn = { "mouse_right" },           -- held, takes hold of the board and turns it (c.camera.orbit)
     zoom_in = { "wheel_up", "=", "PageUp" },
     zoom_out = { "wheel_down", "-", "PageDown" },
   }
@@ -56,7 +64,7 @@ function conf(c)
     hint = { "north" },
     next = { "rightshoulder" },
     previous = { "leftshoulder" },
-    zoom_in = { "righttrigger" },       -- the right stick turns the camera (main.lua)
+    zoom_in = { "righttrigger" },       -- the right stick turns the camera (c.camera.orbit)
     zoom_out = { "lefttrigger" },
   }
 

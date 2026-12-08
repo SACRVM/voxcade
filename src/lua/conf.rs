@@ -497,6 +497,13 @@ mod tests {
     /// The line of `conf.lua` that sets the number at `key` (as `RANGES`
     /// writes it) to `v`, its siblings as a game would have them.
     fn setting(key: &str, v: &str) -> String {
+        // An orbit that a stick turns (nothing turning it is a mistake).
+        if let Some(field) = key.strip_prefix("camera.orbit.") {
+            if let Some(list) = field.strip_suffix("[]") {
+                return format!("c.camera.orbit = {{ stick = \"right\", {list} = {{ {v}, {v} }} }}");
+            }
+            return format!("c.camera.orbit = {{ stick = \"right\", {field} = {v} }}");
+        }
         if let Some((list, field)) = key.strip_prefix("world.blocks.").and_then(|k| k.split_once("[].")) {
             return format!("c.world.blocks = {{ {list} = {{ {{ {field} = {v} }} }} }}");
         }

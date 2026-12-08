@@ -47,6 +47,11 @@ impl<K: Kit> LuaGame<K> {
         if let Some(state) = &script.state {
             value::hash(&mut s, state);
         }
+        // The ground held to turn the camera (`c.camera.orbit`), only while
+        // one is held, so earlier checks hold.
+        if let Some(g) = self.stage.host.sim().grip {
+            s.u64(0x6772_6970).f32(g.bearing.unwrap_or(f32::MAX)).u64(g.y as u64);
+        }
         mark(PARTS[1], s.finish());
         if let Some(player) = &script.player {
             s.u64(0x706c_6179);
