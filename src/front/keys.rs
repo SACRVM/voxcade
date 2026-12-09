@@ -24,6 +24,11 @@ pub fn key_nav(code: Scancode, settings: &Settings) -> Option<Nav> {
     })
 }
 
+/// F1, while none of the game's actions has it: HELP.
+pub fn is_help(code: Scancode, settings: &Settings) -> bool {
+    code == Scancode::F1 && settings.keys.action_of(code.name()).is_none()
+}
+
 pub fn is_direction(nav: Nav) -> bool {
     matches!(nav, Nav::Up | Nav::Down | Nav::Left | Nav::Right)
 }
@@ -61,19 +66,23 @@ pub enum PlayKey {
     ToTitle,
     /// The pause page opens (a level change's fade is seen out first).
     Pause,
+    /// HELP opens (F1, unless one of the game's actions has it).
+    Help,
     /// The game's own: it hears it with the keys held.
     Game,
 }
 
 /// What the key `code` does to a game being played: the pause keys are
 /// those the settings give PAUSE, and they give way to the game's actions
-/// (`Bindings::pause_gives_way`).
+/// (`Bindings::pause_gives_way`); F1 opens HELP unless an action has it.
 pub fn play_key(code: Scancode, settings: &Settings, phase_over: bool, fading: bool) -> PlayKey {
     let pause = settings.keys.action_of(code.name()) == Some(PAUSE);
     if phase_over && (pause || matches!(code, Scancode::Return | Scancode::KpEnter)) {
         PlayKey::ToTitle
     } else if pause && !fading {
         PlayKey::Pause
+    } else if is_help(code, settings) && !phase_over && !fading {
+        PlayKey::Help
     } else {
         PlayKey::Game
     }
@@ -128,6 +137,10 @@ mod tests {
         assert_eq!(play_button(Button::North, "north", &game, false, false), PlayKey::Game);
         assert_eq!(play_button(Button::South, "south", &game, true, false), PlayKey::ToTitle);
         assert_eq!(play_button(Button::South, "south", &game, false, false), PlayKey::Game);
+        assert_eq!(play_key(Scancode::F1, &game, false, false), PlayKey::Help, "F1 opens HELP");
+        let mut own = Settings::default();
+        own.adopt(&["help"], &Bindings::new(&[("help", &["F1"])]), &Bindings::new(&[]), false);
+        assert_eq!(play_key(Scancode::F1, &own, false, false), PlayKey::Game, "a game's own F1 is its own");
     }
 
     /// The menus are steered by the arrows and WASD, Enter and Escape, and

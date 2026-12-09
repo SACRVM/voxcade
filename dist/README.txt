@@ -8,10 +8,10 @@ The launcher opens. PLAY starts a game. EDIT opens it in the IDE, the
 workshop where games are made. NEW GAME begins one of your own.
 
 Playing
-  Keys     Keyboard or gamepad. Every game shows its keys as it begins.
-           All of them, to look up and to change: pause, SETTINGS,
+  Keys     Keyboard or gamepad. Every game's keys: F1, or HELP on the
+           title and the pause page. To change them: pause, SETTINGS,
            CONTROLS.
-  Pause    Escape, or START on a gamepad. From there RESUME, SETTINGS,
+  Pause    Escape, or START on a gamepad. From there RESUME, HELP, SETTINGS,
            RESTART and QUIT TO TITLE. QUIT on the title ends the game.
   Picture  SETTINGS, VIDEO: FULLSCREEN, and SHADOWS (set them lower if
            the game runs slowly).

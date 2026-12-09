@@ -610,7 +610,8 @@ impl<G: Game> Play<G> {
             PlayKey::ToTitle => self.ended(),
             // The whole keyboard another seat's: LEAVE offered.
             PlayKey::Pause if pauses => pause_for(front, game, true, seating.keyboard_seat().filter(|&s| seating.keys(s) == Keys::Whole)),
-            PlayKey::Pause | PlayKey::Game => return false,
+            PlayKey::Help if pauses => front.menu = crate::menu::Menu::help(),
+            PlayKey::Pause | PlayKey::Help | PlayKey::Game => return false,
         }
         true
     }
@@ -638,7 +639,7 @@ impl<G: Game> Play<G> {
                 Start::Join(_) => self.name_keys(),
                 Start::Full => {}
             },
-            PlayKey::Pause => {}
+            PlayKey::Pause | PlayKey::Help => {}
         }
     }
 

@@ -37,6 +37,8 @@ const WORDS: &[(&str, &str, &str)] = &[
     ("RUMBLE", "VIBRATION", "VIBRATIONS"),
     ("LANGUAGE", "SPRACHE", "LANGUE"),
     ("CONTROLS", "STEUERUNG", "COMMANDES"),
+    ("HELP", "HILFE", "AIDE"),
+    ("HELP: {}", "HILFE: {}", "AIDE : {}"),
     ("RESET", "ZURÜCKSETZEN", "PAR DÉFAUT"),
     ("BACK", "ZURÜCK", "RETOUR"),
     ("SAVE", "SPEICHERN", "SAUVEGARDER"),

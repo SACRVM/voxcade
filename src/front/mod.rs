@@ -264,7 +264,11 @@ impl Front {
     /// only a direction steps on): the keyboard used.
     pub fn menu_key(&mut self, code: Scancode, repeat: bool, settings: &mut Settings, commands: &mut Vec<Command>) {
         self.played_with = Device::Keyboard;
-        if let Some(nav) = keys::key_nav(code, settings).filter(|n| !repeat || keys::is_direction(*n)) {
+        if code == Scancode::F1 {
+            if !repeat {
+                commands.extend(self.menu.help_key(settings));
+            }
+        } else if let Some(nav) = keys::key_nav(code, settings).filter(|n| !repeat || keys::is_direction(*n)) {
             commands.extend(self.menu.nav(nav, settings));
         }
     }

@@ -186,7 +186,8 @@ impl<G: Game> App<G> {
                 // A level change's fade is seen out first; the whole
                 // keyboard another seat's, LEAVE offered.
                 PlayKey::Pause if pauses => pause_for(front, game, true, seating.keyboard_seat().filter(|&s| seating.keys(s) == Keys::Whole)),
-                PlayKey::Pause | PlayKey::Game => {}
+                PlayKey::Help if pauses => front.menu = crate::menu::Menu::help(),
+                PlayKey::Pause | PlayKey::Help | PlayKey::Game => {}
             }
         }
         Flow::Go
@@ -305,7 +306,7 @@ impl<G: Game> App<G> {
                         Start::Full => {}
                     }
                 }
-                PlayKey::Pause => {}
+                PlayKey::Pause | PlayKey::Help => {}
             }
         }
     }

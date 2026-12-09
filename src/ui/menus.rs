@@ -103,6 +103,7 @@ pub fn menu(view: &MenuView, cfg: &UiConfig, alpha: f32, aspect: f32) -> (Vec<In
         Page::Settings => settings_page(&mut out, &pen),
         Page::Audio | Page::Video => audio_video_page(&mut out, &pen, page),
         Page::Controls => controls_page(&mut out, &pen),
+        Page::Help => help_page(&mut out, &pen),
         Page::Players => players_page(&mut out, &pen),
         Page::PlayerControls(seat) => player_controls_page(&mut out, &pen, seat),
         Page::Save | Page::Load => slots_page(&mut out, &pen, page),
@@ -416,6 +417,37 @@ fn controls_page(out: &mut Vec<Instance>, pen: &Pen) {
     if let Some(pointer) = pointer {
         pen.text(out, pen.say(pointer), x0, rows.foot - 10.0, MUTED_LIGHT);
     }
+}
+
+/// The game's keys and buttons to read: every action with up to two of
+/// its keys and buttons, how one walks, the pointer's stick, and F1.
+fn help_page(out: &mut Vec<Instance>, pen: &Pen) {
+    let (view, top) = (pen.view, pen.top());
+    let menu = view.menu;
+    let items = menu.items(Page::Help, view.settings);
+    let (x0, kx, px) = binding_heads(out, pen, &items);
+    let (walk, pointer) = sticks_said(view.pointer_stick, true);
+    let under = if pointer.is_some() { 20.0 } else { 10.0 };
+    let rows = bound_rows(pen, Page::Help, items.len(), top - 70.0, 30.0 + under, top - 56.0);
+    let some = |names: &[String], label: &dyn Fn(&String) -> String| names.iter().take(2).map(label).collect::<Vec<_>>().join(" ");
+    for (i, &item) in items.iter().enumerate() {
+        let Some(y) = rows.ys[i] else { continue };
+        pen.row(out, i, &item.label_in(pen.lang), x0, y, 1);
+        let Item::Bind(action) = item else { continue };
+        let keys = some(view.settings.keys.get(action), &|k| view.settings.key_label(k));
+        let pads = some(view.settings.pad.get(action), &|b| pad_label(b, menu.pad_style));
+        pen.text(out, &keys, kx, y, TEXT);
+        pen.text(out, &pads, px, y, TEXT);
+    }
+    more(out, pen, x0, rows.above, rows.below);
+    let mut y = rows.foot;
+    pen.text(out, pen.say(walk), x0, y, MUTED_LIGHT);
+    if let Some(pointer) = pointer {
+        y -= 10.0;
+        pen.text(out, pen.say(pointer), x0, y, MUTED_LIGHT);
+    }
+    let f1 = crate::lang::say_with(pen.lang, "HELP: {}", &[&view.settings.key_label("F1")]);
+    pen.text(out, &f1, x0, y - 10.0, MUTED_LIGHT);
 }
 
 /// How a player walks (`keyboard`: with the whole keyboard too, else on

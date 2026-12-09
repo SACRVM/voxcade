@@ -20,6 +20,10 @@ pub enum Page {
     Video,
     /// The keys and buttons of a game of one, and rumble.
     Controls,
+    /// The game's keys and buttons to read, every action's (`c.actions`),
+    /// how one walks and the key that opens it (F1): from the title, the
+    /// pause page or F1 while playing (`Menu::help`).
+    Help,
     /// The three letters of a new high score, picked like at an arcade
     /// machine (`Menu::entry`).
     Initials,
@@ -106,8 +110,11 @@ pub enum Item {
     /// The keys and buttons: in a game of several, who plays with what
     /// (`Page::Players`).
     Controls,
-    /// Binding one of `Settings::actions` (the game's and pause).
+    /// Binding one of `Settings::actions` (the game's and pause); on the
+    /// HELP page only read.
     Bind(&'static str),
+    /// The title's and the pause page's HELP.
+    Help,
     Reset,
     Back,
     /// The pause page's LEAVE for a player after the first (its seat free).
@@ -184,6 +191,7 @@ impl Page {
             Page::Audio => vec![Item::Music, Item::Sound, Item::Back],
             Page::Video => vec![Item::Fullscreen, Item::Shadows, Item::Fog, Item::FrameRate, Item::Blur, Item::Shake, Item::Flashes, Item::ShowFps, Item::Back],
             Page::Controls => actions.iter().map(|&a| Item::Bind(a)).chain([Item::Rumble, Item::Reset, Item::Back]).collect(),
+            Page::Help => actions.iter().map(|&a| Item::Bind(a)).chain([Item::Back]).collect(),
             Page::Network => vec![Item::Host, Item::HostNet, Item::Join, Item::Server, Item::Back],
             Page::Initials | Page::HighScores | Page::Save | Page::Load | Page::Players | Page::PlayerControls(_) | Page::Find | Page::Join | Page::Code | Page::Joining => Vec::new(),
         }
@@ -197,6 +205,7 @@ impl Page {
             Page::Audio => "AUDIO",
             Page::Video => "VIDEO",
             Page::Controls => "CONTROLS",
+            Page::Help => "HELP",
             Page::Initials => "NEW HIGH SCORE!",
             Page::HighScores => "HIGH SCORES",
             Page::Save => "SAVE",
@@ -224,7 +233,7 @@ impl Item {
             // The game's own name for it, as written: a game cannot yet
             // name its actions in each language (BunnyFarm's German
             // CONTROLS reads ACT, BACK, PREV, NEXT, BAG).
-            Item::Bind(action) => action.to_uppercase(),
+            Item::Bind(action) => action.to_uppercase().replace('_', " "),
             other => crate::lang::say(lang, other.fixed_label()).to_string(),
         }
     }
@@ -254,6 +263,7 @@ impl Item {
             Item::Rumble => "RUMBLE",
             Item::Language => "LANGUAGE",
             Item::Controls => "CONTROLS",
+            Item::Help => "HELP",
             Item::Bind(_) | Item::Slot(_) | Item::Drop(_) | Item::LetIn(_) | Item::Found(_) => "",
             Item::AnyGame => "ANY GAME ON THE INTERNET",
             Item::TypeCode => "TYPE A CODE",
@@ -454,6 +464,24 @@ impl Menu {
         self
     }
 
+    /// HELP over the game, as F1 opened it: back from it, the game goes on.
+    pub fn help() -> Self {
+        Self { stack: vec![(Page::Help, 0)], ..Self::default() }
+    }
+
+    /// F1 in the menus: HELP opened over the page open, or closed again
+    /// on HELP itself.
+    pub fn help_key(&mut self, settings: &mut Settings) -> Option<Command> {
+        match self.page() {
+            Some(Page::Help) => self.nav(Nav::Back, settings),
+            Some(Page::Initials | Page::Join | Page::Code | Page::Joining) | None => None,
+            Some(_) => {
+                self.open(Page::Help);
+                None
+            }
+        }
+    }
+
     /// The seats of a game of several: CONTROLS shows who plays with what.
     pub fn with_seats(mut self, seats: Vec<SeatLine>) -> Self {
         self.seats = seats;
@@ -473,7 +501,18 @@ impl Menu {
         }
     }
 
+    /// HELP before SETTINGS on the title and the pause page.
     fn items_with(&self, page: Page, actions: &[&'static str], languages: usize) -> Vec<Item> {
+        let mut items = self.items_listed(page, actions, languages);
+        if matches!(page, Page::Title | Page::Pause)
+            && let Some(at) = items.iter().position(|&i| i == Item::Settings)
+        {
+            items.insert(at, Item::Help);
+        }
+        items
+    }
+
+    fn items_listed(&self, page: Page, actions: &[&'static str], languages: usize) -> Vec<Item> {
         match page {
             Page::Settings if languages > 1 => {
                 let mut items = page.items(actions);
@@ -660,7 +699,7 @@ impl Menu {
                 if self.stack.len() > 1 {
                     self.close();
                     None
-                } else if matches!(page, Page::Pause | Page::Settings) {
+                } else if matches!(page, Page::Pause | Page::Settings | Page::Help) {
                     self.closed(Command::Resume)
                 } else {
                     None
@@ -668,7 +707,7 @@ impl Menu {
             }
             Nav::Pause => match page {
                 Page::Title => self.nav(Nav::Confirm, settings),
-                _ if matches!(self.stack[0].0, Page::Pause | Page::Settings) => self.closed(Command::Resume),
+                _ if matches!(self.stack[0].0, Page::Pause | Page::Settings | Page::Help) => self.closed(Command::Resume),
                 _ => None,
             },
         }
@@ -683,6 +722,7 @@ impl Menu {
             Item::Video => Page::Video,
             Item::Controls if self.seats.len() > 1 => Page::Players,
             Item::Controls => Page::Controls,
+            Item::Help => Page::Help,
             Item::SeatControls(seat) => Page::PlayerControls(seat),
             Item::Network => Page::Network,
             Item::Join => Page::Find,
@@ -747,6 +787,8 @@ impl Menu {
             Item::Shadows | Item::Fog => stepped(item, settings, -1),
             Item::Language | Item::FrameRate | Item::SeatKeys(_) | Item::SeatPad(_) => stepped(item, settings, 1),
             Item::Music | Item::Sound => None,
+            // HELP's are only read.
+            Item::Bind(_) if page == Page::Help => None,
             Item::Bind(action) => {
                 self.rebinding = Some(action);
                 None
@@ -972,11 +1014,41 @@ mod tests {
 
     /// From the title: down to settings, into AUDIO, change the music,
     /// back out, and start.
+    /// HELP stands before SETTINGS on the title and the pause page; F1
+    /// opens it over a page or the game and closes it again; its rows are
+    /// only read; back from it over the game, the game goes on.
+    #[test]
+    fn help_shows_the_keys_and_f1_opens_it() {
+        let mut s = Settings::default();
+        s.adopt(&crate::shooter::ACTIONS, &crate::shooter::keys(), &crate::shooter::pad(), false);
+        for menu in [Menu::title(), Menu::pause(), Menu::pause().with_slots(vec![None])] {
+            let page = menu.page().unwrap();
+            let items = menu.items(page, &s);
+            let at = items.iter().position(|&i| i == Item::Help).expect("HELP");
+            assert_eq!(items[at + 1], Item::Settings, "{page:?}: HELP before SETTINGS");
+        }
+        let mut m = Menu::pause();
+        m.stack[0].1 = 1;
+        assert_eq!(m.nav(Nav::Confirm, &mut s), None);
+        assert_eq!(m.page(), Some(Page::Help));
+        assert_eq!(m.nav(Nav::Confirm, &mut s), None, "a row of HELP is only read");
+        assert!(m.rebinding.is_none());
+        assert_eq!(m.help_key(&mut s), None, "F1 again: back");
+        assert_eq!(m.page(), Some(Page::Pause));
+        assert_eq!(m.help_key(&mut s), None);
+        assert_eq!(m.page(), Some(Page::Help), "F1 over a page opens HELP");
+        let mut over_the_game = Menu::help();
+        assert_eq!(over_the_game.nav(Nav::Back, &mut s), Some(Command::Resume));
+        let mut again = Menu::help();
+        assert_eq!(again.help_key(&mut s), Some(Command::Resume), "F1 over the game closes it again");
+    }
+
     #[test]
     fn the_title_menu_leads_everywhere() {
         let mut s = Settings::default();
         let mut m = Menu::title();
         assert_eq!(m.selected(), Some(Item::Start));
+        m.nav(Nav::Down, &mut s);
         m.nav(Nav::Down, &mut s);
         assert_eq!(m.nav(Nav::Confirm, &mut s), None);
         assert_eq!(m.page(), Some(Page::Settings));
@@ -1000,6 +1072,7 @@ mod tests {
         m.nav(Nav::Back, &mut s);
         assert_eq!(m.nav(Nav::Back, &mut s), None);
         assert_eq!(m.page(), Some(Page::Title));
+        m.nav(Nav::Up, &mut s);
         m.nav(Nav::Up, &mut s);
         assert_eq!(m.selected(), Some(Item::Start));
         assert_eq!(m.nav(Nav::Pause, &mut s), Some(Command::Start));
@@ -1027,9 +1100,9 @@ mod tests {
     #[test]
     fn the_title_continues_from_the_newest_save() {
         let mut s = Settings::default();
-        assert_eq!(Menu::title().items(Page::Title, &Settings::default()), [Item::Start, Item::Settings, Item::Quit]);
+        assert_eq!(Menu::title().items(Page::Title, &Settings::default()), [Item::Start, Item::Help, Item::Settings, Item::Quit]);
         let mut m = Menu::title().continuing(Some(2));
-        assert_eq!(m.items(Page::Title, &Settings::default()), [Item::Continue, Item::Start, Item::Settings, Item::Quit]);
+        assert_eq!(m.items(Page::Title, &Settings::default()), [Item::Continue, Item::Start, Item::Help, Item::Settings, Item::Quit]);
         assert_eq!(m.nav(Nav::Confirm, &mut s), Some(Command::Load(2)));
         assert!(!m.is_open());
         let mut m = Menu::title().continuing(Some(2));
@@ -1044,7 +1117,7 @@ mod tests {
         let mut s = Settings::default();
         let mut m = Menu::pause();
         m.leaving = Some(2);
-        assert_eq!(m.items(Page::Pause, &s), [Item::Resume, Item::Leave, Item::Settings]);
+        assert_eq!(m.items(Page::Pause, &s), [Item::Resume, Item::Leave, Item::Help, Item::Settings]);
         m.nav(Nav::Down, &mut s);
         assert_eq!(m.nav(Nav::Confirm, &mut s), Some(Command::Leave(2)));
         assert!(!m.is_open());
@@ -1061,8 +1134,9 @@ mod tests {
         s.adopt(&crate::shooter::ACTIONS, &crate::shooter::keys(), &crate::shooter::pad(), false);
         let seats = vec![SeatLine { keyboard: Keys::Left, pad: String::new(), taken: true }, SeatLine { keyboard: Keys::Right, pad: "Pad".into(), taken: true }];
         let mut m = Menu::title().with_seats(seats.clone());
-        assert_eq!(m.items(Page::Title, &s), [Item::Start, Item::Settings, Item::Quit], "the title as in a game of one");
+        assert_eq!(m.items(Page::Title, &s), [Item::Start, Item::Help, Item::Settings, Item::Quit], "the title as in a game of one");
         assert_eq!(Menu::pause().with_seats(seats).items(Page::Pause, &s), Menu::pause().items(Page::Pause, &s));
+        m.nav(Nav::Down, &mut s);
         m.nav(Nav::Down, &mut s);
         m.nav(Nav::Confirm, &mut s);
         m.nav(Nav::Down, &mut s);
@@ -1107,8 +1181,8 @@ mod tests {
         let info = crate::saves::SlotInfo { level: "hall".into(), ticks: 3723 * 60, when: 1_000, label: None };
         let mut m = Menu::pause().with_slots(vec![Some(slot_line(1, Some(&info), 1_000 + 7_200, "en")), None]);
         assert_eq!(m.slots[0].as_deref(), Some("1  HALL  1:02:03  2 H AGO"));
-        assert_eq!(m.items(Page::Pause, &Settings::default()), [Item::Resume, Item::SaveGame, Item::LoadGame, Item::Settings, Item::Restart, Item::ToTitle]);
-        assert_eq!(Menu::pause().items(Page::Pause, &Settings::default()).len(), 4, "no slots, no SAVE and LOAD");
+        assert_eq!(m.items(Page::Pause, &Settings::default()), [Item::Resume, Item::SaveGame, Item::LoadGame, Item::Help, Item::Settings, Item::Restart, Item::ToTitle]);
+        assert_eq!(Menu::pause().items(Page::Pause, &Settings::default()).len(), 5, "no slots, no SAVE and LOAD");
         m.nav(Nav::Down, &mut s);
         assert_eq!(m.nav(Nav::Confirm, &mut s), None);
         assert_eq!(m.page(), Some(Page::Save));
@@ -1241,6 +1315,7 @@ mod tests {
         let mut s = Settings::default();
         let mut m = Menu::pause();
         m.nav(Nav::Down, &mut s);
+        m.nav(Nav::Down, &mut s);
         m.nav(Nav::Confirm, &mut s);
         assert_eq!(m.page(), Some(Page::Settings));
         assert_eq!(m.nav(Nav::Back, &mut s), None);
@@ -1249,7 +1324,7 @@ mod tests {
         assert!(!m.is_open());
 
         let mut m = Menu::pause();
-        m.stack[0].1 = 3;
+        m.stack[0].1 = 4;
         assert_eq!(m.nav(Nav::Confirm, &mut s), Some(Command::ToTitle));
     }
 
@@ -1381,7 +1456,7 @@ mod tests {
         s.address = "10.0.0.7".into();
         let mut m = Menu::title();
         m.network = true;
-        assert_eq!(m.items(Page::Title, &s), [Item::Start, Item::Network, Item::Settings, Item::Quit]);
+        assert_eq!(m.items(Page::Title, &s), [Item::Start, Item::Network, Item::Help, Item::Settings, Item::Quit]);
         m.nav(Nav::Down, &mut s);
         m.nav(Nav::Confirm, &mut s);
         assert_eq!(m.page(), Some(Page::Network));
@@ -1416,16 +1491,16 @@ mod tests {
         assert_eq!(m.page(), Some(Page::Title));
         let mut guest = Menu::pause().with_slots(vec![None]);
         guest.net = Some(NetView { seated: true, ..NetView::default() });
-        assert_eq!(guest.items(Page::Pause, &s), [Item::Resume, Item::Leave, Item::Settings, Item::ToTitle]);
+        assert_eq!(guest.items(Page::Pause, &s), [Item::Resume, Item::Leave, Item::Help, Item::Settings, Item::ToTitle]);
         assert_eq!(guest.nav(Nav::Down, &mut s).or(guest.nav(Nav::Confirm, &mut s)), Some(Command::Leave(1)), "its first player gives up its seat");
         let mut host = Menu::pause().with_slots(vec![None]);
         host.net = Some(NetView { hosting: true, drops: vec![(3, "ben".into())], ..NetView::default() });
-        assert_eq!(host.items(Page::Pause, &s), [Item::Resume, Item::Drop(3), Item::SaveGame, Item::LoadGame, Item::Settings, Item::Restart, Item::ToTitle]);
+        assert_eq!(host.items(Page::Pause, &s), [Item::Resume, Item::Drop(3), Item::SaveGame, Item::LoadGame, Item::Help, Item::Settings, Item::Restart, Item::ToTitle]);
         // Across the internet: a machine asking in is let in, the ticket
         // copied again.
         let mut net = Menu::pause();
         net.net = Some(NetView { hosting: true, ticket: true, knocks: vec![(4, "BEN KQ7P".into())], ..NetView::default() });
-        assert_eq!(net.items(Page::Pause, &s), [Item::Resume, Item::LetIn(4), Item::CopyTicket, Item::Settings, Item::Restart, Item::ToTitle]);
+        assert_eq!(net.items(Page::Pause, &s), [Item::Resume, Item::LetIn(4), Item::CopyTicket, Item::Help, Item::Settings, Item::Restart, Item::ToTitle]);
         assert_eq!(net.nav(Nav::Down, &mut s).or(net.nav(Nav::Confirm, &mut s)), Some(Command::LetIn(4)));
     }
 }

@@ -253,6 +253,7 @@ pub const SCREENS: &[(&str, &str)] = &[
     ("joining-net", "joining across the internet: the code to say"),
     ("intro", "the glide from the title into the game, N ticks in"),
     ("pause", "the pause page over the game after N ticks"),
+    ("help", "HELP over the game, as F1 opens it"),
     ("save", "the pause's SAVE page, the run's saves in it"),
     ("load", "the pause's LOAD page"),
     ("host-pause", "a network host's pause page: who plays, one to drop"),
@@ -274,14 +275,14 @@ pub(crate) fn screen_menu(screen: Option<&str>, title: &str, players: u32, repla
         Some("title") => (Menu::title(), true),
         // The title of a game with a save to go on from.
         Some("continue") => (Menu::title().continuing(Some(1)), true),
-        Some("settings") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 0)], ..Menu::title() }, true),
-        Some("audio") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 0), (Page::Audio, 0)], ..Menu::title() }, true),
-        Some("video") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 1), (Page::Video, 0)], ..Menu::title() }, true),
-        Some("controls") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 2), (Page::Controls, 0)], ..Menu::title() }, true),
+        Some("settings") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 0)], ..Menu::title() }, true),
+        Some("audio") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 0), (Page::Audio, 0)], ..Menu::title() }, true),
+        Some("video") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 1), (Page::Video, 0)], ..Menu::title() }, true),
+        Some("controls") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 2), (Page::Controls, 0)], ..Menu::title() }, true),
         // A game of several's CONTROLS: who plays with what, and the
         // second player's keys at the keyboard's right half.
-        Some("players") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 2), (Page::Players, 0)], ..Menu::title() }, true),
-        Some("player-controls") => (Menu { stack: vec![(Page::Title, 1), (Page::Settings, 2), (Page::Players, 5), (Page::PlayerControls(2), 0)], ..Menu::title() }, true),
+        Some("players") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 2), (Page::Players, 0)], ..Menu::title() }, true),
+        Some("player-controls") => (Menu { stack: vec![(Page::Title, 2), (Page::Settings, 2), (Page::Players, 5), (Page::PlayerControls(2), 0)], ..Menu::title() }, true),
         // A network game (a game of several): HOST or JOIN, the host's
         // address typed, joining (how far).
         Some("network") => (Menu { stack: vec![(Page::Title, 2), (Page::Network, 0)], ..Menu::title() }, true),
@@ -305,7 +306,7 @@ pub(crate) fn screen_menu(screen: Option<&str>, title: &str, players: u32, repla
             let net = crate::menu::NetView { lines: vec![crate::lang::say_with("en", "THE HOST LETS YOU IN: SAY {}", &["KQ7P"])], ..Default::default() };
             (Menu { stack: vec![(Page::Title, 2), (Page::Joining, 0)], net: Some(net), ..Menu::title() }, true)
         }
-        Some("pause" | "save" | "load" | "console" | "host-pause" | "host-alone" | "host-net-pause" | "guest-pause") => (Menu::default(), false),
+        Some("pause" | "help" | "save" | "load" | "console" | "host-pause" | "host-alone" | "host-net-pause" | "guest-pause") => (Menu::default(), false),
         Some("intro") => (Menu::default(), true),
         // The high score table, a new line blinking, and the initials of
         // one being entered (`--frames` ticks into their animations).
@@ -431,7 +432,7 @@ pub fn shot<G: Game>(dir: &Path, opts: &ShotOptions) -> Result<()> {
     for line in &played.warnings {
         println!("warning: {line}");
     }
-    if let Some(screen @ ("pause" | "save" | "load" | "host-pause" | "host-alone" | "host-net-pause" | "guest-pause")) = opts.screen.as_deref() {
+    if let Some(screen @ ("pause" | "help" | "save" | "load" | "host-pause" | "host-alone" | "host-net-pause" | "guest-pause")) = opts.screen.as_deref() {
         menu = pause_menu(screen, &game, std::mem::take(&mut menu.seats));
     }
     if let Some(p) = &playback {
@@ -667,6 +668,7 @@ fn pause_menu<G: Game>(screen: &str, game: &Session<G>, seats: Vec<crate::menu::
         _ => None,
     };
     match screen {
+        "help" => menu.stack = vec![(Page::Help, 0)],
         "save" => menu.stack = vec![(Page::Pause, 1), (Page::Save, 1)],
         "load" => menu.stack = vec![(Page::Pause, 2), (Page::Load, 1)],
         _ => {}

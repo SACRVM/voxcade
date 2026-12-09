@@ -1880,7 +1880,15 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   may, the table tells); the title's round is title, table, replay. A Lua game without a kit scores with
   `c.scored`; Sokovox gives 1000 less a point a move (100 at least) a
   level, once in a run.
-  `shot` uses the defaults, so shots stay the same. SETTINGS is a short
+  `shot` uses the defaults, so shots stay the same. HELP (the owner,
+  2026-12-08: no lines of keys in a game's picture; the help is the
+  engine's, in every game) on the title and the pause page before
+  SETTINGS, and F1 while playing or in the menus (again: back; a game's
+  action bound to F1 keeps it, `front::keys::is_help`): every action
+  with up to two of its keys and buttons, only read, how one walks and
+  `HELP: F1` (`Page::Help`, `Menu::help`, `help_key`, `ui::menus`'
+  `help_page`; `shot --screen help`; test
+  `help_shows_the_keys_and_f1_opens_it`). SETTINGS is a short
   page of AUDIO (the volumes), VIDEO (fullscreen, shadows, blur,
   shake, flashes, the frame rate), CONTROLS (a game of one's keys and
   rumble; a game of several's players page) and LANGUAGE (the user's

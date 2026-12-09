@@ -10,10 +10,10 @@ Der Launcher und die IDE sind auf Englisch, die Menüs der Spiele auch
 auf Deutsch.
 
 Spielen
-  Tasten   Tastatur oder Gamepad. Jedes Spiel zeigt beim Start seine
-           Tasten. Alle zum Nachsehen und Ändern: Pause, EINSTELLUNGEN,
-           STEUERUNG.
-  Pause    Escape, oder START am Gamepad. Von dort weiter, in die
+  Tasten   Tastatur oder Gamepad. Die Tasten jedes Spiels: F1, oder HILFE
+           auf dem Titel und der Pausenseite. Zum Ändern: Pause,
+           EINSTELLUNGEN, STEUERUNG.
+  Pause    Escape, oder START am Gamepad. Von dort weiter, zur HILFE, in die
            EINSTELLUNGEN, neu starten oder zurück zum Titel. BEENDEN auf
            dem Titel schließt das Spiel.
   Bild     EINSTELLUNGEN, BILD: VOLLBILD und SCHATTEN (niedriger stellen,
