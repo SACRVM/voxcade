@@ -2815,7 +2815,12 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   camera's x/y sit on the drawn player's voxel (`Session::view_target`, the body `Game::focus` names). Never
   round player and camera separately (the player flickers while running) and
   never let a snapped camera lag behind (it catches up in hitches after every
-  stop). The camera height never changes (the user's choice): it
+  stop). The screen's shake (`screen:shake`, the kits') is only the
+  picture's, laid on after the snap: its strength squared times half a
+  body width at most, along smooth noise at 9 Hz (`session::view`'s
+  `shaking`, `SHAKE_MOST`, `SHAKE_HZ`; the owner, 2026-12-09: it jittered
+  a whole body width tick by tick; test
+  `the_shake_sways_smoothly_and_settles`). The camera height never changes (the user's choice): it
   keeps the height it starts with, whatever the player climbs or jumps;
   coupling it to the player shakes the whole view. Tests:
   `running_player_keeps_still_on_screen`, `stopping_stops_the_view`,

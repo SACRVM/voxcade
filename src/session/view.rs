@@ -153,22 +153,26 @@ impl<G: Game> Session<G> {
         // voxels when snapping, as the target is.
         let lead = between(sim.lead_prev, sim.lead, alpha);
         target += if snap { lead.round() } else { lead };
-        if let Some(shake) = self.shaking() {
-            target += shake;
-        }
-        if snap { target.round() } else { target }
+        let target = if snap { target.round() } else { target };
+        // The shake after the snap: smooth, never whole voxels at a time.
+        target + self.shaking(alpha).unwrap_or(Vec3::ZERO)
     }
 
-    /// How far the screen's shake moves the camera this tick (at most a
-    /// body width each way), if it shakes and the player lets it.
-    pub(super) fn shaking(&self) -> Option<Vec3> {
+    /// How far the screen's shake moves the camera in the picture `alpha`
+    /// of the way to this tick, if it shakes and the player lets it: the
+    /// shake squared (a small one hardly shows, a big one does) times
+    /// `SHAKE_MOST` of a body width, along smooth noise at `SHAKE_HZ`, so
+    /// the view sways and settles instead of jittering tick by tick (the
+    /// owner, 2026-12-09: it looked like a broken game). Only the picture.
+    pub(super) fn shaking(&self, alpha: f32) -> Option<Vec3> {
         let sim = self.game.sim();
         if !(sim.shake > 0.0 && self.options.shake) {
             return None;
         }
-        let t = sim.tick as f32;
-        let amount = sim.shake * sim.shake * self.cfg.physics.body_width;
-        Some(Vec3::new((t * 1.7).sin(), (t * 2.3).cos(), 0.0) * amount)
+        let seconds = (sim.tick as f32 - 1.0 + alpha) * crate::sim::DT;
+        let at = seconds * SHAKE_HZ;
+        let amount = sim.shake * sim.shake * SHAKE_MOST * self.cfg.physics.body_width;
+        Some(Vec3::new(smooth_noise(at, 0x5eed), smooth_noise(at, 0xbeef), 0.0) * amount)
     }
 
     /// `target` moved so the view shows nothing beyond the stage's sides,
@@ -323,6 +327,28 @@ impl PictureCamera {
 }
 
 /// How the play is seen before the game says otherwise: the game's camera,
+/// The most the shake moves the camera, in body widths (it was a whole one).
+const SHAKE_MOST: f32 = 0.5;
+/// How many times a second the shake's noise takes a new way.
+const SHAKE_HZ: f32 = 9.0;
+
+/// Noise smooth in `at`, -1 to 1: a value at each whole `at` from a hash
+/// of it and `seed`, eased between them (smoothstep), so it has no jumps.
+fn smooth_noise(at: f32, seed: u32) -> f32 {
+    let value = |n: i64| {
+        let mut h = (n as u64 ^ u64::from(seed)).wrapping_mul(0x9e37_79b9_7f4a_7c15);
+        h ^= h >> 31;
+        h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        h ^= h >> 29;
+        (h >> 40) as f32 / (1u64 << 23) as f32 - 1.0
+    };
+    let n = at.floor();
+    let f = at - n;
+    let e = f * f * (3.0 - 2.0 * f);
+    let (a, b) = (value(n as i64), value(n as i64 + 1));
+    a + (b - a) * e
+}
+
 /// the point it follows (shaken, before it stops at the stage's edges),
 /// the shake alone, the picture's shape and the stage. A picture's camera
 /// (`frame:camera`) is worked out from it.

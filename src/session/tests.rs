@@ -351,6 +351,37 @@ fn the_side_view_follows_a_climb_without_shaking() {
     assert!(heights.windows(2).all(|w| w[1] >= w[0]), "the view went down while climbing");
 }
 
+/// The screen's shake sways the view smoothly: at most half a body width
+/// at its strongest, never a jump from one picture to the next (four
+/// pictures a tick), settling as it dies down; off in the settings, none.
+#[test]
+fn the_shake_sways_smoothly_and_settles() {
+    let mut game = stairs_game(crate::config::FollowHeight { below: 30.0, above: 60.0 });
+    for _ in 0..60 {
+        game.game.step(&Input::default());
+    }
+    let most = 0.5 * game.cfg.physics.body_width;
+    game.game.sim_mut().shake = 1.0;
+    let (mut seen, mut widest, mut last) = (0, 0.0f32, None::<Vec3>);
+    for _ in 0..40 {
+        for alpha in [0.25, 0.5, 0.75, 1.0] {
+            let Some(shake) = game.shaking(alpha) else { continue };
+            seen += 1;
+            widest = widest.max(shake.x.abs()).max(shake.y.abs());
+            if let Some(before) = last {
+                assert!((shake - before).length() < 0.12 * most, "a jump of {} between pictures", (shake - before).length());
+            }
+            last = Some(shake);
+        }
+        game.game.step(&Input::default());
+    }
+    assert!(seen > 0 && widest <= most && widest > 0.1 * most, "at most {most}: {widest}");
+    assert_eq!(game.shaking(1.0), None, "settled");
+    game.game.sim_mut().shake = 1.0;
+    game.options.shake = false;
+    assert_eq!(game.shaking(1.0), None, "off in the settings");
+}
+
 /// A jump that stays within the band keeps a side view still.
 #[test]
 fn a_jump_inside_the_zone_keeps_the_view_still() {

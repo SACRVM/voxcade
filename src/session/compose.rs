@@ -171,7 +171,7 @@ impl<G: Game> Session<G> {
         let mut out = self.drawing(&sim.world, 1.0, view, aspect, 512);
         // Seen as the window sees the play (a picture's own camera too), for
         // the pointer to be answered from (`Session::point`).
-        let viewing = Viewing { cam: cam.clone(), follows: self.view_target(1.0), shake: self.shaking().unwrap_or(Vec3::ZERO), aspect, stage: sim.world.stage_box() };
+        let viewing = Viewing { cam: cam.clone(), follows: self.view_target(1.0), shake: self.shaking(1.0).unwrap_or(Vec3::ZERO), aspect, stage: sim.world.stage_box() };
         out.viewing = Some(viewing.clone());
         self.game.draw(&mut out);
         self.count_lights(sim.flares.len() + out.lights.len());
@@ -248,7 +248,7 @@ impl<G: Game> Session<G> {
         let viewing = matches!(scene, Scene::Play).then(|| Viewing {
             cam: self.camera_at(alpha).into_owned(),
             follows: self.view_target(alpha),
-            shake: self.shaking().unwrap_or(Vec3::ZERO),
+            shake: self.shaking(alpha).unwrap_or(Vec3::ZERO),
             aspect,
             stage: sim.world.stage_box(),
         });
