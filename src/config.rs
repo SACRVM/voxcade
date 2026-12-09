@@ -955,7 +955,8 @@ pub struct Orbit {
     /// The action whose button, held, takes hold of the ground under the
     /// pointer and turns the view round the point it looks at by as much as
     /// the pointer goes round it (a turntable; 20 degrees a tick at most);
-    /// moved up and down it tips the view within `pitch`.
+    /// let go of while it goes round, it spins on and slows down; moved up
+    /// and down it tips the view within `pitch`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub grab: Option<String>,
     /// The actions that, held, turn the view anticlockwise and clockwise

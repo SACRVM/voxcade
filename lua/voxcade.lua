@@ -1225,7 +1225,7 @@ function on_pickup(thing, item) end
 ---@field above number How far over it. (from 0 to 4096)
 
 ---@class Conf.camera.orbit
----@field grab string The action whose button, held, takes hold of the ground under the pointer and turns the view round the point it looks at by as much as the pointer goes round it (a turntable; 20 degrees a tick at most); moved up and down it tips the view within pitch.
+---@field grab string The action whose button, held, takes hold of the ground under the pointer and turns the view round the point it looks at by as much as the pointer goes round it (a turntable; 20 degrees a tick at most); let go of while it goes round, it spins on and slows down; moved up and down it tips the view within pitch.
 ---@field left string The actions that, held, turn the view anticlockwise and clockwise round that point.
 ---@field right string
 ---@field speed number Degrees a second the keys turn it, and a stick at full lean. (from 1 to 3600)

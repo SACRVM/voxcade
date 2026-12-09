@@ -25,6 +25,15 @@ const GRIP: f32 = 12.0;
 /// Degrees the script may turn the camera in a tick and have the picture
 /// glide; more is a cut (`orbit_settle`).
 const CUT: f32 = 30.0;
+/// How much of the newest step the ground's speed round takes while it is
+/// held (the rest the speed before): a pointer stopped before it lets go
+/// leaves little spin, a flick much.
+const FLING: f32 = 0.5;
+/// What a tick leaves of the spin after the ground is let go of: it slows
+/// as a turntable does, a flick of 5 degrees a tick going on some 80 more.
+const FRICTION: f32 = 0.94;
+/// Degrees a tick below which the spin stops.
+const SPIN_STOPS: f32 = 0.02;
 /// How much nearer a step of zooming in comes (and farther, out).
 const ZOOM_STEP: f32 = 1.0 / 0.88;
 
@@ -83,7 +92,7 @@ impl<K: Kit> LuaGame<K> {
         let Some(mut t) = self.turned_now() else { return Ok(()) };
         // A new level is no glide from the last one's view, and no hold.
         let sim = self.stage.host.sim_mut();
-        (sim.orbit, sim.grip) = (None, None);
+        (sim.orbit, sim.grip, sim.spin) = (None, None, 0.0);
         if let Some(yaw) = self.stage.host.sim().world.yaw {
             t.yaw = yaw;
         }
@@ -126,12 +135,15 @@ impl<K: Kit> LuaGame<K> {
         }
         let held = |i: &Input, a: Option<usize>| a.is_some_and(|a| i.held(a));
         let mut gripped = None;
+        let mut steered = false;
         for (i, held_for, seat) in &seats {
             if held(i, left) {
                 t.yaw -= step;
+                steered = true;
             }
             if held(i, right) {
                 t.yaw += step;
+                steered = true;
             }
             // A stick of a player on a pad (the mouse aims too: not while
             // a pointer is there).
@@ -141,6 +153,7 @@ impl<K: Kit> LuaGame<K> {
                     crate::config::Stick::Right => i.aim,
                 };
                 t.yaw += f32::from(x) / 127.0 * step;
+                steered |= x != 0;
                 t.pitch += f32::from(y) / 127.0 * step;
             }
             // A step nearer or farther a press, and on as the key is held.
@@ -173,10 +186,12 @@ impl<K: Kit> LuaGame<K> {
                 match self.stage.host.sim().grip {
                     Some(g) => {
                         let mut kept = round;
+                        let mut turned = 0.0;
                         if let (Some(before), Some(now)) = (g.round, round) {
                             let went = (now - before + 180.0).rem_euclid(360.0) - 180.0;
                             if went.abs() > STILL {
-                                t.yaw += went.clamp(-MOST_STEP, MOST_STEP);
+                                turned = went.clamp(-MOST_STEP, MOST_STEP);
+                                t.yaw += turned;
                             } else {
                                 // a still pointer turns nothing, a slow one adds up
                                 kept = Some(before);
@@ -185,19 +200,37 @@ impl<K: Kit> LuaGame<K> {
                         if orbit.pitch.is_some() {
                             t.pitch += (p.y - g.y) as f32 * TIP;
                         }
-                        Some(Grip { round: kept, y: p.y })
+                        let speed = g.speed + (turned - g.speed) * FLING;
+                        Some(Grip { round: kept, y: p.y, speed })
                     }
-                    None => Some(Grip { round, y: p.y }),
+                    // Taking hold catches a spin.
+                    None => Some(Grip { round, y: p.y, speed: 0.0 }),
                 }
             }
             // Held off the picture: the hold kept, nothing turned.
             Some(None) => self.stage.host.sim().grip,
             None => None,
         };
+        // Let go of while it went round, the ground turns on, slowing down;
+        // taken hold of again or turned by a key or a stick, it stops.
+        let sim = self.stage.host.sim();
+        let mut spin = match (sim.grip, grip) {
+            (Some(g), None) => g.speed,
+            (_, Some(_)) => 0.0,
+            (None, None) => sim.spin,
+        };
+        if steered || spin.abs() < SPIN_STOPS {
+            spin = 0.0;
+        }
+        if grip.is_none() && spin != 0.0 {
+            t.yaw += spin;
+            spin *= FRICTION;
+        }
         let t = within(t, &orbit, self.stage.host.sim().cfg.camera.pitch);
         self.write_turned(t)?;
         let sim = self.stage.host.sim_mut();
         sim.grip = grip;
+        sim.spin = spin;
         sim.orbit = Some(Orbiting { now: t, before: was });
         Ok(())
     }

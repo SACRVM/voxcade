@@ -2435,7 +2435,10 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   `world.state.camera = { yaw, pitch, zoom }`, turned as the tick begins
   before the kits, `Sim::orbit` what `Sim::yaw`, the kits and
   `Session::camera_at` read, the picture gliding by `Orbiting::at`,
-  `Sim::grip` the hold, hashed while held; the pointer's answer carries
+  `Sim::grip` the hold, hashed while held; let go of in a swing it
+  spins on and slows down, `Sim::spin`, hashed while it turns, a hold, a
+  key or a stick stopping it (test `a_flick_spins_on_and_slows_down`);
+  the pointer's answer carries
   its picture's yaw, `Pointer::seen_yaw`, wire version 3, a replay's
   `yaw=`; the meshes keep every way's faces, `face_mask_for`; tests
   `src/lua/tests/orbit.rs`; Checkmate and Warriors of Vox);

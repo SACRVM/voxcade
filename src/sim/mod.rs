@@ -573,6 +573,9 @@ pub struct Sim {
     pub orbit: Option<Orbiting>,
     /// The ground the pointer holds while the camera is turned by it.
     pub grip: Option<Grip>,
+    /// Degrees a tick the camera turns on by itself after the ground was
+    /// let go of while it went round, slowing down (0: still).
+    pub spin: f32,
 }
 
 /// How the camera is turned (`world.state.camera`): its yaw and pitch in
@@ -608,11 +611,13 @@ impl Orbiting {
 /// camera looks at as last counted, on the screen (the ground's bearing,
 /// degrees anticlockwise from east, and the yaw of the picture it was seen
 /// in; None: too near that point or off the level), and where it was up and
-/// down the tick before.
+/// down the tick before; how fast it went round of late (degrees a tick),
+/// the spin it leaves as it is let go of.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Grip {
     pub round: Option<f32>,
     pub y: i32,
+    pub speed: f32,
 }
 
 impl Sim {
@@ -638,6 +643,7 @@ impl Sim {
             warnings: Vec::new(),
             orbit: None,
             grip: None,
+            spin: 0.0,
         }
     }
 

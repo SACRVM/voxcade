@@ -92,6 +92,73 @@ fn the_ground_taken_hold_of_goes_round_with_the_pointer() {
     assert!(near(yaw(&mut g), 33.0), "a new hold turns nothing at first: {}", yaw(&mut g));
 }
 
+/// Let go of while it goes round, the ground spins on and slows down as
+/// a turntable does; held still before letting go it stops; taken hold of
+/// again or turned by a key it stops at once.
+#[test]
+fn a_flick_spins_on_and_slows_down() {
+    let dir = orbiting("flick", ALL);
+    let mut g = game_in(&dir);
+    // A flick: 5 degrees a tick, then let go.
+    let mut seen = 0.0;
+    g.step(&pointing(&g, -90.0, seen, 50, true));
+    for _ in 0..6 {
+        g.step(&pointing(&g, -90.0 + 5.0, seen, 50, true));
+        seen = yaw(&mut g);
+    }
+    let held = yaw(&mut g);
+    assert!((held - 30.0).abs() < 1.0, "turned by the drag: {held}");
+    g.step(&pointing(&g, 0.0, seen, 50, false));
+    let one = yaw(&mut g) - held;
+    assert!(one > 4.0 && one <= 5.0, "spins on at the drag's speed: {one}");
+    let mut last = one;
+    let mut before = yaw(&mut g);
+    for _ in 0..20 {
+        g.step(&Input::default());
+        let now = yaw(&mut g);
+        let step = now - before;
+        assert!(step > 0.0 && step < last, "slows down: {step} after {last}");
+        (last, before) = (step, now);
+    }
+    for _ in 0..200 {
+        g.step(&Input::default());
+    }
+    let rest = yaw(&mut g);
+    g.step(&Input::default());
+    assert_eq!(yaw(&mut g), rest, "and stops");
+    assert!(rest - held > 50.0 && rest - held < 120.0, "a flick of 5 a tick goes on some 80: {}", rest - held);
+    // Taken hold of again, it stops at once.
+    let mut seen = rest;
+    g.step(&pointing(&g, -90.0, seen, 50, true));
+    for _ in 0..4 {
+        g.step(&pointing(&g, -90.0 + 5.0, seen, 50, true));
+        seen = yaw(&mut g);
+    }
+    g.step(&pointing(&g, 0.0, seen, 50, false));
+    let spun = yaw(&mut g);
+    g.step(&pointing(&g, -90.0, spun, 50, true));
+    assert_eq!(yaw(&mut g), spun, "a hold catches the spin");
+    // Held still before letting go: no spin.
+    for _ in 0..12 {
+        g.step(&pointing(&g, -90.0, spun, 50, true));
+    }
+    g.step(&pointing(&g, 0.0, spun, 50, false));
+    g.step(&Input::default());
+    assert_eq!(yaw(&mut g), spun, "held still, let go: still");
+    // A key stops a spin.
+    let mut seen = spun;
+    g.step(&pointing(&g, -90.0, seen, 50, true));
+    for _ in 0..4 {
+        g.step(&pointing(&g, -90.0 + 5.0, seen, 50, true));
+        seen = yaw(&mut g);
+    }
+    g.step(&pointing(&g, 0.0, seen, 50, false));
+    g.step(&Input { actions: 1 << 1, ..Input::default() });
+    let keyed = yaw(&mut g);
+    g.step(&Input::default());
+    assert_eq!(yaw(&mut g), keyed, "a key stops the spin");
+}
+
 /// The keys turn it at its speed, the zoom steps within its range, and a
 /// yaw the script writes into `world.state.camera` is the camera's, the
 /// ready-made rules' (`Sim::yaw`) and `level.camera.yaw`.

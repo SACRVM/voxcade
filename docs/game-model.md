@@ -1654,8 +1654,12 @@ load). `grab` (an action: held, the ground under the pointer is taken
 hold of and the camera turns by as much as the pointer goes round the
 point it looks at from tick to tick, a turntable, at most 20 degrees a
 tick, a reading too near that point or off the level beginning the count
-anew (the owner: a reading gone astray made the board leap); up and down
-the HUD tips it within `pitch`), `left`, `right` at `speed` degrees a
+anew (the owner: a reading gone astray made the board leap); let go of
+while it goes round, it spins on and slows down as a turntable does
+(the owner's 2026-12-09: "gibt man dem board einen spin dreht es nach";
+its speed of late, half the newest step's, `Grip::speed`, then `Sim::spin`
+less 6 in 100 a tick, hashed while it turns; a hold, a key or a stick
+stops it); up and down the HUD tips it within `pitch`), `left`, `right` at `speed` degrees a
 second, a `stick`, `zoom_in` and `zoom_out` within `zoom` (a share of
 `c.camera`'s view, 2 twice as near); every action named is the game's,
 checked at load, and one of them turns it. How it is turned is

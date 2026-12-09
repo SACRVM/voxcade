@@ -50,7 +50,12 @@ impl<K: Kit> LuaGame<K> {
         // The ground held to turn the camera (`c.camera.orbit`), only while
         // one is held, so earlier checks hold.
         if let Some(g) = self.stage.host.sim().grip {
-            s.u64(0x6772_6970).f32(g.round.unwrap_or(f32::MAX)).u64(g.y as u64);
+            s.u64(0x6772_6970).f32(g.round.unwrap_or(f32::MAX)).u64(g.y as u64).f32(g.speed);
+        }
+        // And the spin it left, only while the camera turns on.
+        let spin = self.stage.host.sim().spin;
+        if spin != 0.0 {
+            s.u64(0x7370_696e).f32(spin);
         }
         mark(PARTS[1], s.finish());
         if let Some(player) = &script.player {
