@@ -1,10 +1,18 @@
 -- Checkmate: chess puzzles in voxels. Each puzzle begins with the other
--- side's move, then the player mates in two to five: the moves are the
--- puzzle's (Lichess's database, puzzles.txt), the other side answering as
--- the puzzle says; a move that is not the puzzle's slides back and counts
--- as a miss, and on the last move any mate counts. The rules of chess are
--- here in full (castling, en passant, promotion), so the board takes only
--- legal moves and knows a mate when it sees one.
+-- side's move, then the player mates in two to eight. Any legal move is
+-- played. While the player keeps to the puzzle's line (Lichess's database,
+-- puzzles.txt) the other side answers as the puzzle says, its best
+-- defence; on the last move any mate counts. Off the line the other side
+-- thinks for itself: it looks for a reply after which the player has no
+-- mate in one, or in two while two moves or more are left (`think`, a
+-- little every tick). The puzzles' mates up to four and most of the
+-- fives were searched in full (2026-12-09): off the line no player's move
+-- mates in the moves left, so a move off the line loses the puzzle
+-- against a perfect defence, and the defence here is perfect for a mate
+-- in two and three. A try that has not
+-- mated when its moves are spent (or that the other side mates) counts as
+-- a miss and the puzzle begins again. The rules of chess are here in full
+-- (castling, en passant, promotion).
 --
 -- A run plays 30 puzzles: 10 of each group (easy, medium, hard), drawn at
 -- random from the 80 of each as the run begins, easy first.
@@ -27,6 +35,8 @@ local LIFT = 3
 local INTRO = 40                   -- ticks before the other side's first move
 local WAIT = 14                    -- ticks the other side thinks
 local SOLVED = 200                 -- ticks the mate shows before the next puzzle
+local FAILED = 150                 -- ticks a failed try shows before the puzzle begins again
+local SEARCH_STEPS = 6             -- mate-in-one searches the other side makes a tick while it thinks (a few ms)
 local TOPPLE = 30                 -- ticks the mated king takes to fall
 local KING_DROP = 11               -- how far it sinks as it lies down: half its height less half its width
 local SAID = 120                   -- ticks a word shows
@@ -43,14 +53,14 @@ local WORDS = {
   de = {
     PUZZLE = "RÄTSEL", ["MATE IN"] = "MATT IN", ["WHITE TO MOVE"] = "WEISS ZIEHT",
     ["BLACK TO MOVE"] = "SCHWARZ ZIEHT", MISSES = "FEHLER", HINTS = "TIPPS", SCORE = "PUNKTE",
-    ["NO MATE THAT WAY"] = "SO KEIN MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
+    ["NO MATE IN"] = "KEIN MATT IN", LEFT = "ÜBRIG", ["YOU ARE MATED"] = "DU BIST MATT", ["CHECKMATE!"] = "SCHACHMATT!", CHECK = "SCHACH",
     EASY = "EINFACH", MEDIUM = "MITTEL", HARD = "SCHWER",
     ["SOLVE IT FIRST"] = "ERST LÖSEN", ["FROM LICHESS.ORG, CC0"] = "VON LICHESS.ORG, CC0",
   },
   fr = {
     PUZZLE = "PROBLÈME", ["MATE IN"] = "MAT EN", ["WHITE TO MOVE"] = "LES BLANCS JOUENT",
     ["BLACK TO MOVE"] = "LES NOIRS JOUENT", MISSES = "ERREURS", HINTS = "INDICES", SCORE = "SCORE",
-    ["NO MATE THAT WAY"] = "PAS DE MAT AINSI", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
+    ["NO MATE IN"] = "PAS DE MAT EN", LEFT = "RESTANT", ["YOU ARE MATED"] = "VOUS ÊTES MAT", ["CHECKMATE!"] = "ÉCHEC ET MAT !", CHECK = "ÉCHEC",
     EASY = "FACILE", MEDIUM = "MOYEN", HARD = "DIFFICILE",
     ["SOLVE IT FIRST"] = "RÉSOLVEZ-LE D'ABORD", ["FROM LICHESS.ORG, CC0"] = "DE LICHESS.ORG, CC0",
   },
@@ -123,9 +133,15 @@ local function parse_square(text)
   return square(text:byte(1) - 97, text:byte(2) - 49)
 end
 
+-- A piece's side and its kind (lower case), looked up: the search asks
+-- them millions of times.
+local SIDE, KIND = {}, {}
+for _, k in ipairs({ "k", "q", "r", "b", "n", "p" }) do
+  SIDE[k], SIDE[k:upper()], KIND[k], KIND[k:upper()] = "b", "w", k, k
+end
+
 local function side_of(p)
-  if p == "." then return nil end
-  return p == p:upper() and "w" or "b"
+  return SIDE[p]
 end
 
 local function other(side) return side == "w" and "b" or "w" end
@@ -163,27 +179,25 @@ local STRAIGHT = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 local DIAGONAL = { { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
 
 -- Is square sq attacked by side by?
+local SIDEWAYS = { -1, 1 }
+local SLIDERS = { { STRAIGHT, "r" }, { DIAGONAL, "b" } }
+
 local function attacked(board, sq, by)
   local f, r = file_of(sq), rank_of(sq)
-  local white = by == "w"
-  local function is(s, kind)
-    local p = board[s]
-    return p ~= "." and side_of(p) == by and p:lower() == kind
-  end
-  local back = white and -1 or 1
-  for _, df in ipairs({ -1, 1 }) do
+  local back = by == "w" and -1 or 1
+  for _, df in ipairs(SIDEWAYS) do
     local s = square(f + df, r + back)
-    if s and is(s, "p") then return true end
+    if s and SIDE[board[s]] == by and KIND[board[s]] == "p" then return true end
   end
   for _, d in ipairs(KNIGHT) do
     local s = square(f + d[1], r + d[2])
-    if s and is(s, "n") then return true end
+    if s and SIDE[board[s]] == by and KIND[board[s]] == "n" then return true end
   end
   for _, d in ipairs(KING) do
     local s = square(f + d[1], r + d[2])
-    if s and is(s, "k") then return true end
+    if s and SIDE[board[s]] == by and KIND[board[s]] == "k" then return true end
   end
-  for _, set in ipairs({ { STRAIGHT, "r" }, { DIAGONAL, "b" } }) do
+  for _, set in ipairs(SLIDERS) do
     for _, d in ipairs(set[1]) do
       local x, y = f + d[1], r + d[2]
       while true do
@@ -191,7 +205,7 @@ local function attacked(board, sq, by)
         if not s then break end
         local p = board[s]
         if p ~= "." then
-          if side_of(p) == by and (p:lower() == set[2] or p:lower() == "q") then return true end
+          if SIDE[p] == by and (KIND[p] == set[2] or KIND[p] == "q") then return true end
           break
         end
         x, y = x + d[1], y + d[2]
@@ -216,6 +230,8 @@ end
 -- The moves of the side to move as the pieces go, its own king's safety
 -- not yet asked: { from, to, promo, castle (the rook's from and to), ep
 -- (the square of the pawn taken) }.
+local PROMOTIONS = { "q", "r", "b", "n" }
+
 local function pseudo_moves(P)
   local moves, board, side = {}, P.board, P.turn
   local function add(from, to, extra)
@@ -228,12 +244,12 @@ local function pseudo_moves(P)
   for from = 1, 64 do
     local p = board[from]
     if p ~= "." and side_of(p) == side then
-      local kind, f, r = p:lower(), file_of(from), rank_of(from)
+      local kind, f, r = KIND[p], file_of(from), rank_of(from)
       if kind == "p" then
         local dir, start, last = side == "w" and 1 or -1, side == "w" and 1 or 6, side == "w" and 7 or 0
         local function pawn_to(to, extra)
           if rank_of(to) == last then
-            for _, q in ipairs({ "q", "r", "b", "n" }) do
+            for _, q in ipairs(PROMOTIONS) do
               local e = { promo = q }
               if extra then for k, v in pairs(extra) do e[k] = v end end
               add(from, to, e)
@@ -248,7 +264,7 @@ local function pseudo_moves(P)
           local two = square(f, r + 2 * dir)
           if r == start and board[two] == "." then add(from, two) end
         end
-        for _, df in ipairs({ -1, 1 }) do
+        for _, df in ipairs(SIDEWAYS) do
           local to = square(f + df, r + dir)
           if to then
             if board[to] ~= "." and side_of(board[to]) ~= side then
@@ -299,6 +315,8 @@ local function pseudo_moves(P)
   return moves
 end
 
+local LOSE = { [5] = "KQ", [61] = "kq", [1] = "Q", [8] = "K", [57] = "q", [64] = "k" }
+
 -- The position after a move.
 local function play(P, m)
   local N = copy(P)
@@ -311,14 +329,15 @@ local function play(P, m)
     b[m.castle[2]], b[m.castle[1]] = b[m.castle[1]], "."
   end
   N.ep = 0
-  if p:lower() == "p" and math.abs(rank_of(m.to) - rank_of(m.from)) == 2 then
+  if KIND[p] == "p" and math.abs(rank_of(m.to) - rank_of(m.from)) == 2 then
     N.ep = (m.from + m.to) // 2
   end
   -- Castling rights go with a king or a rook that moves or is taken.
-  local lose = { [5] = "KQ", [61] = "kq", [1] = "Q", [8] = "K", [57] = "q", [64] = "k" }
-  for _, s in ipairs({ m.from, m.to }) do
-    for ch in (lose[s] or ""):gmatch(".") do
-      N.castle = N.castle:gsub(ch, "")
+  if N.castle ~= "" then
+    for _, s in ipairs({ m.from, m.to }) do
+      for ch in (LOSE[s] or ""):gmatch(".") do
+        N.castle = N.castle:gsub(ch, "")
+      end
     end
   end
   N.turn = other(P.turn)
@@ -446,8 +465,9 @@ end
 
 -- Starts puzzle n: the board laid as the player sees it, the position set,
 -- the other side's first move waiting.
-local function start(n)
+local function start(n, again)
   local s = level.state
+  local misses, hints = s.misses or 0, s.hints or 0
   local P = puzzle(n)
   world.state.puzzle = n
   s.pos = parse_fen(P.fen)
@@ -458,8 +478,11 @@ local function start(n)
   s.ply = 1                 -- the next move of the puzzle's line
   s.phase, s.wait = "intro", INTRO
   s.chosen, s.hint, s.misses, s.hints = nil, 0, 0, 0
-  s.anim, s.word, s.word_left, s.last = nil, nil, 0, nil
-  s.history, s.legal, s.toppled = {}, {}, nil
+  if again then s.misses, s.hints = misses, hints end
+  s.made, s.off, s.think = 0, false, nil   -- the player's moves this try; off the line; the other side's search
+  s.anim, s.last = nil, nil
+  if not again then s.word, s.word_left = nil, 0 end
+  s.legal, s.toppled = {}, nil
   s.cursor = s.cursor or { 4, 1 }
   level.camera:look_at(CX, CY)
   face_side(s)
@@ -479,13 +502,6 @@ local function glide(s, m, after)
     list[2] = { thing = s.pieces[m.castle[1]], from = m.castle[1], to = m.castle[2], hop = LIFT }
   end
   s.anim = { list = list, t = 0, move = copy_move(m), after = after }
-  s.phase = "anim"
-end
-
--- A move that is not the puzzle's: out and back again.
-local function slide_back(s, m)
-  local p = s.pos.board[m.from]
-  s.anim = { list = { { thing = s.pieces[m.from], from = m.from, to = m.to, hop = HOP[NAMES[p:lower()]] or LIFT, back = true } }, t = 0 }
   s.phase = "anim"
 end
 
@@ -538,14 +554,133 @@ local function begin_turn(s)
   s.phase = "turn"
   s.chosen, s.hint = nil, 0
   legal_list(s)
-  s.history[#s.history + 1] = { pos = copy(s.pos), ply = s.ply, last = s.last and { s.last[1], s.last[2] } }
 end
 
--- The other side plays the puzzle's next move.
+-- The other side's search, off the line. Can the side to move mate at
+-- once?
+local function can_move(P)
+  for _, m in ipairs(pseudo_moves(P)) do
+    if not in_check(play(P, m), P.turn) then return true end
+  end
+  return false
+end
+
+local function mate_in_one(P)
+  local me = P.turn
+  for _, m in ipairs(pseudo_moves(P)) do
+    local N = play(P, m)
+    if not in_check(N, me) and in_check(N, N.turn) and not can_move(N) then return true end
+  end
+  return false
+end
+
+-- The moves of the side to move, those that check first (a mate in two
+-- mostly begins with one), each with the position after it.
+local function checks_first(P)
+  local checks, rest = {}, {}
+  for _, m in ipairs(legal_moves(P)) do
+    local N = play(P, m)
+    local list = in_check(N, N.turn) and checks or rest
+    list[#list + 1] = { m = m, after = N }
+  end
+  for _, x in ipairs(rest) do checks[#checks + 1] = x end
+  return checks
+end
+
+local VALUE = { p = 1, n = 3, b = 3, r = 5, q = 9, k = 0 }
+
+-- The other side's replies in the order it weighs them: a mate first, then
+-- what takes the most, then the rest as the rules list them.
+local function replies_in_order(P)
+  local scored = {}
+  for i, m in ipairs(legal_moves(P)) do
+    local N = play(P, m)
+    local worth = VALUE[KIND[P.board[m.to]] or "k"] or 0
+    if m.ep then worth = 1 end
+    if in_check(N, N.turn) and not can_move(N) then worth = 100 end
+    scored[#scored + 1] = { text = uci(m), worth = worth, i = i }
+  end
+  table.sort(scored, function(a, b)
+    if a.worth ~= b.worth then return a.worth > b.worth end
+    return a.i < b.i
+  end)
+  local out = {}
+  for i, x in ipairs(scored) do out[i] = x.text end
+  return out
+end
+
+-- A search begun: the replies to weigh, the depth (the player's mates in
+-- one, or in two too), where it stands (reply, the player's move after it,
+-- the other side's answer to that) and the reply chosen once it is done.
+local function begin_search(s)
+  local left = puzzle().mate - s.made
+  s.think = { replies = replies_in_order(s.pos), depth = left >= 2 and 2 or 1, reply = 1, move = 1, answer = 1 }
+end
+
+-- Searches on for at most SEARCH_STEPS mates in one: the first reply after
+-- which the player has no mate within the depth is chosen; none such, the
+-- first of all (the player then has a mate, and may find it).
+local function think(s)
+  local t = s.think
+  local steps = 0
+  while not t.chosen do
+    if t.reply > #t.replies then
+      t.chosen = t.replies[1]
+      return
+    end
+    local R = play(s.pos, find_move(s.pos, t.replies[t.reply]))
+    local unsafe
+    if t.depth == 1 then
+      steps = steps + 1
+      unsafe = R.turn == s.player and mate_in_one(R)
+      if not unsafe then t.chosen = t.replies[t.reply] end
+    else
+      local moves = checks_first(R)
+      local x = moves[t.move]
+      if not x then
+        t.chosen = t.replies[t.reply]   -- no move of the player mates in two
+      else
+        local N = x.after
+        local answers = legal_moves(N)
+        if #answers == 0 then
+          if in_check(N, N.turn) then unsafe = true else t.move, t.answer = t.move + 1, 1 end
+        elseif t.answer > #answers then
+          unsafe = true                  -- every answer lets the player mate
+        else
+          steps = steps + 1
+          if mate_in_one(play(N, answers[t.answer])) then
+            t.answer = t.answer + 1
+          else
+            t.move, t.answer = t.move + 1, 1
+          end
+        end
+      end
+    end
+    if unsafe then t.reply, t.move, t.answer = t.reply + 1, 1, 1 end
+    if steps >= SEARCH_STEPS then return end
+  end
+end
+
+-- The other side plays: the puzzle's next move on the line, else what its
+-- search chose.
 local function answer(s)
-  local m = find_move(s.pos, puzzle().moves[s.ply])
-  s.ply = s.ply + 1
+  local m
+  if s.off then
+    m = find_move(s.pos, s.think.chosen)
+    s.think = nil
+  else
+    m = find_move(s.pos, puzzle().moves[s.ply])
+    s.ply = s.ply + 1
+  end
   glide(s, m, "turn")
+end
+
+-- A try that did not mate: said, counted, and the puzzle begins again.
+local function fail(s, text)
+  s.misses = s.misses + 1
+  s.phase, s.wait = "failed", FAILED
+  tell(s, text)
+  level:sound("miss", s.pieces[king_square(s.pos.board, s.player)])
 end
 
 -- Which way the mated king falls: onto a free square beside it on the
@@ -569,18 +704,10 @@ end
 
 -- Where a gliding piece is on the board, and how high over it.
 local function gliding(a, part)
-  local span = part.back and GLIDE * 2 or GLIDE
   local x0, y0 = spot(part.from)
   local x1, y1 = spot(part.to)
-  local k = math.min(1, a.t / span)
-  local lift
-  if part.back then
-    k = 1 - math.abs(1 - 2 * k)          -- out and back
-    lift = LIFT * 4 * k * (1 - k)
-    k = k * 0.7
-  else
-    lift = part.hop * 4 * k * (1 - k)
-  end
+  local k = math.min(1, a.t / GLIDE)
+  local lift = part.hop * 4 * k * (1 - k)
   local e = k * k * (3 - 2 * k)            -- eased
   return x0 + (x1 - x0) * e, y0 + (y1 - y0) * e, lift
 end
@@ -637,9 +764,8 @@ end
 local function step_glide(s)
   local a = s.anim
   a.t = a.t + 1
-  local span = a.list[1].back and GLIDE * 2 or GLIDE
   -- what the move takes goes as the piece reaches it, never inside it
-  local taken = not a.list[1].back and taken_square(s, a.move)
+  local taken = taken_square(s, a.move)
   if taken and s.pieces[taken] then
     local mx, my = gliding(a, a.list[1])
     local tx, ty = spot(taken)
@@ -648,47 +774,44 @@ local function step_glide(s)
       s.pieces[taken] = nil
     end
   end
-  if a.t < span then return end
-  if a.list[1].back then
-    s.anim = nil
-    s.phase = "turn"
-    return
-  end
+  if a.t < GLIDE then return end
   land(s, a.move)
   local after = a.after
   s.anim = nil
-  if mated(s.pos) then
+  if mated(s.pos) and s.pos.turn ~= s.player then
     s.phase, s.wait = "solved", SOLVED
     s.toppled = fall_way(s, king_square(s.pos.board, s.pos.turn))
     tell(s, "CHECKMATE!")
     level:sound("mate", s.pieces[s.toppled.square])
     score(s)
+  elseif mated(s.pos) then
+    s.toppled = fall_way(s, king_square(s.pos.board, s.pos.turn))
+    fail(s, "YOU ARE MATED")
   elseif after == "answer" then
-    s.phase, s.wait = "thinking", WAIT
+    s.made = s.made + 1
+    if s.made >= puzzle().mate then
+      fail(s, "NO MATE IN")
+    else
+      s.phase, s.wait = "thinking", WAIT
+      if s.off then begin_search(s) end
+    end
+  elseif #legal_moves(s.pos) == 0 then
+    fail(s, "NO MATE IN")             -- the player has no move left
   else
     begin_turn(s)
   end
 end
 
--- The player's move: the puzzle's, or any mate on its last, or a miss.
+-- The player's move: any legal one. The puzzle's keeps to the line, any
+-- other leaves it for good (a mate ends the puzzle anyway).
 local function try(s, m)
-  local line = puzzle().moves
-  local wanted = line[s.ply]
-  local right = uci(m) == wanted
-  if not right and m.promo and wanted and uci(m):sub(1, 4) == wanted:sub(1, 4) then
-    right = false        -- another piece than the puzzle's: a miss
-  end
-  if right or mated(play(s.pos, m)) then
+  if not s.off and uci(m) == puzzle().moves[s.ply] then
     s.ply = s.ply + 1
-    s.chosen = nil
-    glide(s, m, "answer")
   else
-    s.misses = s.misses + 1
-    tell(s, "NO MATE THAT WAY")
-    level:sound("miss", s.pieces[m.from])
-    s.chosen = nil
-    slide_back(s, m)
+    s.off = true
   end
+  s.chosen = nil
+  glide(s, m, "answer")
 end
 
 -- The moves of the piece on a square.
@@ -731,19 +854,6 @@ local function choose(s, sq)
   else
     s.chosen = nil
   end
-end
-
--- Takes the last move and its answer back.
-local function undo(s)
-  if #s.history < 2 then return end
-  table.remove(s.history)
-  local h = s.history[#s.history]
-  s.pos, s.ply = copy(h.pos), h.ply
-  s.last = h.last and { h.last[1], h.last[2] }
-  set_pieces(s)
-  table.remove(s.history)
-  begin_turn(s)
-  level:sound("pick", s.pieces[king_square(s.pos.board, s.player)], 0.5)
 end
 
 -- The square the pointer is over: the piece drawn there, else the board.
@@ -824,7 +934,11 @@ local function tick()
     s.toppled.t = s.toppled.t + 1      -- the mated king falls over (arrange, on_draw)
   end
 
-  if input:pressed("restart") then return start(n) end
+  if input:pressed("restart") then
+    -- a try given up counts as one that failed
+    if s.made > 0 and s.phase ~= "solved" then s.misses = s.misses + 1 end
+    return start(n, true)
+  end
   local reachable = math.min(#world.state.run, world.state.best + 1)
   if input:pressed("next") then
     if n < reachable then return go_to(n + 1) end
@@ -834,7 +948,13 @@ local function tick()
 
   if s.phase == "intro" or s.phase == "thinking" then
     s.wait = s.wait - 1
-    if s.wait <= 0 then answer(s) end
+    if s.think and not s.think.chosen then think(s) end
+    if s.wait <= 0 and not (s.think and not s.think.chosen) then answer(s) end
+  elseif s.phase == "failed" then
+    s.wait = s.wait - 1
+    if s.wait <= 0 or (s.wait < FAILED - 40 and input:pressed("choose")) then
+      return start(n, true)
+    end
   elseif s.phase == "anim" then
     step_glide(s)
   elseif s.phase == "solved" then
@@ -847,8 +967,7 @@ local function tick()
       return go_to(n + 1)
     end
   elseif s.phase == "turn" then
-    if input:pressed("undo") then return undo(s) end
-    if input:pressed("hint") then
+    if input:pressed("hint") and not s.off then
       if s.hint < 2 then
         s.hint = s.hint + 1
         s.hints = s.hints + 1
@@ -929,15 +1048,21 @@ function on_draw(frame)
 
   local white, quiet, gold = { 236, 228, 210 }, { 150, 138, 120 }, { 255, 214, 90 }
   frame:text(("%s %d/%d  %s"):format(say("PUZZLE"), world.state.puzzle, #world.state.run, say(GROUP_NAMES[P.group])), 4, 4, white)
-  frame:text(("%s %d"):format(say("MATE IN"), P.mate), 4, 13, gold)
+  local mate = ("%s %d"):format(say("MATE IN"), P.mate)
+  if (s.made or 0) > 0 and s.phase ~= "failed" and s.phase ~= "solved" then
+    mate = ("%s  %d %s"):format(mate, P.mate - s.made, say("LEFT"))
+  end
+  frame:text(mate, 4, 13, gold)
   frame:text(say(s.player == "w" and "WHITE TO MOVE" or "BLACK TO MOVE"), 4, 22, white)
   -- the score and how it went, top right
   local right = function(text, y, color) frame:text(text, frame.width - 4 - frame:text_width(text), y, color) end
   right(("%s %06d"):format(say("SCORE"), player.state.score), 4, gold)
   right(("%s %d  %s %d"):format(say("MISSES"), s.misses, say("HINTS"), s.hints), 13, quiet)
   if s.word_left > 0 and s.word then
-    local color = s.word == "NO MATE THAT WAY" and { 240, 120, 100 } or gold
-    frame:text(say(s.word), 4, 35, color)
+    local text, color = say(s.word), gold
+    if s.word == "NO MATE IN" or s.word == "YOU ARE MATED" then color = { 240, 120, 100 } end
+    if s.word == "NO MATE IN" then text = ("%s %d"):format(text, P.mate) end
+    frame:text(text, 4, 35, color)
   end
   local h = frame.height
   frame:text(("LICHESS.ORG/TRAINING/%s  %s"):format(P.id, say("FROM LICHESS.ORG, CC0")), 4, h - 10, { 110, 100, 90 })

@@ -1,0 +1,47 @@
+# Voxcade replay: Checkmate, 700 ticks, quit, score 750
+version = 1
+game = "Checkmate"
+fingerprint = "680df1084f475794"
+ticks = 700
+outcome = "quit"
+score = 750
+input = "none:75;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:60;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:120;choose:1;none:80;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;choose:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:66;choose:1;none:1;left:1;none:1;choose:1;none:242"
+checks = ["5f7129b3cf13a0c6", "e347693766c7c053", "8f767b44d8cfa856", "dba5e7bcff0bcc6b", "d29314154bdb51c6", "06184d0f478c37e9", "058da300290105ba", "ca87c57ba0c43c27", "948d8f30bd082144", "950490a55b4f79ed", "46175fdfc63c033d"]
+final_state = "9e99d98ed5a57bd5"
+
+[fingerprint_parts]
+"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_king.vvx" = "46f29896e29ffa58"
+"black_knight.vvx" = "f4189c6e5441d9c5"
+"black_pawn.vvx" = "f49794739fc8aa13"
+"black_queen.vvx" = "7f428ddb87b655f6"
+"black_rook.vvx" = "1b1228671194ff18"
+"board.vvx" = "7b96eb052bc8504a"
+"conf.lua" = "23d7d512644b2c15"
+"main.lua" = "1391addd47f43978"
+music = "51744d52e9292cf4"
+"puzzles.txt" = "c76865c791b8d3ad"
+"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_king.vvx" = "dd57593645de7c5b"
+"white_knight.vvx" = "8d95024052c57bae"
+"white_pawn.vvx" = "1efed30d50ea9fca"
+"white_queen.vvx" = "ab2c255313ff10c5"
+"white_rook.vvx" = "80cb296f5047153a"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+choose = "SPACE"
+hint = "H"
+next = "N"
+pause = "ESCAPE"
+previous = "B"
+restart = "R"
+turn = "MOUSE RIGHT"
+turn_left = "Q"
+turn_right = "E"
+zoom_in = "WHEEL UP"
+zoom_out = "WHEEL DOWN"

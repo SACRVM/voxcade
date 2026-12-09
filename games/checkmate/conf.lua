@@ -43,10 +43,9 @@ function conf(c)
   -- The mouse picks a piece and its square; the keys and a pad move a
   -- cursor over the board.
   c.pointer = "system"
-  c.actions = { "choose", "undo", "restart", "hint", "next", "previous", "turn_left", "turn_right", "turn", "zoom_in", "zoom_out" }
+  c.actions = { "choose", "restart", "hint", "next", "previous", "turn_left", "turn_right", "turn", "zoom_in", "zoom_out" }
   c.keys = {
     choose = { "Space", "Return", "mouse_left" },
-    undo = { "Z", "Y", "Backspace" },   -- Z and Y: the key says Z on US and German keyboards alike
     restart = { "R" },
     hint = { "H" },
     next = { "N" },
@@ -59,7 +58,6 @@ function conf(c)
   }
   c.pad = {
     choose = { "south" },
-    undo = { "east" },
     restart = { "back" },
     hint = { "north" },
     next = { "rightshoulder" },

@@ -218,15 +218,22 @@ shooter's things stay in `src/shooter/`.
 - Play More Blood: `cargo run --release -- run games/moreblood`; Sokovox:
   `-- run games/sokovox` (its models: `python3 tools/gen_sokovox.py`; a
   `shot --input "next:1;none:1;..."` reaches any level); Checkmate (chess
-  puzzles, mate in two to five, Lua alone: `-- run games/checkmate`; 240
+  puzzles, mate in two to eight, Lua alone: `-- run games/checkmate`; 240
   puzzles from the Lichess database, CC0, in `puzzles.txt`, three groups
   of 80 by rating (`GROUPS`), a run 10 of each drawn by `world.seed` in
   its first tick (the seed comes after `on_world_start`; `math.random` is
   the same every run), easy first; the board 12 voxels thick, the
   player's colour inlaid along the side it plays from (`board.vvx`'s
   frames 0 and 1); the rules of
-  chess in `main.lua`, the other side answering by the puzzle's line, a
-  miss sliding back, any mate on the last move; the board a model on
+  chess in `main.lua`, every legal move played, the other side
+  answering by the puzzle's line while the player keeps to it, off it by
+  its own search (`think`, `SEARCH_STEPS` mates in one a tick: no mate in
+  one, or in two with two moves or more left, for the player after its
+  reply; the mates up to four and most of the fives searched in full
+  offline, 2026-12-09: off the line nothing mates in the moves left), a try whose moves are spent unmated a miss
+  and the puzzle again, no UNDO (the owner's, 2026-12-09: no trying
+  about), any mate on the last move; a puzzle's count the player's moves
+  in its line (Lichess's "mate in five" is five or more, up to eight); the board a model on
   black ground, still, the camera going round its middle (`frame:camera`'s
   `yaw`, `pitch`, `width`): Q and E, the right stick, the right mouse
   button dragged round and up and down, the wheel, `=`/`-` and the

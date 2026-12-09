@@ -1,13 +1,13 @@
 # Voxcade replay: Checkmate, 478 ticks, won, score 1250
 version = 1
 game = "Checkmate"
-fingerprint = "7def2f6fd1b22ef2"
+fingerprint = "99a09963cbb70597"
 ticks = 478
 outcome = "won"
 score = 1250
 input = "none:75;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;down:1;none:1;choose:1;none:66;choose:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;choose:1;none:66;choose:1;none:1;down:1;none:1;choose:1;none:236"
-checks = ["ffa617cf47aa5889", "831968cb2d7c47f2", "62d9c7a77a2d81c9", "c93798429077882b", "234f0fb28901412b", "c07e608d351b0605", "f60ac739dac394c7"]
-final_state = "d735419a5d768dae"
+checks = ["cce09e2a404b4d2c", "1681d646e8c439d7", "b21b05b2cbd033e9", "8f17ab277d5b9bc9", "fed9edfd68ba6f4f", "07f75a7148104f1c", "26c907d6b3ed0147"]
+final_state = "1ff994113e95deef"
 scenario = "last_puzzle"
 
 [fingerprint_parts]
@@ -18,10 +18,10 @@ scenario = "last_puzzle"
 "black_queen.vvx" = "7f428ddb87b655f6"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "7b96eb052bc8504a"
-"conf.lua" = "999cbf2cee876232"
-"main.lua" = "8631204898e302dc"
+"conf.lua" = "23d7d512644b2c15"
+"main.lua" = "1391addd47f43978"
 music = "51744d52e9292cf4"
-"puzzles.txt" = "f157608c9a7ce9d7"
+"puzzles.txt" = "c76865c791b8d3ad"
 "scenarios/last_puzzle.lua" = "da2aa934aac57139"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"
 "white_king.vvx" = "dd57593645de7c5b"
