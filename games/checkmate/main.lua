@@ -1023,13 +1023,11 @@ function on_draw(frame)
   end
   if s.phase == "turn" and s.chosen then
     mark(frame, s, s.chosen, "ring_gold")
-    if s.hint < 1 or s.hint >= 2 then
-      for _, m in ipairs(moves_from(s, s.chosen)) do
-        if s.pos.board[m.to] ~= "." then
-          mark(frame, s, m.to, "corners_green")
-        else
-          mark(frame, s, m.to, "dot_green")
-        end
+    for _, m in ipairs(moves_from(s, s.chosen)) do
+      if s.pos.board[m.to] ~= "." then
+        mark(frame, s, m.to, "corners_green")
+      else
+        mark(frame, s, m.to, "dot_green")
       end
     end
     if s.hint >= 2 then

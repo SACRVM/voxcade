@@ -1,7 +1,7 @@
 # Voxcade replay: Checkmate, 300 ticks, quit, score 0
 version = 1
 game = "Checkmate"
-fingerprint = "5503e95e44d2ed89"
+fingerprint = "66bf90b53aa57930"
 ticks = 300
 outcome = "quit"
 score = 0
@@ -19,7 +19,7 @@ scenario = "group_three"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "7b96eb052bc8504a"
 "conf.lua" = "23d7d512644b2c15"
-"main.lua" = "e10fd5e33db3bd09"
+"main.lua" = "39c53091eba88181"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "aa61dbc39f693c79"
 "scenarios/group_three.lua" = "02ce74ca095fe0ab"
