@@ -1,13 +1,13 @@
-# Voxcade replay: Checkmate, 700 ticks, quit, score 750
+# Voxcade replay: Checkmate, 695 ticks, quit, score 750
 version = 1
 game = "Checkmate"
-fingerprint = "680df1084f475794"
-ticks = 700
+fingerprint = "87319039c87f7756"
+ticks = 695
 outcome = "quit"
 score = 750
-input = "none:75;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:60;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:120;choose:1;none:80;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;choose:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:66;choose:1;none:1;left:1;none:1;choose:1;none:242"
-checks = ["5f7129b3cf13a0c6", "e347693766c7c053", "8f767b44d8cfa856", "dba5e7bcff0bcc6b", "d29314154bdb51c6", "06184d0f478c37e9", "058da300290105ba", "ca87c57ba0c43c27", "948d8f30bd082144", "950490a55b4f79ed", "46175fdfc63c033d"]
-final_state = "9e99d98ed5a57bd5"
+input = "none:75;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:61;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:221;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;choose:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:66;choose:1;none:1;left:1;none:1;choose:1;none:216"
+checks = ["5f7129b3cf13a0c6", "e347693766c7c053", "fec8bc599c0ee5d8", "ca11e6ca81762102", "2caa133b78773cbc", "42fa6e5a11583ab4", "260ad2092d15bd95", "9afff7fedd4fab03", "6766b5fbb1ec0a70", "cada09154b728b5c", "8d222ef90848e6c8"]
+final_state = "0a1f8553cd14e368"
 
 [fingerprint_parts]
 "black_bishop.vvx" = "a1071dd3b8eac16d"
@@ -20,7 +20,7 @@ final_state = "9e99d98ed5a57bd5"
 "conf.lua" = "23d7d512644b2c15"
 "main.lua" = "1391addd47f43978"
 music = "51744d52e9292cf4"
-"puzzles.txt" = "c76865c791b8d3ad"
+"puzzles.txt" = "aa61dbc39f693c79"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"

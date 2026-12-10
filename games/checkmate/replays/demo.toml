@@ -1,13 +1,13 @@
-# Voxcade replay: Checkmate, 2432 ticks, quit, score 3500
+# Voxcade replay: Checkmate, 2064 ticks, quit, score 3500
 version = 1
 game = "Checkmate"
-fingerprint = "680df1084f475794"
-ticks = 2432
+fingerprint = "87319039c87f7756"
+ticks = 2064
 outcome = "quit"
 score = 3500
-input = "none:130;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:122;choose:1;none:30;left:1;none:10;choose:1;none:346;left:1;none:10;down:1;none:10;choose:1;none:30;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:122;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;choose:1;none:122;choose:1;none:30;right:1;none:10;choose:1;none:346;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:30;up:1;none:10;up:1;none:10;choose:1;none:122;right:1;none:10;down:1;none:10;choose:1;none:30;left:1;none:10;up:1;none:10;choose:1;none:122;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:30;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:216"
-checks = ["5f7129b3cf13a0c6", "4ac2b5497e5c989b", "d7fc1c12e1a005fe", "9021575c8453d006", "43b618ed4c285d11", "52e4a6bed12c9626", "edc42af51f51663e", "0a8d8f4cc3fba7d7", "a83f4c1fd3ca9858", "23cb0f5953b5b7a9", "59e5bdec51d3d094", "5bd8af54e29b34ac", "dd05ccbd0745cfce", "f0c8180d074eb6c7", "7d9a52fac7ea21e8", "ae559bb81c343851", "eef66a35314dae35", "5c90a3687d465aaa", "80fcb75f59a2cf8a", "db57d5a31ec36000", "94079d22ed2663d6", "dc22057ea0fb66bf", "29f135994286bd91", "82b72f4d9bdc6ac1", "7c33d7220cd8d918", "62799ef678d0b000", "0f58f1c0722105ec", "acdd00312401f3a5", "f11d380f15a12469", "e02c39ae4dbcdd8c", "fd6f851b9a3c7498", "2a4d1721f0339593", "02b8b456dc114a03", "1c0ff390e9c59f59", "50479b3b9278448a", "3149d440afbf07e4", "8bef03a5f0054f9d", "e238552f782828bb", "71e078c602fe7cc8", "5e75ca73eb9e60cc"]
-final_state = "d81c7bb65cd1fcc7"
+input = "none:130;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;choose:1;none:10;left:1;none:10;choose:1;none:355;left:1;none:10;down:1;none:10;choose:1;none:10;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:75;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;choose:1;none:10;right:1;none:10;choose:1;none:355;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;right:1;none:10;down:1;none:10;choose:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:75;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:225"
+checks = ["5f7129b3cf13a0c6", "4ac2b5497e5c989b", "d7fc1c12e1a005fe", "afcb7722c2364ba9", "273ac4a5657e85ef", "b9bfcc8264093759", "7edf18d1dcb74d30", "d2d65079c73f2f65", "91b1f18df4c02ab3", "b795fcb2d9e6ae18", "e5ec4f9fd0bc64ba", "31543234e035b856", "50a47a630e443e4a", "e20b868458bad706", "b6cf3f5d161ec2c6", "0d9dbd94f376f1a2", "2ab9d907c574b5ad", "9f16d428d7901db9", "69545d583c4ed3a2", "1c08ee3a6d5feba6", "df34b96c23fe761a", "9a1b3273a01523c0", "8a636d8c568003c1", "dbe5dbba85b638b6", "ce9105131c33a6b5", "58b6406982ab6053", "5117c0434ebcd7f4", "b435e1a7e50af6ad", "eebd68a64cb3c9ba", "32a73c06ca60eabf", "83dbd9ed27526ad9", "f4464ac699e39f95", "882848f463410d82", "2ea12069e6072434"]
+final_state = "fae0e90b6ff29053"
 
 [fingerprint_parts]
 "black_bishop.vvx" = "a1071dd3b8eac16d"
@@ -20,7 +20,7 @@ final_state = "d81c7bb65cd1fcc7"
 "conf.lua" = "23d7d512644b2c15"
 "main.lua" = "1391addd47f43978"
 music = "51744d52e9292cf4"
-"puzzles.txt" = "c76865c791b8d3ad"
+"puzzles.txt" = "aa61dbc39f693c79"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"
@@ -43,6 +43,5 @@ restart = "R"
 turn = "MOUSE RIGHT"
 turn_left = "Q"
 turn_right = "E"
-undo = "Z"
 zoom_in = "WHEEL UP"
 zoom_out = "WHEEL DOWN"

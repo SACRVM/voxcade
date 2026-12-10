@@ -1,15 +1,14 @@
 -- Checkmate: chess puzzles in voxels. Each puzzle begins with the other
--- side's move, then the player mates in two to eight. Any legal move is
+-- side's move, then the player mates in two or three. Any legal move is
 -- played. While the player keeps to the puzzle's line (Lichess's database,
 -- puzzles.txt) the other side answers as the puzzle says, its best
 -- defence; on the last move any mate counts. Off the line the other side
 -- thinks for itself: it looks for a reply after which the player has no
 -- mate in one, or in two while two moves or more are left (`think`, a
--- little every tick). The puzzles' mates up to four and most of the
--- fives were searched in full (2026-12-09): off the line no player's move
--- mates in the moves left, so a move off the line loses the puzzle
--- against a perfect defence, and the defence here is perfect for a mate
--- in two and three. A try that has not
+-- little every tick). Every puzzle was searched in full (2026-12-10):
+-- off the line no player's move mates in the moves left, so a move off
+-- the line loses the puzzle against a perfect defence, and the defence
+-- here is perfect for a mate in two and three. A try that has not
 -- mated when its moves are spent (or that the other side mates) counts as
 -- a miss and the puzzle begins again. The rules of chess are here in full
 -- (castling, en passant, promotion).
