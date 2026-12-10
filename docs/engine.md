@@ -386,7 +386,7 @@ game's settings are code (the user's choice: "nur im Code, fertig").
   `sounds/` is a plain mistake pointing to `samples/`, where the
   recordings a song's instruments play lie), called by its file's name (`level:sound("coin", at)`, a kind's `sound =
   "coin"`). Its words are one register with MML's instruments
-  (`src/audio/words.rs`), a word both know meaning the same in both. A
+  (`mml-engine/src/words.rs`), a word both know meaning the same in both. A
   mistake names the file, the line and the word. The engine's and the
   kits' own sounds are files of the same kind built in
   (`src/audio/sounds/`, `src/shooter/sounds/`, `src/platformer/sounds/`);
@@ -394,13 +394,13 @@ game's settings are code (the user's choice: "nur im Code, fertig").
   it. `c.sounds` in `conf.lua` is refused (`voxcade sounds GAME
   --to-files` writes an older game's as files). Sounds count for no
   replay: they are in neither the fingerprint nor the state hash.
-- **Music** (`src/audio/music/`): a song is MML text (the format at the
-  top of `src/audio/music/mod.rs`, HELP's "A SONG IN MML"), played by
+- **Music** (`mml-engine/src/music/`): a song is MML text (the format at the
+  top of `mml-engine/src/music/mod.rs`, HELP's "A SONG IN MML"), played by
   SID-like voices and by two voices that sing: `@vox singer`, the clear
   one, a cascade/parallel formant synthesizer after Klatt with a glottal
   pulse and formants gliding by their consonants' loci
-  (`src/audio/music/clear.rs`), and `@vox voice`, the first and rougher
-  (`src/audio/music/voice.rs`); a quoted text
+  (`mml-engine/src/music/clear.rs`), and `@vox voice`, the first and rougher
+  (`mml-engine/src/music/voice.rs`); a quoted text
   before a note the syllable that note sings, in phonemes split by
   spaces (`"s ae ng" e4`: the vowel on the beat, the consonants before
   it just before, the ones after it ending where the note is let go; a

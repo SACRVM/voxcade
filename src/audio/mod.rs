@@ -7,13 +7,16 @@
 //! the same kind built in; a game's file of the same name replaces one.
 //! Sounds are placed in stereo by where they happen on screen.
 
-pub mod limiter;
-pub mod loudness;
-pub mod music;
+pub mod language;
 pub mod picture;
 pub mod sound;
-pub mod synth;
-pub mod words;
+
+// The music, the synthesizer's waves, the instrument words, the limiter and
+// the loudness meter are the crate `mml-engine`'s.
+pub use mml_engine::{limiter, loudness, music, synth, words};
+
+#[cfg(test)]
+mod song_tests;
 
 #[cfg(test)]
 mod hardening_tests;
@@ -115,7 +118,7 @@ impl Voice {
 }
 
 /// A stolen voice fades out over 5 ms.
-const STEAL_FADE: usize = SAMPLE_RATE as usize / 200;
+use mml_engine::STEAL_FADE;
 
 /// Mixes the music and the sounds that are playing; runs in the audio thread.
 pub struct Mixer {

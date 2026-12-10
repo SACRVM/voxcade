@@ -1,8 +1,10 @@
 //! The documentation names files, tests and commands; a name that no longer
 //! exists is drift. Every backticked `src/...` path in CLAUDE.md, README.md, CONTRIBUTING.md, `docs/*.md` and the skills must
-//! exist; every test named after the word "test" or "tests" (a list
-//! joined by commas or "and") must be a `fn` somewhere under `src/`,
-//! `tests/` or `examples/`; every `voxcade …` example in README.md,
+//! exist, and every `mml-engine/src/...` path in the crate `mml-engine`
+//! (the music, found by `cargo metadata`); every test named after the word
+//! "test" or "tests" (a list joined by commas or "and") must be a `fn`
+//! somewhere under `src/`, `tests/` or `examples/`, or under the crate's
+//! `src/`; every `voxcade …` example in README.md,
 //! CONTRIBUTING.md and `dist/*.txt` must be a command line the program
 //! takes, naming files of the repository that are there.
 
@@ -20,6 +22,15 @@ fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
             out.push(path);
         }
     }
+}
+
+/// The folder of the crate `mml-engine` as Cargo has it (a path or a git
+/// checkout).
+fn engine_root() -> PathBuf {
+    let out = std::process::Command::new(env!("CARGO")).args(["metadata", "--format-version", "1", "--offline"]).current_dir(ROOT).output().expect("cargo metadata");
+    let meta: serde_json::Value = serde_json::from_slice(&out.stdout).expect("cargo metadata's JSON");
+    let package = meta["packages"].as_array().unwrap().iter().find(|p| p["name"] == "mml-engine").expect("the crate mml-engine");
+    PathBuf::from(package["manifest_path"].as_str().unwrap()).parent().unwrap().to_path_buf()
 }
 
 fn documents() -> Vec<(String, String)> {
@@ -51,11 +62,19 @@ fn spans(line: &str) -> Vec<(usize, &str)> {
 
 #[test]
 fn the_paths_the_docs_name_exist() {
+    let engine = engine_root();
     let mut missing = Vec::new();
     for (doc, text) in documents() {
         for (n, line) in text.lines().enumerate() {
             for (_, span) in spans(line) {
                 for word in span.split(|c: char| c.is_whitespace() || c == ',' || c == ';') {
+                    if let Some(path) = word.strip_prefix("mml-engine/src/") {
+                        let path = path.split(':').next().unwrap_or("");
+                        if !engine.join("src").join(path.trim_end_matches('/')).exists() {
+                            missing.push(format!("{doc}:{}: mml-engine/src/{path}", n + 1));
+                        }
+                        continue;
+                    }
                     let Some(path) = word.strip_prefix("src/") else { continue };
                     let path = path.split(':').next().unwrap_or("");
                     // Patterns and placeholders name no one file.
@@ -78,6 +97,7 @@ fn the_tests_the_docs_name_exist() {
     for dir in ["src", "tests", "examples"] {
         rust_files(&Path::new(ROOT).join(dir), &mut files);
     }
+    rust_files(&engine_root().join("src"), &mut files);
     let code: String = files.iter().map(|f| std::fs::read_to_string(f).unwrap_or_default()).collect::<Vec<_>>().join("\n");
     let exists = |name: &str| code.contains(&format!("fn {name}("));
     let mut missing = Vec::new();

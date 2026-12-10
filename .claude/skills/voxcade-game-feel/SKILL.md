@@ -157,7 +157,7 @@ decay = 0.08
 volume = 0.22
 ```
 
-The words (`src/audio/words.rs`, one register with MML's instruments):
+The words (`mml-engine/src/words.rs`, one register with MML's instruments):
 `wave` square, saw, sine, triangle, noise; pitch `freq` (Hz) sliding
 `sweep` semitones over the sound; `attack`, `hold`, `decay` (seconds, 10
 at most together); `punch` (a loud start); `jump` and `jump_at` (one jump

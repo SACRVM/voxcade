@@ -52,6 +52,16 @@ halt; `api.rs` the API's register; `mod.rs` the game and `impl Game`, its
 own work by concern in `start.rs`, `calls.rs`, `course.rs`, `events.rs`,
 `seats.rs`, `saving.rs`, `hashing.rs`; `memory.rs` levels that
 remember), `src/mcp.rs` the MCP server.
+The music (MML, its player and mixer, the waves, the instrument words, the
+limiter, the loudness meter, the FFT) is the crate `mml-engine`, a project
+of its own beside this one (`../mml-engine`, MIT OR Apache-2.0, no word of
+Voxcade in it; the owner's, 2026-12-10, so DAWinci uses it too):
+`crate::audio` re-exports `music`, `synth`, `words`, `limiter`,
+`loudness`, the game's sounds (`SoundBank`, `sound.rs`), the speaker, the
+labelled spectrogram (`picture.rs`) and MML's help text
+(`src/audio/language.rs`) staying here. Its tests run in it (`cargo test`
+there), the repo's songs' here (`src/audio/song_tests.rs`); a game's files
+are a `SampleSource` (`Files`), `sim::DT` is its `TICK`.
 `src/vvx.rs` is the model format, `.vvx` (text: the format line, `size`,
 a `[palette]` of signs, `[[frame]]`s or `[[part]]`s with `layers`);
 `src/vox/` the models as the engine holds them (`VoxModel`, `Part`) and
@@ -1534,7 +1544,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   with a note's sweep as deep from it, `mix::NEXT_NOTE` latched in the
   voice's `Shape` as a note is taken up, `mix::NO_KNOB` refused saying
   why, a word the note's instrument lacks doing nothing; tests in
-  `audio/music/knob_tests.rs`); a level's fade holds no song, its
+  `mml-engine/src/music/knob_tests.rs`); a level's fade holds no song, its
   frames step the clock (`Game::music_step`; a replay recorded so says
   `fades = true` and takes the steps without a picture,
   `Session::fade_clock`): a fade of the picture is no fade of the music
@@ -1699,7 +1709,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   touching them; WAV files written
   for listening (`voxcade sounds`, `music`, films) are output, not a
   game's. Its words are one register with
-  MML's instruments (`src/audio/words.rs`, test
+  MML's instruments (`mml-engine/src/words.rs`, test
   `a_word_means_the_same_in_a_sound_and_an_instrument`): `hold` (not
   `sustain`, MML's level), `sweep` and `jump`/`jump_at` in semitones
   (the synth goes on in Hz and ratios inside, exactly). A mistake names
@@ -2104,7 +2114,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   `only_what_is_drawn_before_a_whole_model_lies_apart`,
   `metal_on_a_whole_hud_model_reads_as_metal`,
   `a_hud_model_fades_as_one_picture`, `a_flat_hud_model_fades_as_one_picture`.
-- Music is MML (`src/audio/music/`: `song.rs` `Song`, `Instrument`,
+- Music is MML (`mml-engine/src/music/`: `song.rs` `Song`, `Instrument`,
   `Timing`; `parse.rs` MML to `Song`, refusing an empty song, a channel
   with no notes and a non-letter channel; `player.rs` `Player`, voices,
   sidechain, bus; `echo.rs` the echoes (`#echo`, `music:mix`'s `echo`,
@@ -2146,7 +2156,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   (`Session::reload_samples`). `voxcade music FILE.mml` alone finds the
   `samples/` beside the `music/` folder it lies in, else beside the file
   (`headless::samples_beside`); the IDE's PLAY SONG reads the game
-  folder's. Tests `src/audio/music/sample_tests.rs`,
+  folder's. Tests `mml-engine/src/music/sample_tests.rs`,
   `src/lua/tests/samples.rs`; `games/drums/samples/thump.wav` (the
   engine's own render of a layered `@kick`) is the studio's `@thump`.
   The player's strips are boxed (`Player::lanes`: a mixer holds seven
@@ -2165,7 +2175,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   displaced at a seam too; with nowhere left, a `Residue` from its last
   frame), the new note on time and as if alone (the owner's crackle on a
   long kick, 2026-11-23: it was cut dead; a sung line goes on as ever;
-  tests in `audio/music/cut_tests.rs`); `Song::span` is exact, a fraction of a
+  tests in `mml-engine/src/music/cut_tests.rs`); `Song::span` is exact, a fraction of a
   sample too, its ends `LOOP_SLACK` samples before the bar lines so a
   note on the line, a sum of lengths, is never a sample off (a loop of
   the song's first bars so begins a little before 0); `Player::within`
@@ -2220,11 +2230,11 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   a C64 echo instead (`delay` in the import file), quiet: a third of the
   line's volume (two thirds sounded like the melody doubled, too much for
   the user).
-  Two voices sing: `singer` (`src/audio/music/clear.rs`, the clear one,
+  Two voices sing: `singer` (`mml-engine/src/music/clear.rs`, the clear one,
   the owner's wish 2026-11-20: words understood on first hearing; a
   glottal pulse, five formants, loci and voice onset times, a parallel
   branch for the hiss; its name is `clear::WAVE`) and `voice`
-  (`src/audio/music/voice.rs`, the first, kept to the sample: test
+  (`mml-engine/src/music/voice.rs`, the first, kept to the sample: test
   `the_voice_sings_as_pinned`; `singer`'s clusters, the owner's
   2026-11-20 "Schwester" and t, g: a coda ending where the next onset
   begins, a v as Klatt's voiced fricative, no step that clicks; then
@@ -2259,7 +2269,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   -60 dB in their time, the last 2 ms (`TAPER`) laid down straight; no
   sound file's words (their envelope is another). `music:mix` turns the
   first layer, but drive, cutoff, resonance the sum's where `=` states
-  them; `curve` no knob. Tests in `audio/music/layer_tests.rs`. A
+  them; `curve` no knob. Tests in `mml-engine/src/music/layer_tests.rs`. A
   layered kick is checked by the owner's kick meters (KNALL, BALLERN,
   BRUSTKORB; `ide::instrument::kick_meters`).
   Instruments that move (the owner's yes, 2026-11-25, to
@@ -2286,7 +2296,7 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   volume. `music:mix`: `detune`, `lfo_cutoff`, `lfo_volume` glide,
   `drive_end`, `drive_time`, `lfo_speed`, `lfo_beats` from the next note
   (the sum's where `=` states a drive or its end, an LFO's word),
-  `unison`, `lfo_wave` no knob. Tests in `audio/music/motion_tests.rs`.
+  `unison`, `lfo_wave` no knob. Tests in `mml-engine/src/music/motion_tests.rs`.
   The MML pulse wave is centred (no DC offset off duty 0.5, the owner's D6,
   2026-11-13; it changed the sound of End Boss slightly), so no song has
   thumps or lost headroom. MML refuses out-of-range values and names its

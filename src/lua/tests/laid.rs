@@ -135,7 +135,7 @@ fn a_mistake_in_laid_channels_halts_at_the_line() {
         ("music:play('drums', { channels = { K = 'c4 c4 c4' } })", "music:play: channel K lasts 3 beats: a laid channel fills whole bars of 4 beats"),
         ("music:play('drums', { channels = { K = 'c1', H = 'c1 c1' } })", "music:play: channel K fills 1 bar, channel H 2 bars"),
         ("music:play('drums', { channels = { K = 't90 c1' } })", "music:play: channel K, near 't90 c': t sets a channel's own tempo"),
-        ("music:play('drums', { channels = { V = '@v \"l a\" c1' } })", "@v sings (singer), which a channel a game lays does not yet"),
+        ("music:play('drums', { channels = { V = '@v \"l a\" c1' } })", "@v sings (singer), which a channel laid over a file of instruments does not yet"),
         ("music:play('drums', { channels = { KK = 'c1' } })", "music:play: a channel is a letter, A to Z or a to z, not \"KK\""),
         ("music:play('drums', { channels = { 'c1' } })", "music:play: a channel is a letter, A to Z or a to z, not 1"),
         ("music:play('drums', { channels = { K = 3 } })", "music:play: channel K is its notes as a text of MML, not 3"),

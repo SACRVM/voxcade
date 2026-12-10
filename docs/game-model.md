@@ -404,7 +404,7 @@ settings. Several players: `player` is seat 1, the others are in
   not a knob); a sound file's word or a slip is a mistake naming the
   word meant (`words::near`). Only heard, as the rest of a strip.
   Echoes, buses and levels (UNTZ's ask, the owner's yes, 2026-12-03;
-  `audio/music/echo.rs`): a strip's echo, `echo` (how loud its repeats,
+  `mml-engine/src/music/echo.rs`): a strip's echo, `echo` (how loud its repeats,
   0..1), `echo_time` (beats apart, 1/16 to 4, so it follows the tempo
   and `music.tempo`), `echo_feedback` (0..0.95) and `echo_tone` (0 each
   repeat darker to 1 hardly darker), gliding as the knobs do, `false`

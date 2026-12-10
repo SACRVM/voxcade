@@ -65,7 +65,7 @@ the earlier idea of separate editors that feel like a game (`engine.md`,
 | The IDE's MCP | The agent sees what the user sees and can show things. | `voxcade mcp` (step 4) |
 
 A sound is a file of the game, `sounds/NAME.toml` (a few numbers a line,
-in words shared with MML's instruments: `src/audio/words.rs`; no
+in words shared with MML's instruments: `mml-engine/src/words.rs`; no
 recordings: a sound is code or text, and a song's samples lie in `samples/`); over its text the sound maker (`src/ide/maker.rs`):
 a kind of sound to pick, a dice that only gives good ones, a few named
 faders, all writing the text. Songs open as text (MML) with a play key. A library of background songs ships with

@@ -12,7 +12,8 @@ use std::path::Path;
 use serde_json::{Value, json};
 
 use super::{arg, base64, prop, text};
-use crate::audio::music::{LANGUAGE, Samples, Song, SUM_WORDS};
+use crate::audio::language::LANGUAGE;
+use crate::audio::music::{Samples, Song, SUM_WORDS};
 use crate::audio::{SAMPLE_RATE, picture, words};
 
 /// What the handshake says.

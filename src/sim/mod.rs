@@ -23,7 +23,8 @@ use crate::rng::Rng;
 use crate::world::{Hold, World};
 
 pub const TICK_RATE: u32 = 60;
-pub const DT: f32 = 1.0 / TICK_RATE as f32;
+pub const DT: f32 = mml_engine::TICK;
+const _: () = assert!(DT == 1.0 / TICK_RATE as f32, "the music's tick is the simulation's");
 
 /// Largest piece a blast can cut loose. Anything bigger counts as grounded,
 /// which also bounds the search after each explosion.

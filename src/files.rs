@@ -236,6 +236,21 @@ impl Files {
     }
 }
 
+/// The music reads a game's samples through its files, sealed ones too.
+impl mml_engine::music::SampleSource for Files {
+    fn list(&self, folder: &Path) -> Vec<PathBuf> {
+        Files::list(self, folder)
+    }
+
+    fn size(&self, file: &Path) -> io::Result<u64> {
+        Files::size(self, file)
+    }
+
+    fn read(&self, file: &Path) -> io::Result<Vec<u8>> {
+        Files::read(self, file)
+    }
+}
+
 /// A path's parts with `/` between, as the game names a file on every
 /// system (`main.lua`, `levels/hall.toml`).
 pub fn slashed(path: &Path) -> String {

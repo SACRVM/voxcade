@@ -21,7 +21,7 @@ and edit, and which the running game plays anew on every save. The
 engine's voices are SID-like (pulse with width wobble, saw, triangle,
 sine, noise; envelopes, vibrato, sweeps, chords as fast arpeggios, the
 SID's filter, sidechain ducking). The format is described at the top of
-`src/audio/music/mod.rs`.
+`mml-engine/src/music/mod.rs`.
 
 You cannot listen. Everything you say about how a song sounds comes from
 its structure, its numbers and its spectrogram; say so, and let the user
@@ -52,13 +52,13 @@ path) and `music_picture` (a spectrogram PNG you can look at).
   (tempo 1 to 999, lengths 1 to 192, octaves 0 to 9) and names the line;
   HELP has the topic "A SONG IN MML".
 - An instrument's words are one register with a sound file's
-  (`src/audio/words.rs`): a word both know means the same, in the same
+  (`mml-engine/src/words.rs`): a word both know means the same, in the same
   unit (`sweep` in semitones, `attack` and `decay` in seconds). MML's
   `sustain` is a level; a sound's time at full volume is `hold`.
 
 ## A singing voice
 
-An instrument sings with the wave `singer` (`src/audio/music/clear.rs`,
+An instrument sings with the wave `singer` (`mml-engine/src/music/clear.rs`,
 the clear voice, for words to be understood: a glottal pulse, five
 formants, formants gliding from each consonant's locus, voice onset
 times, a parallel branch for the hiss) or `voice` (`voice.rs`, the first,

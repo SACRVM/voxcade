@@ -2184,6 +2184,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mml-engine"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "blake3",
+ "libm",
+ "serde",
+]
+
+[[package]]
 name = "n0-dns-resolver"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4505,6 +4515,7 @@ dependencies = [
  "libm",
  "matchmaker-protocol",
  "mlua",
+ "mml-engine",
  "png",
  "pollster",
  "reqwest",
