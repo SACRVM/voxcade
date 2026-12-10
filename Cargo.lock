@@ -2186,6 +2186,7 @@ dependencies = [
 [[package]]
 name = "mml-engine"
 version = "0.1.0"
+source = "git+https://github.com/SACRVM/mml-engine?rev=6e1ec11fe6f278c681f81e7bc7045668c84cf48d#6e1ec11fe6f278c681f81e7bc7045668c84cf48d"
 dependencies = [
  "anyhow",
  "blake3",

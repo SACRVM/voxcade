@@ -55,7 +55,9 @@ remember), `src/mcp.rs` the MCP server.
 The music (MML, its player and mixer, the waves, the instrument words, the
 limiter, the loudness meter, the FFT) is the crate `mml-engine`, a project
 of its own beside this one (`../mml-engine`, MIT OR Apache-2.0, no word of
-Voxcade in it; the owner's, 2026-12-10, so DAWinci uses it too):
+Voxcade in it; the owner's, 2026-12-10, so DAWinci uses it too; public
+as SACRVM/mml-engine, taken in by git at a fixed `rev`: a change there is
+pushed first, then the `rev` here):
 `crate::audio` re-exports `music`, `synth`, `words`, `limiter`,
 `loudness`, the game's sounds (`SoundBank`, `sound.rs`), the speaker, the
 labelled spectrogram (`picture.rs`) and MML's help text
