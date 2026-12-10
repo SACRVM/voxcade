@@ -1,12 +1,12 @@
 # Voxcade replay: Checkmate, 695 ticks, quit, score 750
 version = 1
 game = "Checkmate"
-fingerprint = "87319039c87f7756"
+fingerprint = "dd727b4477a95a99"
 ticks = 695
 outcome = "quit"
 score = 750
 input = "none:75;right:1;none:1;right:1;none:1;right:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:61;left:1;none:1;left:1;none:1;left:1;none:1;left:1;none:1;choose:1;none:1;left:1;none:1;choose:1;none:221;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;right:1;none:1;choose:1;none:1;up:1;none:1;up:1;none:1;up:1;none:1;choose:1;none:66;choose:1;none:1;left:1;none:1;choose:1;none:216"
-checks = ["5f7129b3cf13a0c6", "e347693766c7c053", "fec8bc599c0ee5d8", "ca11e6ca81762102", "2caa133b78773cbc", "42fa6e5a11583ab4", "260ad2092d15bd95", "9afff7fedd4fab03", "6766b5fbb1ec0a70", "cada09154b728b5c", "8d222ef90848e6c8"]
+checks = ["0c307c4015238fc8", "e56dacf11c051ceb", "91914e9deb6f39a1", "c99dd9ba49af6fb2", "5939b58755a3fa75", "42fa6e5a11583ab4", "ba1104a8d6e2efe9", "7bbb3ba52fb1b481", "8724516381f475b7", "812beb65a2dd79fe", "33f8ad77a4a173e5"]
 final_state = "0a1f8553cd14e368"
 
 [fingerprint_parts]
@@ -18,7 +18,7 @@ final_state = "0a1f8553cd14e368"
 "black_rook.vvx" = "1b1228671194ff18"
 "board.vvx" = "7b96eb052bc8504a"
 "conf.lua" = "23d7d512644b2c15"
-"main.lua" = "1391addd47f43978"
+"main.lua" = "e10fd5e33db3bd09"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "aa61dbc39f693c79"
 "white_bishop.vvx" = "27cc0d4bc799e0b1"

@@ -479,7 +479,7 @@ local function start(n, again)
   s.chosen, s.hint, s.misses, s.hints = nil, 0, 0, 0
   if again then s.misses, s.hints = misses, hints end
   s.made, s.off, s.think = 0, false, nil   -- the player's moves this try; off the line; the other side's search
-  s.anim, s.last = nil, nil
+  s.anim = nil
   if not again then s.word, s.word_left = nil, 0 end
   s.legal, s.toppled = {}, nil
   s.cursor = s.cursor or { 4, 1 }
@@ -527,7 +527,6 @@ local function land(s, m)
     moving:remove()
     spawn_piece(s, m.to)
   end
-  s.last = { m.from, m.to }
   if taken then
     level:sound("capture", s.pieces[m.to])
   else
@@ -1018,10 +1017,6 @@ function on_draw(frame)
       frame:model(p .. ".vvx", t, 0, { rotation = own })
     end
   end
-  if s.last then
-    mark(frame, s, s.last[1], "corners_amber")
-    mark(frame, s, s.last[2], "corners_amber")
-  end
   if s.phase == "turn" or s.phase == "anim" then
     local k = king_square(s.pos.board, s.pos.turn)
     if k and in_check(s.pos, s.pos.turn) then mark(frame, s, k, "ring_red") end
@@ -1031,7 +1026,7 @@ function on_draw(frame)
     if s.hint < 1 or s.hint >= 2 then
       for _, m in ipairs(moves_from(s, s.chosen)) do
         if s.pos.board[m.to] ~= "." then
-          if not (s.last and (s.last[1] == m.to or s.last[2] == m.to)) then mark(frame, s, m.to, "corners_green") end
+          mark(frame, s, m.to, "corners_green")
         else
           mark(frame, s, m.to, "dot_green")
         end

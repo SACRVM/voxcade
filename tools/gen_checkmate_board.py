@@ -110,7 +110,7 @@ def board():
 
 
 MARKS = {"gold": (255, 214, 90), "red": (230, 70, 50), "blue": (110, 180, 255), "white": (245, 245, 245),
-         "green": (120, 220, 140), "amber": (235, 190, 90)}
+         "green": (120, 220, 140)}
 
 
 def ring():
@@ -144,7 +144,7 @@ def main():
         print(path.name, SIDE, "by", SIDE, "by", THICK)
     shapes = {"ring": ring, "corners": corners, "dot": dot}
     wanted = [("ring", "gold"), ("ring", "red"), ("ring", "blue"), ("ring", "white"),
-              ("corners", "amber"), ("corners", "green"), ("dot", "green")]
+              ("corners", "green"), ("dot", "green")]
     (GAME / "marks").mkdir(exist_ok=True)
     for shape, colour in wanted:
         path = GAME / "marks" / f"{shape}_{colour}.vvx"
