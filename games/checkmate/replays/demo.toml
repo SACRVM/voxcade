@@ -1,16 +1,16 @@
 # Voxcade replay: Checkmate, 2064 ticks, quit, score 3500
 version = 1
 game = "Checkmate"
-fingerprint = "f02381f37cf6c5ef"
+fingerprint = "d6be125e577a959a"
 ticks = 2064
 outcome = "quit"
 score = 3500
 input = "none:130;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;choose:1;none:10;left:1;none:10;choose:1;none:355;left:1;none:10;down:1;none:10;choose:1;none:10;right:1;none:10;right:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:75;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;choose:1;none:10;right:1;none:10;choose:1;none:355;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;down:1;none:10;choose:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:75;right:1;none:10;down:1;none:10;choose:1;none:10;left:1;none:10;up:1;none:10;choose:1;none:75;right:1;none:10;right:1;none:10;right:1;none:10;up:1;none:10;up:1;none:10;choose:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;left:1;none:10;choose:1;none:225"
-checks = ["0c307c4015238fc8", "1934549ce338db86", "f243d54ff3bffce1", "ed3814c45af1165a", "0efba8e994367b4b", "6ee16401116a7238", "46aa01209e6e8f0a", "0343505da806d1b0", "67832cd3ad82db3f", "b795fcb2d9e6ae18", "9554bd19e8f9dd85", "74e650d1390b14db", "4888cce15102f39a", "3e49d5d4397ccebb", "a5a317d02bc87da7", "a0ca46e6c9d9018b", "b7a7e2b1f379aace", "da41e10a01fb0750", "c8d6ca30746f8b42", "12fba426fdc8f09a", "88e6e7988b5de955", "9a1b3273a01523c0", "2e8f534f727d0da6", "81f3f06d75c13224", "0d641f1577a2a9f2", "8e2977a63d990f88", "26078be0c9875e3d", "2f1f125a3f77f277", "8f01faa70319f435", "6297f67f353a53e3", "2925d10134c577b4", "8b809039883ae8d2", "50105d1696b83b7e", "6bb0b5e1c1e87ff2"]
-final_state = "fae0e90b6ff29053"
+checks = ["0c307c4015238fc8", "1934549ce338db86", "f243d54ff3bffce1", "ed3814c45af1165a", "0efba8e994367b4b", "755ced5fe4c06266", "731f3308c2e525cd", "d20d9d096ba8e2f0", "82413112463bd408", "d654424c933f013e", "d160a2e681842f20", "121aea348d6994b4", "5d23aac625456a92", "8d4638fa2dec3919", "d9485c5ae7036062", "33d19a73a96cf26c", "939db0e92e208d37", "e80681e8a27201a3", "ad0e6a5143c25cd2", "714e85bbe088460a", "689611612988985a", "02790c2617cbe54b", "95cb16694e8c2748", "ca93dadc45bba7fd", "a27b637ec2cec3c2", "329438866f7547d2", "d15a37533ca28ad9", "f132cf9dc0b41a4e", "383469caa23e540e", "58bacc56729c984a", "ff68fb18c2860b31", "89184f31063ec929", "ec20e6f1b67cae04", "1aabddac66d27b51"]
+final_state = "4a4f582b6a75fa34"
 
 [fingerprint_parts]
-"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_bishop.vvx" = "b927ba6eeb0888ef"
 "black_king.vvx" = "46f29896e29ffa58"
 "black_knight.vvx" = "f4189c6e5441d9c5"
 "black_pawn.vvx" = "f49794739fc8aa13"
@@ -21,7 +21,7 @@ final_state = "fae0e90b6ff29053"
 "main.lua" = "39c53091eba88181"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "aa61dbc39f693c79"
-"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_bishop.vvx" = "779ad03c9233dc61"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"
 "white_pawn.vvx" = "1efed30d50ea9fca"

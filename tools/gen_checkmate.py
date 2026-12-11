@@ -104,9 +104,10 @@ def bishop():
     mitre = [3, 4, 4, 5, 5, 5, 5, 4, 4, 3, 2, 1]                           # z 19..30
     v = turned(profile + mitre)
     base = len(profile)
-    # the slit: a cut across the mitre's front half, slanting down to its front (+y)
+    # the slit: a cut across the mitre's front half, slanting down to its front
+    # (+y); the back half stays whole and holds the tip on
     v = [p for p in v
-         if not (p[2] >= base + 3 and p[1] >= C - 2 and p[2] - base + (p[1] - C) in (7, 8, 9))]
+         if not (p[2] >= base + 3 and p[1] >= C and p[2] - base + (p[1] - C) in (7, 8, 9))]
     v += turned(BEAD, z0=base + len(mitre))               # the bead: z 31..33
     return v
 

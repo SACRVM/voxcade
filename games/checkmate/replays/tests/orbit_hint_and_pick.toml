@@ -1,7 +1,7 @@
 # Voxcade replay: Checkmate, 300 ticks, quit, score 0
 version = 1
 game = "Checkmate"
-fingerprint = "66bf90b53aa57930"
+fingerprint = "8a7c3431ec3f041c"
 ticks = 300
 outcome = "quit"
 score = 0
@@ -11,7 +11,7 @@ final_state = "9a273ccb3a63e59a"
 scenario = "group_three"
 
 [fingerprint_parts]
-"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_bishop.vvx" = "b927ba6eeb0888ef"
 "black_king.vvx" = "46f29896e29ffa58"
 "black_knight.vvx" = "f4189c6e5441d9c5"
 "black_pawn.vvx" = "f49794739fc8aa13"
@@ -23,7 +23,7 @@ scenario = "group_three"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "aa61dbc39f693c79"
 "scenarios/group_three.lua" = "02ce74ca095fe0ab"
-"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_bishop.vvx" = "779ad03c9233dc61"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"
 "white_pawn.vvx" = "1efed30d50ea9fca"

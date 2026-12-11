@@ -1,7 +1,7 @@
 # Voxcade replay: Checkmate, 391 ticks, won, score 1000
 version = 1
 game = "Checkmate"
-fingerprint = "fd677d24c4757638"
+fingerprint = "8f82bf0f4bb83b3a"
 ticks = 391
 outcome = "won"
 score = 1000
@@ -11,7 +11,7 @@ final_state = "ac91a5533cbeae30"
 scenario = "last_puzzle"
 
 [fingerprint_parts]
-"black_bishop.vvx" = "a1071dd3b8eac16d"
+"black_bishop.vvx" = "b927ba6eeb0888ef"
 "black_king.vvx" = "46f29896e29ffa58"
 "black_knight.vvx" = "f4189c6e5441d9c5"
 "black_pawn.vvx" = "f49794739fc8aa13"
@@ -23,7 +23,7 @@ scenario = "last_puzzle"
 music = "51744d52e9292cf4"
 "puzzles.txt" = "aa61dbc39f693c79"
 "scenarios/last_puzzle.lua" = "da2aa934aac57139"
-"white_bishop.vvx" = "27cc0d4bc799e0b1"
+"white_bishop.vvx" = "779ad03c9233dc61"
 "white_king.vvx" = "dd57593645de7c5b"
 "white_knight.vvx" = "8d95024052c57bae"
 "white_pawn.vvx" = "1efed30d50ea9fca"
