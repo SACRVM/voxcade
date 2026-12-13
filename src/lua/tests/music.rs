@@ -166,7 +166,7 @@ fn song_folder_with(name: &str, main: &str, song: &str) -> crate::scratch::Scrat
     let dir = levels_folder(name, main, &[("a", &[]), ("b", &[])]);
     std::fs::create_dir_all(dir.join("music")).unwrap();
     std::fs::write(dir.join("music/song.mml"), song).unwrap();
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.audio.music = { \"music/song.mml\" }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.audio.music = { \"music/song.mml\" }\nend\n").unwrap();
     dir
 }
 
@@ -260,9 +260,9 @@ fn the_game_turns_its_music_down_and_muffles_it() {
     }
 
     // A crossfade is seconds, 0 to 60.
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.audio.music = { \"music/song.mml\" }\n  c.audio.crossfade = -1\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.audio.music = { \"music/song.mml\" }\n  c.audio.crossfade = -1\nend\n").unwrap();
     assert!(start_error(&dir).contains("c.audio.crossfade = -1: from 0 to 60"), "{}", start_error(&dir));
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.audio.music = { \"music/song.mml\" }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.audio.music = { \"music/song.mml\" }\nend\n").unwrap();
     // Mistakes name the argument.
     for (line, says) in [
         ("music:volume(2)", "music:volume: level from 0 (silent) to 1 (as loud as the song is), not 2"),
@@ -366,7 +366,7 @@ fn two_songs(name: &str, main: &str, conf: &str) -> crate::scratch::Scratch {
     let dir = song_folder_with(name, main, "#tempo 120\n@pad sine attack=0.05 sustain=1 release=0.1 volume=0.6\nA: @pad o4 c1&c1&c1&c1&c1&c1\n");
     std::fs::rename(dir.join("music/song.mml"), dir.join("music/a.mml")).unwrap();
     std::fs::write(dir.join("music/b.mml"), "#tempo 90\n@pad sine attack=0.05 sustain=1 release=0.1 volume=0.6\nA: @pad o5 g1&g1&g1&g1&g1&g1\n").unwrap();
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.player.spawn = {{ 2, 2 }}\n  c.audio.music = {{ \"music/a.mml\", \"music/b.mml\" }}\n{conf}\nend\n")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.player.spawn = {{ 2, 2 }}\n  c.audio.music = {{ \"music/a.mml\", \"music/b.mml\" }}\n{conf}\nend\n")).unwrap();
     dir
 }
 

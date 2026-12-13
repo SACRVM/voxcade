@@ -512,7 +512,10 @@ pub fn load<G: Game>(game: &Files, cfg: &GameConfig) -> Result<Levels> {
         return Ok(Levels::one("main", World::new(IVec3::new(x, y, z), [[0; 4]; 256]), Vec::new(), Vec::new(), Vec::new()));
     }
     let kind = Kind::of(&cfg.world);
-    older_format(cfg.world.blocks.as_ref().map_or(&cfg.world.file, |b| &b.file))?;
+    older_format(cfg.world.blocks.as_ref().map_or(&cfg.world.file, |b| b.file_or_default()))?;
+    if let Some(why) = blocks_file_mistake(game, &cfg.world) {
+        anyhow::bail!(why);
+    }
     if !cfg.markers.is_empty() {
         anyhow::bail!("c.markers: since Voxcade 0.6.0 a marker is a palette entry of the world or the prefab it lies in ({{ marker = \"rifleman\" }}); `voxcade upgrade` moves them there");
     }
@@ -542,10 +545,41 @@ pub fn load<G: Game>(game: &Files, cfg: &GameConfig) -> Result<Levels> {
 pub fn level_files(game: &Files, world: &crate::config::WorldConfig) -> Vec<(String, String)> {
     let files = folder_files(game, world);
     if files.is_empty() {
-        let file = world.blocks.as_ref().map_or(&world.file, |b| &b.file);
-        return vec![(stem(Path::new(file)), file.clone())];
+        let file = world.blocks.as_ref().map_or(world.file.as_str(), |b| b.file_or_default());
+        return vec![(stem(Path::new(file)), file.to_string())];
     }
-    files.iter().map(|p| (stem(p), format!("levels/{}", p.file_name().unwrap_or_default().to_string_lossy()))).collect()
+    files.iter().map(|p| (stem(p), in_levels(p))).collect()
+}
+
+/// A file of `levels/` as the game folder names it (`levels/01_hall.toml`).
+fn in_levels(path: &Path) -> String {
+    format!("levels/{}", path.file_name().unwrap_or_default().to_string_lossy())
+}
+
+/// What is wrong with the level `c.world.blocks.file` names, if anything:
+/// no such file, or one never played, for the files in `levels/` are the
+/// game's levels and it is none of them (a template's `level.toml` beside
+/// a level made in `levels/` once began the run there without a word).
+/// Unset, it says nothing.
+pub fn blocks_file_mistake(game: &Files, world: &crate::config::WorldConfig) -> Option<String> {
+    let file = world.blocks.as_ref()?.file.as_deref()?;
+    let named = file.replace('\\', "/");
+    let levels: Vec<String> = folder_files(game, world).iter().map(|p| in_levels(p)).collect();
+    if levels.iter().any(|l| *l == named.trim_start_matches("./")) {
+        return None;
+    }
+    let list = levels.iter().map(|l| l.trim_start_matches("levels/")).collect::<Vec<_>>().join(", ");
+    if !game.is_file(file) {
+        let what = if levels.is_empty() { String::new() } else { format!("; the game's levels are the files in levels/ ({list}): name one of them, or leave file out") };
+        return Some(format!("c.world.blocks.file = \"{file}\": there is no such file in the game folder{what}"));
+    }
+    if levels.is_empty() {
+        return None;
+    }
+    let name = Path::new(file).file_name().unwrap_or_default().to_string_lossy();
+    Some(format!(
+        "c.world.blocks.file = \"{file}\" is never played: the game's levels are the files in levels/ ({list}), and a run begins in the one whose name sorts first. Move {file} into levels/ and name it here (as levels/01_{name} to begin there), or leave file out"
+    ))
 }
 
 /// The location a level's text says it belongs to (`location = "..."`
@@ -604,6 +638,10 @@ fn start_in(cfg: &GameConfig, names: &[String]) -> Result<(usize, Option<usize>)
 /// `c.start` and `c.title_screen.level` read anew (`conf.lua` changed)
 /// checked as the game loads: the same mistakes, the levels not built.
 pub fn check_start<G: Game>(game: &Files, cfg: &GameConfig) -> Result<()> {
+    // (And the level c.world.blocks names, as `load` checks it.)
+    if let Some(why) = blocks_file_mistake(game, &cfg.world).filter(|_| cfg.world.size.is_none()) {
+        anyhow::bail!(why);
+    }
     if cfg.start.is_none() && cfg.title_screen.level.is_none() {
         return Ok(());
     }
@@ -780,5 +818,46 @@ mod tests {
         cfg.world.file = "world.vox".into();
         let e = load::<Game>(&Files::folder(&dir), &cfg).err().unwrap().to_string();
         assert!(e.contains("world.vox") && e.contains("voxcade upgrade"), "{e}");
+    }
+
+    /// The level `c.world.blocks.file` names is played, or the game does
+    /// not load, saying why: a file not there, or one beside the files in
+    /// `levels/`, which are the game's levels (a template's `level.toml`
+    /// was never played once a level was made in `levels/`, without a
+    /// word). One of those, or none named, loads.
+    #[test]
+    fn the_level_c_world_blocks_names_is_played_or_a_mistake() {
+        let dir = crate::scratch::Scratch::new("levels-blocks-file");
+        let files = Files::folder(&dir);
+        let cfg = |file: Option<&str>| {
+            let mut cfg = GameConfig::default();
+            cfg.world.blocks = Some(crate::config::BlocksConfig { file: file.map(str::to_string), ..Default::default() });
+            cfg
+        };
+        let mistake = |file: Option<&str>| {
+            let cfg = cfg(file);
+            let e = load::<Game>(&files, &cfg).err().map(|e| format!("{e:#}"));
+            assert_eq!(e, check_start::<Game>(&files, &cfg).err().map(|e| format!("{e:#}")), "conf.lua read anew says the same");
+            e
+        };
+        // No levels/: the file named, if it is there.
+        std::fs::write(dir.join("level.toml"), pieces([8, 8, 8], "")).unwrap();
+        assert_eq!(mistake(Some("level.toml")), None);
+        assert_eq!(mistake(None), None);
+        assert_eq!(load::<Game>(&files, &cfg(None)).unwrap().names(), ["level"]);
+        assert_eq!(mistake(Some("room.toml")).as_deref(), Some("c.world.blocks.file = \"room.toml\": there is no such file in the game folder"));
+        // With levels/, those are the game's levels.
+        std::fs::create_dir_all(dir.join("levels")).unwrap();
+        for name in ["01_hall", "02_tower"] {
+            std::fs::write(dir.join("levels").join(format!("{name}.toml")), pieces([8, 8, 8], "")).unwrap();
+        }
+        let e = mistake(Some("level.toml")).unwrap();
+        assert!(e.starts_with("c.world.blocks.file = \"level.toml\" is never played: the game's levels are the files in levels/ (01_hall.toml, 02_tower.toml)") && e.contains("Move level.toml into levels/"), "{e}");
+        let e = mistake(Some("levels/03_gone.toml")).unwrap();
+        assert!(e.starts_with("c.world.blocks.file = \"levels/03_gone.toml\": there is no such file in the game folder; the game's levels are the files in levels/ (01_hall.toml, 02_tower.toml): name one of them"), "{e}");
+        for named in [Some("levels/02_tower.toml"), Some("./levels/01_hall.toml"), None] {
+            assert_eq!(mistake(named), None, "{named:?}");
+            assert_eq!(load::<Game>(&files, &cfg(named)).unwrap().names(), ["01_hall", "02_tower"]);
+        }
     }
 }

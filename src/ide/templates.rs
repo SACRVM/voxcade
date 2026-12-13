@@ -56,10 +56,11 @@ pub const TEMPLATES: [Template; 4] = [
             file!("platformer", "gem.vvx"),
             file!("platformer", "hero.vvx"),
             file!("platformer", "hero2.vvx"),
-            file!("platformer", "level.toml"),
+            file!("platformer", "levels/01_room.toml"),
             file!("platformer", "main.lua"),
             file!("platformer", "music/under_the_dunes.mml"),
             file!("platformer", "scenarios/door_open.lua"),
+            file!("platformer", "scenarios/spikes.lua"),
             file!("platformer", "slime.vvx"),
             file!("platformer", "torch.vvx"),
         ],
@@ -163,26 +164,30 @@ impl Git {
     }
 }
 
-/// A game begun: its folder and what became of its repository.
+/// A game begun: its folder, what became of its repository, and what to
+/// say of it in the game's OUTPUT (`begin_repository`).
 #[derive(Debug)]
 pub struct Begun {
     pub dir: PathBuf,
     #[allow(dead_code)]
     pub git: Git,
+    pub said: Option<String>,
 }
 
 /// Makes the folder `dir` a git repository: `.gitignore` for what BUILD and
 /// the pictures write, `git init`, everything added, a first commit saying
-/// `message` under the user's own identity (`identity`: environment
-/// variables to give the git programs besides, for a test). Never fails:
-/// what did not work is said in what it returns.
-pub fn begin_repository(dir: &Path, message: &str, identity: &[(&str, &str)]) -> Git {
+/// `message` under the user's own identity (`env`: environment variables
+/// to give the git programs besides, for a test). Where git knows no name
+/// (a fresh install), this repository alone gets the login name and an
+/// address that is no one's, and the sentence saying so comes back, for
+/// OUTPUT. Never fails: what did not work is said in what it returns.
+pub fn begin_repository(dir: &Path, message: &str, env: &[(&str, &str)]) -> (Git, Option<String>) {
     let git = |args: &[&str]| {
         std::process::Command::new("git")
             .arg("-C")
             .arg(dir)
             .args(args)
-            .envs(identity.iter().copied())
+            .envs(env.iter().copied())
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
@@ -190,11 +195,31 @@ pub fn begin_repository(dir: &Path, message: &str, identity: &[(&str, &str)]) ->
             .is_ok_and(|s| s.success())
     };
     if !git(&["init", "-q"]) {
-        return Git::Without;
+        return (Git::Without, None);
     }
     // Written even if the rest fails: the folder is the user's to commit.
     let _ = std::fs::write(dir.join(".gitignore"), "builds/\nshots/\n");
-    if git(&["add", "-A"]) && git(&["commit", "-q", "-m", message]) { Git::Committed } else { Git::Started }
+    // No name or address git would sign with: this repository's own.
+    let mut said = None;
+    if !git(&["var", "GIT_AUTHOR_IDENT"]) || !git(&["var", "GIT_COMMITTER_IDENT"]) {
+        let name = login_name();
+        let email = format!("{name}@voxcade.invalid");
+        if git(&["config", "user.name", &name]) && git(&["config", "user.email", &email]) {
+            said = Some(format!(
+                "Git knew no name for you, so this game's commits are signed \"{name} <{email}>\"; to sign them with yours, type git config user.name \"Your Name\" and git config user.email \"you@example.com\" in the console."
+            ));
+        }
+    }
+    let git_did = if git(&["add", "-A"]) && git(&["commit", "-q", "-m", message]) { Git::Committed } else { Git::Started };
+    (git_did, said)
+}
+
+/// The name the system's user logs in with, as git may take it (letters,
+/// digits, `.`, `_` and `-`), else `player`.
+fn login_name() -> String {
+    let name = ["USER", "USERNAME", "LOGNAME"].iter().find_map(|v| std::env::var(v).ok().filter(|n| !n.trim().is_empty())).unwrap_or_default();
+    let name: String = name.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')).collect();
+    if name.is_empty() { "player".into() } else { name }
 }
 
 /// Begins the game called `name` from `template` in a new folder in
@@ -231,8 +256,8 @@ pub fn create(template: &Template, projects: &Path, name: &str, notes: Option<Ag
         let path = dir.join(agent.notes_file());
         std::fs::write(&path, text).with_context(|| format!("writing {}", path.display()))?;
     }
-    let git = begin_repository(&dir, &format!("A new game from the {} template", template.name.to_lowercase()), &[]);
-    Ok(Begun { dir, git })
+    let (git, said) = begin_repository(&dir, &format!("A new game from the {} template", template.name.to_lowercase()), &[]);
+    Ok(Begun { dir, git, said })
 }
 
 #[cfg(test)]
@@ -316,11 +341,40 @@ mod tests {
         let dir = projects.join("again");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.lua"), "").unwrap();
-        assert_eq!(begin_repository(&dir, "A new game from the test template", &who), Git::Committed);
+        assert_eq!(begin_repository(&dir, "A new game from the test template", &who), (Git::Committed, None));
         let log = String::from_utf8(git(&dir, &["log", "--format=%s"]).unwrap().stdout).unwrap();
         assert_eq!(log.trim(), "A new game from the test template");
         let files = String::from_utf8(git(&dir, &["ls-files"]).unwrap().stdout).unwrap();
         assert_eq!(files.lines().collect::<Vec<_>>(), [".gitignore", "main.lua"]);
+    }
+
+    /// Where git knows no name (a HOME without a git config, as on a fresh
+    /// install) the first commit is still made: this repository alone is
+    /// given the login name and an address that is no one's, and the
+    /// sentence for OUTPUT says so and how to give one's own.
+    #[test]
+    fn a_new_game_is_committed_where_git_knows_no_name() {
+        let git = |dir: &Path, args: &[&str]| std::process::Command::new("git").arg("-C").arg(dir).args(args).output();
+        let home = crate::scratch::Scratch::new("git-nobody");
+        let dir = home.join("game");
+        std::fs::create_dir_all(&dir).unwrap();
+        if git(&dir, &["--version"]).is_err() {
+            return;
+        }
+        std::fs::write(dir.join("main.lua"), "").unwrap();
+        // No config but the repository's, and no guessing from the system.
+        let home_text = home.to_string_lossy().to_string();
+        let nobody = [("HOME", home_text.as_str()), ("XDG_CONFIG_HOME", home_text.as_str()), ("GIT_CONFIG_NOSYSTEM", "1"), ("EMAIL", ""), ("GIT_CONFIG_COUNT", "1"), ("GIT_CONFIG_KEY_0", "user.useConfigOnly"), ("GIT_CONFIG_VALUE_0", "true")];
+        let (made, said) = begin_repository(&dir, "A new game", &nobody);
+        assert_eq!(made, Git::Committed);
+        let name = login_name();
+        let said = said.expect("said");
+        assert!(said.contains(&format!("\"{name} <{name}@voxcade.invalid>\"")) && said.contains("git config user.name \"Your Name\""), "{said}");
+        let config = std::fs::read_to_string(dir.join(".git/config")).unwrap();
+        assert!(config.contains(&format!("name = {name}")) && config.contains(&format!("email = {name}@voxcade.invalid")), "{config}");
+        assert!(!home.join(".gitconfig").exists() && !home.join("git").exists(), "nothing written outside the repository");
+        let log = String::from_utf8(git(&dir, &["log", "--format=%an <%ae> %s"]).unwrap().stdout).unwrap();
+        assert_eq!(log.trim(), format!("{name} <{name}@voxcade.invalid> A new game"));
     }
 
     /// The templates built in are the ones in the repository, every file.

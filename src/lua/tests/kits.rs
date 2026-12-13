@@ -380,7 +380,7 @@ fn the_jump_and_run_rules_as_code() {
     std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/platformer/music/under_the_dunes.mml"), dir.join("music/under_the_dunes.mml")).unwrap();
     std::fs::write(
         dir.join("conf.lua"),
-        "function conf(c)\n  c.audio.music = { \"music/under_the_dunes.mml\" }\n  c.kit = \"platformer\"\n  c.state.player = { hp = 3, lives = 3, taken = 0 }\n  c.world.blocks = { file = \"level.toml\", below = 16 }\n  c.physics.gravity = 400\n  c.things.hero = { behavior = \"hero\", height = 6, speed = 60 }\n  c.things.gem = { behavior = \"pickup\", height = 4, family = \"pickups\", props = { worth = 100 }, sound = \"pickup\" }\n  c.things.checkpoint = { behavior = \"prop\", stands = true, height = 8 }\n  c.things.door = { behavior = \"prop\", stands = true, height = 8 }\nend\n",
+        "function conf(c)\n  c.audio.music = { \"music/under_the_dunes.mml\" }\n  c.kit = \"platformer\"\n  c.state.player = { hp = 3, lives = 3, taken = 0 }\n  c.world.blocks = { below = 16 }\n  c.physics.gravity = 400\n  c.things.hero = { behavior = \"hero\", height = 6, speed = 60 }\n  c.things.gem = { behavior = \"pickup\", height = 4, family = \"pickups\", props = { worth = 100 }, sound = \"pickup\" }\n  c.things.checkpoint = { behavior = \"prop\", stands = true, height = 8 }\n  c.things.door = { behavior = \"prop\", stands = true, height = 8 }\nend\n",
     )
     .unwrap();
     // A floor of 12 cells, a pit two cells wide in it.

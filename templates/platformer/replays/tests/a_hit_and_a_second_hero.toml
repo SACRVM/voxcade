@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 200 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "2af579574fd11b80"
+fingerprint = "b3a84f80dd8509df"
 ticks = 200
 outcome = "quit"
 score = 0
@@ -16,13 +16,13 @@ final_state = "c206f6c843f19e16"
 "blocks/spikes.vvx" = "b77199ad72ff1ac2"
 "blocks/stone.vvx" = "4e465210edc307f9"
 "blocks/wall.vvx" = "645571179210a331"
-"conf.lua" = "4114c180530c7553"
+"conf.lua" = "47a984adda2577bf"
 "door.vvx" = "c4ca12b2f4b116a8"
 "gem.vvx" = "22c4adc438781293"
 "hero.vvx" = "52a75006cb7d7fa0"
 "hero2.vvx" = "529da5c19cd0cdf2"
-"level.toml" = "25d57e8f4dbde70d"
-"main.lua" = "92720b0bc1dfb89e"
+"levels/01_room.toml" = "25d57e8f4dbde70d"
+"main.lua" = "22cb1d322f039c7c"
 music = "83a06f4d73498aa1"
 "slime.vvx" = "eff00b2ad48f51c6"
 "torch.vvx" = "ac647ff772ba7abe"

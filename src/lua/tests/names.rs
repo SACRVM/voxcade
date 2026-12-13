@@ -15,7 +15,7 @@ const KINDS: &str = "  c.things.door = { props = { to = \"\", at = \"\", locked 
 /// the place `stairs`; `conf.lua` with `kinds` and `main`.
 fn names_folder(name: &str, main: &str, kinds: &str) -> crate::scratch::Scratch {
     let dir = levels_folder(name, main, &[("a", &[]), ("crypt", &[("stairs", [1, 0, 0])])]);
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.player.spawn = {{ 2, 2 }}\n{kinds}end\n")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.player.spawn = {{ 2, 2 }}\n{kinds}end\n")).unwrap();
     let path = dir.join("levels/a.toml");
     let mut level = crate::grid::GridLevel::read(&path).unwrap();
     level.things.push(crate::grid::Thing::new("door", [12, 2, 4]));
@@ -142,7 +142,7 @@ fn heroes_and_levers(name: &str, conf: &str, opens: &str) -> crate::scratch::Scr
     // (The shooter kit's player has a model.)
     std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("games/arena/player.vvx"), dir.join("player.vvx")).unwrap();
     let kinds = "  c.things.lever = { props = { opens = \"\" }, names = { opens = \"thing\" } }\n";
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.player.spawn = {{ 2, 2 }}\n{conf}{kinds}end\n")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.player.spawn = {{ 2, 2 }}\n{conf}{kinds}end\n")).unwrap();
     let path = dir.join("levels/a.toml");
     let mut level = crate::grid::GridLevel::read(&path).unwrap();
     for (kind, x) in [("hero", 3), ("lever", 5), ("hero", 8), ("lever", 10)] {

@@ -29,24 +29,32 @@ impl Shell {
 
     /// Makes the level `typed` names in `levels/` and opens it in the level
     /// editor: a room of pieces as big as the game's camera shows (or a
-    /// plain size), or a level of blocks with the blocks, the block size
-    /// and the grid of the game's first level of blocks, its cells empty.
+    /// plain size), or a level of blocks as the game's start level is (its
+    /// block size, blocks, view and grid), empty but for a floor of the
+    /// block its bottom layer has most of (`floor_of`).
     pub fn make_level(&mut self, typed: &str, blocks: bool) -> Result<String, String> {
         let path = new_file(&self.dir, "Levels", typed)?;
-        let level = if blocks {
-            let first = self.level.clone().into_iter().chain(crate::editor::model::level_file(&self.dir, &self.cfg).ok()).find_map(|f| crate::grid::GridLevel::read(&self.dir.join(f)).ok().filter(|l| l.has_grid()));
-            match first {
-                Some(l) => crate::grid::GridLevel { blocks: l.blocks.clone(), ..crate::grid::GridLevel::new(l.n, l.size) },
-                None => crate::grid::GridLevel::new(10, glam::IVec3::new(24, 2, 13)),
+        let text = if blocks {
+            // The level a run begins in first, then the others.
+            let game = crate::files::Files::folder(&self.dir);
+            let (names, mut files): (Vec<String>, Vec<String>) = crate::levels::level_files(&game, &self.cfg.world).into_iter().unzip();
+            if let Some(start) = crate::levels::marked(&self.cfg, &names).0 {
+                let first = files.remove(start);
+                files.insert(0, first);
+            }
+            let read = |f: String| std::fs::read_to_string(self.dir.join(f)).ok().and_then(|t| crate::grid::text::read(&t).ok()).filter(|(l, _)| l.has_grid());
+            match files.into_iter().chain(self.level.clone()).chain(crate::editor::model::level_file(&self.dir, &self.cfg).ok()).find_map(read) {
+                Some((start, legend)) => crate::grid::text::write(&floor_of(&start), &legend),
+                None => crate::grid::GridLevel::new(10, glam::IVec3::new(24, 2, 13)).to_text(),
             }
         } else {
             let cam = &self.cfg.camera;
             let wide = cam.view_at_least.map_or(cam.view_width, |[w, _]| w);
             let round = |v: f32| ((v / 10.0).round() as i32 * 10).max(10);
-            crate::grid::GridLevel::new(0, glam::IVec3::new(round(wide), round(wide * 0.6), round(wide * 0.4)))
+            crate::grid::GridLevel::new(0, glam::IVec3::new(round(wide), round(wide * 0.6), round(wide * 0.4))).to_text()
         };
         let full = self.dir.join(&path);
-        let made = std::fs::create_dir_all(full.parent().unwrap_or(&self.dir)).map_err(anyhow::Error::from).and_then(|()| Ok(std::fs::write(&full, level.to_text())?));
+        let made = std::fs::create_dir_all(full.parent().unwrap_or(&self.dir)).map_err(anyhow::Error::from).and_then(|()| Ok(std::fs::write(&full, text)?));
         made.map_err(|e| format!("{path}: {e:#}"))?;
         self.show_made(&path);
         self.edits.push(path.clone());
@@ -54,12 +62,31 @@ impl Shell {
     }
 }
 
+/// A level of blocks as `start` is (its block size, blocks and grid), its
+/// cells empty but for its bottom layer: the block `start`'s bottom layer
+/// has most of (of two as many, the solid one, then the first listed).
+fn floor_of(start: &crate::grid::GridLevel) -> crate::grid::GridLevel {
+    use crate::grid::{Cell, GridLevel, Kind};
+    let mut level = GridLevel { blocks: start.blocks.clone(), ..GridLevel::new(start.n, start.size) };
+    let (s, mut counts) = (start.size, vec![0usize; start.blocks.len() + 1]);
+    for (x, y) in (0..s.y).flat_map(|y| (0..s.x).map(move |x| (x, y))) {
+        counts[start.cell(glam::IVec3::new(x, y, 0)).block as usize] += 1;
+    }
+    let solid = |b: usize| start.blocks[b - 1].kind == Kind::Solid;
+    let Some(most) = (1..counts.len()).filter(|&b| counts[b] > 0).max_by_key(|&b| (counts[b], solid(b), std::cmp::Reverse(b))) else { return level };
+    for (x, y) in (0..s.y).flat_map(|y| (0..s.x).map(move |x| (x, y))) {
+        if let Some(i) = level.index(glam::IVec3::new(x, y, 0)) {
+            level.cells[i] = Cell { block: most as u16, ..Cell::default() };
+        }
+    }
+    level
+}
+
 /// A new scenario's file (the plus at SCENARIOS), to fill in.
 pub(super) const NEW_SCENARIO: &str = "\
 -- A scenario: a run begun late, to try what happens there without
--- playing to it first (docs/game-model.md, \"Scenarios and the console\").
--- PLAY SCENARIO above plays the game from it; voxcade shot, inspect and
--- run take --scenario with its file's name.
+-- playing to it first. PLAY SCENARIO above plays the game from it;
+-- voxcade shot, inspect and run take --scenario with its file's name.
 return {
   about = \"What it sets up, in a few words\",
   -- level = \"name\", place = \"name\",   -- where the run begins, if not the first level

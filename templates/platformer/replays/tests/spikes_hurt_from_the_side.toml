@@ -1,0 +1,39 @@
+# Voxcade replay: My Game, 60 ticks, quit, score 0
+version = 1
+game = "My Game"
+fingerprint = "627ae1dde99d4b8c"
+ticks = 60
+outcome = "quit"
+score = 0
+input = "right:30;none:30"
+checks = ["0716b4de14cb4bdf"]
+final_state = "0716b4de14cb4bdf"
+scenario = "spikes"
+
+[fingerprint_parts]
+"bat.vvx" = "eb3073cff74e10e8"
+"blocks/ladder.vvx" = "12dd67094d445915"
+"blocks/plank.vvx" = "03fec5df6f2b5c34"
+"blocks/spikes.vvx" = "b77199ad72ff1ac2"
+"blocks/stone.vvx" = "4e465210edc307f9"
+"blocks/wall.vvx" = "645571179210a331"
+"conf.lua" = "47a984adda2577bf"
+"door.vvx" = "c4ca12b2f4b116a8"
+"gem.vvx" = "22c4adc438781293"
+"hero.vvx" = "52a75006cb7d7fa0"
+"hero2.vvx" = "529da5c19cd0cdf2"
+"levels/01_room.toml" = "25d57e8f4dbde70d"
+"main.lua" = "22cb1d322f039c7c"
+music = "83a06f4d73498aa1"
+"scenarios/spikes.lua" = "82cbc93eda1758d8"
+"slime.vvx" = "eff00b2ad48f51c6"
+"torch.vvx" = "ac647ff772ba7abe"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+jump = "SPACE"
+pause = "ESCAPE"

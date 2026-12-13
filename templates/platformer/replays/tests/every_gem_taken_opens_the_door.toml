@@ -1,13 +1,13 @@
-# Voxcade replay: My Game, 300 ticks, quit, score 400
+# Voxcade replay: My Game, 300 ticks, quit, score 500
 version = 1
 game = "My Game"
-fingerprint = "d78c5b665400ac85"
+fingerprint = "abfd59f57bb7e2c5"
 ticks = 300
 outcome = "quit"
-score = 400
+score = 500
 input = "right:240;none:60"
-checks = ["fe9db95204af640e", "42359d8e7d152adc", "76e4c7b28cb30bd3", "be5db91c57357f4c", "cafb4a70032917b4"]
-final_state = "cafb4a70032917b4"
+checks = ["fe9db95204af640e", "5875151c1b721513", "f05d73a5fb167134", "b563a68dd1b3abff", "4af215f294cf253b"]
+final_state = "4af215f294cf253b"
 scenario = "door_open"
 
 [fingerprint_parts]
@@ -17,13 +17,13 @@ scenario = "door_open"
 "blocks/spikes.vvx" = "b77199ad72ff1ac2"
 "blocks/stone.vvx" = "4e465210edc307f9"
 "blocks/wall.vvx" = "645571179210a331"
-"conf.lua" = "4114c180530c7553"
+"conf.lua" = "47a984adda2577bf"
 "door.vvx" = "c4ca12b2f4b116a8"
 "gem.vvx" = "22c4adc438781293"
 "hero.vvx" = "52a75006cb7d7fa0"
 "hero2.vvx" = "529da5c19cd0cdf2"
-"level.toml" = "25d57e8f4dbde70d"
-"main.lua" = "92720b0bc1dfb89e"
+"levels/01_room.toml" = "25d57e8f4dbde70d"
+"main.lua" = "22cb1d322f039c7c"
 music = "83a06f4d73498aa1"
 "scenarios/door_open.lua" = "3ee6eba10ce3f4e0"
 "slime.vvx" = "eff00b2ad48f51c6"

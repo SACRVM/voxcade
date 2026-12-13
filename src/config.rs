@@ -384,11 +384,14 @@ impl Default for WorldConfig {
 
 /// A level of voxel blocks in a grid (`grid`, `docs/tiles.md`): its file,
 /// and what lies around it.
-#[derive(Deserialize, Serialize, Clone, Debug)]
+#[derive(Deserialize, Serialize, Clone, Debug, Default)]
 #[serde(default, deny_unknown_fields)]
 pub struct BlocksConfig {
     /// The level, relative to the game folder; its blocks in `blocks/`.
-    pub file: String,
+    /// With files in `levels/` those are the game's levels and this is one
+    /// of them; unset, `level.toml` where `levels/` has none.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
     /// Space left and right of the grid, in voxels, for the backdrops.
     pub margin: i32,
     /// Open space under the grid, in voxels: pits deep enough to fall out of.
@@ -398,9 +401,11 @@ pub struct BlocksConfig {
     pub backdrops: Vec<Backdrop>,
 }
 
-impl Default for BlocksConfig {
-    fn default() -> Self {
-        Self { file: "level.toml".into(), margin: 0, below: 0, backdrops: Vec::new() }
+impl BlocksConfig {
+    /// The level file without levels in `levels/`: the one `file` names,
+    /// else `level.toml`.
+    pub fn file_or_default(&self) -> &str {
+        self.file.as_deref().unwrap_or("level.toml")
     }
 }
 

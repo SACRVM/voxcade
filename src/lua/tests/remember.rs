@@ -15,7 +15,7 @@ fn rooms(name: &str, main: &str, conf: &str, rooms: &[Room]) -> crate::scratch::
     let dir = levels_folder(&format!("remember-{name}"), main, &names);
     std::fs::write(
         dir.join("conf.lua"),
-        format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.player.spawn = {{ 2, 2 }}\n  c.player.kind = \"hero\"\n  c.things.hero = {{}}\n  c.things.crate = {{}}\n  c.things.key = {{}}\n  c.things.chest = {{ persistent = true }}\n  c.saves = {{ slots = 2 }}\n{conf}end\n"),
+        format!("function conf(c)\n  c.world.blocks = {{}}\n  c.player.spawn = {{ 2, 2 }}\n  c.player.kind = \"hero\"\n  c.things.hero = {{}}\n  c.things.crate = {{}}\n  c.things.key = {{}}\n  c.things.chest = {{ persistent = true }}\n  c.saves = {{ slots = 2 }}\n{conf}end\n"),
     )
     .unwrap();
     for (room, location, persistent) in rooms {

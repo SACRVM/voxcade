@@ -30,6 +30,9 @@ impl Shell {
             }
             if let Some(go) = answer {
                 self.forms.leaving = None;
+                if !go {
+                    self.forms.said_next = None;
+                }
                 if go {
                     self.flush();
                     self.asks.push(Ask::Project(Wish::Open(dir)));
@@ -108,6 +111,12 @@ impl Shell {
             self.flush();
             self.asks.push(Ask::Project(Wish::Open(dir)));
         }
+    }
+
+    /// What NEW said of the game it began, for that game's OUTPUT (taken
+    /// as it is opened).
+    pub fn take_said_next(&mut self) -> Option<String> {
+        self.forms.said_next.take()
     }
 
     /// Where NEW puts games.

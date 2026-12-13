@@ -89,7 +89,7 @@ fn saving_a_block_rebuilds_the_level() {
     use crate::session::Reloaded;
     use glam::IVec3;
     let dir = crate::scratch::Scratch::new("lua-blocks");
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\nend\n").unwrap();
     std::fs::write(dir.join("main.lua"), "function on_world_start() end\n").unwrap();
     let mut level = GridLevel::new(4, IVec3::new(2, 1, 1));
     level.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });

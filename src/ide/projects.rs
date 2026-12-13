@@ -131,8 +131,9 @@ pub struct NewGame {
 pub enum Form {
     Open,
     Cancelled,
-    /// The new game's folder.
-    Created(PathBuf),
+    /// The new game's folder, and what to say of it in its OUTPUT
+    /// (`templates::Begun::said`).
+    Created(PathBuf, Option<String>),
 }
 
 impl NewGame {
@@ -177,8 +178,7 @@ impl NewGame {
             ui.horizontal(|ui| {
                 if ui.button("CREATE").clicked() || enter {
                     match templates::create(&TEMPLATES[self.template], projects, &self.name, self.notes.then_some(prefs.agent)) {
-                        // What git did (`begun.git.said()`) has no place to be said yet.
-                        Ok(begun) => form = Form::Created(begun.dir),
+                        Ok(begun) => form = Form::Created(begun.dir, begun.said),
                         Err(e) => self.trouble = Some(format!("{e:#}")),
                     }
                 }
@@ -246,8 +246,9 @@ const NOT_COPIED: [&str; 3] = ["builds", "shots", "target"];
 /// A copy of the game in `dir` in the projects folder `projects`, under
 /// its title (`title`, `title-2` … where one is there), hidden files and
 /// `NOT_COPIED` left out, begun as a git repository where git is there
-/// (as NEW's games); its folder.
-pub fn copy_game(dir: &Path, title: &str, projects: &Path) -> anyhow::Result<PathBuf> {
+/// (as NEW's games); its folder, and what to say of its repository in its
+/// OUTPUT (`templates::begin_repository`).
+pub fn copy_game(dir: &Path, title: &str, projects: &Path) -> anyhow::Result<(PathBuf, Option<String>)> {
     use anyhow::Context as _;
     let first = templates::folder_for(projects, title);
     let first = if first == projects { projects.join("game") } else { first };
@@ -277,8 +278,8 @@ pub fn copy_game(dir: &Path, title: &str, projects: &Path) -> anyhow::Result<Pat
         let _ = std::fs::remove_dir_all(&to);
         return Err(e);
     }
-    let _ = templates::begin_repository(&to, &format!("A copy of {title}, from the games that come with Voxcade"), &[]);
-    Ok(to)
+    let (_, said) = templates::begin_repository(&to, &format!("A copy of {title}, from the games that come with Voxcade"), &[]);
+    Ok((to, said))
 }
 
 /// A card's least width and the room between cards.
@@ -348,6 +349,9 @@ pub struct StartPage {
     /// A game that came with the program whose EDIT was pressed: its card
     /// asks MAKE A COPY or EDIT HERE.
     asking: Option<PathBuf>,
+    /// What to say in the OUTPUT of the game opened next: NEW's or MAKE A
+    /// COPY's word on its repository (`templates::begin_repository`).
+    pub said: Option<String>,
 }
 
 impl StartPage {
@@ -358,7 +362,7 @@ impl StartPage {
         // made to be shown (a test game in the source has none).
         let mut bundled = update::games_dir().map(|d| games_in(&d)).unwrap_or_default();
         bundled.retain(|g| g.dir.join("cover.png").is_file());
-        let mut page = Self { prefs, new: None, message, bundled, own: Vec::new(), playing: None, update: Update::Idle, logo: None, found: None, asking: None };
+        let mut page = Self { prefs, new: None, message, bundled, own: Vec::new(), playing: None, update: Update::Idle, logo: None, found: None, asking: None, said: None };
         page.find_own();
         if look && page.prefs.updates {
             page.look();
@@ -751,8 +755,9 @@ impl StartPage {
                             Some((dir, title, Asked::Copy)) => {
                                 self.asking = None;
                                 match copy_game(&dir, &title, &self.prefs.projects_dir()) {
-                                    Ok(copy) => {
+                                    Ok((copy, said)) => {
                                         self.find_own();
+                                        self.said = said;
                                         wish = Some(Wish::Open(copy));
                                     }
                                     Err(e) => self.message = Some(format!("{title} could not be copied: {e:#}")),
@@ -768,8 +773,9 @@ impl StartPage {
             match new.ui(ui.ctx(), &self.prefs.projects_dir(), &self.prefs) {
                 Form::Open => {}
                 Form::Cancelled => self.new = None,
-                Form::Created(dir) => {
+                Form::Created(dir, said) => {
                     self.new = None;
+                    self.said = said;
                     wish = Some(Wish::Open(dir));
                 }
             }
@@ -848,11 +854,11 @@ mod tests {
         let games = tree("copy-from", &[("farm/conf.lua", "function conf(c)\n  c.title = \"Bunny Farm\"\nend\n"), ("farm/main.lua", "x"), ("farm/levels/01.toml", "y"), ("farm/.hidden", "z"), ("farm/builds/farm.zip", "w"), ("farm/shots/a.png", "v")]);
         let projects = crate::scratch::Scratch::new("copy-to");
         let from = games.join("farm");
-        let copy = copy_game(&from, &title_of(&from), &projects).unwrap();
+        let (copy, _) = copy_game(&from, &title_of(&from), &projects).unwrap();
         assert_eq!(copy, projects.join("bunny-farm"));
         assert_eq!(std::fs::read_to_string(copy.join("levels/01.toml")).unwrap(), "y");
         assert!(copy.join("conf.lua").is_file() && !copy.join(".hidden").exists() && !copy.join("builds").exists() && !copy.join("shots").exists());
-        let again = copy_game(&from, "Bunny Farm", &projects).unwrap();
+        let (again, _) = copy_game(&from, "Bunny Farm", &projects).unwrap();
         assert_eq!(again, projects.join("bunny-farm-2"));
         assert!(from.join("builds/farm.zip").is_file(), "the game itself stays");
     }

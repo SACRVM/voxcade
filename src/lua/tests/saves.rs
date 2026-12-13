@@ -5,7 +5,7 @@ use super::*;
 /// A game of two levels with a player's figure and two save slots.
 fn saves_folder(name: &str, main: &str) -> crate::scratch::Scratch {
     let dir = levels_folder(name, main, &[("a", &[]), ("b", &[])]);
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\n  c.saves = { slots = 2 }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\n  c.saves = { slots = 2 }\nend\n").unwrap();
     dir
 }
 

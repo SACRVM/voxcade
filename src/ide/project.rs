@@ -550,7 +550,13 @@ impl<G: Game> Project<'_, G> {
                 // The speaker closed with it.
                 Ask::Hush => drop(self.song.take()),
                 Ask::Sound => self.sound(),
-                Ask::Project(projects::Wish::Open(to)) => return Some(Next::Game(to)),
+                Ask::Project(projects::Wish::Open(to)) => {
+                    // NEW's word on the game it began, said in its OUTPUT.
+                    if let Some(said) = self.shell.take_said_next() {
+                        self.window.note = Some(said);
+                    }
+                    return Some(Next::Game(to));
+                }
                 Ask::Project(projects::Wish::Upgrade(to, play)) => return Some(Next::Upgrade(to, play)),
                 Ask::Project(projects::Wish::Browse) => self.window.browse(self.shell.projects_dir(), Picked::Game),
                 Ask::Project(projects::Wish::BrowseProjects) => self.window.browse(self.shell.projects_dir(), Picked::Projects),

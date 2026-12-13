@@ -91,7 +91,7 @@ function on_tick()
     end
     if hurt_by then
       p:hurt(1, hurt_by)
-    elseif level:block(p.x, p.y, p.z + 1) == "hazard" then
+    elseif p:in_block("hazard") then
       p:hurt(1)
     end
   end

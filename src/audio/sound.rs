@@ -52,6 +52,15 @@ pub struct GameSound {
     pub def: SoundDef,
 }
 
+/// Words other sound tools use for what a sound says otherwise, with
+/// ours and what it means: `pitch = 440` once read "did you mean punch?".
+/// Only words whose meaning is certain.
+const OTHER_TOOLS: [(&str, &str); 3] = [
+    ("pitch", "freq (the pitch at the start, in Hz: 440 is the A above middle C)"),
+    ("frequency", "freq (the pitch at the start, in Hz: 440 is the A above middle C)"),
+    ("waveform", "wave (square, saw, triangle, sine or noise)"),
+];
+
 /// Endings of recordings, to say they are none of a game's sounds instead
 /// of passing them over.
 pub const RECORDINGS: [&str; 8] = ["wav", "ogg", "mp3", "flac", "aif", "aiff", "m4a", "opus"];
@@ -80,6 +89,9 @@ pub fn read(file: &str, text: &str) -> Result<SoundDef> {
             let line = line_of(text, value.span().start);
             if let Some((_, now)) = words::RENAMED.iter().find(|(old, _)| old == name) {
                 bail!("{file} line {line}: {name}: a sound says {now}");
+            }
+            if let Some((_, ours)) = OTHER_TOOLS.iter().find(|(theirs, _)| theirs == name) {
+                bail!("{file} line {line}: {name}: a sound says {ours}");
             }
             if words::word(name).is_some_and(|w| w.mml.is_some()) {
                 bail!("{file} line {line}: {name}: a word of MML instruments, not of sounds (a sound's words: {})", sound_words());
@@ -393,6 +405,10 @@ mod tests {
         assert_eq!(err("freq_end = 200\n"), "sounds/coin.toml line 1: freq_end: a sound says sweep (semitones the pitch slides, -12 an octave down; freq_end was the end pitch in Hz)");
         assert_eq!(err("sustain = 0.2\n"), "sounds/coin.toml line 1: sustain: a sound says hold (seconds at full volume; sustain is a level in MML instruments)");
         assert!(err("release = 0.2\n").starts_with("sounds/coin.toml line 1: release: a word of MML instruments, not of sounds"));
+        // Other tools' words: freq, never "did you mean punch?".
+        assert_eq!(err("wave = \"saw\"\npitch = 440\n"), "sounds/coin.toml line 2: pitch: a sound says freq (the pitch at the start, in Hz: 440 is the A above middle C)");
+        assert_eq!(err("frequency = 440\n"), "sounds/coin.toml line 1: frequency: a sound says freq (the pitch at the start, in Hz: 440 is the A above middle C)");
+        assert_eq!(err("waveform = \"saw\"\n"), "sounds/coin.toml line 1: waveform: a sound says wave (square, saw, triangle, sine or noise)");
         assert_eq!(err("wave = \"saw\"\ndecay = 40\n"), "sounds/coin.toml line 2: decay = 40: from 0 to 10 seconds (fading from full volume to silence at the end, 0.005 at least)");
         assert_eq!(err("volume = 3\n"), "sounds/coin.toml line 1: volume = 3: from 0 to 1 (how loud, 1 full scale)");
         assert_eq!(err("freq = 0\n"), "sounds/coin.toml line 1: freq = 0: from 20 to 20000 Hz (the pitch at the start; for noise how fast it changes, higher is brighter)");

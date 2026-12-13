@@ -1203,4 +1203,21 @@ mod tests {
         let blood = model.frames[0].iter().zip(&model.metal[0]).filter(|((_, c), _)| c[..3] == [150, 20, 18]);
         assert!(blood.clone().count() > 0 && blood.clone().all(|(_, &m)| m == 0), "the blood shines like metal");
     }
+
+    /// A model the game names that is not there is said to be missing,
+    /// `.vox` or not (`model = "heart.vox"` once read "a MagicaVoxel file"
+    /// and told to import a file there was none of); a `.vox` that is there
+    /// is told how to come in.
+    #[test]
+    fn a_model_not_there_is_said_missing_and_a_vox_there_how_to_come_in() {
+        let dir = crate::scratch::Scratch::new("model-missing");
+        let files = crate::files::Files::folder(&dir);
+        for name in ["heart.vox", "heart.png"] {
+            let e = load_model_in(&files, &dir.join(name)).err().unwrap().to_string();
+            assert!(e.ends_with(&format!("{name}: there is no such file (a model is a .vvx file, Voxcade's own, text)")), "{e}");
+        }
+        write_figure(&dir.join("heart.vox"), &[("body", IVec3::new(2, 2, 2), IVec3::ZERO)]);
+        let e = load_model_in(&files, &dir.join("heart.vox")).err().unwrap().to_string();
+        assert!(e.contains("heart.vox: a MagicaVoxel file") && e.contains("voxcade import <game>") && e.contains("heart.vvx"), "{e}");
+    }
 }

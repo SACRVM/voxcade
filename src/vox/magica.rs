@@ -93,14 +93,19 @@ pub fn load_model(path: &Path) -> Result<VoxModel> {
 /// a MagicaVoxel `.vox` in its place is told how to bring it in.
 pub fn load_model_in(files: &Files, path: &Path) -> Result<VoxModel> {
     if !crate::vvx::is_model(path) {
-        return Err(not_a_model(path));
+        return Err(not_a_model(files, path));
     }
     crate::vvx::load_in(files, path)
 }
 
-/// The mistake for a model file that is no `.vvx`.
-pub fn not_a_model(path: &Path) -> anyhow::Error {
-    if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("vox")) {
+/// The mistake for a model file that is no `.vvx`: one not there is said
+/// to be missing (`model = "heart.vox"` for no file once read "a
+/// MagicaVoxel file", and its advice to import it could not be followed);
+/// a `.vox` that is there is told how to come in.
+pub fn not_a_model(files: &Files, path: &Path) -> anyhow::Error {
+    if !files.is_file(path) {
+        anyhow!("{}: there is no such file (a model is a .vvx file, Voxcade's own, text)", path.display())
+    } else if path.extension().is_some_and(|e| e.eq_ignore_ascii_case("vox")) {
         let vvx = path.with_extension(crate::vvx::EXTENSION);
         anyhow!(
             "{}: a MagicaVoxel file; Voxcade's models are .vvx: `voxcade import <game> {}` brings it in as {} (and `voxcade upgrade <game>` a whole game made for an older Voxcade), then name the .vvx",

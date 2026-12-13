@@ -149,7 +149,9 @@ impl Shell {
                         let colour = if plus.hovered() { TEXT } else { QUIET };
                         ui.painter().text(rect.center(), egui::Align2::CENTER_CENTER, "+", TextStyle::Body.resolve(ui.style()), colour);
                         if plus.clicked() {
-                            self.managing.naming = Some(Naming { sort: sort.to_string(), text: String::new(), blocks: false, problem: None, fresh: true });
+                            // (A new level in a game of blocks is one of blocks.)
+                            let blocks = sort == "Levels" && self.cfg.world.blocks.is_some();
+                            self.managing.naming = Some(Naming { sort: sort.to_string(), text: String::new(), blocks, problem: None, fresh: true });
                             // (A file made must show: the filter goes.)
                             unfilter = true;
                             state.set_open(true);

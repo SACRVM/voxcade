@@ -1,6 +1,6 @@
 -- The game's settings: a jump & run made with the platformer kit.
--- One room built from voxel blocks (level.toml and blocks/; press EDIT
--- on level.toml to change it). A hero who runs, jumps and climbs, a bat,
+-- One room built from voxel blocks (levels/01_room.toml and blocks/;
+-- press EDIT on it to change it). A hero who runs, jumps and climbs, a bat,
 -- a slime, gems and a door.
 -- Save while the game runs and most settings change at once. The kit,
 -- the level and where the hero starts change after a restart (F5).
@@ -13,9 +13,11 @@ function conf(c)
   c.scored = true                 -- keep a high score table
   c.state.player = { hp = 3, lives = 3, taken = 0 }  -- each player at the start: hearts (main.lua's HEARTS), lives, gems taken
 
-  -- The room: a level of voxel blocks, each 10 voxels wide (level.toml,
-  -- blocks/). The players walk in front of the back wall.
-  c.world.blocks = { file = "level.toml" }
+  -- The room: a level of voxel blocks, each 10 voxels wide (blocks/).
+  -- The game's levels are the files in levels/, in the order of their
+  -- names; a run begins in the first. The players walk in front of the
+  -- back wall.
+  c.world.blocks = { file = "levels/01_room.toml" }
   c.player.spawn = { 15, 5 }
 
   c.physics.gravity = 400

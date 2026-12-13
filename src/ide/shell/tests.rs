@@ -387,6 +387,42 @@ fn a_plus_makes_a_file_of_its_sort() {
     assert_eq!(std::fs::read_to_string(dir.join("main.lua")).unwrap(), "function on_tick() end\n");
 }
 
+/// The plus at LEVELS in a game of blocks (the jump & run template) asks
+/// for a level of blocks and makes one as the start level is: its block
+/// size, blocks, view and grid, empty but for a floor of the block its
+/// bottom layer has most of (stone and the back wall as many: the solid
+/// stone). The run still begins in the template's room.
+#[test]
+fn a_new_level_in_a_game_of_blocks_is_of_blocks() {
+    let root = crate::scratch::Scratch::new("new-level-blocks");
+    let dir = root.join("game");
+    copy_game(&Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/platformer"), &dir);
+    let mut shell = shell_on(&dir, &root.join("memory.toml"));
+    let ctx = egui::Context::default();
+    frame(&ctx, &mut shell);
+    frame(&ctx, &mut shell);
+    click_plus(&ctx, &mut shell, "Levels");
+    assert!(shell.managing.naming.as_ref().is_some_and(|n| n.blocks), "LEVEL OF BLOCKS is chosen");
+    frame_with(&ctx, &mut shell, vec![egui::Event::Text("tower".into())]);
+    key(&ctx, &mut shell, egui::Key::Enter);
+    let (start, start_legend) = crate::grid::text::read(&std::fs::read_to_string(dir.join("levels/01_room.toml")).unwrap()).unwrap();
+    let (tower, legend) = crate::grid::text::read(&std::fs::read_to_string(dir.join("levels/tower.toml")).unwrap()).unwrap();
+    assert_eq!((tower.n, tower.size, &tower.blocks, legend.view), (start.n, start.size, &start.blocks, start_legend.view));
+    let stone = 1 + start.blocks.iter().position(|b| b.name == "stone").unwrap() as u16;
+    for z in 0..tower.size.z {
+        for y in 0..tower.size.y {
+            for x in 0..tower.size.x {
+                assert_eq!(tower.cell(glam::IVec3::new(x, y, z)).block, if z == 0 { stone } else { 0 }, "{x} {y} {z}");
+            }
+        }
+    }
+    assert!(tower.things.is_empty());
+    let game = crate::session::Session::<crate::Voxcade>::load(&dir).unwrap();
+    assert_eq!(game.cfg.start, None);
+    let levels = crate::levels::load::<crate::Voxcade>(&crate::files::Files::folder(&dir), &game.cfg).unwrap();
+    assert_eq!((levels.names(), levels.first().name.as_str()), (vec!["01_room", "tower"], "01_room"));
+}
+
 /// An empty field loses focus: it goes away.
 #[test]
 fn an_empty_name_field_goes_away_when_left() {

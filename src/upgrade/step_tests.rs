@@ -179,6 +179,14 @@ fn old_games() -> Vec<(&'static str, crate::scratch::Scratch)> {
             }),
         ),
         (
+            "the level c.world.blocks names",
+            game("step-blocks-file", &|d| {
+                put(d, "conf.lua", &conf("  c.world.blocks = { file = \"level.toml\" }\n"));
+                put(d, "level.toml", ROOM);
+                put(d, "levels/02_tower.toml", ROOM);
+            }),
+        ),
+        (
             "worlds and prefabs as text",
             game("step-worlds", &|d| {
                 put(d, "conf.lua", &conf("  c.world.file = \"world.vox\"\n"));
@@ -269,7 +277,7 @@ fn a_game_of_this_version_listing_models_is_brought_over() {
         put(d, "main.lua", "function on_world_start() end\n");
     });
     let Standing::Older { made: Some(_), steps } = standing(&dir).unwrap() else { panic!("not older") };
-    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["no list of models", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "the camera across a corner", "a block's frames are its variants"]);
+    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["no list of models", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "the camera across a corner", "a block's frames are its variants", "the level c.world.blocks names"]);
     assert!(steps[1].would.is_empty(), "no lamps to speak of");
     let e = opens(&dir).unwrap_err().to_string();
     assert!(e.contains("made for Voxcade 0.6.0"), "{e}");
@@ -473,4 +481,33 @@ fn dead_bindings_are_named_never_changed() {
     assert!(planned[5].contains("nothing here is changed"), "{planned:#?}");
     put(dir, "conf.lua", "function conf(c)\n  c.voxcade = \"0.5.0\"\n  c.actions = { \"act\" }\n  c.keys.act = { \"Space\" }\n  c.pad.act = { \"south\", \"righttrigger\" }\nend\n");
     assert!((step.plan)(dir).unwrap().is_empty());
+}
+
+/// A small level of blocks.
+const ROOM: &str = "format = \"voxcade level 1\"\nblock = 2\nsize = [3, 1, 2]\nview = \"front\"\n\n[blocks]\nrock = \"solid\"\n\n[legend]\nr = \"rock\"\n\n[cells]\nlayers = \"\"\"\n...\nrrr\n\"\"\"\n";
+
+/// The step names `c.world.blocks.file` by its line where it names a
+/// level never played (files in `levels/` beside it) or no file at all,
+/// and changes nothing; a game naming one of its levels in `levels/`, or
+/// none, has nothing to change.
+#[test]
+fn a_level_never_played_is_named_never_changed() {
+    let games = old_games();
+    let (_, dir) = games.iter().find(|(n, _)| *n == "the level c.world.blocks names").unwrap();
+    let step = STEPS.iter().find(|s| s.name == "the level c.world.blocks names").unwrap();
+    let before = files(dir);
+    let planned = (step.plan)(dir).unwrap();
+    assert_eq!(planned, (step.apply)(dir).unwrap());
+    assert_eq!(files(dir), before);
+    assert!(planned[0].starts_with("conf.lua:3: c.world.blocks.file = \"level.toml\" is never played: the game's levels are the files in levels/ (02_tower.toml)"), "{planned:#?}");
+    assert!(planned[1].contains("nothing here is changed"), "{planned:#?}");
+    // A file that is not there.
+    put(dir, "conf.lua", "function conf(c)\n  c.voxcade = \"0.5.0\"\n  c.world.blocks = { file = \"levels/01_hall.toml\" }\nend\n");
+    let planned = (step.plan)(dir).unwrap();
+    assert!(planned[0].starts_with("conf.lua:3: c.world.blocks.file = \"levels/01_hall.toml\": there is no such file in the game folder; the game's levels are the files in levels/ (02_tower.toml)"), "{planned:#?}");
+    // One of the levels, or none named: nothing to say.
+    for blocks in ["{ file = \"levels/02_tower.toml\" }", "{ file = \"./levels/02_tower.toml\" }", "{ below = 4 }"] {
+        put(dir, "conf.lua", &format!("function conf(c)\n  c.voxcade = \"0.5.0\"\n  c.world.blocks = {blocks}\nend\n"));
+        assert!((step.plan)(dir).unwrap().is_empty(), "{blocks}");
+    }
 }

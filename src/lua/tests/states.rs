@@ -299,7 +299,7 @@ end
 "#;
     let east: &[(&str, [i32; 3])] = &[("east", [12, 2, 4])];
     let dir = levels_folder("player-thing", main, &[("a", &[]), ("b", east)]);
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\nend\n").unwrap();
     let path = dir.join("levels/a.toml");
     let mut level = crate::grid::GridLevel::read(&path).unwrap();
     level.things.push(crate::grid::Thing::new("box", [10, 2, 4]));
@@ -435,7 +435,7 @@ fn the_players_kind_and_the_items_are_checked_at_load() {
 fn the_player_outlasts_reloads_and_config_changes() {
     let main = "function on_level_start(how)\n  level.state.box = level:spawn('box', 12, 2)\n  level.camera:follow(level.state.box)\nend\nfunction on_tick() player:walk({ x = 1, y = 0 }, 20) end\n";
     let dir = levels_folder("player-reload", main, &[("a", &[])]);
-    let conf = "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\n  c.items.key = {}\nend\n";
+    let conf = "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.player.kind = \"hero\"\n  c.things.hero = {}\n  c.things.box = {}\n  c.items.key = {}\nend\n";
     std::fs::write(dir.join("conf.lua"), conf).unwrap();
     let mut g = game_in(&dir);
     steps(&mut g, 10);

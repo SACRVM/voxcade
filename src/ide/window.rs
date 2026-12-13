@@ -271,7 +271,12 @@ pub(super) fn start_page(window: &mut Window, message: Option<String>, play: Opt
         let mut wish = None;
         let frame = window.run(|ui| wish = page.ui(ui));
         match wish {
-            Some(projects::Wish::Open(dir)) => return Ok(Next::Game(dir)),
+            Some(projects::Wish::Open(dir)) => {
+                if let Some(said) = page.said.take() {
+                    window.note = Some(said);
+                }
+                return Ok(Next::Game(dir));
+            }
             Some(projects::Wish::Browse) => window.browse(page.prefs.projects_dir(), Picked::Game),
             Some(projects::Wish::BrowseProjects) => window.browse(page.prefs.projects_dir(), Picked::Projects),
             Some(projects::Wish::Upgrade(dir, play)) => return Ok(Next::Upgrade(dir, play)),

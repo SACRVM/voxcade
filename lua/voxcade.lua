@@ -1154,7 +1154,7 @@ function on_pickup(thing, item) end
 ---@field z integer The height of its bottom edge, in voxels. (from -4096 to 65536)
 
 ---@class Conf.world.blocks
----@field file string The level, relative to the game folder; its blocks in blocks/.
+---@field file string The level, relative to the game folder; its blocks in blocks/. With files in levels/ those are the game's levels and this is one of them; unset, level.toml where levels/ has none.
 ---@field margin integer Space left and right of the grid, in voxels, for the backdrops. (from 0 to 4096)
 ---@field below integer Open space under the grid, in voxels: pits deep enough to fall out of. (from 0 to 4096)
 ---@field backdrops Conf.world.blocks.backdrops[] Pictures far behind the grid (sky, hills): parallax through the perspective.

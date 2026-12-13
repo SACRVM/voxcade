@@ -761,7 +761,9 @@ nearest; its replay `tests/two_ships`);
   OPEN beside the game's name (games opened last, another folder) and
   NEW (from a template into the projects folder, `~/Voxcade` or the
   settings'; every new game a git repository with its first commit,
-  where git is there, `templates::begin_repository`; with the form's
+  where git is there, `templates::begin_repository`, under the login name
+  and an address that is no one's where git knows no name, said once in
+  OUTPUT, test `a_new_game_is_committed_where_git_knows_no_name`; with the form's
   tick WITH CLAUDE CODE, on when the console is shown, the game's own
   notes for its agent, `CLAUDE.md` from `ide/game_claude.md`: the user,
   2026-11-11: nobody is forced to use Claude, other agents may come; the
@@ -1595,7 +1597,15 @@ player position, gunship state) is the quick numeric check. `shots/` is git-igno
   levels are the files in `levels/` (`src/levels.rs`, all read at load,
   natural order, places in the files; a run begins in the first or in
   `c.start`'s, `Levels::first`, restart-only, in the fingerprint only when
-  set), changed by asks at the tick's end
+  set); `c.world.blocks.file` naming a file that is not there, or one
+  beside the files in `levels/` (never played: a template's `level.toml`
+  once was, without a word), is a mistake at load
+  (`levels::blocks_file_mistake`, the upgrade step "the level
+  c.world.blocks names", notes only; test
+  `the_level_c_world_blocks_names_is_played_or_a_mistake`; the templates
+  keep their level in `levels/`, the IDE's plus at LEVELS makes a level of
+  blocks after the start level in a game of blocks, test
+  `a_new_level_in_a_game_of_blocks_is_of_blocks`), changed by asks at the tick's end
   (`world:go_to`, `world:restart`, `world:win`, `world:lose`; one counts,
   going on before starting over) through `on_level_end(why)` and
   `on_level_start(how)`, faded in a window only (`c.transition`, no ticks

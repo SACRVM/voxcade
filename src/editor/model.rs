@@ -968,16 +968,20 @@ impl Editor {
 }
 
 /// The level file a game's config names (`c.world.blocks.file`), else its
-/// first level in `levels/` (a level of pieces in a game of worlds).
+/// first level in `levels/` (a level of pieces in a game of worlds), else
+/// in a game of blocks `level.toml`.
 pub fn level_file(dir: &Path, cfg: &crate::config::GameConfig) -> Result<String> {
-    if let Some(b) = &cfg.world.blocks {
-        return Ok(b.file.clone());
+    if let Some(file) = cfg.world.blocks.as_ref().and_then(|b| b.file.clone()) {
+        return Ok(file);
     }
     let files = crate::files::Files::disk();
     let mut found: Vec<String> = std::fs::read_dir(dir.join("levels"))
         .map(|d| d.flatten().map(|e| e.path()).filter(|p| crate::levels::says_level(&files, p)).filter_map(|p| p.file_name().map(|n| format!("levels/{}", n.to_string_lossy()))).collect())
         .unwrap_or_default();
     found.sort_by(|a, b| crate::levels::natural(a, b));
+    if let Some(b) = cfg.world.blocks.as_ref().filter(|_| found.is_empty()) {
+        return Ok(b.file_or_default().to_string());
+    }
     found.into_iter().next().context("this game has no level to edit: no c.world.blocks, and no level file in levels/ (format = \"voxcade level 1\")")
 }
 

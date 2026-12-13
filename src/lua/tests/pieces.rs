@@ -319,7 +319,7 @@ function on_level_start(how)
 end
 "#;
     let dir = levels_folder("kind-facing", main, &[("a", &[])]);
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.things.box = {}\n  c.things.wisp = { rotates = \"free\" }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.things.box = {}\n  c.things.wisp = { rotates = \"free\" }\nend\n").unwrap();
     let path = dir.join("levels/a.toml");
     let things = "\n[[thing]]\nname = \"door\"\nkind = \"box\"\nat = [8, 2, 4]\nrotation = 100\n\n[[thing]]\nname = \"plain\"\nkind = \"box\"\nat = [4, 2, 4]\n\n[[thing]]\nname = \"wisp\"\nkind = \"wisp\"\nat = [12, 2, 4]\nrotation = 30\n";
     std::fs::write(&path, std::fs::read_to_string(&path).unwrap() + things).unwrap();
@@ -339,7 +339,7 @@ end
     let facing = g.game.stage.host.get(crate::sim::things::Id::from_raw(wisp)).unwrap().body.facing;
     assert!((facing.x - 0.5).abs() < 1e-4 && (facing.y - 0.866).abs() < 1e-3, "turned freely: {facing}");
     // A kind with a behavior turns by its rules: refused as the game loads.
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.things.box = { behavior = \"pickup\" }\n  c.things.wisp = { rotates = \"free\" }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.things.box = { behavior = \"pickup\" }\n  c.things.wisp = { rotates = \"free\" }\nend\n").unwrap();
     let e = start_error(&dir);
     assert!(e.contains("ready-made rules"), "{e}");
 }
@@ -350,7 +350,7 @@ end
 #[test]
 fn a_level_read_anew_refuses_a_ruled_kind_turned() {
     let dir = levels_folder("kind-facing-reload", "", &[("a", &[])]);
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.things.box = { behavior = \"pickup\" }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.things.box = { behavior = \"pickup\" }\nend\n").unwrap();
     let path = dir.join("levels/a.toml");
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, text.clone() + "\n[[thing]]\nkind = \"box\"\nat = [8, 2, 4]\n").unwrap();

@@ -835,8 +835,10 @@ grain = 0.3
   turn about the upright (anticlockwise seen from above) and 41 a quarter
   turn about the line of sight. The editor's ROTATE and MIRROR set it.
 - **Levels** (`src/grid/`, `c.world.blocks = { file, margin, below,
-  backdrops }`): `levels/NAME.toml` (or `level.toml`; JSON until 0.6.0,
-  `voxcade upgrade` brings it over) holds the block size, the grid's size
+  backdrops }`): `levels/NAME.toml` (or `level.toml` in a game with
+  nothing in `levels/`; `file` names one of `levels/` there, else it is a
+  mistake as the game loads, as a `file` naming no file is; JSON until
+  0.6.0, `voxcade upgrade` brings it over) holds the block size, the grid's size
   in cells, the blocks by name with what each is to the game (`solid`,
   `oneway`, `ladder`, `hazard`, `decor`), the cells as layers of rows of
   signs and the things placed freely, in voxels. Loading stamps the blocks into

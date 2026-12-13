@@ -240,6 +240,9 @@ struct Forms {
     /// The game to open once the user agrees to end what runs in the
     /// console.
     leaving: Option<PathBuf>,
+    /// What NEW says of the game it began (`Begun::said`), for that game's
+    /// OUTPUT once it opens.
+    said_next: Option<String>,
 }
 
 /// What lies below the main area: OUTPUT and the console's room.
@@ -402,7 +405,7 @@ impl Shell {
     /// The IDE on the game in `dir` (its settings `cfg`), remembering in
     /// `memory_path`, with `console`; what was open last is open again.
     pub fn new(dir: &Path, cfg: crate::config::GameConfig, memory_path: PathBuf, console: Console) -> Self {
-        let (title, level) = (cfg.title.clone(), cfg.world.blocks.as_ref().map(|b| b.file.clone()));
+        let (title, level) = (cfg.title.clone(), cfg.world.blocks.as_ref().and_then(|_| crate::editor::model::level_file(dir, &cfg).ok()));
         let listing = Files::names(dir);
         let files = Files::from_names(dir, listing.clone());
         // A game never opened here has its console folded until it is wanted;
@@ -869,8 +872,9 @@ impl Shell {
             match new.ui(ui.ctx(), &self.forms.prefs.projects_dir(), &self.forms.prefs) {
                 Form::Open => {}
                 Form::Cancelled => self.forms.new_game = None,
-                Form::Created(dir) => {
+                Form::Created(dir, said) => {
                     self.forms.new_game = None;
+                    self.forms.said_next = said;
                     self.leave_for(dir);
                 }
             }

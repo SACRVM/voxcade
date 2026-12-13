@@ -238,7 +238,7 @@ fn a_fall_is_told_once_while_the_code_waits() {
     use crate::grid::{BlockEntry, GridLevel, Kind};
     let main = "function on_fall_out(t) world.state.fell = (world.state.fell or 0) + 1 end\n";
     let dir = levels_folder("fall-once", main, &[("a", &[])]);
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.state.player = { hp = 3, lives = 3, taken = 0 }\n  c.world.blocks = { file = \"level.toml\", below = 16 }\n  c.things.hero = { behavior = \"hero\", height = 6 }\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.kit = \"platformer\"\n  c.state.player = { hp = 3, lives = 3, taken = 0 }\n  c.world.blocks = { below = 16 }\n  c.things.hero = { behavior = \"hero\", height = 6 }\nend\n").unwrap();
     // Nothing to stand on.
     let mut level = GridLevel::new(4, glam::IVec3::new(4, 1, 2));
     level.blocks.push(BlockEntry { name: "rock".into(), kind: Kind::Solid });

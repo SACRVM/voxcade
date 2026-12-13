@@ -151,7 +151,7 @@ pub(crate) fn levels_folder(name: &str, main: &str, levels: &[LevelPlaces]) -> c
     let dir = crate::scratch::Scratch::new(&format!("levels-{name}"));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(dir.join("levels")).unwrap();
-    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"level.toml\" }\n  c.player.spawn = { 2, 2 }\n  c.things.box = {}\nend\n").unwrap();
+    std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = {}\n  c.player.spawn = { 2, 2 }\n  c.things.box = {}\nend\n").unwrap();
     std::fs::write(dir.join("main.lua"), main).unwrap();
     for (level_name, places) in levels {
         let mut level = GridLevel::new(4, IVec3::new(4, 1, 1));
@@ -171,7 +171,7 @@ pub(crate) fn levels_folder(name: &str, main: &str, levels: &[LevelPlaces]) -> c
 /// more.
 fn platformer_levels(name: &str, main: &str, conf: &str, more: &[(&str, [i32; 3])]) -> crate::scratch::Scratch {
     let dir = levels_folder(name, main, &[("a", &[])]);
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.kit = \"platformer\"\n  c.state.player = {{ hp = 3, lives = 3, taken = 0 }}\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.things.hero = {{ behavior = \"hero\", height = 6 }}\n  c.things.door = {{ behavior = \"prop\", stands = true }}\n{conf}end\n")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.kit = \"platformer\"\n  c.state.player = {{ hp = 3, lives = 3, taken = 0 }}\n  c.world.blocks = {{}}\n  c.things.hero = {{ behavior = \"hero\", height = 6 }}\n  c.things.door = {{ behavior = \"prop\", stands = true }}\n{conf}end\n")).unwrap();
     let path = dir.join("levels/a.toml");
     let mut level = crate::grid::GridLevel::read(&path).unwrap();
     for (kind, at) in std::iter::once(&("hero", [3, 2, 4])).chain(more) {
@@ -185,7 +185,7 @@ fn platformer_levels(name: &str, main: &str, conf: &str, more: &[(&str, [i32; 3]
 /// at x 2, a door at x 12 and these lines more in `conf.lua`.
 fn events_folder(name: &str, main: &str, conf: &str) -> crate::scratch::Scratch {
     let dir = levels_folder(name, main, &[("a", &[])]);
-    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.player.spawn = {{ 2, 2 }}\n  c.player.kind = \"hero\"\n  c.things.hero = {{ hp = 3 }}\n  c.things.door = {{}}\n  c.things.box = {{ hp = 2 }}\n{conf}end\n")).unwrap();
+    std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.player.spawn = {{ 2, 2 }}\n  c.player.kind = \"hero\"\n  c.things.hero = {{ hp = 3 }}\n  c.things.door = {{}}\n  c.things.box = {{ hp = 2 }}\n{conf}end\n")).unwrap();
     let path = dir.join("levels/a.toml");
     let mut level = crate::grid::GridLevel::read(&path).unwrap();
     level.things.push(crate::grid::Thing::new("door", [12, 2, 4]));

@@ -231,7 +231,7 @@ mod tests {
         let level = std::fs::read_to_string(dir.join("level.toml")).unwrap();
         let set_down = pieces.split_once("\n\n").unwrap().1;
         std::fs::write(dir.join("level.toml"), format!("{level}\n{set_down}")).unwrap();
-        std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{ file = \"level.toml\" }}\n  c.things.walker = {{}}\n{conf}end\n")).unwrap();
+        std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.things.walker = {{}}\n{conf}end\n")).unwrap();
         dir
     }
 

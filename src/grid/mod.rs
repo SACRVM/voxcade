@@ -1226,7 +1226,7 @@ pub(crate) mod tests {
     /// Builds the level `cfg` names from the folder: the world, its markers
     /// (`names`: the kinds of things) and the files it was made from.
     fn load(dir: &Path, cfg: &BlocksConfig, names: &[&str]) -> Result<(World, Vec<Marker>, Vec<PathBuf>)> {
-        let made = load_at(&Files::folder(dir), cfg, &dir.join(&cfg.file), names, false)?;
+        let made = load_at(&Files::folder(dir), cfg, &dir.join(cfg.file_or_default()), names, false)?;
         Ok((made.world, made.markers, made.files))
     }
 
