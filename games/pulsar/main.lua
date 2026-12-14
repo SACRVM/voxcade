@@ -691,28 +691,10 @@ local function draw_ship(frame, p, s)
   end
 end
 
--- The keys, shown as a run begins: the keyboard's or the pad's, as the
--- player plays, in the player's language.
-local KEYS = {
-  en = { keys = "ARROWS", pad = "STICK", "%s FLY   {fire} FIRE   {bomb} BOMB" },
-  de = { keys = "PFEILTASTEN", pad = "STICK", "%s FLIEGEN   {fire} FEUER   {bomb} BOMBE" },
-  fr = { keys = "FLÈCHES", pad = "STICK", "%s VOLER   {fire} TIR   {bomb} BOMBE" },
-}
-local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local t = KEYS[world.language] or KEYS.en
-  local move = controls.device == "gamepad" and t.pad or t.keys
-  for i, line in ipairs(t) do
-    line = line:format(move)
-    frame:text(line, math.floor((frame.width - frame:text_width(line)) / 2 + 0.5), frame.height - 22 + 10 * i, TEXT)
-  end
-end
-
 function on_draw(frame)
   draw_stars(frame)
   local ships = level.state.ships
   if not ships then return end
-  show_keys(frame)
   for _, p in ipairs(level:players()) do
     draw_ship(frame, p, ships[p.seat])
   end

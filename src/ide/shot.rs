@@ -169,8 +169,10 @@ pub fn shot<G: Game>(dir: Option<&Path>, opts: &ShotOptions) -> Result<()> {
 }
 
 /// What `--open` asks shown: `help` HELP as it opens, at the course's
-/// first lesson (`help:N` the topic N, from 1; `help:lesson:N` the lesson
-/// N; `help:reference` every name of the API); `text:FILE` a model as its
+/// first lesson (`help:N` the topic N, counted from 1 in the order of
+/// `help::TOPICS`, not of HELP's list, 0 and past the last taken as the
+/// first and the last; `help:lesson:N` the lesson N, counted so too;
+/// `help:reference` every name of the API); `text:FILE` a model as its
 /// text; `no-agent` the console where no agent was found; anything else a
 /// file.
 fn open_as_asked(shell: &mut Shell, open: Option<&str>) {

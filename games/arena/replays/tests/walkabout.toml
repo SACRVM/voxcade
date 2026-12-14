@@ -1,7 +1,7 @@
 # Voxcade replay: Arena, 600 ticks, quit, score 0
 version = 1
 game = "Arena"
-fingerprint = "16a986357fbe698c"
+fingerprint = "9f39b7153036e5ef"
 ticks = 600
 outcome = "quit"
 score = 0

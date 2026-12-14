@@ -4,8 +4,10 @@ Voxcade
 Start it
   Windows  double-click voxcade (voxcade.exe)
   Linux    double-click start-voxcade.sh (or in a terminal: ./voxcade)
-The launcher opens. PLAY starts a game. EDIT opens it in the IDE, the
-workshop where games are made. NEW GAME begins one of your own.
+The launcher opens with the games that come with Voxcade: More Blood,
+Voxkeep, Sokovox, Checkmate, Pulsar, Warriors of Vox and BunnyFarm. PLAY
+starts a game. EDIT opens it in the IDE, the workshop where games are
+made. NEW GAME begins one of your own.
 
 Playing
   Keys     Keyboard or gamepad. Every game's keys: F1, or HELP on the
@@ -17,7 +19,8 @@ Playing
            the game runs slowly).
   Language SETTINGS, LANGUAGE: English, German or French for the menus.
   Two      A second player joins with START on a second gamepad, or with
-           Return on the keyboard (Pulsar, and games made for two).
+           Return on the keyboard (Pulsar, and games made for two or more,
+           such as Warriors of Vox).
 
 Playing together over the network (Pulsar, any game for two or more)
   Internet The host chooses NETWORK, HOST ON THE INTERNET. A moment later
@@ -62,14 +65,19 @@ For game makers
 
 A game is a folder with conf.lua (its settings) and main.lua (its rules)
 and its models beside them. The IDE (EDIT, or NEW GAME) shows it all in
-one window; HELP there explains the Lua API by example; BUILD packs your
-game to pass on. A first game in five minutes:
+one window. HELP there opens on the course YOUR FIRST GAME, six lessons that
+change a first game step by step, then holds small games to copy and every
+name of the Lua API. BUILD packs your game and the Voxcade program into one
+zip to pass on, for the system you are on (build on Windows for Windows, on
+Linux for Linux). A first game in five minutes:
 https://voxca.de/quickstart.html
+Questions: https://github.com/SACRVM/voxcade/discussions (QUESTIONS? in HELP)
 
 CLAUDE in the IDE's console starts Claude Code, an AI agent that helps
-with your game. It is Anthropic's program, to install yourself
-(https://claude.com/claude-code); it needs a Claude subscription or an
-API key, and asks you to sign in the first time it starts there.
+with your game. You do not need it: everything in Voxcade works without
+it. It is Anthropic's program, to install yourself
+(https://claude.com/claude-code); it needs a Claude account and a paid
+plan or an API key, and asks you to sign in the first time it starts there.
 
 In the IDE's PLAY, F5 starts the game again and F9 keeps the run as a
 replay in its replays folder (voxcade run GAME --maker gives a window

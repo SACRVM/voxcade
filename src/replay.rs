@@ -2131,6 +2131,8 @@ mod tests {
     #[test]
     fn other_data_is_named_and_refit_renews_the_parts() {
         let tmp = arena_in("parts");
+        // The Arena has no code of its own: give the copy some, as a part to name.
+        std::fs::write(tmp.join("main.lua"), "local quiet = true\n").unwrap();
         arena_run(&tmp, 90).save(&tmp.join("replays/run.toml")).unwrap();
         let replay = Replay::load(&tmp.join("replays/run.toml")).unwrap();
         assert!(replay.fingerprint_parts.contains_key("main.lua") && replay.fingerprint_parts.contains_key("conf.lua"), "{:?}", replay.fingerprint_parts);

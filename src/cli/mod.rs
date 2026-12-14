@@ -10,6 +10,7 @@
 //! `the_parsers_take_every_option_the_help_says`).
 
 pub mod crash;
+mod docs;
 mod parse;
 mod table;
 
@@ -174,6 +175,7 @@ pub fn main<G: Game>(default: Option<&Path>) -> Result<()> {
             Ok(())
         }
         Call::Api { filter, lua } => api(filter.as_deref(), lua.as_deref()),
+        Call::Docs { file } => docs::write(&file),
         Call::Mcp { mode } => crate::mcp::serve(mode),
         Call::Rooms { dir } => rooms::<G>(&opened(&dir)?),
         Call::Pads { seconds } => pads::pads(seconds),

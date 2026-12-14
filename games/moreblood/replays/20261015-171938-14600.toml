@@ -1,7 +1,7 @@
 # Voxcade replay: More Blood, 8893 ticks, quit, score 5250
 version = 1
 game = "More Blood"
-fingerprint = "599b0ce9672d9147"
+fingerprint = "36f1308278fa4062"
 ticks = 8893
 outcome = "quit"
 score = 5250
@@ -17,7 +17,7 @@ final_state = "62aa7d3703aba573"
 "ground/material.png" = "6ef35b9ac530a849"
 "hostage.vvx" = "8cd5ae9a0adf8979"
 "huey.vvx" = "ba5c6d7081556de8"
-"main.lua" = "f83fa085ebc40854"
+"main.lua" = "b6c55f15074608b8"
 "map.toml" = "eb1d7dde2c557c8a"
 music = "2b51bd383e401ce0"
 "player.vvx" = "560fe3e5a4f71cad"

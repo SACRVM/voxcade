@@ -152,6 +152,7 @@ pub(super) enum Call {
     Music { first: PathBuf, out: PathBuf, seconds: Option<f32> },
     Kinds { dir: PathBuf },
     Api { filter: Option<String>, lua: Option<PathBuf> },
+    Docs { file: PathBuf },
     Mcp { mode: crate::mcp::Mode },
     Rooms { dir: PathBuf },
     Pads { seconds: f32 },
@@ -326,6 +327,11 @@ pub(super) fn parse(args: &[String]) -> Result<Call> {
                 }
             }
             Call::Api { filter, lua }
+        }
+        "docs" => {
+            let file = PathBuf::from(args.get(1).context("missing the file to write (FILE.json)")?);
+            no_flags("docs", tail(args, 2))?;
+            Call::Docs { file }
         }
         "mcp" => {
             let mut f = Flags::new("mcp", tail(args, 1));

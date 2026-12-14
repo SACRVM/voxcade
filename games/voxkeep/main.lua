@@ -168,25 +168,7 @@ local function drop(frame, text, y, ticks, color, size)
   frame:drop_in(text, x, y, ticks, color, size)
 end
 
--- The keys, shown as a run begins: the keyboard's or the pad's, as the
--- player plays, in the player's language.
-local KEYS = {
-  en = { keys = "ARROWS", pad = "STICK", "%s RUN AND CLIMB   {jump} JUMP" },
-  de = { keys = "PFEILTASTEN", pad = "STICK", "%s LAUFEN UND KLETTERN   {jump} SPRINGEN" },
-  fr = { keys = "FLÈCHES", pad = "STICK", "%s COURIR ET GRIMPER   {jump} SAUT" },
-}
-local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local t = KEYS[world.language] or KEYS.en
-  local move = controls.device == "gamepad" and t.pad or t.keys
-  for i, line in ipairs(t) do
-    line = line:format(move)
-    frame:text(line, math.floor((frame.width - frame:text_width(line)) / 2 + 0.5), frame.height - 22 + 10 * i, TEXT)
-  end
-end
-
 local function hud(frame)
-  show_keys(frame)
   local p, half = player.state, frame.height / 2
   for i = 0, HEARTS - 1 do
     frame:icon(i < p.hp and "heart" or "empty_heart", 3 + 9 * i, 4)

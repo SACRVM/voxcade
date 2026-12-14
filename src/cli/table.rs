@@ -147,7 +147,7 @@ pub(super) const COMMANDS: &[Command] = &[
         opts: &[
             look("--shot", "FILE", "draw the IDE as it opens into a PNG instead of a window"),
             look("--size", "WxH", "the picture's size (default 1920x1080)"),
-            look("--open", "PATH", "that file open (help: HELP as it opens, at the course's first lesson; help:N its topic N, help:lesson:N its lesson N, help:reference every name; text:FILE a model as text; no-agent: the console where no agent was found)"),
+            look("--open", "PATH", "that file open (help: HELP as it opens, at the course's first lesson; help:N its topic N and help:lesson:N its lesson N, counted from 1 (the topics in the order of the source's list, not of HELP's; 0 or too far the first or last), help:reference every name; text:FILE a model as text; no-agent: the console where no agent was found)"),
             look("--console", "CMD", "CMD run in the console and waited for"),
             look("--play", "TICKS", "the game played in the main area, TICKS in (with --open: held behind the file)"),
             look("--pointer", "X,Y", "with --play: the mouse over the game's picture at X,Y, its pixels from the top left (a game with c.pointer)"),
@@ -425,6 +425,14 @@ pub(super) const COMMANDS: &[Command] = &[
         making: false,
         text: "lists the Lua API (the names containing NAME).",
         opts: &[opt("--lua", "FILE", "the definitions for editors (LuaLS: completion and checks) written to FILE, lua/voxcade.lua beside the program")],
+    },
+    Command {
+        name: "docs",
+        args: &["FILE.json"],
+        line: "write everything HELP holds as one JSON file",
+        making: false,
+        text: "writes everything HELP holds as one JSON file, for the website's learning pages: the course (each lesson's title, goal, steps with the blocks they show, ideas and closing line), the topics under their headings in HELP's order (title, text, conf.lua lines, main.lua and other files, exactly as HELP shows them: a line in a text that begins with # is a heading), and the reference as the register has it (the names, Lua's own library, the settings of conf.lua, the keys of a kind, the types, and the notes that open voxcade api); at the top the version and the place to ask. Opens no window; the same program writes the same bytes.",
+        opts: &[],
     },
     Command {
         name: "mcp",

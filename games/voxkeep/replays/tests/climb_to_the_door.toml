@@ -1,7 +1,7 @@
 # Voxcade replay: Voxkeep, 473 ticks, quit, score 100
 version = 1
 game = "Voxkeep"
-fingerprint = "7bca0233afb42a4f"
+fingerprint = "874b2397a4627315"
 ticks = 473
 outcome = "quit"
 score = 100
@@ -29,7 +29,7 @@ final_state = "1d78e45deaa4211c"
 "levels/05_crates.toml" = "ef4b6200280f289b"
 "levels/06_keep.toml" = "455ec0402173ca40"
 "lever.vvx" = "761ceb1f366acd3c"
-"main.lua" = "6d864ed1d363b743"
+"main.lua" = "76d1e17677805fad"
 music = "83a06f4d73498aa1"
 "plate.vvx" = "1dd27e7de4f20423"
 "skull.vvx" = "3230a7cbd5aef661"

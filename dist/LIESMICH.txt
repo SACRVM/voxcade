@@ -7,7 +7,7 @@ Starten
 Der Launcher öffnet sich. PLAY startet ein Spiel. EDIT öffnet es in der
 IDE, der Werkstatt, in der Spiele entstehen. NEW GAME beginnt ein eigenes.
 Der Launcher und die IDE sind auf Englisch, die Menüs der Spiele auch
-auf Deutsch.
+auf Deutsch und Französisch.
 
 Spielen
   Tasten   Tastatur oder Gamepad. Die Tasten jedes Spiels: F1, oder HILFE
@@ -22,7 +22,7 @@ Spielen
            die Menüs. Beim ersten Start gilt die Sprache des Systems.
   Zu zweit Ein zweiter Spieler steigt mit START an einem zweiten Gamepad
            ein, oder mit Return an der Tastatur (Pulsar und Spiele, die
-           für zwei gemacht sind).
+           für zwei oder mehr gemacht sind, etwa Warriors of Vox).
 
 Zusammen spielen übers Netz (Pulsar, jedes Spiel für zwei oder mehr)
   Internet Der Gastgeber wählt NETZWERK, IM INTERNET ÖFFNEN. Kurz darauf
@@ -72,3 +72,4 @@ machst, gehört dir.
 Spiele machen: Der Teil dazu steht in README.txt (englisch, wie die IDE
 und die Lua-API), der Schnellstart auf Deutsch unter
 https://voxca.de/de/quickstart.html
+Fragen: https://github.com/SACRVM/voxcade/discussions

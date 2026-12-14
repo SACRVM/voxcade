@@ -1,7 +1,7 @@
 # Voxcade replay: Pulsar, 1500 ticks, quit, score 1750
 version = 1
 game = "Pulsar"
-fingerprint = "d7256b94b8abe47f"
+fingerprint = "d9ffb60768711d10"
 ticks = 1500
 outcome = "quit"
 score = 1750

@@ -188,28 +188,7 @@ local function drop(frame, text, y, ticks, color, size)
   frame:drop_in(text, middle(frame, text, size), y, ticks, color, size)
 end
 
--- The keys, shown as a run begins: the keyboard's or the pad's, as the
--- player plays, in the player's language.
-local KEYS = {
-  en = { keys = "ARROWS", pad = "STICK", "%s MOVE   {jump} JUMP   {strafe} STRAFE", "{fire} FIRE   {grenade} GRENADE" },
-  de = { keys = "PFEILTASTEN", pad = "STICK", "%s LAUFEN   {jump} SPRINGEN   {strafe} SEITWÄRTS", "{fire} FEUER   {grenade} GRANATE" },
-  fr = { keys = "FLÈCHES", pad = "STICK", "%s BOUGER   {jump} SAUT   {strafe} DE CÔTÉ", "{fire} TIR   {grenade} GRENADE" },
-}
-local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local t = KEYS[world.language] or KEYS.en
-  local move = controls.device == "gamepad" and t.pad or t.keys
-  for i, line in ipairs(t) do
-    line = line:format(move)
-    local w, y = frame:text_width(line), frame.height - 46 + 11 * i
-    local x = math.floor((frame.width - w) / 2 + 0.5)
-    frame:text(line, x, y, TEXT)
-    frame:box(x - 3, y - 2, w + 6, 11, { 20, 18, 16 })   -- dark behind it (drawn after: what comes first stays in front)
-  end
-end
-
 function on_draw(frame)
-  show_keys(frame)
   local p, h, half = player.state, level.state.hud or { hops = {} }, frame.height / 2
   for i = 0, MAX_HP - 1 do
     frame:icon(i < p.hp and "heart" or "empty_heart", 3 + 9 * i, 4)

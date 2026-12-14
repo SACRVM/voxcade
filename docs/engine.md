@@ -471,7 +471,9 @@ game's settings are code (the user's choice: "nur im Code, fertig").
   (LuaLS: completion and checks in VS Code, Zed, Neovim, `Conf` for
   `conf.lua` from the engine's defaults); every game folder has a
   `.luarc.json` pointing at them. A test keeps the register in step with
-  what scripts see, another the file with the register.
+  what scripts see, another the file with the register. `voxcade docs
+  FILE.json` writes the register, HELP's course and its topics as one JSON
+  file, for the website's learning pages (`src/cli/docs.rs`).
 - **Tools for agents.** `voxcade inspect <game> --frames N --input ...`
   plays without a window and prints how the game stands as JSON (tick,
   outcome, score, report, sounds, the error, the things and

@@ -2710,7 +2710,7 @@ const ALL: &str = "REFERENCE";
 /// The recipes and the pages about the IDE under the headings HELP's
 /// list shows them by, in its order (every topic once: test
 /// `every_topic_stands_under_one_heading`).
-const SHELVES: &[(&str, &[&str])] = &[
+pub(crate) const SHELVES: &[(&str, &[&str])] = &[
     ("THE CODE", &["LUA IN TEN MINUTES", "THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
     ("THINGS AND RULES", &["WHAT THE KITS DO", "PICK THINGS UP", "CARRY ITEMS", "TOUCH THINGS", "HITS AND DEATHS", "TALK AND HOLD", "SCORE, WIN AND LOSE", "A THING THAT STOPS YOU", "TWO PLAYERS"]),
     ("LEVELS", &["BUILD THE LEVEL", "A LEVEL AS TEXT", "A ROOM OF PIECES", "LEVEL AFTER LEVEL", "DOORS WITH PROPS", "A DOOR THAT OPENS", "ROOMS THAT REMEMBER", "SAVE THE GAME", "YOUR OWN TITLE"]),

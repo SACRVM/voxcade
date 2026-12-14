@@ -1,9 +1,8 @@
 # Multiplayer and GAME JAM
 
-How playing together is built (stages 0 to 4, the internet and the game
-codes of stage 6) and what was decided for it; what is only planned,
-GAME JAM from its fourth step on and the server (stage 7), is in
-`multiplayer-plan.md`. Written with
+How playing together is built (stages 0 to 4, and stage 6's steps 1 to 9:
+the internet, the game codes and GAME JAM) and what was decided for it;
+what is only planned, the server (stage 7), is in `multiplayer-plan.md`. Written with
 the user on 2026-10-29 and reviewed the same day by Fable (against the
 code, with measurements) and Grok. Both stand on one base: a deterministic
 game whose runs travel as inputs, and a session one machine hosts.
@@ -34,7 +33,7 @@ game whose runs travel as inputs, and a session one machine hosts.
   6's model: the relay comes with GAME JAM, before friends play; the
   lobby and matchmaking stay the server's, stage 7).
 
-**Making a game together: GAME JAM** (JAM in the IDE) is planned, not built: see `multiplayer-plan.md`. Its first four steps (files from bytes, iroh, stage 4 over iroh, the JAM session) are built and described below.
+**Making a game together: GAME JAM** (JAM in the IDE) is built (`src/jam/`, `ide/shell/jam_ui.rs`, `round_ui.rs`, `build_ui.rs`): stage 6's steps 1 to 9, files from bytes, iroh, stage 4 over iroh, the JAM session, the code together, assets one at a time, PLAY with APPLY, the round, BUILD and UNDO, all described below. What is planned is stage 7, the server and the rest (`multiplayer-plan.md`).
 
 ## What carries it already
 
