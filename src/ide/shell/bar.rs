@@ -60,7 +60,7 @@ impl Shell {
                         .frame(egui::Frame::popup(ui.style()).fill(PANEL).inner_margin(egui::Margin::same(14)))
                         .show(|ui| self.settings(ui));
                     // HELP in the main area, or the file again.
-                    if ui.add(egui::Button::new("HELP").selected(self.help)).on_hover_text("The Lua API by example, to copy into your game.").clicked() {
+                    if ui.add(egui::Button::new("HELP").selected(self.help)).on_hover_text("The course YOUR FIRST GAME, and the Lua API by example, to copy into your game.").clicked() {
                         self.help = !self.help;
                         self.hide_game();
                     }

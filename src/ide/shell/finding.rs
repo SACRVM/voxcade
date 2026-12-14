@@ -11,7 +11,8 @@ impl Shell {
     }
 
     /// The keys of finding: Ctrl+F and Ctrl+H the find row over the open
-    /// text, Ctrl+Shift+F the search across the game, F3 and Shift+F3 the
+    /// text (HELP's filter while HELP shows: `help::ui`), Ctrl+Shift+F the
+    /// search across the game, F3 and Shift+F3 the
     /// next match and the one before, Escape the row or the search put
     /// away while it (or the text under the row) had the keys. Never while
     /// the game or the console has the keys.
@@ -22,13 +23,14 @@ impl Shell {
         let ctx = ui.ctx().clone();
         let pressed = |modifiers, key| ui.input_mut(|i| i.consume_key(modifiers, key));
         let text = self.text_open();
-        // (The more particular first: Ctrl+F is also in Ctrl+Shift+F.)
+        // (The more particular first: Ctrl+F is also in Ctrl+Shift+F; and
+        // Ctrl+F taken only for a text, so HELP's filter has it there.)
         if pressed(egui::Modifiers::COMMAND | egui::Modifiers::SHIFT, egui::Key::F) {
             let selected = self.selection(&ctx).0;
             self.search.open(selected.as_deref());
-        } else if pressed(egui::Modifiers::COMMAND, egui::Key::F) && text {
+        } else if text && pressed(egui::Modifiers::COMMAND, egui::Key::F) {
             self.open_find(&ctx, false);
-        } else if pressed(egui::Modifiers::COMMAND, egui::Key::H) && text {
+        } else if text && pressed(egui::Modifiers::COMMAND, egui::Key::H) {
             self.open_find(&ctx, true);
         }
         if self.find.shown && text {

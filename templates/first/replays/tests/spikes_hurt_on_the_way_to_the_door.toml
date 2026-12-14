@@ -1,0 +1,36 @@
+# Voxcade replay: My Game, 300 ticks, won, score 0
+version = 1
+game = "My Game"
+fingerprint = "c9bd6241bda4dffe"
+ticks = 300
+outcome = "won"
+score = 0
+input = "right:300"
+checks = ["270f70c9628b58e0", "64049bf8e69eda4c", "089e2ecc6bff83c5", "19e7124392cb0b8c", "7c6e33f77403f9b2"]
+final_state = "7c6e33f77403f9b2"
+scenario = "door_open"
+
+[fingerprint_parts]
+"blocks/ladder.vvx" = "12dd67094d445915"
+"blocks/plank.vvx" = "03fec5df6f2b5c34"
+"blocks/spikes.vvx" = "b77199ad72ff1ac2"
+"blocks/stone.vvx" = "4e465210edc307f9"
+"blocks/wall.vvx" = "645571179210a331"
+"conf.lua" = "031d0264f4733072"
+"door.vvx" = "c4ca12b2f4b116a8"
+"gem.vvx" = "22c4adc438781293"
+"hero.vvx" = "52a75006cb7d7fa0"
+"levels/01_room.toml" = "782a5ac24c0a593a"
+"main.lua" = "64e68080060346c0"
+music = "83a06f4d73498aa1"
+"scenarios/door_open.lua" = "01d9c772cfd34723"
+"slime.vvx" = "eff00b2ad48f51c6"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+jump = "SPACE"
+pause = "ESCAPE"

@@ -1,6 +1,8 @@
 //! NEW: a game begun from a template, in the projects folder (the
 //! settings'). The templates lie in the repository's `templates/` and are
-//! built into the program, so a build makes new games anywhere: an empty
+//! built into the program, so a build makes new games anywhere: a first
+//! game to learn on (one small room on the platformer kit, the game HELP's
+//! course YOUR FIRST GAME builds on), an empty
 //! one (no kit, the script makes the rules), a jump & run (the platformer kit, Voxkeep's room), a
 //! shooter (the shooter kit, a yard built in code) and an action RPG (the RPG kit, a room built in
 //! code). Their title is "My
@@ -29,7 +31,27 @@ macro_rules! file {
     };
 }
 
-pub const TEMPLATES: [Template; 4] = [
+pub const TEMPLATES: [Template; 5] = [
+    Template {
+        name: FIRST_GAME,
+        about: "One room: a hero, gems, a slime, spikes and a door. Small enough to read; HELP's course begins here.",
+        files: &[
+            file!("first", "blocks/ladder.vvx"),
+            file!("first", "blocks/plank.vvx"),
+            file!("first", "blocks/spikes.vvx"),
+            file!("first", "blocks/stone.vvx"),
+            file!("first", "blocks/wall.vvx"),
+            file!("first", "conf.lua"),
+            file!("first", "door.vvx"),
+            file!("first", "gem.vvx"),
+            file!("first", "hero.vvx"),
+            file!("first", "levels/01_room.toml"),
+            file!("first", "main.lua"),
+            file!("first", "music/under_the_dunes.mml"),
+            file!("first", "scenarios/door_open.lua"),
+            file!("first", "slime.vvx"),
+        ],
+    },
     Template {
         name: "EMPTY",
         about: "A floor and a figure the arrows walk; every rule is yours to write.",
@@ -129,6 +151,31 @@ pub const TEMPLATES: [Template; 4] = [
         ],
     },
 ];
+
+/// The first template's name: the one NEW's form opens on, and the game
+/// HELP's course is built on.
+pub const FIRST_GAME: &str = "FIRST GAME";
+
+impl Template {
+    /// The lines of Lua a game begun from it has to read: its `.lua`
+    /// files but the scenarios (which try it, and play no part in it).
+    pub fn lua_lines(&self) -> usize {
+        self.files.iter().filter(|(f, _)| f.ends_with(".lua") && !f.starts_with("scenarios/")).map(|(_, b)| b.split(|&c| c == b'\n').count() - usize::from(b.ends_with(b"\n"))).sum()
+    }
+
+    /// NEW's quiet label of its size: `1,637 LINES OF LUA`.
+    pub fn size_label(&self) -> String {
+        let digits = self.lua_lines().to_string();
+        let mut grouped = String::new();
+        for (i, c) in digits.chars().enumerate() {
+            if i > 0 && (digits.len() - i).is_multiple_of(3) {
+                grouped.push(',');
+            }
+            grouped.push(c);
+        }
+        format!("{grouped} LINES OF LUA")
+    }
+}
 
 /// The folder a game called `name` gets in `projects`: its name in small
 /// letters, every sign but letters and digits a dash.
@@ -291,6 +338,7 @@ mod tests {
             assert!(create(template, &projects, &name, None).is_err(), "taken");
         }
         assert!(create(&TEMPLATES[0], &projects, "  ", None).is_err(), "no name");
+        assert_eq!(TEMPLATES[0].name, FIRST_GAME, "NEW opens on the first game");
     }
 
     /// The tick in NEW puts the game's notes for the agent in, named for the
@@ -301,8 +349,9 @@ mod tests {
     fn the_notes_come_with_the_tick_and_are_no_part_of_the_game() {
         let projects = crate::scratch::Scratch::new("notes");
         let _ = std::fs::remove_dir_all(&projects);
-        let with = create(&TEMPLATES[1], &projects, "Lava Run", Some(Agent::Claude)).unwrap().dir;
-        let without = create(&TEMPLATES[1], &projects, "Dry Run", None).unwrap().dir;
+        let jump = TEMPLATES.iter().find(|t| t.name == "JUMP & RUN").unwrap();
+        let with = create(jump, &projects, "Lava Run", Some(Agent::Claude)).unwrap().dir;
+        let without = create(jump, &projects, "Dry Run", None).unwrap().dir;
         let notes = std::fs::read_to_string(with.join("CLAUDE.md")).unwrap();
         assert!(notes.starts_with("# Lava Run\n") && notes.contains("the jump & run template"), "{notes}");
         assert!(!notes.contains("{title}") && !notes.contains("{template}"));
@@ -377,11 +426,24 @@ mod tests {
         assert_eq!(log.trim(), format!("{name} <{name}@voxcade.invalid> A new game"));
     }
 
+    /// NEW's label of a template's size counts the lines of its Lua as
+    /// built in (the scenarios left out), in thousands with a comma.
+    #[test]
+    fn a_templates_size_is_its_lines_of_lua() {
+        let first = &TEMPLATES[0];
+        let lines = ["conf.lua", "main.lua"].iter().map(|f| std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/first").join(f)).unwrap().lines().count()).sum::<usize>();
+        assert_eq!(first.lua_lines(), lines);
+        assert_eq!(first.size_label(), format!("{lines} LINES OF LUA"));
+        let rpg = TEMPLATES.iter().find(|t| t.name == "ACTION RPG").unwrap();
+        assert!(rpg.lua_lines() > 1000 && rpg.size_label().contains(','), "{}", rpg.size_label());
+        assert!(first.lua_lines() < 200, "the first game stays small enough to read: {}", first.lua_lines());
+    }
+
     /// The templates built in are the ones in the repository, every file.
     #[test]
     fn the_templates_built_in_are_the_repositorys() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
-        for (folder, template) in ["empty", "platformer", "shooter", "rpg"].iter().zip(&TEMPLATES) {
+        for (folder, template) in ["first", "empty", "platformer", "shooter", "rpg"].iter().zip(&TEMPLATES) {
             let mut on_disk = Vec::new();
             fn walk(dir: &Path, prefix: &str, out: &mut Vec<String>) {
                 for entry in std::fs::read_dir(dir).unwrap().flatten() {

@@ -34,7 +34,11 @@ impl Shell {
             return self.game(ui);
         }
         if self.help {
-            return crate::ide::help::ui(ui, &mut self.help_topic);
+            let keys = !self.keys_are_taken(ui);
+            crate::ide::help::ui(ui, &mut self.help_view, keys);
+            // Kept, so HELP opens where it was left.
+            self.memory.help = Some(crate::ide::help::title(self.help_view.page).to_string());
+            return;
         }
         if let Some(file) = self.outside.clone() {
             if self.shown.is_none() {

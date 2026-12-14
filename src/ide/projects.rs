@@ -168,7 +168,11 @@ impl NewGame {
             // What each is, under its name: the circle alone on the left.
             let indent = (ui.spacing().icon_width + ui.spacing().icon_spacing) as i8;
             for (i, t) in TEMPLATES.iter().enumerate() {
-                ui.radio_value(&mut self.template, i, t.name);
+                // Its size beside its name, quiet: how much there is to read.
+                ui.horizontal(|ui| {
+                    ui.radio_value(&mut self.template, i, t.name);
+                    ui.label(RichText::new(t.size_label()).small().color(QUIET));
+                });
                 egui::Frame::new().inner_margin(egui::Margin { left: indent, ..egui::Margin::ZERO }).show(ui, |ui| ui.label(RichText::new(t.about).small().color(QUIET)));
                 ui.add_space(4.0);
             }
@@ -400,11 +404,10 @@ impl StartPage {
         self.find_own();
     }
 
-    /// NEW GAME's form open with `name` typed and JUMP & RUN chosen, as a
-    /// picture of it wants it (`voxcade ide --shot FILE --open new:NAME`).
+    /// NEW GAME's form open with `name` typed, as a picture of it wants it
+    /// (`voxcade ide --shot FILE --open new:NAME`).
     pub fn show_new(&mut self, name: &str) {
-        let template = TEMPLATES.iter().position(|t| t.name == "JUMP & RUN").unwrap_or(0);
-        self.new = Some(NewGame { name: name.to_string(), template, ..NewGame::looking(&self.prefs) });
+        self.new = Some(NewGame { name: name.to_string(), ..NewGame::looking(&self.prefs) });
     }
 
     /// EDIT pressed on the card of the game that came with the program

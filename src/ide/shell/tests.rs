@@ -1515,7 +1515,7 @@ fn a_missing_agent_is_explained_and_nothing_is_typed() {
     }
     // What an agent is: HELP's page, the console as it was.
     click(&ctx, &mut shell, at_word(&texts, "WHAT IS AN AGENT?"));
-    assert!(shell.help && shell.help_topic == crate::ide::help::place(crate::ide::help::CLAUDE), "HELP at {}", shell.help_topic);
+    assert!(shell.help && shell.help_view.page == crate::ide::help::place(crate::ide::help::CLAUDE), "HELP at {:?}", shell.help_view.page);
     let texts = drawn_text(&ctx, &mut shell, vec![]);
     assert!(says(&texts, "everything in Voxcade works without it") && says(&texts, "LOOK AGAIN"), "{texts:?}");
     shell.help = false;
@@ -2315,4 +2315,40 @@ fn two_ides_make_a_jam() {
     assert!(guest.jam.over.as_deref().is_some_and(|w| w.contains("ended")), "{:?}", guest.jam.over);
     // Each buffer saves itself again.
     assert!(pump(&mut [&mut host, &mut guest], &mut |s| s.iter().all(|s| matches!(&s.shown, Some(Shown::Code(b)) if !b.shared))));
+}
+
+/// HELP opens on the course's first lesson; Ctrl+F gives its filter the
+/// keys (not the file list's or a find row's), what is typed leaves only
+/// the pages that hold it, a text nowhere says NOTHING FOUND, Escape
+/// clears it; the page shown is remembered, so HELP opens there next time.
+#[test]
+fn helps_filter_takes_ctrl_f_and_its_page_is_remembered() {
+    let (dir, memory) = bare_game("help-filter");
+    let mut shell = shell_on(&dir, &memory);
+    let ctx = egui::Context::default();
+    shell.help = true;
+    let texts = drawn_text(&ctx, &mut shell, vec![]);
+    assert_eq!(shell.help_view.page, crate::ide::help::Page::Lesson(0));
+    assert!(says(&texts, "YOUR FIRST GAME") && says(&texts, "1 MAKE IT AND PLAY IT") && says(&texts, "REFERENCE"), "{texts:?}");
+    let ctrl_f = |pressed| egui::Event::Key { key: egui::Key::F, physical_key: None, pressed, repeat: false, modifiers: egui::Modifiers::COMMAND };
+    frame_with(&ctx, &mut shell, vec![ctrl_f(true), ctrl_f(false)]);
+    frame_with(&ctx, &mut shell, vec![]);
+    assert_eq!(ctx.memory(|m| m.focused()), Some(crate::ide::help::filter_id()), "Ctrl+F: HELP's filter");
+    assert!(!shell.find.shown, "no find row over HELP");
+    frame_with(&ctx, &mut shell, vec![egui::Event::Text("drum machine".into())]);
+    let texts = drawn_text(&ctx, &mut shell, vec![]);
+    assert!(says(&texts, "A DRUM MACHINE") && !says(&texts, "THE HANDLERS") && !says(&texts, "2 CHANGE THE LEVEL"), "{texts:?}");
+    // Chosen there, the page is the one HELP keeps.
+    let at = texts.iter().filter(|(t, _)| t == "A DRUM MACHINE").map(|(_, p)| *p).min_by(|a, b| a.x.total_cmp(&b.x)).unwrap();
+    click(&ctx, &mut shell, at);
+    assert_eq!(shell.help_view.page, crate::ide::help::place("A DRUM MACHINE"));
+    shell.help_view.filter.text = "zqxjzqxj".into();
+    assert!(says(&drawn_text(&ctx, &mut shell, vec![]), "NOTHING FOUND"));
+    let input = texts.iter().find(|(t, _)| t == "drum machine").map(|(_, p)| *p).unwrap();
+    click(&ctx, &mut shell, input);
+    key(&ctx, &mut shell, egui::Key::Escape);
+    assert!(shell.help_view.filter.text.is_empty(), "Escape clears it");
+    shell.save().unwrap();
+    let again = shell_on(&dir, &memory);
+    assert_eq!(again.help_view.page, crate::ide::help::place("A DRUM MACHINE"), "HELP opens where it was left");
 }

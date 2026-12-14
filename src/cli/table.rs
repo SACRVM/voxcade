@@ -147,7 +147,7 @@ pub(super) const COMMANDS: &[Command] = &[
         opts: &[
             look("--shot", "FILE", "draw the IDE as it opens into a PNG instead of a window"),
             look("--size", "WxH", "the picture's size (default 1920x1080)"),
-            look("--open", "PATH", "that file open (help: HELP's list of every name, help:N its topic N; text:FILE a model as text; no-agent: the console where no agent was found)"),
+            look("--open", "PATH", "that file open (help: HELP as it opens, at the course's first lesson; help:N its topic N, help:lesson:N its lesson N, help:reference every name; text:FILE a model as text; no-agent: the console where no agent was found)"),
             look("--console", "CMD", "CMD run in the console and waited for"),
             look("--play", "TICKS", "the game played in the main area, TICKS in (with --open: held behind the file)"),
             look("--pointer", "X,Y", "with --play: the mouse over the game's picture at X,Y, its pixels from the top left (a game with c.pointer)"),
@@ -156,7 +156,7 @@ pub(super) const COMMANDS: &[Command] = &[
             look("--replace", "TEXT", "with --find: the replace row too"),
             look("--search", "WORD", "the search through the game's files"),
             look("--hit", "N", "with --search: its line N chosen"),
-            look("--filter", "TEXT", "the list on the left filtered by TEXT, as typed in FILTER"),
+            look("--filter", "TEXT", "the list on the left filtered by TEXT, as typed in FILTER (with --open help: HELP's list)"),
             look("--line", "N", "with --open: the text's cursor on its line N, in view (a song: the instrument maker on the instrument there)"),
             look("--roll", "SORT", "with --open on a song: the instrument maker's SORT rolled (KICK, SNARE, HAT, CLAP, TOM, BASS, LEAD, PAD)"),
             look("--transpose", "N", "with --open on a song and --line: TRANSPOSE pressed N times on the channel there (less than 0: down)"),

@@ -617,10 +617,18 @@ Stage by stage (the plan of 2026-10-18):
    `a_program_in_the_shell_makes_it_busy`,
    `another_game_opens_at_once_when_nothing_runs`). The templates lie in `templates/` and are built into
    the program (`templates.rs`, test
-   `the_templates_built_in_are_the_repositorys`): EMPTY (no kit: a floor, a
+   `the_templates_built_in_are_the_repositorys`): FIRST GAME (first in
+   NEW's list and chosen when it opens, 2026-12-14, the outside review's
+   findings 1 and 7: one room of the platformer kit, a hero, gems, a
+   slime, spikes and a door, `main.lua` under 90 lines each rule under a
+   plain comment, every setting of `conf.lua` commented; HELP's course is
+   built on it), EMPTY (no kit: a floor, a
    figure of cubes the arrows walk), JUMP & RUN (Voxkeep's room, blocks of
-   10, the platformer kit) and SHOOTER (the shooter
-   kit, a yard built by `on_level_start`, riflemen); their figures went to
+   10, the platformer kit), SHOOTER (the shooter
+   kit, a yard built by `on_level_start`, riflemen) and ACTION RPG; NEW's
+   form says beside each its size, `159 LINES OF LUA`, counted from its
+   Lua files but its scenarios (`Template::size_label`, test
+   `a_templates_size_is_its_lines_of_lua`); their figures went to
    16-bit size on 2026-10-22 and back the next day (the user: the 8-bit
    ones had more charm; the hero 16 voxels tall in blocks of 10 again);
    their title "My Game" becomes the
@@ -631,10 +639,27 @@ Stage by stage (the plan of 2026-10-18):
    as can be, in plain English): HELP in the bar shows the Lua API by
    example in the main area (`help.rs`): the topics on the left, one
    beside them: a few plain sentences, the lines for `conf.lua` and a
-   whole `main.lua`, each with COPY; the first topic, REFERENCE, every
+   whole `main.lua`, each with COPY; the last, REFERENCE, every
    name of the API from its register. Every example runs as a game on
    the EMPTY template in a test (`every_example_runs`): change the API,
-   and an example that no longer works says so.
+   and an example that no longer works says so. At the top of the list
+   the course YOUR FIRST GAME (2026-12-14, the outside review's findings
+   1 and 7; `course.rs`): six lessons on FIRST GAME, each a goal, numbered
+   steps (a change shown as the text to find and the text to put, with
+   COPY) and WHAT THIS MEANS for each new idea, in plain English for
+   someone who never programmed; HELP opens on the first lesson, after
+   that on the page left (`Memory::help`, by its title). A test makes
+   every lesson's changes on the template as built in and plays the game
+   after each (`the_course_plays_on_the_first_game_as_its_lessons_say`).
+   The topics stand under quiet headings (`help::SHELVES`: THE CODE,
+   THINGS AND RULES, LEVELS, SOUND AND MUSIC, ON THE SCREEN, LIGHT,
+   CAMERA, MODELS, THE EDITORS, THE AGENT, then EVERY NAME; test
+   `every_topic_stands_under_one_heading`); a FILTER field over them, as
+   the file list's, leaves the pages whose titles or words hold its text
+   (Ctrl+F while HELP shows, Escape clears, NOTHING FOUND; test
+   `helps_filter_takes_ctrl_f_and_its_page_is_remembered`); `help::lookup`
+   (MCP's `help`) gives the lessons as text too. `voxcade ide GAME --shot
+   FILE --open help[:N | :lesson:N | :reference] [--filter TEXT]`.
 10. **Output** (the user's choices: beside the console, switched, kept
    per game): the console's heading is CONSOLE and OUTPUT to switch
    between (`output.rs`). OUTPUT is what the IDE and the game report:

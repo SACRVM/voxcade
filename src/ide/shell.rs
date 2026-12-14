@@ -53,6 +53,8 @@ use sound_ui::*;
 use instrument_ui::Keys;
 use channel_ui::Strip;
 pub use main_area::is_model_file;
+#[cfg(test)]
+pub use new_files::level_of_blocks;
 pub(super) use main_area::{level_line, model_line};
 use crate::audio::sound::{self, SoundDef};
 
@@ -138,10 +140,10 @@ pub struct Shell {
     start_failed: Option<String>,
     /// The IDE's settings and NEW's form.
     forms: Forms,
-    /// HELP shown in the main area, and its topic (kept while it is away;
-    /// 0 the reference, as HELP opens).
+    /// HELP shown in the main area, and its page and filter (kept while it
+    /// is away; the course's first lesson as HELP opens).
     pub help: bool,
-    pub help_topic: usize,
+    pub help_view: crate::ide::help::Help,
     /// What lies below the main area: OUTPUT and the console's room.
     below: Below,
     /// A sound or a song open, heard, made.
@@ -419,6 +421,7 @@ impl Shell {
             memory.open = files.logic.iter().find(|f| *f == "main.lua").or(files.logic.first()).cloned();
         }
         let restore = memory.open.as_ref().and_then(|f| memory.scroll.get(f).copied());
+        let help_page = memory.help.as_deref().map(crate::ide::help::place).unwrap_or_default();
         // Beside the memory unless told (`with_journals`): a shot's and a test's own.
         let journals = memory_path.with_extension("journal");
         Self {
@@ -449,7 +452,7 @@ impl Shell {
             start_failed: None,
             forms: Forms::default(),
             help: false,
-            help_topic: 0,
+            help_view: crate::ide::help::Help { page: help_page, ..Default::default() },
             below: Below { output: Output::open(None), lua: crate::prompt::Prompt::default(), output_shown: false, jam_shown: false, console_seen: None, console_dragged: false, reported: None, output_saved: std::time::Instant::now() },
             sound: SoundPage::default(),
             agent: AgentState { finder: super::claude::Finder::system(), no_agent: false },

@@ -35,18 +35,7 @@ impl Shell {
     pub fn make_level(&mut self, typed: &str, blocks: bool) -> Result<String, String> {
         let path = new_file(&self.dir, "Levels", typed)?;
         let text = if blocks {
-            // The level a run begins in first, then the others.
-            let game = crate::files::Files::folder(&self.dir);
-            let (names, mut files): (Vec<String>, Vec<String>) = crate::levels::level_files(&game, &self.cfg.world).into_iter().unzip();
-            if let Some(start) = crate::levels::marked(&self.cfg, &names).0 {
-                let first = files.remove(start);
-                files.insert(0, first);
-            }
-            let read = |f: String| std::fs::read_to_string(self.dir.join(f)).ok().and_then(|t| crate::grid::text::read(&t).ok()).filter(|(l, _)| l.has_grid());
-            match files.into_iter().chain(self.level.clone()).chain(crate::editor::model::level_file(&self.dir, &self.cfg).ok()).find_map(read) {
-                Some((start, legend)) => crate::grid::text::write(&floor_of(&start), &legend),
-                None => crate::grid::GridLevel::new(10, glam::IVec3::new(24, 2, 13)).to_text(),
-            }
+            level_of_blocks(&self.dir, &self.cfg, self.level.clone())
         } else {
             let cam = &self.cfg.camera;
             let wide = cam.view_at_least.map_or(cam.view_width, |[w, _]| w);
@@ -59,6 +48,25 @@ impl Shell {
         self.show_made(&path);
         self.edits.push(path.clone());
         Ok(path)
+    }
+}
+
+/// The text of a new level of blocks in the game in `dir` (the plus at
+/// LEVELS in a game of blocks; HELP's course makes its second room so):
+/// as the level a run begins in is, or the others (`level`: the game's
+/// level of blocks), empty but for a floor (`floor_of`).
+pub fn level_of_blocks(dir: &Path, cfg: &crate::config::GameConfig, level: Option<String>) -> String {
+    // The level a run begins in first, then the others.
+    let game = crate::files::Files::folder(dir);
+    let (names, mut files): (Vec<String>, Vec<String>) = crate::levels::level_files(&game, &cfg.world).into_iter().unzip();
+    if let Some(start) = crate::levels::marked(cfg, &names).0 {
+        let first = files.remove(start);
+        files.insert(0, first);
+    }
+    let read = |f: String| std::fs::read_to_string(dir.join(f)).ok().and_then(|t| crate::grid::text::read(&t).ok()).filter(|(l, _)| l.has_grid());
+    match files.into_iter().chain(level).chain(crate::editor::model::level_file(dir, cfg).ok()).find_map(read) {
+        Some((start, legend)) => crate::grid::text::write(&floor_of(&start), &legend),
+        None => crate::grid::GridLevel::new(10, glam::IVec3::new(24, 2, 13)).to_text(),
     }
 }
 

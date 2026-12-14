@@ -12,6 +12,7 @@ mod console;
 mod export;
 mod files;
 mod find;
+mod course;
 pub(crate) mod help;
 mod instrument;
 mod maker;

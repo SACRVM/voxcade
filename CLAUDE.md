@@ -774,8 +774,15 @@ nearest; its replay `tests/two_ships`);
   notes are no part of the game, left out of BUILD and of the sealed
   files); `voxcade ide` without a game shows the start page; one
   window shows one game after another (`ide/projects.rs`). HELP shows the
-  Lua API by example (`ide/help.rs`: plain English, whole files to copy,
-  each run as a game by `every_example_runs`). Below, CONSOLE and OUTPUT
+  course YOUR FIRST GAME first (`ide/course.rs`: six lessons on the
+  template FIRST GAME, played by the test
+  `the_course_plays_on_the_first_game_as_its_lessons_say`; opened on the
+  page left, `Memory::help`), then the Lua API by example under quiet
+  headings (`help::SHELVES`), REFERENCE last, a FILTER over them
+  (Ctrl+F while HELP shows) (`ide/help.rs`: plain English, whole files
+  to copy, each run as a game by `every_example_runs`). NEW's form lists
+  FIRST GAME first and chosen, each template with its size beside it
+  (`Template::size_label`). Below, CONSOLE and OUTPUT
   switch (`ide/output.rs`: BUILD, files that would not load, the game's
   errors with their line, the editors' troubles, the script's `print`;
   kept per game in `config_dir()/ide/output/`). The templates

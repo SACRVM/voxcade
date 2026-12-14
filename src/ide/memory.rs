@@ -25,6 +25,9 @@ pub struct Memory {
     /// How high the user dragged the console, in points (None: as the IDE
     /// first sets it).
     pub console_height: Option<f32>,
+    /// The page HELP showed last, by its title (None: the course's first
+    /// lesson, as HELP opens the first time).
+    pub help: Option<String>,
 }
 
 impl Memory {

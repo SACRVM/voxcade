@@ -45,9 +45,13 @@ pub(super) fn filter_id() -> egui::Id {
 }
 
 impl Shell {
-    /// The list filtered by `text` (a shot's `--filter`).
+    /// The list filtered by `text` (a shot's `--filter`): HELP's while
+    /// HELP shows.
     pub fn show_filter(&mut self, text: &str) {
-        self.filter.text = text.to_string();
+        match self.help {
+            true => self.help_view.filter.text = text.to_string(),
+            false => self.filter.text = text.to_string(),
+        }
     }
 
     /// The list on the left (or the search in its place), and what was

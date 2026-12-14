@@ -168,8 +168,9 @@ pub fn shot<G: Game>(dir: Option<&Path>, opts: &ShotOptions) -> Result<()> {
     Ok(())
 }
 
-/// What `--open` asks shown: `help` HELP as it opens, at every name of
-/// the API (`help:N` the example N, from 1); `text:FILE` a model as its
+/// What `--open` asks shown: `help` HELP as it opens, at the course's
+/// first lesson (`help:N` the topic N, from 1; `help:lesson:N` the lesson
+/// N; `help:reference` every name of the API); `text:FILE` a model as its
 /// text; `no-agent` the console where no agent was found; anything else a
 /// file.
 fn open_as_asked(shell: &mut Shell, open: Option<&str>) {
@@ -179,7 +180,13 @@ fn open_as_asked(shell: &mut Shell, open: Option<&str>) {
     match open.and_then(|o| o.strip_prefix("help")) {
         Some(topic) => {
             shell.help = true;
-            shell.help_topic = topic.strip_prefix(':').and_then(|n| n.parse::<usize>().ok()).map_or(0, |n| n.min(help::TOPICS.len()));
+            let asked = topic.strip_prefix(':').unwrap_or("");
+            let number = |n: &str, of: usize| n.parse::<usize>().ok().map(|n| n.clamp(1, of) - 1);
+            shell.help_view.page = match asked.strip_prefix("lesson:") {
+                Some(n) => number(n, super::course::LESSONS.len()).map_or_else(Default::default, help::Page::Lesson),
+                None if asked == "reference" => help::Page::Reference,
+                None => number(asked, help::TOPICS.len()).map_or_else(Default::default, help::Page::Topic),
+            };
         }
         None => match open.map(|o| (o, o.strip_prefix("text:"))) {
             Some((_, Some(model))) => {

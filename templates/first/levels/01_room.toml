@@ -1,0 +1,60 @@
+format = "voxcade level 1"
+block = 10            # a block is this many voxels each way
+size = [20, 2, 8]     # cells: across (x), deep (y, 0 in front), up (z)
+view = "front"        # each layer the grid seen from the front, the front layer first, its top row first
+
+[blocks]              # blocks/NAME.vvx, each what it is to the game
+wall = "decor"
+stone = "solid"
+plank = "solid"
+ladder = "ladder"
+spikes = "hazard"
+
+[legend]              # a sign is a block as it lies: its name, or the name and an orientation (0 to 47)
+s = "stone"
+l = "ladder"
+p = "plank"
+S = "spikes"
+w = "wall"
+
+[cells]
+layers = """
+ssssssssssssssssssss
+s..................s
+s..................s
+sssssl.............s
+s....l......ppppp..s
+s....l.............s
+s....l..SS.........s
+ssssssssssssssssssss
+
+wwwwwwwwwwwwwwwwwwww *8
+"""
+
+[[thing]]
+kind = "hero"
+at = [15, 5, 10]
+
+[[thing]]
+kind = "gem"
+at = [25, 5, 52]
+
+[[thing]]
+kind = "gem"
+at = [90, 5, 32]
+
+[[thing]]
+kind = "gem"
+at = [125, 5, 14]
+
+[[thing]]
+kind = "gem"
+at = [145, 5, 52]
+
+[[thing]]
+kind = "slime"
+at = [155, 5, 10]
+
+[[thing]]
+kind = "door"
+at = [185, 8, 10]

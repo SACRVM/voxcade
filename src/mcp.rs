@@ -155,8 +155,8 @@ fn tools(remote: bool) -> Value {
         },
         {
             "name": "help",
-            "description": "The IDE's HELP, the pages a person making a game reads: each topic a few plain sentences and a whole small game to copy (its conf.lua lines, main.lua and other files), among them a model, a sound file, a level and a song written as text. Without a topic the list of titles; every name of the API is the api tool's.",
-            "inputSchema": { "type": "object", "properties": { "topic": prop("string", "A topic's title, in any case or a part of it (A MODEL AS TEXT, sound)") } },
+            "description": "The IDE's HELP, the pages a person making a game reads: first the course YOUR FIRST GAME, six lessons of numbered steps on the template FIRST GAME; then each topic a few plain sentences and a whole small game to copy (its conf.lua lines, main.lua and other files), among them a model, a sound file, a level and a song written as text. Without a topic the list of titles; every name of the API is the api tool's.",
+            "inputSchema": { "type": "object", "properties": { "topic": prop("string", "A lesson's or topic's title, in any case or a part of it (A MODEL AS TEXT, sound, 2 CHANGE THE LEVEL)") } },
         },
         {
             "name": "view_state",

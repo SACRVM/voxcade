@@ -1,0 +1,34 @@
+# Voxcade replay: My Game, 700 ticks, won, score 0
+version = 1
+game = "My Game"
+fingerprint = "98095f0df8ec80e4"
+ticks = 700
+outcome = "won"
+score = 0
+input = "right:45;up:100;left:60;none:5;right:40;down:80;right:26;right+jump:20;right:30;left:10;right+jump:30;right:20;up:30;right:100;none:104"
+checks = ["2f99283d06a7e180", "cdec34001e18e183", "d3fc5ff535c6032a", "a520e094f3ba0b82", "45f90a686b3383d0", "aa3d884dbaf7f184", "39bb35b2033e5a01", "a6be6804b0125994", "4a562aedc5dae08e", "a475f9b587fc6f99", "04b736b3bdd126cf"]
+final_state = "b7dda6ba856b2b8a"
+
+[fingerprint_parts]
+"blocks/ladder.vvx" = "12dd67094d445915"
+"blocks/plank.vvx" = "03fec5df6f2b5c34"
+"blocks/spikes.vvx" = "b77199ad72ff1ac2"
+"blocks/stone.vvx" = "4e465210edc307f9"
+"blocks/wall.vvx" = "645571179210a331"
+"conf.lua" = "031d0264f4733072"
+"door.vvx" = "c4ca12b2f4b116a8"
+"gem.vvx" = "22c4adc438781293"
+"hero.vvx" = "52a75006cb7d7fa0"
+"levels/01_room.toml" = "782a5ac24c0a593a"
+"main.lua" = "64e68080060346c0"
+music = "83a06f4d73498aa1"
+"slime.vvx" = "eff00b2ad48f51c6"
+
+[[controls]]
+at = 0
+device = "keyboard"
+language = "en"
+
+[controls.keys]
+jump = "SPACE"
+pause = "ESCAPE"

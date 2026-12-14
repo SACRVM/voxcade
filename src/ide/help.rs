@@ -1,14 +1,71 @@
-//! HELP: the Lua API by example, in the main area. A topic is a few plain
-//! sentences, the lines it needs in `conf.lua` and a whole `main.lua` to
-//! copy, as simple as can be; first of them the reference, every name the
-//! API has, from its register (`lua::api`). Every example runs as a game
-//! in a test, so what is copied works.
+//! HELP: the course and the Lua API by example, in the main area. First
+//! the course YOUR FIRST GAME, six lessons on the template FIRST GAME
+//! (`course.rs`); then the recipes, each a few plain sentences, the lines
+//! it needs in `conf.lua` and a whole `main.lua` to copy, as simple as
+//! can be, under quiet headings of what they are about (`SHELVES`); the
+//! editors and the agent; last the reference, every name the API has,
+//! from its register (`lua::api`). A field over the list filters it by
+//! titles and text (Ctrl+F). Every example runs as a game in a test, so
+//! what is copied works, and the course is played by a test of its own.
 
 use std::borrow::Cow;
 
 use egui::{RichText, TextStyle};
 
+use super::course::{self, LESSONS, Lesson};
 use crate::gui::{ACCENT, PANEL, QUIET, TEXT};
+
+/// A page of HELP: a lesson of the course, a topic (its place in
+/// `TOPICS`), or the reference.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Page {
+    Lesson(usize),
+    Topic(usize),
+    Reference,
+}
+
+/// HELP opens on the course's first lesson; after that where it was left.
+impl Default for Page {
+    fn default() -> Self {
+        Page::Lesson(0)
+    }
+}
+
+/// HELP as it is shown: the page, and the filter over the list.
+#[derive(Default)]
+pub struct Help {
+    pub page: Page,
+    pub filter: Filter,
+}
+
+/// The filter over HELP's list: what is typed, and the pages it leaves,
+/// worked out when the text changes, not every frame.
+#[derive(Default)]
+pub struct Filter {
+    pub text: String,
+    shown: Option<(String, Vec<Page>)>,
+}
+
+impl Filter {
+    /// The pages whose titles or text hold the text typed (case ignored),
+    /// in the list's order; None while nothing is typed.
+    fn pages(&mut self) -> Option<&[Page]> {
+        let needle = self.text.trim().to_lowercase();
+        if needle.is_empty() {
+            return None;
+        }
+        if self.shown.as_ref().is_none_or(|(t, _)| *t != needle) {
+            let pages = listed().into_iter().filter_map(|(_, p)| p).filter(|p| searched(*p).to_lowercase().contains(&needle)).collect();
+            self.shown = Some((needle, pages));
+        }
+        self.shown.as_ref().map(|(_, p)| p.as_slice())
+    }
+}
+
+/// The filter field's id.
+pub(super) fn filter_id() -> egui::Id {
+    egui::Id::unique("help filter")
+}
 
 /// A topic: its title, what it says, what goes into `conf.lua` (inside
 /// `function conf(c)`; may be empty) and `main.lua` (empty where a topic
@@ -2264,8 +2321,63 @@ Ctrl+S saves at once (a text saves itself a second after the last change). Ctrl+
     },
 ];
 
-/// The first topic's title: every name of the API with what it does.
+/// The reference's title: every name of the API with what it does.
 const ALL: &str = "REFERENCE";
+
+/// The recipes and the pages about the IDE under the headings HELP's
+/// list shows them by, in its order (every topic once: test
+/// `every_topic_stands_under_one_heading`).
+const SHELVES: &[(&str, &[&str])] = &[
+    ("THE CODE", &["THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
+    ("THINGS AND RULES", &["PICK THINGS UP", "CARRY ITEMS", "TOUCH THINGS", "HITS AND DEATHS", "TALK AND HOLD", "SCORE, WIN AND LOSE", "A THING THAT STOPS YOU", "TWO PLAYERS"]),
+    ("LEVELS", &["BUILD THE LEVEL", "A LEVEL AS TEXT", "A ROOM OF PIECES", "LEVEL AFTER LEVEL", "DOORS WITH PROPS", "A DOOR THAT OPENS", "ROOMS THAT REMEMBER", "SAVE THE GAME", "YOUR OWN TITLE"]),
+    ("SOUND AND MUSIC", &[PLAY_A_SOUND, "GO WITH THE MUSIC", "A CAR RADIO", "A DRUM MACHINE", "A SONG IN MML", "MUSIC THROUGH A WALL"]),
+    ("ON THE SCREEN", &["TEXT AND KEYS ON SCREEN", "DRAW A HUD", "A MENU AND A BAG", "POINT AND CLICK", "CLICKS AND A NAME", "A PAD MOVES THE POINTER", "SPEAK THE PLAYER'S LANGUAGE"]),
+    ("LIGHT, CAMERA, MODELS", &["LIGHT, SHAKE AND FLASH", "LAMPS IN A LEVEL", "A LAMP THAT BLINKS", "FOG AND BEAMS", "DAY AND NIGHT", "A SCENE WITH BARS", "THE CAMERA", "A LEVEL SEEN FROM BEHIND", "A CAMERA THAT ORBITS", "A MODEL AS TEXT", "ROTATE A MODEL"]),
+    ("THE EDITORS", &["THE LEVEL EDITOR", "THE VOXEL EDITOR", "FIND AND SEARCH"]),
+    ("THE AGENT", &[CLAUDE]),
+];
+
+/// HELP's list in its order: a heading (with no page), or a page and its
+/// title. The course first, then the shelves, the reference last under
+/// its own heading.
+fn listed() -> Vec<(&'static str, Option<Page>)> {
+    let mut list = vec![(course::COURSE, None)];
+    list.extend(LESSONS.iter().enumerate().map(|(i, l)| (l.title, Some(Page::Lesson(i)))));
+    for (heading, titles) in SHELVES {
+        list.push((heading, None));
+        list.extend(titles.iter().filter_map(|t| TOPICS.iter().position(|topic| topic.title == *t).map(|i| (TOPICS[i].title, Some(Page::Topic(i))))));
+    }
+    list.push(("EVERY NAME", None));
+    list.push((ALL, Some(Page::Reference)));
+    list
+}
+
+/// A page's title (`place` its page again).
+pub fn title(page: Page) -> &'static str {
+    match page {
+        Page::Lesson(i) => LESSONS[i].title,
+        Page::Topic(i) => TOPICS[i].title,
+        Page::Reference => ALL,
+    }
+}
+
+/// What the filter looks through on a page: its title and its text (a
+/// lesson whole; a topic's words and code; the reference its names and
+/// what the register says of them).
+fn searched(page: Page) -> String {
+    match page {
+        Page::Lesson(i) => course::text(&LESSONS[i]),
+        Page::Topic(i) => self::page(&TOPICS[i]),
+        Page::Reference => {
+            let mut all = ALL.to_string();
+            for item in crate::lua::api::API {
+                all += &format!("\n{}.{} {}", item.of, item.name, item.doc);
+            }
+            all
+        }
+    }
+}
 
 /// What a topic says: its text, and for sounds every word a sound file
 /// takes after it, from the register they are read by (`audio::words`).
@@ -2286,35 +2398,43 @@ pub fn text(topic: &Topic) -> Cow<'static, str> {
     Cow::Owned(text)
 }
 
-/// A topic's place in HELP's list (0 the reference, then `TOPICS` from 1)
-/// by its title.
-pub fn place(title: &str) -> usize {
-    TOPICS.iter().position(|t| t.title == title).map_or(0, |i| i + 1)
+/// The page of a topic or lesson by its title (the reference where none
+/// has it).
+pub fn place(title: &str) -> Page {
+    match (TOPICS.iter().position(|t| t.title == title), LESSONS.iter().position(|l| l.title == title)) {
+        (Some(i), _) => Page::Topic(i),
+        (None, Some(i)) => Page::Lesson(i),
+        (None, None) => Page::Reference,
+    }
 }
 
-/// HELP as text, for an agent (MCP's `help`): without `asked` the topics'
-/// titles; with it the topic of that title (in any case, or a part of
-/// it): its text, then its files as HELP shows them. The reference is
-/// `voxcade api`'s (`lua::api::lookup`).
+/// HELP as text, for an agent (MCP's `help`) and the website: without
+/// `asked` the course's lessons and the topics' titles under their
+/// headings; with it the lesson or topic of that title (in any case, or a
+/// part of it): a lesson whole (`course::text`), or a topic's text, then
+/// its files as HELP shows them. The reference is `voxcade api`'s
+/// (`lua::api::lookup`).
 pub fn lookup(asked: Option<&str>) -> Result<String, String> {
     let asked = asked.map(|a| a.trim().to_uppercase()).filter(|a| !a.is_empty());
+    let pages: Vec<(&str, Page)> = listed().into_iter().filter_map(|(t, p)| p.filter(|p| *p != Page::Reference).map(|p| (t, p))).collect();
     let Some(asked) = asked else {
-        let titles: Vec<&str> = TOPICS.iter().map(|t| t.title).collect();
-        return Ok(format!("HELP's topics, each a few sentences and a whole small game to copy (help with a title gives one; every name of the API is the api tool's):\n{}\n", titles.join("\n")));
+        let list: Vec<String> = listed().into_iter().filter(|(_, p)| *p != Some(Page::Reference)).filter(|(t, p)| p.is_some() || *t != "EVERY NAME").map(|(t, p)| if p.is_some() { format!("  {t}") } else { t.to_string() }).collect();
+        return Ok(format!("HELP's course, six lessons to make a first game, then its topics, each a few sentences and a whole small game to copy (help with a title gives one; every name of the API is the api tool's):\n{}\n", list.join("\n")));
     };
-    let found: Vec<&Topic> = match TOPICS.iter().find(|t| t.title == asked) {
-        Some(t) => vec![t],
-        None => TOPICS.iter().filter(|t| t.title.contains(&asked)).collect(),
+    let found: Vec<(&str, Page)> = match pages.iter().find(|(t, _)| *t == asked) {
+        Some(p) => vec![*p],
+        None => pages.iter().filter(|(t, _)| t.contains(&asked)).copied().collect(),
     };
     match found[..] {
-        [topic] => Ok(page(topic)),
-        [] => {
+        [(_, Page::Lesson(i))] => Ok(course::text(&LESSONS[i])),
+        [(_, Page::Topic(i))] => Ok(page(&TOPICS[i])),
+        [] | [(_, Page::Reference)] => {
             // The title nearest, or the one with the word nearest.
-            let keys: Vec<(&str, &str)> = TOPICS.iter().flat_map(|t| std::iter::once((t.title, t.title)).chain(t.title.split(' ').filter(|w| w.len() > 2).map(move |w| (w, t.title)))).collect();
+            let keys: Vec<(&str, &str)> = pages.iter().flat_map(|(t, _)| std::iter::once((*t, *t)).chain(t.split(' ').filter(|w| w.len() > 2).map(move |w| (w, *t)))).collect();
             let near = crate::audio::words::nearest(&asked, keys.iter().map(|(k, _)| *k)).and_then(|k| keys.iter().find(|(key, _)| *key == k)).map_or(String::new(), |(_, title)| format!(" (the nearest: {title})"));
             Err(format!("HELP has no topic called {asked}{near}; help without a topic lists them"))
         }
-        _ => Err(format!("{} topics hold {asked}: {}; name one", found.len(), found.iter().map(|t| t.title).collect::<Vec<_>>().join(", "))),
+        _ => Err(format!("{} topics hold {asked}: {}; name one", found.len(), found.iter().map(|(t, _)| *t).collect::<Vec<_>>().join(", "))),
     }
 }
 
@@ -2500,14 +2620,17 @@ const TYPES: &str = "TYPES";
 /// the room in a narrow window.
 fn topics_width(ui: &egui::Ui) -> f32 {
     let font = TextStyle::Body.resolve(ui.style());
-    let widest = std::iter::once(ALL).chain(TOPICS.iter().map(|t| t.title)).map(|t| ui.painter().layout_no_wrap(t.to_string(), font.clone(), TEXT).size().x).fold(0.0, f32::max);
+    let widest = listed().into_iter().filter(|(_, p)| p.is_some()).map(|(t, _)| ui.painter().layout_no_wrap(t.to_string(), font.clone(), TEXT).size().x).fold(0.0, f32::max);
     let width = widest + 2.0 * crate::gui::INSET + 6.0 + ui.spacing().scroll.allocated_width() + ui.spacing().scroll.bar_width;
     width.min(ui.available_width() / 2.0).ceil()
 }
 
-/// HELP in `ui`: the topics on the left, the one `chosen` (its place in
-/// that list: 0 every name of the API, then TOPICS from 1) beside them.
-pub fn ui(ui: &mut egui::Ui, chosen: &mut usize) {
+/// HELP in `ui`: the filter and the list on the left (the course, the
+/// recipes under their headings, the editors, the agent, the reference),
+/// the page chosen beside them; `keys`: whether Ctrl+F is HELP's (not
+/// while the console has the keys).
+pub fn ui(ui: &mut egui::Ui, help: &mut Help, keys: bool) {
+    use super::find::{FIELD_MARGIN, field, select_all};
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(topics_width(ui));
@@ -2515,74 +2638,175 @@ pub fn ui(ui: &mut egui::Ui, chosen: &mut usize) {
                 ui.label(RichText::new("HELP").small().color(QUIET));
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), questions);
             });
+            // The filter, as the file list's: no label, its hint says
+            // what it is; Ctrl+F gives it the keys while HELP shows.
+            let want_focus = keys && ui.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, egui::Key::F));
+            let typed = ui.add(field(ui, &mut help.filter.text, filter_id(), ui.available_width() - 16.0 - 2.0 * FIELD_MARGIN.x).hint_text("FILTER"));
+            let typed = typed.on_hover_text("Shows only the pages whose titles or words hold this text. Ctrl+F · Escape clears it.");
+            if want_focus {
+                select_all(ui.ctx(), filter_id(), &help.filter.text);
+                typed.request_focus();
+            }
+            if !help.filter.text.is_empty() {
+                let cross = egui::Rect::from_center_size(egui::pos2(typed.rect.right() - 14.0, typed.rect.center().y), egui::vec2(18.0, 18.0));
+                let hit = ui.interact(cross, filter_id().with("clear"), egui::Sense::click()).on_hover_text("Clear · Escape");
+                let colour = if hit.hovered() { TEXT } else { QUIET };
+                let c = cross.center();
+                for (a, b) in [(egui::vec2(-3.5, -3.5), egui::vec2(3.5, 3.5)), (egui::vec2(-3.5, 3.5), egui::vec2(3.5, -3.5))] {
+                    ui.painter().line_segment([c + a, c + b], egui::Stroke::new(1.5, colour));
+                }
+                if hit.clicked() {
+                    help.filter.text.clear();
+                    typed.request_focus();
+                }
+            }
+            let (enter, escape) = if typed.has_focus() || typed.lost_focus() { ui.input(|i| (i.key_pressed(egui::Key::Enter), i.key_pressed(egui::Key::Escape))) } else { (false, false) };
+            if escape {
+                help.filter.text.clear();
+            }
+            let left = help.filter.pages().map(<[Page]>::to_vec);
+            // Enter opens the first page left.
+            if let Some(&first) = left.as_ref().and_then(|l| l.first()).filter(|_| enter && typed.lost_focus()) {
+                help.page = first;
+            }
+            ui.add_space(6.0);
             egui::ScrollArea::vertical().id_salt("help topics").auto_shrink([false, false]).content_margin(egui::Margin { right: 6, bottom: 14, ..egui::Margin::ZERO }).show(ui, |ui| {
-                // The reference first, then the examples.
-                for (i, title) in std::iter::once(ALL).chain(TOPICS.iter().map(|t| t.title)).enumerate() {
-                    let on = *chosen == i;
-                    if crate::gui::row(ui, title, TextStyle::Body, if on { ACCENT } else { TEXT }, on, None).clicked() {
-                        *chosen = i;
+                // While a filter is set only the pages it leaves show, and
+                // the headings with one left under them.
+                let list = listed();
+                let mut drawn = false;
+                for (k, (title, page)) in list.iter().enumerate() {
+                    match page {
+                        None => {
+                            let under = list[k + 1..].iter().take_while(|(_, p)| p.is_some()).any(|(_, p)| left.as_ref().is_none_or(|l| l.contains(&p.unwrap())));
+                            if under {
+                                ui.add_space(if drawn { 10.0 } else { 0.0 });
+                                ui.horizontal(|ui| {
+                                    ui.add_space(crate::gui::INSET);
+                                    ui.label(RichText::new(*title).small().color(QUIET));
+                                });
+                            }
+                        }
+                        Some(page) if left.as_ref().is_none_or(|l| l.contains(page)) => {
+                            drawn = true;
+                            let on = help.page == *page;
+                            if crate::gui::row(ui, title, TextStyle::Body, if on { ACCENT } else { TEXT }, on, None).clicked() {
+                                help.page = *page;
+                            }
+                        }
+                        Some(_) => {}
                     }
+                }
+                if !drawn {
+                    ui.horizontal(|ui| {
+                        ui.add_space(crate::gui::INSET);
+                        ui.label(RichText::new("NOTHING FOUND").small().color(QUIET));
+                    });
                 }
             });
         });
         ui.add_space(20.0);
         ui.vertical(|ui| {
-            egui::ScrollArea::vertical().id_salt(("help", *chosen)).auto_shrink([false, false]).content_margin(egui::Margin { right: 12, bottom: 14, ..egui::Margin::ZERO }).show(ui, |ui| match chosen.checked_sub(1).and_then(|n| TOPICS.get(n)) {
-                Some(topic) => {
-                    ui.label(RichText::new(topic.title).color(ACCENT));
-                    ui.add_space(8.0);
-                    // A line "# WORD" is a heading (the editors' pages:
-                    // headings and one line each).
-                    for line in text(topic).lines() {
-                        match line.strip_prefix("# ") {
-                            Some(heading) => {
-                                ui.add_space(8.0);
-                                ui.label(RichText::new(heading).small().color(QUIET));
-                            }
-                            None => {
-                                ui.label(line);
-                            }
-                        }
-                    }
-                    ui.add_space(12.0);
-                    if !topic.conf.is_empty() {
-                        ui.label(RichText::new("IN CONF.LUA, INSIDE function conf(c)").small().color(QUIET));
-                        code(ui, topic.conf);
-                        ui.add_space(12.0);
-                    }
-                    // (A topic about the IDE itself has no code.)
-                    if !topic.code.is_empty() {
-                        ui.label(RichText::new("MAIN.LUA").small().color(QUIET));
-                        code(ui, topic.code);
-                    }
-                    for (name, text) in topic.files {
-                        ui.add_space(12.0);
-                        ui.label(RichText::new(name.to_uppercase()).small().color(QUIET));
-                        code(ui, text);
-                    }
-                }
-                None => reference(ui),
+            egui::ScrollArea::vertical().id_salt(("help", help.page)).auto_shrink([false, false]).content_margin(egui::Margin { right: 12, bottom: 14, ..egui::Margin::ZERO }).show(ui, |ui| match help.page {
+                Page::Lesson(i) => lesson(ui, &LESSONS[i]),
+                Page::Topic(i) => topic(ui, &TOPICS[i]),
+                Page::Reference => reference(ui),
             });
         });
     });
 }
 
+/// A lesson of the course: what one will have, the steps numbered (a
+/// change's text to find and to put each in a block to copy), what the
+/// new ideas mean, and its last line.
+fn lesson(ui: &mut egui::Ui, lesson: &Lesson) {
+    ui.label(RichText::new(course::COURSE).small().color(QUIET));
+    ui.label(RichText::new(lesson.title).color(ACCENT));
+    ui.add_space(8.0);
+    ui.label(lesson.goal);
+    for (i, step) in lesson.steps.iter().enumerate() {
+        ui.add_space(12.0);
+        ui.label(format!("{}. {}", i + 1, step.text));
+        let syntax = match &step.change {
+            course::Change::Edit { file, .. } | course::Change::Above { file, .. } if file.ends_with(".vvx") => super::code::Syntax::Model,
+            _ => super::code::Syntax::Lua,
+        };
+        for (label, text) in course::shown(&step.change) {
+            ui.add_space(6.0);
+            ui.label(RichText::new(label).small().color(QUIET));
+            code_as(ui, text.trim_end_matches('\n'), text, syntax);
+        }
+    }
+    ui.add_space(20.0);
+    ui.label(RichText::new("WHAT THIS MEANS").small().color(QUIET));
+    for (word, means) in lesson.ideas {
+        ui.add_space(8.0);
+        ui.label(RichText::new(*word).color(ACCENT));
+        ui.label(*means);
+    }
+    ui.add_space(20.0);
+    ui.label(lesson.next);
+}
+
+/// A topic: its words (a line "# WORD" a heading), its lines for
+/// conf.lua, its main.lua and its other files.
+fn topic(ui: &mut egui::Ui, topic: &Topic) {
+    ui.label(RichText::new(topic.title).color(ACCENT));
+    ui.add_space(8.0);
+    // A line "# WORD" is a heading (the editors' pages: headings and one
+    // line each).
+    for line in text(topic).lines() {
+        match line.strip_prefix("# ") {
+            Some(heading) => {
+                ui.add_space(8.0);
+                ui.label(RichText::new(heading).small().color(QUIET));
+            }
+            None => {
+                ui.label(line);
+            }
+        }
+    }
+    ui.add_space(12.0);
+    if !topic.conf.is_empty() {
+        ui.label(RichText::new("IN CONF.LUA, INSIDE function conf(c)").small().color(QUIET));
+        code(ui, topic.conf);
+        ui.add_space(12.0);
+    }
+    // (A topic about the IDE itself has no code.)
+    if !topic.code.is_empty() {
+        ui.label(RichText::new("MAIN.LUA").small().color(QUIET));
+        code(ui, topic.code);
+    }
+    for (name, text) in topic.files {
+        ui.add_space(12.0);
+        ui.label(RichText::new(name.to_uppercase()).small().color(QUIET));
+        code(ui, text);
+    }
+}
+
 /// A block of Lua to read, select and copy (COPY: all of it).
 fn code(ui: &mut egui::Ui, text: &str) {
+    code_as(ui, text, text, super::code::Syntax::Lua);
+}
+
+/// A block of text coloured as `syntax`, to read, select and copy; COPY
+/// takes `copied` (the lines to put above a line end in their line
+/// break, so they paste as lines of their own).
+fn code_as(ui: &mut egui::Ui, text: &str, copied: &str, syntax: super::code::Syntax) {
     egui::Frame::new().fill(PANEL).corner_radius(4.0).inner_margin(egui::Margin::same(12)).show(ui, |ui| {
         ui.horizontal_top(|ui| {
             let font = TextStyle::Monospace.resolve(ui.style());
             // Long lines wrap: the example is read whole in a narrow window
             // (COPY takes the text as written).
             let mut layouter = |ui: &egui::Ui, text: &dyn egui::TextBuffer, wrap: f32| {
-                let mut job = super::code::highlight(text.as_str(), &font, super::code::Syntax::Lua);
+                let mut job = super::code::highlight(text.as_str(), &font, syntax);
                 job.wrap.max_width = wrap;
                 ui.fonts_mut(|f| f.layout_job(job))
             };
             let mut shown = text;
             ui.add(egui::TextEdit::multiline(&mut shown).code_editor().frame(egui::Frame::NONE).desired_rows(1).desired_width(ui.available_width() - 80.0).layouter(&mut layouter));
             if ui.button("COPY").on_hover_text("Copies all of it, to paste into your file.").clicked() {
-                ui.ctx().copy_text(text.to_string());
+                ui.ctx().copy_text(copied.to_string());
             }
         });
     });
@@ -2601,19 +2825,58 @@ mod tests {
         let ctx = egui::Context::default();
         crate::gui::style(&ctx);
         let mut widths = None;
+        let titles: Vec<&str> = listed().into_iter().map(|(t, _)| t).collect();
         // Twice: the fonts are there from the second frame on.
         for _ in 0..2 {
             let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1920.0, 1080.0))), ..Default::default() };
             let _ = ctx.run_ui(raw, |ui| {
                 let font = TextStyle::Body.resolve(ui.style());
-                let titles: Vec<f32> = std::iter::once(ALL).chain(TOPICS.iter().map(|t| t.title)).map(|t| ui.painter().layout_no_wrap(t.to_string(), font.clone(), TEXT).size().x).collect();
-                widths = Some((topics_width(ui), titles));
+                let sizes: Vec<f32> = titles.iter().map(|t| ui.painter().layout_no_wrap(t.to_string(), font.clone(), TEXT).size().x).collect();
+                widths = Some((topics_width(ui), sizes));
             });
         }
-        let (column, titles) = widths.unwrap();
-        for (title, width) in std::iter::once(ALL).chain(TOPICS.iter().map(|t| t.title)).zip(titles) {
+        let (column, sizes) = widths.unwrap();
+        for (title, width) in titles.iter().zip(sizes) {
             assert!(width + 2.0 * crate::gui::INSET <= column, "{title}: {width} in a column of {column}");
         }
+    }
+
+    /// Every topic stands under one heading of HELP's list, once (no topic
+    /// dropped by the headings, none twice), after the course's lessons;
+    /// the reference last.
+    #[test]
+    fn every_topic_stands_under_one_heading() {
+        let list = listed();
+        for (i, topic) in TOPICS.iter().enumerate() {
+            assert_eq!(list.iter().filter(|(_, p)| *p == Some(Page::Topic(i))).count(), 1, "{}", topic.title);
+        }
+        assert_eq!(list.iter().filter(|(_, p)| p.is_some()).count(), LESSONS.len() + TOPICS.len() + 1);
+        assert_eq!(list[1].1, Some(Page::Lesson(0)), "the course first");
+        assert_eq!(list.last().unwrap().1, Some(Page::Reference), "the reference last");
+        assert_eq!(Page::default(), Page::Lesson(0), "HELP opens on the first lesson");
+        assert_eq!(place(LESSONS[4].title), Page::Lesson(4));
+        assert_eq!(place("no such page"), Page::Reference);
+        for (_, page) in list.iter().filter_map(|(t, p)| p.map(|p| (t, p))) {
+            assert_eq!(place(title(page)), page, "a page comes back by its title");
+        }
+    }
+
+    /// The filter leaves the pages whose titles or words hold the text,
+    /// case ignored; none for a text nowhere.
+    #[test]
+    fn the_filter_finds_pages_by_title_and_text() {
+        let mut filter = Filter::default();
+        assert!(filter.pages().is_none(), "nothing typed: the whole list");
+        filter.text = "DRUM".into();
+        assert_eq!(filter.pages().unwrap().first(), Some(&place("A DRUM MACHINE")));
+        // By the words: the course's lessons that name REPLACE WITH HELD.
+        filter.text = "replace with held".into();
+        assert!(filter.pages().unwrap().contains(&Page::Lesson(2)), "{:?}", filter.pages());
+        filter.text = "on_touch".into();
+        let found = filter.pages().unwrap().to_vec();
+        assert!(found.contains(&Page::Lesson(3)) && found.contains(&place("TOUCH THINGS")) && found.contains(&Page::Reference), "{found:?}");
+        filter.text = "  zqxj ".into();
+        assert!(filter.pages().unwrap().is_empty());
     }
 
     /// Every name of the register stands under one of the reference's
@@ -2726,7 +2989,11 @@ mod tests {
         assert!(wrong.contains("no topic called SOUNDD (the nearest: PLAY A SOUND)"), "{wrong}");
         let several = lookup(Some("music")).unwrap_err();
         assert!(several.contains("GO WITH THE MUSIC") && several.contains("MUSIC THROUGH A WALL"), "{several}");
-        assert_eq!(TOPICS[place(CLAUDE) - 1].title, CLAUDE);
+        assert_eq!(place(CLAUDE), Page::Topic(TOPICS.iter().position(|t| t.title == CLAUDE).unwrap()));
+        // The course's lessons too, whole.
+        let first = lookup(Some("make it and play")).unwrap();
+        assert!(first.starts_with(LESSONS[0].title) && first.contains("== FIND\nlocal HEARTS = 3") && first.contains("WHAT THIS MEANS"), "{first}");
+        assert!(list.contains(course::COURSE) && list.contains(LESSONS[5].title), "{list}");
     }
 
     /// The sounds' topic ends with every word a sound file takes, from the
