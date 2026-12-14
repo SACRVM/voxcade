@@ -166,6 +166,10 @@ pub struct EditorWindow {
     pub(super) shown: Shown,
     pub(super) figures: Figures,
     pub(super) cfg: crate::config::GameConfig,
+    /// The game's reader of its `conf.lua`, and that file as last read: a
+    /// level editor takes its kinds anew when it changes (`look_at_conf`).
+    read_conf: ReadConf,
+    conf_seen: Option<blake3::Hash>,
     /// The panels (egui, as the IDE): their input, painter, pictures, the
     /// keys they named and where they lay, last frame.
     pub(super) gui: egui::Context,
@@ -207,6 +211,9 @@ pub struct EditorWindow {
     pub(super) looked: Instant,
 }
 
+/// How a game reads its `conf.lua` (`session::config` for its type).
+type ReadConf = fn(&Path) -> Result<crate::config::GameConfig>;
+
 /// An editor window's own: the window, the 3D view's renderer, the
 /// panels' painter.
 struct Win {
@@ -225,17 +232,18 @@ impl EditorWindow {
             Some(name) => format!("Level {} - {}", name.to_string_lossy(), cfg.title),
             None => format!("Level - {}", cfg.title),
         };
-        Self::with(video, &title, ed, view, cfg, dir, gpu)
+        Self::with(video, &title, ed, view, cfg, crate::session::config::<G>, dir, gpu)
     }
 
     /// A window on the model `file` of the game in `dir`.
     pub fn open_model<G: Game>(video: &sdl3::VideoSubsystem, dir: &Path, file: &str, gpu: Option<&crate::window::Gpu>) -> Result<Self> {
         let (ed, view, cfg) = open_model::<G>(dir, file)?;
         let title = format!("{file} - {}", cfg.title);
-        Self::with(video, &title, ed, view, cfg, dir, gpu)
+        Self::with(video, &title, ed, view, cfg, crate::session::config::<G>, dir, gpu)
     }
 
-    fn with(video: &sdl3::VideoSubsystem, title: &str, mut ed: Editor, mut view: View, cfg: crate::config::GameConfig, dir: &Path, gpu: Option<&crate::window::Gpu>) -> Result<Self> {
+    #[allow(clippy::too_many_arguments)]
+    fn with(video: &sdl3::VideoSubsystem, title: &str, mut ed: Editor, mut view: View, cfg: crate::config::GameConfig, read_conf: ReadConf, dir: &Path, gpu: Option<&crate::window::Gpu>) -> Result<Self> {
         // The person's BACKGROUND for each editor (not the game's), and
         // how wide they dragged the outliner.
         let kept = background::Backgrounds::load(&background::Backgrounds::path());
@@ -256,7 +264,29 @@ impl EditorWindow {
             zones::set_outliner_width(&gui, width);
         }
         let painter = crate::gui::Painter::new(&screen.device, screen.config.format, true);
-        Ok(Self::of(Some(Win { screen, renderer, painter }), ed, view, cfg, shown, figures, gui))
+        Ok(Self::of(Some(Win { screen, renderer, painter }), ed, view, (cfg, read_conf), shown, figures, gui))
+    }
+
+    /// Whether the game's `conf.lua` changed since last read (`seen`), and
+    /// then read anew into `cfg` and the level editor's kinds (KINDS, their
+    /// props and names; the caller draws them anew): a kind added while
+    /// the editor is open is there at once (the course's lesson 5). The
+    /// level and what is chosen or dragged in it stay as they are; a
+    /// `conf.lua` that does not read leaves the kinds as they were (the
+    /// game says its mistake). The voxel editor reads no kinds.
+    fn conf_changed(ed: &mut Editor, read: &ReadConf, seen: &mut Option<blake3::Hash>, cfg: &mut crate::config::GameConfig) -> bool {
+        if ed.model.is_some() || ed.dry {
+            return false;
+        }
+        let now = model::disk::hash_of(&ed.dir.join("conf.lua"));
+        if now == *seen {
+            return false;
+        }
+        *seen = now;
+        let Ok(fresh) = read(&ed.dir) else { return false };
+        ed.take_kinds(&fresh);
+        *cfg = fresh;
+        true
     }
 
     /// An editor window without a window (`win` none): its events fed and
@@ -267,11 +297,12 @@ impl EditorWindow {
         let figures = Figures::load(dir, &cfg).with_pieces(dir, &ed.level);
         let gui = egui::Context::default();
         crate::gui::style(&gui);
-        Ok(Self::of(None, ed, view, cfg, shown, figures, gui))
+        Ok(Self::of(None, ed, view, (cfg, crate::session::config::<crate::Voxcade>), shown, figures, gui))
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn of(win: Option<Win>, ed: Editor, view: View, cfg: crate::config::GameConfig, shown: Shown, figures: Figures, gui: egui::Context) -> Self {
+    fn of(win: Option<Win>, ed: Editor, view: View, (cfg, read_conf): (crate::config::GameConfig, ReadConf), shown: Shown, figures: Figures, gui: egui::Context) -> Self {
+        let conf_seen = model::disk::hash_of(&ed.dir.join("conf.lua"));
         Self {
             win,
             headless: [1600, 900],
@@ -280,6 +311,8 @@ impl EditorWindow {
             shown,
             figures,
             cfg,
+            read_conf,
+            conf_seen,
             input: crate::gui::input::Input::default(),
             thumbs: panels::Thumbs::default(),
             keys: Vec::new(),
@@ -465,7 +498,7 @@ impl EditorWindow {
             return true;
         }
         let ((pw, ph), [wide, high]) = self.sizes();
-        let Self { win, ed, view, shown, figures, cfg, keys, rects, gui, input, steps_at_click, .. } = self;
+        let Self { win, ed, view, shown, figures, cfg, read_conf, conf_seen, keys, rects, gui, input, steps_at_click, .. } = self;
         self.dirty = true;
         let aspect = wide as f32 / high.max(1) as f32;
         let share = |x: f32, y: f32| share((pw, ph), x, y);
@@ -511,7 +544,8 @@ impl EditorWindow {
             // too (one changed in the model editor shows).
             Event::Window { win_event: WindowEvent::FocusGained, .. } => {
                 ed.look_at_disk();
-                if ed.scope == Scope::Level {
+                // (conf.lua first: changed, its kinds come in, at any scope.)
+                if Self::conf_changed(ed, read_conf, conf_seen, cfg) || ed.scope == Scope::Level {
                     *figures = Figures::load(&ed.dir, cfg).with_pieces(&ed.dir, &ed.level);
                 }
             }
@@ -668,6 +702,10 @@ impl EditorWindow {
         if self.looked.elapsed() >= LOOK_EVERY {
             self.looked = Instant::now();
             if self.ed.look_at_disk() {
+                self.dirty = true;
+            }
+            if Self::conf_changed(&mut self.ed, &self.read_conf, &mut self.conf_seen, &mut self.cfg) {
+                self.figures = Figures::load(&self.ed.dir, &self.cfg).with_pieces(&self.ed.dir, &self.ed.level);
                 self.dirty = true;
             }
         }

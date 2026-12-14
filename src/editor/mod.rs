@@ -57,33 +57,7 @@ fn open<G: Game>(dir: &Path, level: Option<&str>, block: Option<&str>, things: b
     if cfg.camera.rotates == crate::config::Rotates::Quarter && !off.is_empty() {
         ed.question = Some(off.iter().map(|t| t.called()).collect());
     }
-    ed.kinds = cfg.things.keys().cloned().collect();
-    ed.held_kind = ed.kinds.first().cloned();
-    for (kind, table) in &cfg.things {
-        if let Some(m) = table.get("model").and_then(|m| m.as_str()) {
-            ed.pieces.kind_models.insert(kind.clone(), m.to_string());
-        }
-        if table.get("behavior").is_none() {
-            ed.pieces.still_kinds.insert(kind.clone());
-        }
-        if table.get("rotates").and_then(|t| t.as_str()) == Some("free") {
-            ed.pieces.free_kinds.insert(kind.clone());
-        }
-    }
-    // (A mistake in the kinds is the game's to say; the editor opens.)
-    for (kind, table) in crate::config::resolve_like("things", &cfg.things).unwrap_or_default() {
-        if table.get("behavior").and_then(toml::Value::as_str) == Some(crate::sim::things::PLAYER_BEHAVIOR) {
-            ed.pieces.player_kinds.insert(kind.clone());
-        }
-        if let Some(toml::Value::Table(props)) = table.get("props") {
-            ed.pieces.kind_props.insert(kind.clone(), props.clone());
-        }
-        if let Ok(names) = crate::sim::things::kind_names(&kind, &table)
-            && !names.is_empty()
-        {
-            ed.pieces.kind_names.insert(kind, names);
-        }
-    }
+    ed.take_kinds(&cfg);
     ed.pieces.world = cfg.world.clone();
     ed.pieces.free_turns = cfg.camera.rotates == crate::config::Rotates::Free;
     ed.game_light = cfg.light.clone();
@@ -271,6 +245,46 @@ mod tests {
         std::fs::write(dir.join("levels/notes.toml"), "a = 1\n").unwrap();
         assert_eq!(model::level_file(&dir, &crate::config::GameConfig::default()).unwrap(), "levels/02_b.toml");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A kind added to `conf.lua` while the level editor is open is under
+    /// KINDS at its next look at the disk, with its props (the course's
+    /// lesson 5 adds the heart so); the kind held, what is chosen, a drag
+    /// going on and the steps before stay. A `conf.lua` that does not read
+    /// leaves the kinds as they were.
+    #[test]
+    fn a_kind_added_to_conf_lua_comes_into_the_open_level_editor() {
+        let dir = game_with_pieces("kinds-anew", "  c.camera.rotates = \"free\"\n", crate::grid::tests::PIECES);
+        let (mut ed, view, cfg) = open::<crate::Voxcade>(&dir, Some("level.toml"), None, false).unwrap();
+        ed.choose(model::Tool::Add);
+        ed.switch(Layer::Things);
+        ed.hold_kind(0);
+        ed.press_thing(Some(glam::IVec3::new(2, 2, 8)), None);
+        ed.release();
+        ed.pieces.chosen = Some(model::room::Item::Thing(0));
+        let mut win = EditorWindow::headless(ed, view, cfg, &dir).unwrap();
+        win.draw().unwrap();
+        assert_eq!((win.ed.kinds.clone(), win.ed.held_kind.as_deref()), (vec!["walker".to_string()], Some("walker")));
+        // A drag going on: a thing set down, not yet let go.
+        win.ed.press_thing(Some(glam::IVec3::new(6, 2, 8)), None);
+        assert!(win.ed.drag_open());
+        let later = |win: &mut EditorWindow, conf: &str| {
+            std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.world.blocks = {{}}\n  c.camera.rotates = \"free\"\n  c.things.walker = {{}}\n{conf}end\n")).unwrap();
+            win.looked -= std::time::Duration::from_secs(2);
+            win.draw().unwrap();
+        };
+        later(&mut win, "  c.things.heart = { model = \"heart.vvx\", props = { gift = 1 } }\n");
+        assert_eq!(win.ed.kinds, vec!["heart".to_string(), "walker".to_string()], "the new kind is under KINDS");
+        assert_eq!(win.ed.held_kind.as_deref(), Some("walker"), "the kind held stays held");
+        assert_eq!(win.ed.pieces.kind_models.get("heart").map(String::as_str), Some("heart.vvx"));
+        assert!(win.ed.pieces.kind_props.get("heart").is_some_and(|p| p.contains_key("gift")), "its props");
+        assert_eq!(win.ed.pieces.chosen, Some(model::room::Item::Thing(0)), "what was chosen stays chosen");
+        assert!(win.ed.drag_open(), "the drag goes on");
+        win.ed.release();
+        assert_eq!(win.ed.steps(), 2, "the drag's step, after the one before");
+        // A conf.lua that does not read: the kinds as they were.
+        later(&mut win, "  c.things.heart = {\n");
+        assert_eq!(win.ed.kinds, vec!["heart".to_string(), "walker".to_string()]);
     }
 
     /// A level turned off the grid in a game on the grid asks before it

@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 60 ticks, quit, score 0
 version = 1
 game = "My Game"
-fingerprint = "627ae1dde99d4b8c"
+fingerprint = "9f060b041090197e"
 ticks = 60
 outcome = "quit"
 score = 0
@@ -23,7 +23,7 @@ scenario = "spikes"
 "hero.vvx" = "52a75006cb7d7fa0"
 "hero2.vvx" = "529da5c19cd0cdf2"
 "levels/01_room.toml" = "25d57e8f4dbde70d"
-"main.lua" = "22cb1d322f039c7c"
+"main.lua" = "65e31d71822e0c2c"
 music = "83a06f4d73498aa1"
 "scenarios/spikes.lua" = "82cbc93eda1758d8"
 "slime.vvx" = "eff00b2ad48f51c6"

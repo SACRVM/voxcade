@@ -653,8 +653,15 @@ Stage by stage (the plan of 2026-10-18):
    after each (`the_course_plays_on_the_first_game_as_its_lessons_say`).
    The topics stand under quiet headings (`help::SHELVES`: THE CODE,
    THINGS AND RULES, LEVELS, SOUND AND MUSIC, ON THE SCREEN, LIGHT,
-   CAMERA, MODELS, THE EDITORS, THE AGENT, then EVERY NAME; test
-   `every_topic_stands_under_one_heading`); a FILTER field over them, as
+   CAMERA, MODELS, THE EDITORS, TRY AND SHARE, THE AGENT, then EVERY
+   NAME; test `every_topic_stands_under_one_heading`). For a newcomer
+   (2026-12-14): LUA IN TEN MINUTES first on THE CODE (the language, what
+   the sandbox lacks, three mistakes as the red line reads them), WHAT
+   THE KITS DO first on THINGS AND RULES (every behavior of each kit,
+   test `the_kits_topic_names_every_behavior_and_no_other`), FRAMES AND
+   ANIMATION, SCENARIOS (its scenario begun and played by
+   `every_example_runs`) and BUILD AND SHARE; THE LEVEL EDITOR and THE
+   VOXEL EDITOR begin with how to do the tasks done most. A FILTER field over them, as
    the file list's, leaves the pages whose titles or words hold its text
    (Ctrl+F while HELP shows, Escape clears, NOTHING FOUND; test
    `helps_filter_takes_ctrl_f_and_its_page_is_remembered`); `help::lookup`

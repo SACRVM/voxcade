@@ -2218,8 +2218,375 @@ end
 "##,
     },
     Topic {
+        title: "LUA IN TEN MINUTES",
+        text: "Lua is the language a game's code is written in. This page shows the parts of it a game needs most; the main.lua below uses each of them, so read it there too.
+# COMMENTS
+Two dashes, --, begin a comment: Lua skips the rest of the line. A comment is a note for people.
+# NAMES AND VALUES
+local speed = 40 puts the value 40 under the name speed. local makes the name belong to this file, or to the function it stands in: write it before every new name. The functions the engine calls, such as on_tick, are the exception and have no local.
+A number is written as it is: 3, -2, 0.5. Text stands in quotes: \"HELLO\". true and false mean yes and no. nil means nothing: a name that was never given a value reads as nil.
+A value kept in a name outside every function is not part of a save or a replay. What changes while the game is played goes into a state (REMEMBER THINGS).
+# TABLES
+A table holds many values in one. As a list: local spots = { 20, 40, 60 }. spots[1] is 20, because Lua counts from 1, and #spots is how many it holds, 3. With named fields: local gold = { r = 255, g = 210 }, and gold.r is 255.
+# ASKING
+if count == 3 then ... elseif count > 0 then ... else ... end runs the first part whose question is true, and skips the others.
+== asks whether two values are the same. A single = sets a name and never asks. ~= asks whether two values differ. < > <= >= compare numbers.
+and, or and not join questions: if alive and not hurt then.
+Every if, every for and every function ends with the word end.
+# REPEATING
+for i, spot in ipairs(spots) do ... end goes through a list in order: i is 1, 2, 3, and spot is the value at that place.
+for i = 1, 10 do ... end counts: i is 1, then 2, and so on up to 10.
+# FUNCTIONS
+A function is a few lines with a name. Calling it by its name runs them: after local function double(n) return n * 2 end, double(4) is 8. return gives a value back to where the function was called.
+print(x) writes x into OUTPUT below the main area, to see a value while the game runs.
+# TEXT
+.. joins text: \"SCORE \" .. 10 is \"SCORE 10\".
+# THE DOT AND THE COLON
+A dot reads a field: player.x, thing.state. A colon calls a method, a function that belongs to a thing: thing:remove(), player:walk(input.dir, 40). The colon hands the thing itself to the function. player.walk(...) with a dot is a mistake, and the red line says so.
+# WHAT VOXCADE'S LUA DOES NOT HAVE
+A game cannot read or write files. What it keeps goes into its states, and saving is the engine's (SAVE THE GAME).
+A game cannot ask the clock. world.tick counts the ticks instead, 60 a second, the same on every machine and in every replay.
+math.random is the game's own: a replay of the run gets the same numbers again. math.randomseed is refused.
+Lua's libraries for files, the system and the clock (io, os, debug) are not there. voxcade api, and REFERENCE at the end of HELP, list everything a script has.
+# THREE COMMON MISTAKES
+A mistake stops the game and shows a red line over the main area, with the file and the line. TO THE LINE takes you there.
+main.lua:54: 'end' expected (to close 'function' at line 50) near <eof>
+An end is missing. Count the if, for and function from line 50 on, and give each its end.
+main.lua:54: attempt to perform arithmetic on a nil value (field 'tme')
+A name is misspelled, or has no value yet: here tme should be time. The red line goes on to name the nearest name it knows.
+main.lua:51: 'then' expected near '='
+A single = stands in a question. Write if count == 3 then.",
+        conf: r##"c.things.coin = {}"##,
+        files: &[],
+        code: r##"-- Coins to collect. Two dashes begin a comment.
+
+-- local: a name that belongs to this file
+local SPEED = 40          -- a number
+local TITLE = "COINS"     -- text, in quotes
+
+-- a table as a list: SPOTS[1] is 20, #SPOTS is 4
+local SPOTS = { 20, 40, 60, 80 }
+
+-- a table with named fields: GOLD.r is 255
+local GOLD = { r = 255, g = 210, b = 60 }
+
+-- a function: a few lines with a name
+local function color_of(coin)
+  if coin.state.taken then
+    return { 60, 60, 70 }
+  else
+    return { GOLD.r, GOLD.g, GOLD.b }
+  end
+end
+
+-- the engine calls these, so they have no local
+function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+  -- ipairs: i is 1, 2, 3, 4 and x the value there
+  for i, x in ipairs(SPOTS) do
+    local coin = level:spawn("coin", x, 32)
+    coin.state.taken = false
+  end
+  level.state.count = 0
+end
+
+function on_tick()
+  for _, p in ipairs(level:players()) do
+    -- the colon calls a method of the thing p
+    p:walk(p.input.dir, SPEED)
+    for _, coin in ipairs(level:things("coin")) do
+      -- not turns true into false; and needs both to be true
+      if not coin.state.taken and p:near(coin, 6) then
+        coin.state.taken = true
+        level.state.count = level.state.count + 1
+      end
+    end
+  end
+end
+
+function on_draw(frame)
+  for _, p in ipairs(level:players()) do
+    frame:model(p.seat == 2 and "hero2.vvx" or "hero.vvx", p)
+  end
+  for _, coin in ipairs(level:things("coin")) do
+    -- the dot reads a field: coin.x
+    frame:cube(coin.x, coin.y, coin.z + 2, color_of(coin))
+  end
+  -- .. joins text: "COINS 1 OF 4"
+  local text = TITLE .. " " .. level.state.count .. " OF " .. #SPOTS
+  if level.state.count == #SPOTS then
+    text = "ALL " .. TITLE
+  elseif level.state.count ~= 0 then
+    -- ~= means "is not"
+    text = text .. " SO FAR"
+  end
+  frame:text(text, 4, 4)
+  -- counting: i is 1, 2 ... up to the count
+  for i = 1, level.state.count do
+    frame:box(4 + (i - 1) * 6, 14, 4, 4, { 255, 210, 60 })
+  end
+end
+"##,
+    },
+    Topic {
+        title: "WHAT THE KITS DO",
+        text: "A kit is a set of ready-made rules for one sort of game. conf.lua names it: c.kit = \"platformer\" for a jump & run, \"shooter\", or \"rpg\" for an action role-playing game. A game may have no kit at all: then main.lua makes every rule itself, as the examples in HELP do. The templates JUMP & RUN, SHOOTER and ACTION RPG each begin a game with their kit.
+In a game with a kit, a kind of thing may name a behavior: c.things.slime = { behavior = \"walker\", model = \"slime.vvx\" }. The kit then moves every thing of that kind by itself, each tick. What a touch, a hit, a pickup or a death means is left to main.lua: points, lives, winning and losing are always your code (TOUCH THINGS, HITS AND DEATHS, SCORE, WIN AND LOSE). A kind without a behavior stays where it is put until your code moves it.
+# THE JUMP & RUN KIT (c.kit = \"platformer\")
+\"hero\": the player. It runs and jumps with the keys (higher while jump is held), climbs ladders and rides platforms. When your code hurts it, it is thrown back and blinks for a moment in which nothing hurts it.
+\"walker\": walks to and fro, and turns round at walls and at the edge of a drop.
+\"hopper\": hops, to the left and to the right in turn.
+\"flyer\": flies up and down round the place it was put, and turns to face the hero.
+\"pickup\": stays where it was put, in the air too, and spins. Your code says what taking it gives.
+\"platform\": moves to and fro and waits at each end; the hero rides on it. Your code may send it to one end to stay there (a lift).
+\"prop\": stands still and shows the frames your code names (a door, open or shut: FRAMES AND ANIMATION).
+\"crate\": the hero pushes it by walking into it. It falls over edges, and the hero can stand on it.
+# THE SHOOTER KIT (c.kit = \"shooter\")
+The player has no behavior here: c.player sets it up, and the kit moves it and fires its weapons.
+\"soldier\": walks about, wakes when it sees or hears the player, keeps its distance and fires along one of eight ways.
+\"spawner\": a hut that sends out its men, one after another, while the player is near.
+\"captive\": waits to be freed. Your code frees it, and then it runs off.
+\"gunship\": lifts off when the player comes close, keeps its distance, fires its gun and its rockets, and crashes when it is shot down.
+\"pickup\": lies on the ground and bobs. Your code gives the player what it holds.
+Shots, blows and blasts hurt by themselves; what a kill is worth is your code.
+# THE ACTION RPG KIT (c.kit = \"rpg\")
+\"hero\": the player. It walks any way, attacks with its actions and dodges.
+\"fighter\": wakes when it sees a foe, finds its way round walls to it and attacks once it is near: it winds up, strikes, then needs a moment to recover.
+\"spawner\": a grave or a nest that sends out its kind while a foe is near. It can be broken.
+\"pickup\": lies on the ground, bobs and glides to the nearest player. Your code gives what it holds when it is touched.
+\"projectile\": what a weapon fires, an arrow or a fireball. It flies at the weapon's speed and hurts what it meets.
+Drops, chests, potions and coming back to life are your code; the ACTION RPG template has them written out.
+# THE NUMBERS
+Every behavior has numbers: how fast, how high, how far it sees. They are set on the kind, and a number left out keeps its default. REFERENCE lists every key under KINDS, and voxcade kinds GAME prints each kind of a game with every number in effect.
+The example is a game without a kit, so its slime walks to and fro by its own code; in a jump & run, behavior = \"walker\" does the same.",
+        conf: r##"c.things.slime = {}"##,
+        files: &[],
+        code: r##"function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+  local slime = level:spawn("slime", 30, 32)
+  slime.state.way = 1
+end
+
+function on_tick()
+  for _, p in ipairs(level:players()) do
+    p:walk(p.input.dir, 40)
+  end
+  -- what a walker does by itself: to and fro, round at the ends
+  for _, slime in ipairs(level:things("slime")) do
+    if slime.x > 70 then
+      slime.state.way = -1
+    elseif slime.x < 20 then
+      slime.state.way = 1
+    end
+    slime:walk({ x = slime.state.way, y = 0 }, 20)
+  end
+end
+
+function on_draw(frame)
+  for _, p in ipairs(level:players()) do
+    frame:model(p.seat == 2 and "hero2.vvx" or "hero.vvx", p)
+  end
+  for _, slime in ipairs(level:things("slime")) do
+    for x = -2, 2 do
+      frame:cube(slime.x + x, slime.y, slime.z, { 90, 200, 90 })
+    end
+    frame:cube(slime.x, slime.y, slime.z + 1, { 90, 200, 90 })
+  end
+end
+"##,
+    },
+    Topic {
+        title: "SCENARIOS",
+        text: "A scenario begins a run of your game late: at the last level, with full pockets, the door already open. With one you can try what happens there without playing up to it every time.
+# MAKE ONE
+The plus at the heading SCENARIOS in the list makes one: type its name in place and press Enter. It is a small Lua file in the folder scenarios, and it opens in the main area.
+about says in a few words what it sets up. level and place say where the run begins; left out, it begins where the game begins. setup is a function that runs once, before the first tick. In it you set the states as they would be late in the game, with the same names your main.lua uses.
+# PLAY ONE
+PLAY SCENARIO above the open scenario plays the game from it. F5 begins it again from the scenario.
+# THE CONSOLE LINE
+While the game plays, the line under OUTPUT (below the main area, beside CONSOLE) runs a line of Lua in it: type player.state.score = 5000 and press Enter. Its answer shows in OUTPUT. In a game played in a window of its own, the key left of 1 slides the same console in.
+A run that a scenario or the console helped still plays to its end, but its high score goes into the table as GOD.
+# ON THE COMMAND LINE
+voxcade scenarios GAME lists a game's scenarios. voxcade run, shot and inspect take --scenario NAME.
+In the example, scenarios/one_left.lua begins the game with nine of its ten coins taken.",
+        conf: r##"c.things.coin = {}"##,
+        files: &[("scenarios/one_left.lua", r##"-- A scenario: the run begins with nine coins taken, one left.
+return {
+  about = "Nine coins taken, one left",
+  setup = function()
+    local coins = level:things("coin")
+    for i = 1, 9 do
+      coins[i].state.taken = true
+      coins[i]:remove()
+    end
+    level.state.coins = 9
+  end,
+}
+"##)],
+        code: r##"function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+  level.state.coins = 0
+  for i = 1, 10 do
+    level:spawn("coin", 8 * i, 20)
+  end
+end
+
+function on_tick()
+  for _, p in ipairs(level:players()) do
+    p:walk(p.input.dir, 40)
+    for _, coin in ipairs(level:things("coin")) do
+      if not coin.state.taken and p:near(coin, 6) then
+        coin.state.taken = true
+        coin:remove()
+        level.state.coins = level.state.coins + 1
+      end
+    end
+  end
+end
+
+function on_draw(frame)
+  for _, p in ipairs(level:players()) do
+    frame:model(p.seat == 2 and "hero2.vvx" or "hero.vvx", p)
+  end
+  for _, coin in ipairs(level:things("coin")) do
+    frame:cube(coin.x, coin.y, coin.z + 2, { 255, 210, 60 }, 1)
+  end
+  frame:text("COINS " .. level.state.coins .. " OF 10", 4, 4)
+end
+"##,
+    },
+    Topic {
+        title: "BUILD AND SHARE",
+        text: "BUILD at the top makes a copy of your game that others can play without Voxcade: one zip file that holds your game and the Voxcade program that plays it. A zip is a file that packs a folder into one, for sending. The person you give it to needs nothing else.
+# WHAT BUILD MAKES
+BUILD saves what you are typing, then packs. While it packs, the bar at the top says BUILDING…. Then it says BUILT FOR and the system, where the zip is and how big: BUILT FOR LINUX: builds/mygame-linux.zip (31.2 MB). The zip lies in the folder builds inside your game's folder; SHOW IN FOLDER opens that folder. Where something goes wrong, the bar says BUILD FAILED and why, and COPY copies the message.
+A build runs on the system it was made on: one made on Windows runs on Windows, one made on Linux runs on Linux. For a friend on another system, open your game in Voxcade on a machine of that system and press BUILD there.
+# WHAT YOUR FRIEND DOES
+They unpack the zip anywhere and open the folder named for your game. In it lie the Voxcade program, your game in the folder games, a README.txt and a file that starts the game with a double click: play-mygame.bat on Windows, play-mygame.sh on Linux, play-mygame.command on macOS (mygame being your game folder's name). The game opens on its title. Escape pauses it, and SETTINGS has the keys and the sound. Their settings and high scores are kept on their own machine, not in the folder.
+# WHAT IS LEFT OUT
+A build takes the files of your game's folder, but not: hidden files (their names begin with a dot), the test runs in replays/tests, earlier builds in builds, pictures in shots, the notes for an agent (CLAUDE.md), and whatever the game's .gitignore files leave out. If your code names a file that is left out, OUTPUT says so. The replays your title plays stay in.
+# A COVER PICTURE
+Voxcade's start page shows each game as a card with a picture: cover.png in the game's folder, 480 by 270 pixels. A game without one shows its name on the card. voxcade shot draws a picture of a game without opening a window. The console below opens in your game's folder; type there
+  PROGRAM shot . --frames 120 --size 480x270 --out cover.png
+PROGRAM stands for the voxcade program with the folder it lies in (voxcade.exe on Windows). The dot means this folder. --frames says how many ticks the game plays before the picture, 60 a second: look at cover.png, and try other numbers until it shows your game well.
+# CREDITS
+Voxcade asks for no credit: a game made with it is its maker's. The README.txt a build writes ends with Made with Voxcade. Where your Voxcade came with the files VOXCADE-LICENSE.txt and THIRD-PARTY-LICENSES.txt, BUILD puts them in the folder: leave them there when you pass the game on.
+What you take from others, a song, a picture, a font or a set of puzzles, comes under their licence. Credit its maker as that licence asks: in a text file in your game's folder, and in the game where they want it. Sokovox credits its puzzles so, in games/sokovox/levels/README.txt.",
+        conf: "",
+        files: &[],
+        code: "",
+    },
+    Topic {
+        title: "FRAMES AND ANIMATION",
+        text: "A model can hold several pictures of itself, its frames: standing, each step of a walk, in the air. Shown one after another, they move. A thing can be made to move in three ways, and they mix.
+# FRAMES FOR WHAT IT DOES
+A kind's frames say which of its model's frames to play for what the thing does: idle while it stands, walk while it walks, jump while it is in the air. Each set is its first and its last frame, counted from 0: walk = { 2, 4 } plays frames 2, 3 and 4, round and round. fps says how many frames a second, 10 unless set.
+A set may say more: { first = 2, last = 4, stride = 3 }. stride plays the next frame every 3 voxels walked instead, so the steps keep pace with the speed. loop = false plays a set once and holds its last frame (a jump).
+frame:model(file, thing) without a frame number plays these sets for you. A model with several frames and no sets plays its own: frame 0 standing, frame 1 in the air, the rest walking.
+# A FRAME YOUR CODE CHOOSES
+frame:model(file, thing, 1) shows frame 1, whatever the thing does: a smile, a flash, a door open. In a game with the jump & run kit, thing.state.pose names a set instead: the FIRST GAME's door has frames = { shut = { 0, 0 }, open = { 1, 1 } }, and its code opens it with door.state.pose = \"open\".
+# A FIGURE OF PARTS
+A figure of parts has no frames. It is made of parts, each a small model of its own, which the engine turns about their joints (THE VOXEL EDITOR). A kind's swing names parts that swing as it walks, in degrees: swing = { leg_left = 30, leg_right = -30 } swings the legs forward and back in turn. rig = \"humanoid\" moves a figure made as HUMANOID (the plus at MODELS offers it) with the engine's own walk. thing.state.parts and frame:model's pose turn parts by code (A DOOR THAT OPENS).
+# WHICH TO TAKE
+Frames when you draw each picture yourself: a small figure, few voxels, a walk of 2 to 4 frames. A figure of parts when the figure is big, or turns its arms and legs smoothly: one model and no frames to draw.
+In the example, robot.vvx is a figure of parts, written out below, and walker.vvx stands for a model of yours with five frames: 0 standing, 1 in the air, 2 to 4 walking.",
+        conf: r##"c.player.kind = "robot"
+c.things.robot = { model = "robot.vvx", swing = { leg_left = 30, leg_right = -30 } }
+c.things.walker = { model = "walker.vvx", fps = 8,
+  frames = { idle = { 0, 0 }, jump = { 1, 1 }, walk = { first = 2, last = 4, stride = 3 } } }"##,
+        files: &[("robot.vvx", r##"format = "voxcade voxel 1"
+size = [5, 3, 8]
+
+[palette]
+a = "#8a94a6"
+d = "#3a3f4a"
+e = { color = "#ffd040", glow = 1 }
+
+# the body and the head, the biggest part: the legs hang on it
+[[part]]
+name = "body"
+at = [-2, -1, 3]
+layers = """
+aaaaa *3
+*3
+
+.eae.
+.aaa. *2
+
+.aaa. *3
+"""
+
+# each leg swings where it meets the body
+[[part]]
+name = "leg_left"
+at = [1, 0, 0]
+layers = """
+d
+*3
+"""
+
+[[part]]
+name = "leg_right"
+at = [-1, 0, 0]
+layers = """
+d
+*3
+"""
+"##)],
+        code: r##"function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+  level.state.walker = level:spawn("walker", 30, 40)
+end
+
+function on_tick()
+  for _, p in ipairs(level:players()) do
+    p:walk(p.input.dir, 30)
+  end
+  -- the walker goes right for two seconds, stands for one, goes back
+  local w = level.state.walker
+  local t = world.tick % 300
+  if t < 120 then
+    w:walk({ x = 1, y = 0 }, 20)
+  elseif t >= 180 then
+    w:walk({ x = -1, y = 0 }, 20)
+  end
+end
+
+function on_draw(frame)
+  -- a figure of parts: its legs swing as it walks (its kind's swing)
+  for _, p in ipairs(level:players()) do
+    frame:model("robot.vvx", p)
+  end
+  -- its kind's frames for what it does, by themselves; near the
+  -- player frame 1, whatever it does: a frame the code chooses
+  local w = level.state.walker
+  if player:near(w, 16) then
+    frame:model("walker.vvx", w, 1)
+  else
+    frame:model("walker.vvx", w)
+  end
+end
+"##,
+    },
+    Topic {
         title: "THE LEVEL EDITOR",
-        text: "EDIT on a level (or a double click on it under LEVELS) opens it in a window of its own.
+        text: "EDIT on a level (or a double click on it under LEVELS) opens it in a window of its own. First how to do the things done most, then what each part of the editor is for.
+# SET DOWN A THING
+Press THINGS in the top bar. Click a kind under KINDS on the left: it is held. Press ADD under TOOL on the right, then click in the view where the thing should stand. Each click sets down one more.
+# MOVE A THING
+Press THINGS, then MOVE under TOOL, and drag the thing to its new place. For an exact place, press PIECES, click the thing's row under THINGS, and type its POSITION on the right.
+# REMOVE A THING
+Press THINGS, then REMOVE under TOOL, and click the thing. Or press PIECES, click the thing, and press REMOVE in the bar beside it (or Delete).
+# ADD AND ERASE BLOCKS
+Press BLOCKS in the top bar. Click a block under BLOCKS on the left: it is held. Press ADD under TOOL, then click a face of a block in the view: the held block is set against that face. ERASE, then a click on a block, takes it away. BOX sets many at once: drag a rectangle on a face.
+# MAKE THE LEVEL BIGGER
+Press PIECES, then LEVEL at the top right. SIZE says how many blocks the level has across (X), deep (Y) and up (Z): type a bigger number. ANCHOR says which sides stay where they are; the level grows on the other side.
+# NAME A THING FOR THE CODE
+Press PIECES and click the thing's row under THINGS. The field at the top of the inspector shows the name the game gives it, such as gem_2. Type a name of your own and press Enter (or right-click the thing and choose RENAME). The code finds it by that name: level:thing(\"exit\"). Emptied, the field gives the thing the game's name again.
+# GIVE A THING A PROP
+A prop is a value the code reads from one thing, such as the level a door leads to. Its kind declares it first, in conf.lua: c.things.door = { model = \"door.vvx\", props = { to = \"01_room\" } }. Then press PIECES, click the thing, and change its row under PROPS on the right. The code reads it as thing.props.to (DOORS WITH PROPS).
+# UNDO A STEP
+UNDO in the top bar, or Ctrl+Z. REDO, or Ctrl+Y, does the step again.
 # THE THREE ZONES
 The top bar: BLOCKS, THINGS and PIECES (a level of blocks), + ADD, UNDO, REDO, and on the right LEVEL and GAME VIEW.
 The outliner on the left: THINGS, PLACES and AREAS, each folding at its heading.
@@ -2252,7 +2619,23 @@ A file changed by another program (an agent, your text editor) is read anew; the
     },
     Topic {
         title: "THE VOXEL EDITOR",
-        text: "EDIT on a model (.vvx) opens it in a window of its own: a model of frames, or a figure of parts.
+        text: "EDIT on a model (.vvx) opens it in a window of its own: a model of frames, or a figure of parts. First how to do the things done most, then what each part of the editor is for.
+# ADD, ERASE AND PAINT VOXELS
+Press ADD under TOOL on the right and click a voxel: a new one of the held color is set against the face you clicked. ERASE takes away the voxel clicked, PAINT gives it the held color. Hold the mouse button and drag to work on many.
+# PICK A COLOR
+Click its swatch at COLOR, or press its number key (1 to 0). Or press PICK under TOOL and click a voxel of that color; Shift held does the same with any tool.
+# A NEW COLOR
+Click the colored field at HELD: a picker opens with every color. Choose one. ADD and PAINT now set it, and it joins the swatches at COLOR once a voxel has it.
+# RECOLOR EVERYWHERE
+Hold the new color first. Then right-click the swatch of the old color and choose REPLACE WITH HELD: every voxel of the old color, in every frame, takes the held one.
+# ADD A FRAME
++ FRAME in the top bar (or C) adds a copy of the frame you are on, right after it, and opens it. Change the copy to make the next picture. The frames are listed under FRAMES on the left; a click on one opens it.
+# COPY A FRAME
+Right-click the frame's row under FRAMES and choose COPY (or press COPY in the MODEL row on the right): the copy comes right after it. REMOVE there takes a frame out.
+# MIRROR
+SYMMETRY under TOOL: while it is lit, every tool works on both halves at once, mirrored left to right. To mirror what is there already, press SELECT under TOOL, drag a rectangle round the whole model (THROUGH lit takes the voxels behind too), then press X in the FLIP row under SELECTION.
+# UNDO A STEP
+UNDO in the top bar, or Ctrl+Z. REDO, or Ctrl+Y, does the step again.
 # THE THREE ZONES
 The top bar: the model's name, UNDO, REDO, and on the right POSE and GAME VIEW (a figure).
 The outliner on the left: the frames, or the figure whole and its parts by what they hang on.
@@ -2328,13 +2711,14 @@ const ALL: &str = "REFERENCE";
 /// list shows them by, in its order (every topic once: test
 /// `every_topic_stands_under_one_heading`).
 const SHELVES: &[(&str, &[&str])] = &[
-    ("THE CODE", &["THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
-    ("THINGS AND RULES", &["PICK THINGS UP", "CARRY ITEMS", "TOUCH THINGS", "HITS AND DEATHS", "TALK AND HOLD", "SCORE, WIN AND LOSE", "A THING THAT STOPS YOU", "TWO PLAYERS"]),
+    ("THE CODE", &["LUA IN TEN MINUTES", "THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
+    ("THINGS AND RULES", &["WHAT THE KITS DO", "PICK THINGS UP", "CARRY ITEMS", "TOUCH THINGS", "HITS AND DEATHS", "TALK AND HOLD", "SCORE, WIN AND LOSE", "A THING THAT STOPS YOU", "TWO PLAYERS"]),
     ("LEVELS", &["BUILD THE LEVEL", "A LEVEL AS TEXT", "A ROOM OF PIECES", "LEVEL AFTER LEVEL", "DOORS WITH PROPS", "A DOOR THAT OPENS", "ROOMS THAT REMEMBER", "SAVE THE GAME", "YOUR OWN TITLE"]),
     ("SOUND AND MUSIC", &[PLAY_A_SOUND, "GO WITH THE MUSIC", "A CAR RADIO", "A DRUM MACHINE", "A SONG IN MML", "MUSIC THROUGH A WALL"]),
     ("ON THE SCREEN", &["TEXT AND KEYS ON SCREEN", "DRAW A HUD", "A MENU AND A BAG", "POINT AND CLICK", "CLICKS AND A NAME", "A PAD MOVES THE POINTER", "SPEAK THE PLAYER'S LANGUAGE"]),
-    ("LIGHT, CAMERA, MODELS", &["LIGHT, SHAKE AND FLASH", "LAMPS IN A LEVEL", "A LAMP THAT BLINKS", "FOG AND BEAMS", "DAY AND NIGHT", "A SCENE WITH BARS", "THE CAMERA", "A LEVEL SEEN FROM BEHIND", "A CAMERA THAT ORBITS", "A MODEL AS TEXT", "ROTATE A MODEL"]),
+    ("LIGHT, CAMERA, MODELS", &["LIGHT, SHAKE AND FLASH", "LAMPS IN A LEVEL", "A LAMP THAT BLINKS", "FOG AND BEAMS", "DAY AND NIGHT", "A SCENE WITH BARS", "THE CAMERA", "A LEVEL SEEN FROM BEHIND", "A CAMERA THAT ORBITS", "A MODEL AS TEXT", "FRAMES AND ANIMATION", "ROTATE A MODEL"]),
     ("THE EDITORS", &["THE LEVEL EDITOR", "THE VOXEL EDITOR", "FIND AND SEARCH"]),
+    ("TRY AND SHARE", &["SCENARIOS", "BUILD AND SHARE"]),
     ("THE AGENT", &[CLAUDE]),
 ];
 
@@ -2968,6 +3352,17 @@ mod tests {
                 }
                 assert!(game.trouble().is_none(), "{}: {:?}", topic.title, game.trouble());
             }
+            // Its scenarios, each begun and played a while.
+            for (name, _) in topic.files {
+                let Some(scenario) = name.strip_prefix("scenarios/").and_then(|n| n.strip_suffix(".lua")) else { continue };
+                let mut game = load();
+                game.start_scenario(scenario).unwrap_or_else(|e| panic!("{}: {scenario}: {e:#}", topic.title));
+                for _ in 0..120 {
+                    game.step(&crate::input::Input { right: true, ..Default::default() });
+                    let _ = game.compose(0.0, 16.0 / 9.0, crate::session::Scene::Play, None);
+                }
+                assert!(game.trouble().is_none(), "{}: {scenario}: {:?}", topic.title, game.trouble());
+            }
             let _ = std::fs::remove_dir_all(&dir);
         }
     }
@@ -2994,6 +3389,42 @@ mod tests {
         let first = lookup(Some("make it and play")).unwrap();
         assert!(first.starts_with(LESSONS[0].title) && first.contains("== FIND\nlocal HEARTS = 3") && first.contains("WHAT THIS MEANS"), "{first}");
         assert!(list.contains(course::COURSE) && list.contains(LESSONS[5].title), "{list}");
+    }
+
+    /// WHAT THE KITS DO names each kit's behaviors, every one and no other:
+    /// under a heading naming the kit as c.kit does, a line a behavior
+    /// beginning with its name in quotes.
+    #[test]
+    fn the_kits_topic_names_every_behavior_and_no_other() {
+        use crate::lua::host::Kit;
+        let topic = TOPICS.iter().find(|t| t.title == "WHAT THE KITS DO").unwrap();
+        let mut said: std::collections::BTreeMap<String, Vec<String>> = Default::default();
+        let mut kit = None;
+        for line in topic.text.lines() {
+            if let Some(heading) = line.strip_prefix("# ") {
+                kit = heading.split("c.kit = \"").nth(1).and_then(|r| r.split('"').next()).map(str::to_string);
+                if let Some(k) = &kit {
+                    said.entry(k.clone()).or_default();
+                }
+            } else if let (Some(k), Some(rest)) = (&kit, line.strip_prefix('"')) {
+                let name = rest.split('"').next().unwrap().to_string();
+                said.get_mut(k).unwrap().push(name);
+            }
+        }
+        let kits: [(Vec<&str>, &[&str]); 3] = [
+            (crate::platformer::Platformer::names(), &crate::platformer::BEHAVIORS),
+            (crate::shooter::Shooter::names(), &crate::shooter::BEHAVIORS),
+            (crate::rpg::Rpg::names(), &crate::rpg::BEHAVIORS),
+        ];
+        assert_eq!(said.len(), kits.len(), "a heading for each kit: {said:?}");
+        for (names, behaviors) in kits {
+            let named = said.get(names[0]).unwrap_or_else(|| panic!("no heading names c.kit = \"{}\": {said:?}", names[0]));
+            let mut named = named.clone();
+            named.sort();
+            let mut there: Vec<String> = behaviors.iter().map(|b| b.to_string()).collect();
+            there.sort();
+            assert_eq!(named, there, "the {} kit's behaviors", names[0]);
+        }
     }
 
     /// The sounds' topic ends with every word a sound file takes, from the

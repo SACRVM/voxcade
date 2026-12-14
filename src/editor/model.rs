@@ -902,6 +902,53 @@ impl Editor {
         Ok(ed)
     }
 
+    /// The game's kinds of things (`c.things`) as the level editor holds
+    /// them: KINDS, their models, the props each declares and the names
+    /// they take, which stand still, turn freely or become the player. Made
+    /// anew whole as `conf.lua` is read (opening, and when it changes); the
+    /// kind held stays held while it is there, the level and what is
+    /// chosen in it untouched.
+    pub fn take_kinds(&mut self, cfg: &crate::config::GameConfig) {
+        self.kinds = cfg.things.keys().cloned().collect();
+        if !self.held_kind.as_ref().is_some_and(|k| self.kinds.contains(k)) {
+            self.held_kind = self.kinds.first().cloned();
+        }
+        let pieces = &mut self.pieces;
+        pieces.kind_models.clear();
+        pieces.still_kinds.clear();
+        pieces.free_kinds.clear();
+        pieces.player_kinds.clear();
+        pieces.kind_props.clear();
+        pieces.kind_names.clear();
+        pieces.names.take();
+        pieces.called.take();
+        for (kind, table) in &cfg.things {
+            if let Some(m) = table.get("model").and_then(|m| m.as_str()) {
+                pieces.kind_models.insert(kind.clone(), m.to_string());
+            }
+            if table.get("behavior").is_none() {
+                pieces.still_kinds.insert(kind.clone());
+            }
+            if table.get("rotates").and_then(|t| t.as_str()) == Some("free") {
+                pieces.free_kinds.insert(kind.clone());
+            }
+        }
+        // (A mistake in the kinds is the game's to say; the editor opens.)
+        for (kind, table) in crate::config::resolve_like("things", &cfg.things).unwrap_or_default() {
+            if table.get("behavior").and_then(toml::Value::as_str) == Some(crate::sim::things::PLAYER_BEHAVIOR) {
+                pieces.player_kinds.insert(kind.clone());
+            }
+            if let Some(toml::Value::Table(props)) = table.get("props") {
+                pieces.kind_props.insert(kind.clone(), props.clone());
+            }
+            if let Ok(names) = crate::sim::things::kind_names(&kind, &table)
+                && !names.is_empty()
+            {
+                pieces.kind_names.insert(kind, names);
+            }
+        }
+    }
+
     /// Opens the model `file` of the game in `dir`, at its first frame; a
     /// figure of parts whole (FIGURE).
     pub fn open_model(dir: &Path, file: &str) -> Result<Self> {

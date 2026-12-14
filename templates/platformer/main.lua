@@ -130,25 +130,7 @@ local function corner(frame, p, right)
   frame:text(taken, at(frame:text_width(taken)), 33)
 end
 
--- The keys, shown for the first ten seconds: the keyboard's or the
--- gamepad's (whichever the player uses), in the player's language.
-local KEYS = {
-  en = { keys = "ARROWS", pad = "STICK", "%s RUN AND CLIMB   {jump} JUMP" },
-  de = { keys = "PFEILTASTEN", pad = "STICK", "%s LAUFEN UND KLETTERN   {jump} SPRINGEN" },
-  fr = { keys = "FLÈCHES", pad = "STICK", "%s COURIR ET GRIMPER   {jump} SAUT" },
-}
-local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local t = KEYS[world.language] or KEYS.en
-  local move = controls.device == "gamepad" and t.pad or t.keys
-  for i, line in ipairs(t) do
-    line = line:format(move)
-    frame:text(line, math.floor((frame.width - frame:text_width(line)) / 2 + 0.5), frame.height - 22 + 10 * i, TEXT)
-  end
-end
-
 local function hud(frame)
-  show_keys(frame)
   local half = frame.height / 2
   if #world.players == 1 then
     -- One player: hearts and lives on the left, score and gems right.

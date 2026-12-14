@@ -113,28 +113,7 @@ local function corner(frame, seat, p)
   end
 end
 
--- The keys, shown for the first ten seconds: the keyboard's or the
--- gamepad's (whichever the player uses), in the player's language.
-local KEYS = {
-  en = { keys = "ARROWS", pad = "STICK", "%s MOVE   {jump} JUMP   {strafe} STRAFE", "{fire} FIRE   {grenade} GRENADE" },
-  de = { keys = "PFEILTASTEN", pad = "STICK", "%s LAUFEN   {jump} SPRINGEN   {strafe} SEITWÄRTS", "{fire} FEUER   {grenade} GRANATE" },
-  fr = { keys = "FLÈCHES", pad = "STICK", "%s BOUGER   {jump} SAUT   {strafe} DE CÔTÉ", "{fire} TIR   {grenade} GRENADE" },
-}
-local function show_keys(frame)
-  if world.tick >= 600 then return end
-  local t = KEYS[world.language] or KEYS.en
-  local move = controls.device == "gamepad" and t.pad or t.keys
-  for i, line in ipairs(t) do
-    line = line:format(move)
-    local w, y = frame:text_width(line), frame.height - 46 + 11 * i
-    local x = math.floor((frame.width - w) / 2 + 0.5)
-    frame:text(line, x, y, TEXT)
-    frame:box(x - 3, y - 2, w + 6, 11, { 20, 18, 16 })   -- a dark box behind the text (what is drawn first stays in front)
-  end
-end
-
 function on_draw(frame)
-  show_keys(frame)
   local half = frame.height / 2
   for seat, p in ipairs(world.players) do
     if p then

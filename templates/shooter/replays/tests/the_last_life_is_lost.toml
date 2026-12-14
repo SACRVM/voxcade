@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 600 ticks, game over, score 0
 version = 1
 game = "My Game"
-fingerprint = "311ce528e75d2585"
+fingerprint = "25cbe2d2e58a9936"
 ticks = 600
 outcome = "game over"
 score = 0
@@ -13,7 +13,7 @@ scenario = "last_life"
 [fingerprint_parts]
 "conf.lua" = "633c47078efbaaca"
 "enemy.vvx" = "6d44cfbf00f46a12"
-"main.lua" = "cc20079d5828ec10"
+"main.lua" = "8da4ca3f8ac3261d"
 music = "9cdd9183d5f2f910"
 "player.vvx" = "560fe3e5a4f71cad"
 "player2.vvx" = "945d3a1ed1af1220"

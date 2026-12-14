@@ -1,7 +1,7 @@
 # Voxcade replay: My Game, 300 ticks, quit, score 500
 version = 1
 game = "My Game"
-fingerprint = "abfd59f57bb7e2c5"
+fingerprint = "732b79d8a25a0801"
 ticks = 300
 outcome = "quit"
 score = 500
@@ -23,7 +23,7 @@ scenario = "door_open"
 "hero.vvx" = "52a75006cb7d7fa0"
 "hero2.vvx" = "529da5c19cd0cdf2"
 "levels/01_room.toml" = "25d57e8f4dbde70d"
-"main.lua" = "22cb1d322f039c7c"
+"main.lua" = "65e31d71822e0c2c"
 music = "83a06f4d73498aa1"
 "scenarios/door_open.lua" = "3ee6eba10ce3f4e0"
 "slime.vvx" = "eff00b2ad48f51c6"
