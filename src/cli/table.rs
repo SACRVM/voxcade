@@ -147,7 +147,7 @@ pub(super) const COMMANDS: &[Command] = &[
         opts: &[
             look("--shot", "FILE", "draw the IDE as it opens into a PNG instead of a window"),
             look("--size", "WxH", "the picture's size (default 1920x1080)"),
-            look("--open", "PATH", "that file open (help: HELP's list of every name, help:N its topic N; text:FILE a model as text)"),
+            look("--open", "PATH", "that file open (help: HELP's list of every name, help:N its topic N; text:FILE a model as text; no-agent: the console where no agent was found)"),
             look("--console", "CMD", "CMD run in the console and waited for"),
             look("--play", "TICKS", "the game played in the main area, TICKS in (with --open: held behind the file)"),
             look("--pointer", "X,Y", "with --play: the mouse over the game's picture at X,Y, its pixels from the top left (a game with c.pointer)"),

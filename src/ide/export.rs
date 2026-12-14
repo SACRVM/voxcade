@@ -24,6 +24,17 @@ fn system() -> &'static str {
     }
 }
 
+/// The system a build runs on, as a person names it (BUILT FOR LINUX).
+pub fn system_called() -> &'static str {
+    if cfg!(windows) {
+        "Windows"
+    } else if cfg!(target_os = "macos") {
+        "macOS"
+    } else {
+        "Linux"
+    }
+}
+
 /// Where the build of the game in `dir` goes: `builds/<game>-<system>.zip`
 /// in the game's own folder (a new game's `.gitignore` leaves it out; the
 /// list and the next build leave it out too).

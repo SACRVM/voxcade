@@ -46,7 +46,8 @@ impl Shell {
                         });
                 }
                 if ui.button("NEW").on_hover_text("Begins a new game from a template, in the projects folder (settings).").clicked() {
-                    self.forms.new_game = Some(NewGame::new(&self.forms.prefs));
+                    let found = self.agent.finder.finds(self.forms.prefs.agent.program());
+                    self.forms.new_game = Some(NewGame::new(&self.forms.prefs, found));
                 }
                 self.jam_button(ui);
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -134,7 +135,8 @@ impl Shell {
                                 if ui.button("SHOW IN FOLDER").on_hover_text("Opens the folder the zip lies in.").clicked() {
                                     show_zip = Some(zip.clone());
                                 }
-                                ui.add(egui::Label::new(RichText::new(said).small().color(QUIET)).truncate()).on_hover_text(said);
+                                let system = crate::ide::export::system_called();
+                                ui.add(egui::Label::new(RichText::new(said).small().color(QUIET)).truncate()).on_hover_text(format!("{said}\nIt runs on {system}: a build for another system is made by BUILD in Voxcade on a machine of that system."));
                             }
                             Notice::Failed(said) => {
                                 copy_button(ui, said);
@@ -193,7 +195,8 @@ impl Shell {
                 // (From the game's folder: the whole path would not fit the
                 // bar, and its end is what tells.)
                 let dir = self.dir.canonicalize().unwrap_or_else(|_| self.dir.clone());
-                let mut said = format!("BUILT {} ({:.1} MB)", zip.strip_prefix(&dir).unwrap_or(&zip).display(), bytes as f64 / 1e6);
+                let system = crate::ide::export::system_called().to_uppercase();
+                let mut said = format!("BUILT FOR {system}: {} ({:.1} MB)", zip.strip_prefix(&dir).unwrap_or(&zip).display(), bytes as f64 / 1e6);
                 self.report(Kind::Note, said.clone(), None);
                 // Ignored by a `.gitignore` and so not packed, yet named by
                 // the game: the build would not find them.

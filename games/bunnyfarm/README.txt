@@ -14,12 +14,12 @@ bag, X / Backspace back out of a menu (a pad: the stick or the cross,
 south act, east back, the shoulders the seed, north the bag).
 
 Made with:
-- tools/gen_bunnyfarm.py: the blocks (grass, beds, paths, the pond and the
+- tools/gen_bunnyfarm.py, in Voxcade's source: the blocks (grass, beds, paths, the pond and the
   fence in pieces that join up, flowers and tufts), the farm, the farmer,
   the crops in their four stages, the burrow, the stall, the trees and
   what stands about: the user's to shape in the editors from now on.
 - music/sunny_hills.compose.toml and music/quiet_warehouse.compose.toml
-  (tools/compose.py): the songs, from chord progressions of
+  (tools/compose.py, in Voxcade's source): the songs, from chord progressions of
   free-midi-chords by Ludovic Drolez (MIT).
 - The rules, the numbers and the timers come from the browser prototype
   "My Farm" (its own code and data), carried into game time.

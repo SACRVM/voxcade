@@ -145,4 +145,11 @@ impl Shell {
             stage.shown = false;
         }
     }
+
+    /// HELP in the main area at the topic called `title`.
+    pub(super) fn show_help(&mut self, title: &str) {
+        self.help = true;
+        self.help_topic = crate::ide::help::place(title);
+        self.hide_game();
+    }
 }

@@ -47,8 +47,10 @@ impl Shell {
                             self.show_at(&file, line);
                         }
                     } else if self.agent.no_agent {
-                        if agent_missing(ui, self.forms.prefs.agent) {
-                            self.start_agent(false, true);
+                        match agent_missing(ui, self.forms.prefs.agent) {
+                            Some(Missing::Again) => self.start_agent(false, true),
+                            Some(Missing::Help) => self.show_help(crate::ide::help::CLAUDE),
+                            None => {}
                         }
                     } else {
                         self.console.body(ui);

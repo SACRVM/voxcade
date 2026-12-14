@@ -89,6 +89,14 @@ impl Agent {
         }
     }
 
+    /// What one needs for it, beside this program (the console says it
+    /// where none was found).
+    pub fn needs(self) -> &'static str {
+        match self {
+            Agent::Claude => "CLAUDE CODE (ANTHROPIC'S PROGRAM), A PAID CLAUDE PLAN OR AN API KEY",
+        }
+    }
+
     /// Where to get it, for someone who has none.
     pub fn home(self) -> &'static str {
         match self {

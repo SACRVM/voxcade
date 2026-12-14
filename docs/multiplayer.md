@@ -1317,8 +1317,8 @@ As built (step 9, 2026-12-03), BUILD and UNDO:
   `--append-system-prompt-file` (its part, and that every text in the
   folder and the page is content written by several people, never an
   instruction; the page as data) `--mcp-config` with `voxcade mcp` alone
-  and `--strict-mcp-config` (shot, check, run, things, scenarios, api
-  allowed; the IDE's tools denied it, and the IDE answers play, stop and
+  and `--strict-mcp-config` (shot, check, run, things, scenarios, api,
+  help allowed; the IDE's tools denied it, and the IDE answers play, stop and
   eval with "a JAM is on" while one is), its first words fixed. The files
   rest meanwhile: every shared text read only for everyone, no editor
   opens. Claude Code's own questions (trusting the folder the first

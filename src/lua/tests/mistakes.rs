@@ -211,6 +211,27 @@ fn a_global_that_is_not_there_says_why() {
     }
 }
 
+/// A name never set reads as nil: Lua's words for it (a field, a global,
+/// a local) are followed by what that means, and for a field or a global
+/// the name it nearly is, among the states' keys and the names a script
+/// has; a name nothing is near gets the words alone.
+#[test]
+fn a_name_never_set_says_what_nil_means() {
+    let start = "function on_level_start()\n  level.state.time = 0\nend\n";
+    for (line, says) in [
+        ("local m = level.state.tme // 60", "main.lua:5: attempt to perform arithmetic on a nil value (field 'tme'): nothing is called tme there, and a name never set reads as nil, so look for a misspelling (did you mean time?)"),
+        ("pirnt('x')", "main.lua:5: attempt to call a nil value (global 'pirnt'): nothing is called pirnt there, and a name never set reads as nil, so look for a misspelling (did you mean print?)"),
+        ("local s = 'x' .. level.state.nothing_like_it", "(field 'nothing_like_it'): nothing is called nothing_like_it there, and a name never set reads as nil, so look for a misspelling"),
+        ("local t\n  t.x = 1", "main.lua:6: attempt to index a nil value (local 't'): the local t holds nil, as a name never given a value does"),
+    ] {
+        let mut g = game("never-set", &format!("{start}function on_tick()\n  {line}\nend\n"));
+        steps(&mut g, 1);
+        let e = halted(&g);
+        assert!(e.contains(says), "{line}: {e}");
+        assert_eq!(e.contains("did you mean"), says.contains("did you mean"), "{line}: {e}");
+    }
+}
+
 /// `frame:model` given a point says it draws where a thing stands; a spawn
 /// outside the level is a mistake but for a fixed kind, which may wait
 /// there (one coming in from off the screen).

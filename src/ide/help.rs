@@ -4,6 +4,8 @@
 //! API has, from its register (`lua::api`). Every example runs as a game
 //! in a test, so what is copied works.
 
+use std::borrow::Cow;
+
 use egui::{RichText, TextStyle};
 
 use crate::gui::{ACCENT, PANEL, QUIET, TEXT};
@@ -20,6 +22,18 @@ pub struct Topic {
     /// sound in `sounds/`): name, text.
     pub files: &'static [(&'static str, &'static str)],
 }
+
+/// The topic of sounds, which ends with every word a sound file takes
+/// (`text`).
+const PLAY_A_SOUND: &str = "PLAY A SOUND";
+
+/// The topic of the agent in the console (the console's WHAT IS AN AGENT?
+/// opens it).
+pub const CLAUDE: &str = "CLAUDE IN THE CONSOLE";
+
+/// Where to ask: the project's discussions (QUESTIONS? in HELP and the
+/// launcher).
+pub const QUESTIONS: &str = "https://github.com/SACRVM/voxcade/discussions";
 
 pub const TOPICS: &[Topic] = &[
     Topic {
@@ -778,7 +792,7 @@ end
 "##,
     },
     Topic {
-        title: "PLAY A SOUND",
+        title: PLAY_A_SOUND,
         text: "A sound is a file of your game in the folder sounds (the plus beside SOUNDS makes one; over its text PLAY plays it and LOOP again and again, COIN, JUMP and the other sorts roll a fresh one each time they are pressed, UNDO goes back, and the faders change it), a few numbers a line: its wave (square, saw, triangle, sine or noise), its freq (the pitch in Hz), how long it holds and decays (fades) in seconds, its volume from 0 to 1. Only what differs from the defaults is written; sweep slides the pitch and jump lifts it once, both in semitones (12 an octave). The file's name is the sound's: play it by that name at a place, a thing or a point. Recordings (.wav) are no sounds: a sound is code or text; a song's instrument plays a recording of the folder samples (A SONG IN MML).",
         conf: "",
         files: &[("sounds/beep.toml", "# a short high beep\nwave = \"square\"\nfreq = 880\nhold = 0.05\ndecay = 0.2\nvolume = 0.3\n")],
@@ -1610,6 +1624,76 @@ end
 "##,
     },
     Topic {
+        title: "A MODEL AS TEXT",
+        text: "A model is a text file ending in .vvx (the plus beside MODELS makes one; EDIT shapes it in the voxel editor, TEXT shows this text). Its first line is format = \"voxcade voxel 1\", then size, its box in voxels: across (x), deep (y) and up (z). [palette] gives each sign, a letter or a digit, a color as \"#rrggbb\", or a color with a material: glow = 1 shines in the dark, glass = 0.5 lets half the light through, metal = 1 mirrors (rough = 0.3: how blurred, 0 to 1). The light and shade are the engine's: one color a material, never painted darker on one side. Each [[frame]] holds its layers: the bottom layer first, an empty line between two; in a layer each line is a row, the front row first, x from left to right, a dot empty. A row ending in *3 stands three times, a line *3 after a layer's rows makes that layer three. The front row is the model's face: a thing faces south, towards the camera, unless something turns it, so the first row looks at you and the first column is on your right. A model stands on its pivot, the voxel in the middle of its box across and deep, at the bottom: where the thing stands (odd sizes keep it in the middle). frame:model draws a frame by its number from 0; a figure that moves its parts has [[part]]s instead of frames (THE VOXEL EDITOR). voxcade sheet . robot.vvx draws one model alone from every side as the game lights it.",
+        conf: r##"c.player.kind = "robot"
+c.things.robot = { model = "robot.vvx" }"##,
+        files: &[("robot.vvx", r##"format = "voxcade voxel 1"
+size = [5, 3, 8]
+
+[palette]
+a = "#8a94a6"
+d = "#3a3f4a"
+e = { color = "#ffd040", glow = 1 }
+
+# frame 0: two legs, the body, the neck, the head with its eyes in front
+[[frame]]
+layers = """
+.....
+.d.d.
+.....
+*2
+
+aaaaa *3
+*3
+
+.....
+..d..
+.....
+
+.eae.
+.aaa. *2
+
+.aaa. *3
+"""
+
+# frame 1: the same with its eyes shut
+[[frame]]
+layers = """
+.....
+.d.d.
+.....
+*2
+
+aaaaa *3
+*3
+
+.....
+..d..
+.....
+
+.dad.
+.aaa. *2
+
+.aaa. *3
+"""
+"##)],
+        code: r##"function on_level_start(how)
+  level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
+end
+
+function on_tick()
+  player:walk(input.dir, 30)
+end
+
+function on_draw(frame)
+  -- frame 0, and for a tenth of every two seconds frame 1: it blinks
+  local blink = world.tick % 120 < 12 and 1 or 0
+  frame:model("robot.vvx", player, blink)
+end
+"##,
+    },
+    Topic {
         title: "ROTATE A MODEL",
         text: "Models stand on the grid in quarter turns unless your game rotates them. A kind with rotates = \"free\" faces exactly the way it goes, a diagonal too. frame:model rotates a model further, in degrees about its middle: rotation (round, clockwise seen from above), pitch (its nose up) and roll (its right side down, as a ship banks to the right). ship.vvx stands for a model of yours.",
         conf: r##"c.player.kind = "ship"
@@ -1715,7 +1799,7 @@ c.keys = { turn = { "mouse_right" }, turn_left = { "Q" }, turn_right = { "E" },
            nearer = { "wheel_up" }, farther = { "wheel_down" } }
 c.camera.orbit = { grab = "turn", left = "turn_left", right = "turn_right", speed = 120,
                    pitch = { 30, 85 }, zoom = { 0.7, 2 }, zoom_in = "nearer", zoom_out = "farther" }"##,
-        files: &[("post.vvx", "format = \"voxcade voxel 1\"\nsize = [4, 4, 12]\n\n[palette]\na = { color = \"#b08850\" }\n\n[[frame]]\nlayers = \"\"\"\naaaa *4\n\"\"\" *12\n")],
+        files: &[("post.vvx", "format = \"voxcade voxel 1\"\nsize = [4, 4, 12]\n\n[palette]\na = { color = \"#b08850\" }\n\n[[frame]]\nlayers = \"\"\"\naaaa *4\n*12\n\"\"\"\n")],
         code: r##"function on_level_start(how)
   level:fill(0, 0, 0, level.size.x - 1, level.size.y - 1, 0, "#5a6e4a")
   -- posts round the start, to see the turning by
@@ -1762,6 +1846,72 @@ end
 function on_draw(frame)
   frame:model("hero.vvx", player)
   frame:model("statue.vvx", level.state.statue)
+end
+"##,
+    },
+    Topic {
+        title: "A LEVEL AS TEXT",
+        text: "A level of blocks is a text file in the folder levels (EDIT opens it in the level editor, TEXT shows this text). Its first line is format = \"voxcade level 1\". block is how many voxels a block is each way, size how many blocks the level is: across (x), deep (y) and up (z). view says how its layers read: \"above\", each layer seen from above, the bottom layer first, its far row first; \"front\", each layer seen from the front, the front layer first, its top row first (a level seen from the side reads as the picture). [blocks] names the blocks, each a model in blocks/ as big as block each way, and what it is to the game: solid, decor (passed through), ladder (passed through), oneway (held up from above only) or hazard (solid); level:block(x, y, z) tells your code which, so a hazard hurts because your code says so. [legend] gives each sign of the cells a block: s = \"stone\". [cells] holds the layers, a dot empty, a row ending in *6 six times as in a model. Each [[thing]] is a thing of a kind, at where its feet stand, in voxels from the level's low corner; each [[place]] a named place, start where a run begins, world:go_to(name, place) going to one. Things and places stand inside the level.",
+        conf: r##"c.world.size = nil             -- no world made in code: the level is levels/yard.toml
+c.things.coin = {}"##,
+        files: &[
+            ("levels/yard.toml", r##"format = "voxcade level 1"
+block = 4             # a block is 4 voxels each way
+size = [12, 8, 2]     # blocks: across (x), deep (y), up (z)
+view = "above"        # each layer seen from above: the bottom layer first, its far row first
+
+[blocks]              # blocks/NAME.vvx, and what each is to the game
+grass = "solid"
+stone = "solid"
+
+[legend]              # a sign for each block
+g = "grass"
+s = "stone"
+
+[cells]
+layers = """
+gggggggggggg *8
+
+ssssssssssss
+s..........s
+s..........s
+s....ss.....
+s....ss....s
+s..........s *2
+ssssssssssss
+"""
+
+[[thing]]
+kind = "coin"
+at = [40, 24, 4]      # x, y, z in voxels: on the grass, inside the wall
+
+[[thing]]
+kind = "coin"
+at = [12, 8, 4]
+
+[[place]]
+name = "start"
+at = [8, 20, 4]
+"##),
+            ("blocks/grass.vvx", "format = \"voxcade voxel 1\"\nsize = [4, 4, 4]\n\n[palette]\na = \"#5a6e4a\"\nb = \"#6b5138\"\n\n[[frame]]\nlayers = \"\"\"\nbbbb *4\n*3\n\naaaa *4\n\"\"\"\n"),
+            ("blocks/stone.vvx", "format = \"voxcade voxel 1\"\nsize = [4, 4, 4]\n\n[palette]\na = \"#7a7470\"\n\n[[frame]]\nlayers = \"\"\"\naaaa *4\n*4\n\"\"\"\n"),
+        ],
+        code: r##"function on_tick()
+  for _, p in ipairs(level:players()) do
+    p:walk(p.input.dir, 30)
+    for _, c in ipairs(level:things("coin")) do
+      if p:near(c, 4) then c:remove() end
+    end
+  end
+end
+
+function on_draw(frame)
+  for _, c in ipairs(level:things("coin")) do
+    frame:cube(c.x, c.y, c.z + 1, "#ffd040", 1)
+  end
+  for _, p in ipairs(level:players()) do
+    frame:model(p.seat == 2 and "hero2.vvx" or "hero.vvx", p)
+  end
 end
 "##,
     },
@@ -2086,8 +2236,8 @@ A file changed by another program is read anew; the editor never writes an older
         code: "",
     },
     Topic {
-        title: "CLAUDE IN THE CONSOLE",
-        text: "CLAUDE in the console below starts Claude Code, an AI agent that helps you make your game: it reads and changes the game's files and sees the IDE. It is Anthropic's program, not a part of Voxcade: install it yourself (claude.com/claude-code). It needs a Claude subscription or an API key; you sign in the first time it starts in the console, and /login there changes the account later. The gear at the top right says whether it starts with the IDE.",
+        title: CLAUDE,
+        text: "An agent is a helper you tell in plain words what your game should do: it reads and changes the game's files for you, tries the game and shows you what it made. CLAUDE in the console below starts Claude Code, such an agent. It is a program of Anthropic's, not a part of Voxcade, and you need not use it: everything in Voxcade works without it. To use it you need three things: Claude Code installed on this machine (claude.com/claude-code; LOOK AGAIN in the console finds it then), a Claude account, and a paid Claude plan or an API key (billed by use). You sign in the first time it starts in the console; /login there changes the account later. The gear at the top right says whether it starts with the IDE, and WITH CLAUDE CODE in NEW puts notes for it into a new game.",
         conf: "",
         files: &[],
         code: "",
@@ -2116,6 +2266,80 @@ Ctrl+S saves at once (a text saves itself a second after the last change). Ctrl+
 
 /// The first topic's title: every name of the API with what it does.
 const ALL: &str = "REFERENCE";
+
+/// What a topic says: its text, and for sounds every word a sound file
+/// takes after it, from the register they are read by (`audio::words`).
+pub fn text(topic: &Topic) -> Cow<'static, str> {
+    if topic.title != PLAY_A_SOUND {
+        return Cow::Borrowed(topic.text);
+    }
+    let mut text = format!("{}\n# EVERY WORD OF A SOUND FILE", topic.text);
+    for (name, word) in crate::audio::words::sound_words() {
+        use crate::audio::words::Unit;
+        let range = match (word.unit, word.range) {
+            (Unit::YesNo, _) => "true or false, ".to_string(),
+            (unit, Some((low, high))) => format!("{low} to {high}{}, ", unit.after_number()),
+            _ => String::new(),
+        };
+        text += &format!("\n{name} ({range}{} unless written): {}", word.default, word.meaning);
+    }
+    Cow::Owned(text)
+}
+
+/// A topic's place in HELP's list (0 the reference, then `TOPICS` from 1)
+/// by its title.
+pub fn place(title: &str) -> usize {
+    TOPICS.iter().position(|t| t.title == title).map_or(0, |i| i + 1)
+}
+
+/// HELP as text, for an agent (MCP's `help`): without `asked` the topics'
+/// titles; with it the topic of that title (in any case, or a part of
+/// it): its text, then its files as HELP shows them. The reference is
+/// `voxcade api`'s (`lua::api::lookup`).
+pub fn lookup(asked: Option<&str>) -> Result<String, String> {
+    let asked = asked.map(|a| a.trim().to_uppercase()).filter(|a| !a.is_empty());
+    let Some(asked) = asked else {
+        let titles: Vec<&str> = TOPICS.iter().map(|t| t.title).collect();
+        return Ok(format!("HELP's topics, each a few sentences and a whole small game to copy (help with a title gives one; every name of the API is the api tool's):\n{}\n", titles.join("\n")));
+    };
+    let found: Vec<&Topic> = match TOPICS.iter().find(|t| t.title == asked) {
+        Some(t) => vec![t],
+        None => TOPICS.iter().filter(|t| t.title.contains(&asked)).collect(),
+    };
+    match found[..] {
+        [topic] => Ok(page(topic)),
+        [] => {
+            // The title nearest, or the one with the word nearest.
+            let keys: Vec<(&str, &str)> = TOPICS.iter().flat_map(|t| std::iter::once((t.title, t.title)).chain(t.title.split(' ').filter(|w| w.len() > 2).map(move |w| (w, t.title)))).collect();
+            let near = crate::audio::words::nearest(&asked, keys.iter().map(|(k, _)| *k)).and_then(|k| keys.iter().find(|(key, _)| *key == k)).map_or(String::new(), |(_, title)| format!(" (the nearest: {title})"));
+            Err(format!("HELP has no topic called {asked}{near}; help without a topic lists them"))
+        }
+        _ => Err(format!("{} topics hold {asked}: {}; name one", found.len(), found.iter().map(|t| t.title).collect::<Vec<_>>().join(", "))),
+    }
+}
+
+/// A topic whole as text: its title, what it says, the lines for
+/// `conf.lua`, `main.lua` and its other files.
+fn page(topic: &Topic) -> String {
+    let mut out = format!("{}\n\n{}\n", topic.title, text(topic));
+    if !topic.conf.is_empty() {
+        out += &format!("\n== conf.lua, inside function conf(c)\n{}\n", topic.conf);
+    }
+    if !topic.code.is_empty() {
+        out += &format!("\n== main.lua\n{}", topic.code);
+    }
+    for (name, text) in topic.files {
+        out += &format!("\n== {name}\n{text}");
+    }
+    out
+}
+
+/// QUESTIONS?: the place to ask, opened in the browser.
+pub fn questions(ui: &mut egui::Ui) {
+    if ui.add(egui::Button::new(RichText::new("QUESTIONS?").small().color(QUIET)).frame(false)).on_hover_text(QUESTIONS).clicked() {
+        crate::update::show(QUESTIONS);
+    }
+}
 
 /// The reference's groups in the order a game meets them: whose names
 /// (`Item::of`; "" with `callbacks` the functions a game writes, else the
@@ -2287,7 +2511,10 @@ pub fn ui(ui: &mut egui::Ui, chosen: &mut usize) {
     ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.set_width(topics_width(ui));
-            ui.label(RichText::new("HELP").small().color(QUIET));
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("HELP").small().color(QUIET));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), questions);
+            });
             egui::ScrollArea::vertical().id_salt("help topics").auto_shrink([false, false]).content_margin(egui::Margin { right: 6, bottom: 14, ..egui::Margin::ZERO }).show(ui, |ui| {
                 // The reference first, then the examples.
                 for (i, title) in std::iter::once(ALL).chain(TOPICS.iter().map(|t| t.title)).enumerate() {
@@ -2306,7 +2533,7 @@ pub fn ui(ui: &mut egui::Ui, chosen: &mut usize) {
                     ui.add_space(8.0);
                     // A line "# WORD" is a heading (the editors' pages:
                     // headings and one line each).
-                    for line in topic.text.lines() {
+                    for line in text(topic).lines() {
                         match line.strip_prefix("# ") {
                             Some(heading) => {
                                 ui.add_space(8.0);
@@ -2450,8 +2677,9 @@ mod tests {
                 std::fs::create_dir_all(dir.join(name).parent().unwrap()).unwrap();
                 std::fs::write(dir.join(name), text).unwrap();
             }
-            // A model the example names stands for one of the reader's.
-            for model in topic.conf.split('"').filter(|w| w.ends_with(".vvx")) {
+            // A model the example names stands for one of the reader's
+            // (unless it brings the model itself).
+            for model in topic.conf.split('"').filter(|w| w.ends_with(".vvx") && !topic.files.iter().any(|(name, _)| name == w)) {
                 std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("games/arena/player.vvx"), dir.join(model)).unwrap();
             }
             let load = || crate::session::Session::<crate::Voxcade>::load(&dir).unwrap_or_else(|e| panic!("{}: {e:#}", topic.title));
@@ -2479,5 +2707,37 @@ mod tests {
             }
             let _ = std::fs::remove_dir_all(&dir);
         }
+    }
+
+    /// HELP as text for an agent: the titles without a topic, a topic by
+    /// its title in any case or a part of it, with its files; one that is
+    /// not there names the nearest, a part several hold names them.
+    #[test]
+    fn help_as_text_finds_a_topic_by_any_part_of_its_title() {
+        let list = lookup(None).unwrap();
+        assert!(TOPICS.iter().all(|t| list.contains(t.title)), "{list}");
+        let sound = lookup(Some("play a sound")).unwrap();
+        assert!(sound.starts_with("PLAY A SOUND\n") && sound.contains("== sounds/beep.toml\n# a short high beep\n"), "{sound}");
+        assert_eq!(lookup(Some("  model as TEXT ")).unwrap(), lookup(Some("A MODEL AS TEXT")).unwrap());
+        assert!(lookup(Some("model as text")).unwrap().contains("== robot.vvx\nformat = \"voxcade voxel 1\""));
+        let level = lookup(Some("level as")).unwrap();
+        assert!(level.contains("== conf.lua, inside function conf(c)") && level.contains("== main.lua") && level.contains("== levels/yard.toml"), "{level}");
+        let wrong = lookup(Some("soundd")).unwrap_err();
+        assert!(wrong.contains("no topic called SOUNDD (the nearest: PLAY A SOUND)"), "{wrong}");
+        let several = lookup(Some("music")).unwrap_err();
+        assert!(several.contains("GO WITH THE MUSIC") && several.contains("MUSIC THROUGH A WALL"), "{several}");
+        assert_eq!(TOPICS[place(CLAUDE) - 1].title, CLAUDE);
+    }
+
+    /// The sounds' topic ends with every word a sound file takes, from the
+    /// register its reader reads by, each with what it does.
+    #[test]
+    fn the_sound_topic_says_every_word_a_sound_takes() {
+        let topic = TOPICS.iter().find(|t| t.title == PLAY_A_SOUND).unwrap();
+        let said = text(topic);
+        for (name, word) in crate::audio::words::sound_words() {
+            assert!(said.lines().any(|l| l.starts_with(&format!("{name} (")) && l.ends_with(word.meaning)), "{name}: {said}");
+        }
+        assert!(said.contains("freq (20 to 20000 Hz, 440 unless written): the pitch at the start"), "{said}");
     }
 }

@@ -805,6 +805,13 @@ impl Shell {
         self.below.output_shown = false;
     }
 
+    /// The console as CLAUDE leaves it where no agent was found (a shot's
+    /// `--open no-agent`).
+    pub fn show_no_agent(&mut self) {
+        self.agent.no_agent = true;
+        self.unfold_console();
+    }
+
     /// The console.
     pub fn console(&self) -> &Console {
         &self.console

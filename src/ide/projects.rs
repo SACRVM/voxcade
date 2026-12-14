@@ -121,7 +121,8 @@ pub struct NewGame {
     name: String,
     template: usize,
     /// The tick: the game's notes for the agent go into it (ticked at
-    /// first when the settings show the console).
+    /// first when the settings show the console and the agent's program
+    /// is on this machine).
     notes: bool,
     trouble: Option<String>,
 }
@@ -137,9 +138,16 @@ pub enum Form {
 }
 
 impl NewGame {
-    /// The form as the settings leave it.
-    pub fn new(prefs: &Prefs) -> Self {
-        Self { name: String::new(), template: 0, notes: prefs.console, trouble: None }
+    /// The form as the settings leave it; `found`: whether the agent's
+    /// program is on this machine.
+    pub fn new(prefs: &Prefs, found: bool) -> Self {
+        Self { name: String::new(), template: 0, notes: prefs.console && found, trouble: None }
+    }
+
+    /// The form as the settings leave it, the agent's program looked for
+    /// on this machine (`claude::Finder`).
+    fn looking(prefs: &Prefs) -> Self {
+        Self::new(prefs, super::claude::Finder::system().finds(prefs.agent.program()))
     }
 
     /// The form over everything; the new game goes into `projects`, with
@@ -396,7 +404,7 @@ impl StartPage {
     /// picture of it wants it (`voxcade ide --shot FILE --open new:NAME`).
     pub fn show_new(&mut self, name: &str) {
         let template = TEMPLATES.iter().position(|t| t.name == "JUMP & RUN").unwrap_or(0);
-        self.new = Some(NewGame { name: name.to_string(), template, notes: self.prefs.console, trouble: None });
+        self.new = Some(NewGame { name: name.to_string(), template, ..NewGame::looking(&self.prefs) });
     }
 
     /// EDIT pressed on the card of the game that came with the program
@@ -555,18 +563,21 @@ impl StartPage {
                                     asked = Some((i, Asked::Play));
                                 }
                             }
+                            // Its title on a line of its own, the whole card wide
+                            // (beside the buttons a longer one was cut), the
+                            // buttons under it.
                             egui::Frame::new().inner_margin(egui::Margin::symmetric(10, 8)).show(ui, |ui| {
-                                ui.allocate_ui_with_layout(egui::vec2(width - 20.0, ui.spacing().interact_size.y + 4.0), egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                                ui.set_width(width - 20.0);
+                                ui.spacing_mut().item_spacing.y = 6.0;
+                                ui.add(egui::Label::new(RichText::new(&game.title).color(TEXT)).truncate()).on_hover_text(game.dir.display().to_string());
+                                ui.horizontal(|ui| {
                                     ui.spacing_mut().item_spacing.x = 8.0;
-                                    ui.add(egui::Label::new(RichText::new(&game.title).color(TEXT)).truncate()).on_hover_text(game.dir.display().to_string());
-                                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                                        if ui.add(egui::Button::new("EDIT").selected(asking == Some(game.dir.as_path()))).on_hover_text("Opens the game in the IDE: its code, models and levels, to change it.").clicked() {
-                                            asked = Some((i, Asked::Edit));
-                                        }
-                                        if ui.add_enabled(can_play, egui::Button::new(RichText::new("PLAY").color(ACCENT))).on_hover_text("Plays the game in a window of its own.").clicked() {
-                                            asked = Some((i, Asked::Play));
-                                        }
-                                    });
+                                    if ui.add_enabled(can_play, egui::Button::new(RichText::new("PLAY").color(ACCENT))).on_hover_text("Plays the game in a window of its own.").clicked() {
+                                        asked = Some((i, Asked::Play));
+                                    }
+                                    if ui.add(egui::Button::new("EDIT").selected(asking == Some(game.dir.as_path()))).on_hover_text("Opens the game in the IDE: its code, models and levels, to change it.").clicked() {
+                                        asked = Some((i, Asked::Edit));
+                                    }
                                 });
                             });
                         });
@@ -645,12 +656,16 @@ impl StartPage {
         egui::Panel::bottom("launcher foot").frame(egui::Frame::new().fill(PANEL).inner_margin(egui::Margin::symmetric(28, 12))).show(ui, |ui| {
             ui.horizontal(|ui| {
                 if ui.button("NEW GAME").on_hover_text("Begins a game of your own from a template, in the projects folder.").clicked() {
-                    self.new = Some(NewGame::new(&self.prefs));
+                    self.new = Some(NewGame::looking(&self.prefs));
                 }
                 if ui.button("OPEN A FOLDER").on_hover_text("Opens a game's folder (the one with its conf.lua) in the IDE.").clicked() {
                     wish = Some(Wish::Browse);
                 }
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| self.versions(ui));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    super::help::questions(ui);
+                    ui.add_space(16.0);
+                    self.versions(ui);
+                });
             });
             if let Some(message) = &self.message {
                 ui.add_space(6.0);
@@ -734,7 +749,7 @@ impl StartPage {
                             let size = egui::vec2(CARD, (CARD * 9.0 / 16.0).round());
                             let new = egui::Button::new(RichText::new("+ NEW GAME").color(ACCENT)).fill(PANEL).corner_radius(6.0);
                             if ui.add_sized(size, new).on_hover_text("Begins a game of your own from a template, in this folder.").clicked() {
-                                self.new = Some(NewGame::new(&self.prefs));
+                                self.new = Some(NewGame::looking(&self.prefs));
                             }
                             ui.add_space(GAP);
                         } else if let Some((i, what)) = Self::cards(ui, &mut self.own, can_play, None) {
@@ -861,6 +876,17 @@ mod tests {
         let (again, _) = copy_game(&from, "Bunny Farm", &projects).unwrap();
         assert_eq!(again, projects.join("bunny-farm-2"));
         assert!(from.join("builds/farm.zip").is_file(), "the game itself stays");
+    }
+
+    /// NEW's tick for the agent's notes is on only where the console is
+    /// shown and the agent's program is on this machine.
+    #[test]
+    fn the_agents_notes_are_ticked_only_where_its_program_is() {
+        let mut prefs = Prefs { console: true, ..Prefs::default() };
+        assert!(NewGame::new(&prefs, true).notes);
+        assert!(!NewGame::new(&prefs, false).notes);
+        prefs.console = false;
+        assert!(!NewGame::new(&prefs, true).notes);
     }
 
     /// EDIT pressed on a game that came with the program: its card asks

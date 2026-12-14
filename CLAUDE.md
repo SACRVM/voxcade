@@ -357,7 +357,8 @@ nearest; its replay `tests/two_ships`);
   `run`, `shot` and `inspect` begin from one with `--scenario NAME` and
   run lines of Lua first with `--do LINE`; `shot --screen console` shows
   the console. `voxcade mcp` serves shot, check,
-  run, things, scenarios and api to an agent over MCP on stdio (shot,
+  run, things, scenarios, api and help (HELP's topics with their
+  examples, `ide::help::lookup`) to an agent over MCP on stdio (shot,
   run and things with scenario and do; a tool's game is the
   folder it runs in unless named), and the IDE's tools (view_state, open,
   game_frame, errors, play, stop, eval: a line of Lua in the game played
@@ -473,8 +474,9 @@ nearest; its replay `tests/two_ships`);
   Below the main area the console: the user's shell in the game folder
   (`ide/terminal.rs` over `alacritty_terminal`, `ide/console.rs` the
   panel), CLAUDE looks for Claude Code's program first (`claude::Finder`; missing:
-  nothing is typed, the console says what an agent is and where to get
-  Claude Code, LOOK AGAIN; started with the IDE the console stays folded
+  nothing is typed, the console says that it is optional, what it needs
+  (Claude Code, a paid plan or an API key) and where to get it, LOOK
+  AGAIN, WHAT IS AN AGENT? (HELP's CLAUDE IN THE CONSOLE); started with the IDE the console stays folded
   and the bar says NO AGENT FOUND), then starts it as the IDE's settings say (the gear
   at the top right, `ide/prefs.rs`, `config_dir()/ide/settings/ide.toml`:
   the console shown or not at all, the agent, and `ide/claude.rs`: with
@@ -738,8 +740,9 @@ nearest; its replay `tests/two_ships`);
   BUILD packs the program and the game into the game's own
   `builds/<game>-<system>.zip` on a thread of its own (`ide/export.rs`,
   git-ignored, left out of the list and of the next build; no hidden
-  files, no `replays/tests/`); the bar says BUILDING…, then where it went
-  with SHOW IN FOLDER, or BUILD FAILED in red with COPY. What is wrong
+  files, no `replays/tests/`); the bar says BUILDING…, then the system it
+  was built for and where it went (BUILT FOR LINUX: …, a build for another
+  system made on one of that system, on hover) with SHOW IN FOLDER, or BUILD FAILED in red with COPY. What is wrong
   with the game (a halted script, a file that would not load, a game that
   would not start) is a red line over the main area whatever it shows
   (`Shell::game_error`: TO THE LINE, SHOW, COPY). The list follows the
@@ -764,7 +767,8 @@ nearest; its replay `tests/two_ships`);
   where git is there, `templates::begin_repository`, under the login name
   and an address that is no one's where git knows no name, said once in
   OUTPUT, test `a_new_game_is_committed_where_git_knows_no_name`; with the form's
-  tick WITH CLAUDE CODE, on when the console is shown, the game's own
+  tick WITH CLAUDE CODE, on when the console is shown and Claude Code is
+  found, the game's own
   notes for its agent, `CLAUDE.md` from `ide/game_claude.md`: the user,
   2026-11-11: nobody is forced to use Claude, other agents may come; the
   notes are no part of the game, left out of BUILD and of the sealed
@@ -920,7 +924,8 @@ nearest; its replay `tests/two_ships`);
   A COPY into the projects folder, `projects::copy_game`, the copy
   opened, or EDIT HERE, which an update replaces; `ide --shot --open
   edit:FOLDER`), NEW GAME (and a tile + NEW GAME under YOUR GAMES while
-  there are none), the line about new versions; each game a card with
+  there are none), the line about new versions, QUESTIONS? (the
+  project's discussions, `help::QUESTIONS`, in HELP too); each game a card with
   its picture, `cover.png` in its folder, 480 by 270, a shot of the
   game; without one the card shows its name; of the games beside the
   program only those with a cover are listed, and the package leaves

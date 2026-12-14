@@ -286,6 +286,12 @@ impl Sandbox {
         self.spent(f.call(args).map_err(script_error))
     }
 
+    /// The names every script is given: the engine's objects and Lua's
+    /// library the sandbox keeps.
+    pub(super) fn given_names(&self) -> Vec<String> {
+        self.base.pairs::<String, Value>().filter_map(|p| p.ok()).map(|(name, _)| name).collect()
+    }
+
     /// One of the prelude's tools (`plain`).
     pub fn tool(&self, name: &str) -> Result<Function> {
         Ok(self.tools.raw_get(name)?)
@@ -366,7 +372,33 @@ fn explained(text: &str) -> String {
         };
         return format!("{}{said}{}", &text[..at], &rest[end + 2..]);
     }
-    text.to_string()
+    nil_said(text)
+}
+
+/// The words after a name never set that end in the advice to look for
+/// a misspelling (`LuaGame::halt` adds the nearest name there is).
+pub(super) const MISSPELT: &str = "so look for a misspelling";
+
+/// Lua's "attempt to ... a nil value (field 'tme')" (or `global`, `local`,
+/// `upvalue`) with what that means after it, in plain words: the kind of
+/// name and the name, where the text has one.
+pub(super) fn nil_name(text: &str) -> Option<(&str, &str, usize)> {
+    let at = text.find("a nil value (")? + "a nil value (".len();
+    let (kind, rest) = text[at..].split_once(" '")?;
+    let name = &rest[..rest.find("')")?];
+    let end = at + kind.len() + 2 + name.len() + 2;
+    ["field", "global", "local", "upvalue"].contains(&kind).then_some((kind, name, end))
+}
+
+/// `nil_name`'s plain words after Lua's (the commonest beginner's
+/// mistake, `level.state.tme // 60`).
+fn nil_said(text: &str) -> String {
+    let Some((kind, name, end)) = nil_name(text) else { return text.to_string() };
+    let said = match kind {
+        "local" | "upvalue" => format!(": the local {name} holds nil, as a name never given a value does (or given one that was nil: a field not there, a call that gave nothing back)"),
+        _ => format!(": nothing is called {name} there, and a name never set reads as nil, {MISSPELT}"),
+    };
+    format!("{}{said}{}", &text[..end], &text[end..])
 }
 
 /// `read(name)`: a file of the game folder as text, while `main.lua`

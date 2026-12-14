@@ -29,12 +29,12 @@ Made with
   The figures (tools/gen_warriorsofvox_figures.py), the blocks
   (tools/gen_warriorsofvox_blocks.py), the camp and the rooms
   (tools/gen_warriorsofvox_levels.py) and the decor (tools/gen_warriorsofvox_decor.py)
-  were first made by those generators and are placeholders to reshape in
+  were first made by those generators, in Voxcade's source, and are placeholders to reshape in
   the editors. The gear's models (items/, weapons/ but the generator's),
   the merchant, his stall, the camp fire, the glint and the ember, and
   the library of gear, loot, enchanting, the screens and the HUD
   (items.lua, loot.lua, enchant.lua, gear.lua, screens.lua, hud.lua) come
   from Voxcade's action RPG template.
   The song is Night Patrol from Voxcade's library, made with
-  tools/compose.py from free-midi-chords' progressions (Ludovic Drolez,
+  tools/compose.py (in Voxcade's source) from free-midi-chords' progressions (Ludovic Drolez,
   MIT licence).

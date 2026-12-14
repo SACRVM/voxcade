@@ -170,8 +170,12 @@ pub fn shot<G: Game>(dir: Option<&Path>, opts: &ShotOptions) -> Result<()> {
 
 /// What `--open` asks shown: `help` HELP as it opens, at every name of
 /// the API (`help:N` the example N, from 1); `text:FILE` a model as its
-/// text; anything else a file.
+/// text; `no-agent` the console where no agent was found; anything else a
+/// file.
 fn open_as_asked(shell: &mut Shell, open: Option<&str>) {
+    if open == Some("no-agent") {
+        return shell.show_no_agent();
+    }
     match open.and_then(|o| o.strip_prefix("help")) {
         Some(topic) => {
             shell.help = true;

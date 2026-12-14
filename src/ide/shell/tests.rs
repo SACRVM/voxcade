@@ -1497,9 +1497,9 @@ fn at_word(texts: &[(String, egui::Pos2)], word: &str) -> egui::Pos2 {
     texts.iter().find(|(t, _)| t == word).unwrap_or_else(|| panic!("no {word} in {texts:?}")).1
 }
 
-/// The agent's program missing: CLAUDE types nothing; the console says in
-/// plain words what an agent is, where to get one, that the IDE works
-/// without it and where to choose it; LOOK AGAIN finds it once it is
+/// The agent's program missing: CLAUDE types nothing; the console says
+/// that it is optional, what it needs and where to get it; WHAT IS AN
+/// AGENT? opens HELP's page of it; LOOK AGAIN finds it once it is
 /// installed and starts it.
 #[test]
 fn a_missing_agent_is_explained_and_nothing_is_typed() {
@@ -1510,9 +1510,15 @@ fn a_missing_agent_is_explained_and_nothing_is_typed() {
     assert!(shell.agent.no_agent && shell.console.typed().is_empty(), "nothing typed");
     assert!(!shell.memory.console_folded, "asked for: the console opens");
     let texts = drawn_text(&ctx, &mut shell, vec![]);
-    for word in ["NO AGENT FOUND", "Claude Code", "https://claude.com/claude-code", "LOOK AGAIN"] {
+    for word in ["NO AGENT FOUND", "OPTIONAL", "VOXCADE WORKS WITHOUT ONE", "NEEDS", "CLAUDE CODE", "A PAID CLAUDE PLAN OR AN API KEY", "https://claude.com/claude-code", "LOOK AGAIN", "WHAT IS AN AGENT?"] {
         assert!(says(&texts, word), "{word} in {texts:?}");
     }
+    // What an agent is: HELP's page, the console as it was.
+    click(&ctx, &mut shell, at_word(&texts, "WHAT IS AN AGENT?"));
+    assert!(shell.help && shell.help_topic == crate::ide::help::place(crate::ide::help::CLAUDE), "HELP at {}", shell.help_topic);
+    let texts = drawn_text(&ctx, &mut shell, vec![]);
+    assert!(says(&texts, "everything in Voxcade works without it") && says(&texts, "LOOK AGAIN"), "{texts:?}");
+    shell.help = false;
     // Looking again with nothing installed changes nothing.
     let at = at_word(&texts, "LOOK AGAIN");
     click(&ctx, &mut shell, at);
@@ -1719,7 +1725,9 @@ fn build_works_in_the_background_and_lands_in_the_games_folder() {
     let Some(Notice::Built(zip, said)) = &shell.bar.notice else { panic!("built") };
     let name = crate::settings::game_name(&dir);
     assert!(zip.starts_with(dir.canonicalize().unwrap().join("builds")) && zip.is_file(), "{zip:?}");
-    assert!(said.starts_with("BUILT ") && said.contains(&format!("{name}-")), "{said}");
+    // It says the system it runs on.
+    let built = format!("BUILT FOR {}: ", crate::ide::export::system_called().to_uppercase());
+    assert!(said.starts_with(&built) && said.contains(&format!("{name}-")), "{said}");
     let texts = drawn_text(&ctx, &mut shell, vec![]);
     assert!(says(&texts, "SHOW IN FOLDER") && says(&texts, "BUILT "), "{texts:?}");
     assert!(!shell.files.assets.iter().any(|g| g.files.iter().any(|f| f.starts_with("builds/"))), "not listed");

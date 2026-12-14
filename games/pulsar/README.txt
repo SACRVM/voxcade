@@ -11,7 +11,7 @@ Keys: arrows, Z / Space fire, X / Left Shift bomb (a pad: the stick or the
 pad's cross, south fire, east bomb).
 
 Made with:
-- tools/gen_pulsar.py: the ships, the boss, the explosion, the power-up,
+- tools/gen_pulsar.py, in Voxcade's source: the ships, the boss, the explosion, the power-up,
   the stars, the asteroids and the stations, all generated.
-- music/pulsar_drive.compose.toml (tools/compose.py): the song, from chord
+- music/pulsar_drive.compose.toml (tools/compose.py, in Voxcade's source): the song, from chord
   progressions of free-midi-chords by Ludovic Drolez (MIT).

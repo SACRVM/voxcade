@@ -190,23 +190,47 @@ impl Shell {
     }
 }
 
+/// What was pressed where the agent's program was not found.
+pub(super) enum Missing {
+    /// LOOK AGAIN, after installing it.
+    Again,
+    /// WHAT IS AN AGENT?: HELP's page of it.
+    Help,
+}
+
 /// What the console shows where the agent's program was not found: a
-/// heading (what an agent is, on hover), where to get it (the address
-/// opens in the browser) and LOOK AGAIN, pressed after installing it: true.
-pub(super) fn agent_missing(ui: &mut egui::Ui, agent: Agent) -> bool {
-    let mut again = false;
+/// heading (what an agent is, on hover), the two things to know before
+/// getting it (that it is optional; what it needs), where to get it (the
+/// address opens in the browser), LOOK AGAIN and WHAT IS AN AGENT?.
+pub(super) fn agent_missing(ui: &mut egui::Ui, agent: Agent) -> Option<Missing> {
+    let mut pressed = None;
     egui::ScrollArea::vertical().auto_shrink([false, false]).content_margin(egui::Margin { left: 20, right: 20, top: 12, bottom: 12 }).show(ui, |ui| {
         ui.set_max_width(680.0f32.min(ui.available_width()));
-        ui.label(RichText::new("NO AGENT FOUND").color(ACCENT)).on_hover_text("An agent is a helper you tell in plain words what your game should do: it writes the files for you. It is a program of its own, installed first (Claude Code needs a subscription or credit with its maker). The IDE works without one.");
+        ui.label(RichText::new("NO AGENT FOUND").color(ACCENT)).on_hover_text(format!("An agent is a helper you tell in plain words what your game should do: it writes the files for you. {} is a program of its own, installed first.", agent.called()));
         ui.add_space(6.0);
-        ui.horizontal_wrapped(|ui| {
-            ui.label(RichText::new(format!("Get {}:", agent.called())).color(TEXT));
+        egui::Grid::new("agent missing").num_columns(2).spacing([16.0, 4.0]).show(ui, |ui| {
+            let row = |ui: &mut egui::Ui, label: &str, says: &str| {
+                ui.label(RichText::new(label).small().color(QUIET));
+                ui.label(RichText::new(says).color(TEXT));
+                ui.end_row();
+            };
+            row(ui, "OPTIONAL", "VOXCADE WORKS WITHOUT ONE");
+            row(ui, "NEEDS", agent.needs());
+            ui.label(RichText::new("GET").small().color(QUIET));
             if ui.link(agent.home()).on_hover_text("Opens the page in your browser.").clicked() {
                 crate::update::show(agent.home());
             }
+            ui.end_row();
         });
         ui.add_space(10.0);
-        again = ui.button("LOOK AGAIN").on_hover_text("Looks once more for the agent, after you installed it, and starts it when it is there.").clicked();
+        ui.horizontal(|ui| {
+            if ui.button("LOOK AGAIN").on_hover_text("Looks once more for the agent, after you installed it, and starts it when it is there.").clicked() {
+                pressed = Some(Missing::Again);
+            }
+            if ui.button("WHAT IS AN AGENT?").on_hover_text("HELP's page on the agent: what it does, what it needs and costs.").clicked() {
+                pressed = Some(Missing::Help);
+            }
+        });
     });
-    again
+    pressed
 }

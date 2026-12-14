@@ -69,8 +69,9 @@ pub fn probe(game: &Path, hidden: &Path) -> Probed {
 }
 
 /// The voxcade tools the agent has: those that play in a process of their
-/// own; the IDE's (the shared game, what everyone sees) are denied it.
-const HEADLESS: [&str; 6] = ["shot", "check", "run", "things", "scenarios", "api"];
+/// own, and those that only read (the API, HELP); the IDE's (the shared
+/// game, what everyone sees) are denied it.
+const HEADLESS: [&str; 7] = ["shot", "check", "run", "things", "scenarios", "api", "help"];
 const IDE_TOOLS: [&str; 7] = ["play", "stop", "eval", "open", "view_state", "game_frame", "errors"];
 
 /// The settings the agent is started with (`claude --settings`).

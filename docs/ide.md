@@ -309,11 +309,12 @@ Stage by stage (the plan of 2026-10-18):
    program (`claude::Finder`: PATH, `~/.local/bin`, `~/.claude/local`,
    `~/.npm-global/bin`, then the user's login shell's `command -v`, once,
    three seconds at most, shown nowhere); missing, it types nothing and the
-   console says in plain words what an agent is, that it is a program of its
-   own needing a subscription or credit, where to get Claude Code (the
-   address opens in the browser), that the IDE works without one and
-   where to choose the agent, with LOOK AGAIN (finds it after installing
-   and starts it); started with the IDE it leaves the console folded over
+   console says in short labels that it is optional (VOXCADE WORKS
+   WITHOUT ONE), what it needs (Claude Code, a paid Claude plan or an
+   API key) and where to get it (the address opens in the browser), what
+   an agent is on hover, with LOOK AGAIN (finds it after installing and
+   starts it) and WHAT IS AN AGENT? (HELP at CLAUDE IN THE CONSOLE, 2026-12-14,
+   the outside review); started with the IDE it leaves the console folded over
    a first-time maker's game and the bar says NO AGENT FOUND (the
    owner's wording: "einen Agenten, zum Beispiel Claude Code"; tests
    `a_missing_agent_is_explained_and_nothing_is_typed`). Found, it types `claude` and gives the
@@ -585,7 +586,9 @@ Stage by stage (the plan of 2026-10-18):
    folder of its own. (2026-11-11, the usability review: the zip goes into
    the game's own `builds/`, which the list and the next build leave out;
    it is packed on a thread of its own, the bar says BUILDING… and then
-   BUILT with the zip's path and SHOW IN FOLDER, or BUILD FAILED in red
+   BUILT FOR the system it runs on (LINUX, WINDOWS, MACOS; a build for
+   another is made on a machine of that system, on hover) with the zip's
+   path and SHOW IN FOLDER, or BUILD FAILED in red
    with COPY; test `build_works_in_the_background_and_lands_in_the_games_folder`.)
 8. **Projects** (2026-10-20, the user's choices: a projects folder, a
    template to choose, OPEN and NEW in the bar, not in a menu on the

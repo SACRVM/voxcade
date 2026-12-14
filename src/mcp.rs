@@ -2,7 +2,8 @@
 //! like) over MCP, JSON-RPC on stdin and stdout, a message a line. Each
 //! tool runs the program itself without a window (`shot`, `check`,
 //! `inspect`), so nothing a game prints reaches the protocol; `api` reads
-//! the Lua API's register (`lua::api`). The IDE's tools (`view_state`,
+//! the Lua API's register (`lua::api`), `help` the IDE's HELP
+//! (`ide::help::lookup`). The IDE's tools (`view_state`,
 //! `open`, `game_frame`, `errors`, `play`, `stop`) go to the IDE running on
 //! the game, through its bridge (`ide::bridge`). With `--remote` two more
 //! (`console_send`, `console_read`) type into the IDE's console and read
@@ -75,7 +76,7 @@ fn answer_as(msg: &Value, mode: Mode) -> Option<Value> {
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": "voxcade", "version": env!("CARGO_PKG_VERSION") },
                 "instructions": if mode == Mode::Music { music::INSTRUCTIONS } else { "Voxcade games are folders: conf.lua (settings), main.lua (on_world_start, on_level_start, on_tick, on_draw), models and levels. \
-                    Look with shot, test with run and things, make sure replays still hold with check; api lists the Lua API. \
+                    Look with shot, test with run and things, make sure replays still hold with check; api lists the Lua API, help gives HELP's topics with whole examples. \
                     With the IDE open on the game (voxcade ide): view_state says what the user sees, open shows them a file and line, \
                     play and stop run the game there, game_frame is what they see of it, errors what stops it." },
             }))
@@ -151,6 +152,11 @@ fn tools(remote: bool) -> Value {
             "name": "api",
             "description": "The Lua API: world, level, player, things, input, controls, screen, on_draw's frame, and the functions a game defines (conf, on_world_start, on_level_start, on_tick, on_draw and the rest).",
             "inputSchema": { "type": "object", "properties": { "name": prop("string", "Only the names containing this") } },
+        },
+        {
+            "name": "help",
+            "description": "The IDE's HELP, the pages a person making a game reads: each topic a few plain sentences and a whole small game to copy (its conf.lua lines, main.lua and other files), among them a model, a sound file, a level and a song written as text. Without a topic the list of titles; every name of the API is the api tool's.",
+            "inputSchema": { "type": "object", "properties": { "topic": prop("string", "A topic's title, in any case or a part of it (A MODEL AS TEXT, sound)") } },
         },
         {
             "name": "view_state",
@@ -365,11 +371,12 @@ fn call_with(name: &str, args: &Value, mode: Mode, lock_for: impl Fn(&Path) -> P
             Ok(vec![text(&lines.join("\n"))])
         }
         "api" => Ok(vec![text(&crate::lua::api::text(arg(args, "name")))]),
+        "help" => crate::ide::help::lookup(arg(args, "topic")).map(|said| vec![text(&said)]),
         "scenarios" => match run(&["scenarios".into(), game()?])? {
             (true, said) => Ok(vec![text(&said)]),
             (false, said) => Err(said),
         },
-        other => Err(format!("no tool {other} (shot, check, run, things, scenarios, api, {}{})", IDE_TOOLS.join(", "), if remote { format!(", {}", REMOTE_TOOLS.join(", ")) } else { String::new() })),
+        other => Err(format!("no tool {other} (shot, check, run, things, scenarios, api, help, {}{})", IDE_TOOLS.join(", "), if remote { format!(", {}", REMOTE_TOOLS.join(", ")) } else { String::new() })),
     }
 }
 
@@ -430,9 +437,13 @@ mod tests {
         assert!(answer(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" })).is_none());
         let list = answer(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/list" })).unwrap();
         let names: Vec<&str> = list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
-        assert_eq!(names, ["shot", "check", "run", "things", "scenarios", "api", "view_state", "open", "game_frame", "errors", "play", "stop", "eval"]);
+        assert_eq!(names, ["shot", "check", "run", "things", "scenarios", "api", "help", "view_state", "open", "game_frame", "errors", "play", "stop", "eval"]);
         let api = answer(&json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "api", "arguments": { "name": "spawn" } } })).unwrap();
         assert!(api["result"]["content"][0]["text"].as_str().unwrap().contains("level:spawn(kind: string"));
+        let help = answer(&json!({ "jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": { "name": "help", "arguments": { "topic": "a model as" } } })).unwrap();
+        assert!(help["result"]["content"][0]["text"].as_str().unwrap().starts_with("A MODEL AS TEXT\n"), "{help}");
+        let none = answer(&json!({ "jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": { "name": "help", "arguments": { "topic": "flying saucers" } } })).unwrap();
+        assert_eq!(none["result"]["isError"], true);
         let wrong = answer(&json!({ "jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": { "name": "fly", "arguments": {} } })).unwrap();
         assert_eq!(wrong["result"]["isError"], true);
         let unknown = answer(&json!({ "jsonrpc": "2.0", "id": 5, "method": "resources/list" })).unwrap();
@@ -471,7 +482,7 @@ mod tests {
             let list = answer_as(&json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }), mode).unwrap();
             list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect::<Vec<_>>()
         };
-        let plain = ["shot", "check", "run", "things", "scenarios", "api", "view_state", "open", "game_frame", "errors", "play", "stop", "eval"];
+        let plain = ["shot", "check", "run", "things", "scenarios", "api", "help", "view_state", "open", "game_frame", "errors", "play", "stop", "eval"];
         assert_eq!(list(Mode::Plain), plain);
         assert_eq!(list(Mode::Remote), [&plain[..], &["console_send", "console_read", "windows", "window_shot", "pointer", "scroll", "keys"]].concat());
         assert_eq!(list(Mode::Music), ["music_check", "music_render", "music_picture", "music_words"]);

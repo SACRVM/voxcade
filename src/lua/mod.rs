@@ -281,12 +281,38 @@ impl<K: Kit> LuaGame<K> {
     }
 
     fn halt(&self, e: anyhow::Error) {
-        let text = format!("{e:#}");
+        let text = self.nearest_said(format!("{e:#}"));
         let mut halted = self.halted.borrow_mut();
         if halted.as_deref() != Some(text.as_str()) {
             eprintln!("{text}");
         }
         *halted = Some(text);
+    }
+
+    /// A name never set (`sandbox::nil_name`) with the name it nearly is
+    /// after the advice to look for a misspelling: a field among the keys
+    /// of `world.state`, `level.state` and `player.state`, a global among
+    /// the names every script is given and the script's own. Only a name a
+    /// letter or two off (one for the short), never the name itself.
+    fn nearest_said(&self, text: String) -> String {
+        let Some((kind, name, _)) = sandbox::nil_name(&text) else { return text };
+        let keys = |table: Result<Table>| -> Vec<String> { table.map(|t| t.pairs::<String, mlua::Value>().filter_map(|p| p.ok()).map(|(k, _)| k).collect()).unwrap_or_default() };
+        let names = match kind {
+            "field" => ["voxcade.state", "voxcade.level", "voxcade.player"].into_iter().flat_map(|r| keys(self.registry(r))).collect(),
+            "global" => {
+                let mut names = self.sandbox.given_names();
+                names.extend(keys(self.code.globals.clone().ok_or_else(|| anyhow::anyhow!("not started"))));
+                names
+            }
+            _ => return text,
+        };
+        let short = |n: &str| if n.chars().count() <= 4 { 1 } else { 2 };
+        let Some(near) = checks::nearest(name, names.iter().map(String::as_str).filter(|n| *n != name).map(|n| (n, n)), short) else { return text };
+        let advice = text.find(sandbox::MISSPELT).map(|at| at + sandbox::MISSPELT.len());
+        match advice {
+            Some(at) => format!("{} (did you mean {near}?){}", &text[..at], &text[at..]),
+            None => text,
+        }
     }
 
     /// Checks every state is plain data, as a snapshot would take it, after
