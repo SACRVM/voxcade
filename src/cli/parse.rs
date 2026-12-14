@@ -552,6 +552,7 @@ pub(super) fn parse_edit(rest: &[String]) -> Result<(crate::editor::ShotOptions,
             "--block" => opts.block = Some(value.clone()),
             // Among the pieces: changes tried in turn, nothing written.
             "--choose" => opts.choose = Some(value.clone()),
+            "--kind" => opts.kind = Some(value.clone()),
             "--add" => opts.ops.push(ShotOp::Add(value.clone(), None)),
             "--hang" => opts.ops.push(ShotOp::Hang(value.clone(), None)),
             "--move" => opts.ops.push(ShotOp::Move(value.clone(), None)),

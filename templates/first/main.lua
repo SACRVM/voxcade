@@ -38,7 +38,7 @@ function on_touch(a, b, where)
     end
   end
 
-  -- The open door: the game is won.
+  -- The open door: the hero goes through it.
   if b.kind == "door" and level.state.open then
     world:win()
   end

@@ -683,6 +683,12 @@ pub struct Pieces {
     /// (`Editor::thing_names`).
     pub player_kinds: std::collections::BTreeSet<String>,
     called: std::cell::RefCell<Option<(u64, room::Called)>>,
+    /// The game's kit moves everything in one lane, seen from the side
+    /// (`Game::one_lane`): THINGS' ADD and MOVE keep a thing of
+    /// a kind in it (`Editor::lane`); and the lane of the game's start
+    /// level, where it is another level, for a level with no such thing.
+    pub one_lane: bool,
+    pub start_lane: Option<i32>,
     /// The outliner's groups folded, by name, and the items a click in the
     /// view passes through (LOCK): the editor's while it is open, nothing
     /// written.
@@ -908,7 +914,7 @@ impl Editor {
     /// anew whole as `conf.lua` is read (opening, and when it changes); the
     /// kind held stays held while it is there, the level and what is
     /// chosen in it untouched.
-    pub fn take_kinds(&mut self, cfg: &crate::config::GameConfig) {
+    pub fn take_kinds(&mut self, cfg: &crate::config::GameConfig, one_lane: bool) {
         self.kinds = cfg.things.keys().cloned().collect();
         if !self.held_kind.as_ref().is_some_and(|k| self.kinds.contains(k)) {
             self.held_kind = self.kinds.first().cloned();
@@ -945,6 +951,17 @@ impl Editor {
                 && !names.is_empty()
             {
                 pieces.kind_names.insert(kind, names);
+            }
+        }
+        pieces.one_lane = one_lane;
+        pieces.start_lane = None;
+        if one_lane {
+            let (names, files): (Vec<String>, Vec<String>) = crate::levels::level_files(&crate::files::Files::folder(&self.dir), &cfg.world).into_iter().unzip();
+            let start = crate::levels::marked(cfg, &names).0.unwrap_or(0);
+            if let Some(file) = files.get(start).filter(|f| **f != self.file)
+                && let Ok(level) = GridLevel::read(&self.dir.join(file))
+            {
+                pieces.start_lane = cells::lane_of(&level.things, &pieces.player_kinds);
             }
         }
     }

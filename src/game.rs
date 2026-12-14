@@ -203,6 +203,13 @@ pub trait Game: Sized + 'static {
         Vec::new()
     }
 
+    /// Whether its rules move everything along the screen's width in one
+    /// lane, as a jump & run's do (`lua::host::Kit::sees_from_the_side`):
+    /// the level editor sets its things of a kind in that lane.
+    fn one_lane(_cfg: &GameConfig) -> bool {
+        false
+    }
+
     /// The keys and gamepad buttons for its actions to start with.
     fn default_keys(_cfg: &GameConfig) -> Bindings {
         Bindings::default()

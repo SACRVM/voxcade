@@ -887,7 +887,14 @@ grain = 0.3
     ADD puts the held kind down where the mouse points, standing on a
     top or floating before a wall, in the middle of the row's depth (the
     lane); REMOVE takes one away, MOVE drags one elsewhere, PICK takes up
-    its kind (A, E, M, I). The kinds of `c.things` lie along the bottom
+    its kind (A, E, M, I). In a game whose kit moves everything in one
+    lane seen from the side (the jump & run kit: `Game::one_lane`) ADD
+    and MOVE keep a thing in the level's lane, the depth of the thing
+    that becomes the player there, else of its first thing of a kind,
+    else of such a thing in the game's start level (`Editor::lane`), and
+    a ray meeting nothing sets it where it crosses that lane; a piece's
+    POSITION still sets any depth (test
+    `a_thing_of_a_kind_lands_and_stays_in_the_heros_lane`). The kinds of `c.things` lie along the bottom
     as small pictures in the outliner (a kind without a model: a pale column as wide and
     tall as its body), the held one see-through where it would stand,
     the one under the mouse tinted by the tool.

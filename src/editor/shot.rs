@@ -23,8 +23,9 @@ pub struct ShotOptions {
     /// BOX or SPHERE set where the mouse is (the middle of the view), then
     /// drawn again, no more fresh (`held` alone: fresh, outlined).
     pub stamp: bool,
-    /// The level's things, not its blocks.
+    /// The level's things, not its blocks; the kind held among them (KINDS).
     pub things: bool,
+    pub kind: Option<String>,
     /// Shift held: the tool is PICK, the one chosen put aside.
     pub shift: bool,
     /// The question a level turned off the grid asks answered ALIGN ALL
@@ -618,6 +619,10 @@ fn tool_and_selection(ed: &mut Editor, view: &mut View, opts: &ShotOptions) -> R
         ed.choose(tool.with_context(|| format!("--tool {word}: no such tool here"))?);
 
     }
+    if let Some(kind) = &opts.kind {
+        let i = ed.kinds.iter().position(|k| k == kind).with_context(|| format!("--kind {kind}: the game has no such kind ({})", ed.kinds.join(", ")))?;
+        ed.hold_kind(i);
+    }
     if let Some(c) = opts.background {
         view.backgrounds = [Some(c); 2];
     }
@@ -894,7 +899,23 @@ fn pointer_flags(ed: &mut Editor, view: &mut View, figures: &Figures, shown: &Sh
             _ => bail!("--hover {word}: arrow-x, ring-z, face-y, face-y-low and the like"),
         });
     }
-    if let Some((x, y)) = opts.click {
+    if let Some((x, y)) = opts.click
+        && among_things(ed)
+    {
+        // Among the level's things, as a click there: the tool at the
+        // spot and the thing under it (ADD sets the kind held down).
+        (view.spot, view.under) = view.aim_things(ed, shown, figures, aspect, x / w, y / h);
+        let count = ed.level.things.len();
+        ed.press_thing(view.spot, view.under);
+        ed.release();
+        match ed.level.things.len() > count {
+            true => {
+                let t = ed.level.things.last().expect("set down");
+                println!("click {x},{y}: {} set down at {:?}", t.kind, t.at);
+            }
+            false => println!("click {x},{y}: spot {:?}, over {:?}", view.spot, view.under.map(|i| &ed.level.things[i].kind)),
+        }
+    } else if let Some((x, y)) = opts.click {
         // As a click in the window there: the chosen one's handles
         // first, else what the ray meets.
         let (origin, dir) = view.voxel_ray(aspect, x / w, y / h);

@@ -4,11 +4,15 @@
 use super::*;
 
 /// Where a ray (in voxels) meets the level's things: the spot a thing
-/// would stand on (on the voxels of `world`) and the nearest thing in
-/// front of them along it.
+/// would stand on (on the voxels of `world`; where it meets none, where
+/// it crosses the game's one lane, `Editor::lane_spot`) and the nearest
+/// thing in front of them along it.
 pub fn things_along(ed: &Editor, world: &World, figures: &Figures, origin: Vec3, dir: Vec3) -> (Option<IVec3>, Option<usize>) {
     let hit = crate::editor::model::pick(origin, dir, world.size, |c| c.cmpge(IVec3::ZERO).all() && world.get(c) != 0);
-    let spot = hit.and_then(|h| ed.thing_spot(h.cell, h.normal));
+    let spot = match hit {
+        Some(h) => ed.thing_spot(h.cell, h.normal),
+        None => ed.lane_spot(origin, dir),
+    };
     let wall = hit.and_then(|h| ray_box(origin, dir, h.cell.as_vec3(), h.cell.as_vec3() + 1.0)).unwrap_or(f32::INFINITY);
     let under = ed
         .level

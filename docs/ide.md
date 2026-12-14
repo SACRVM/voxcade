@@ -647,7 +647,8 @@ Stage by stage (the plan of 2026-10-18):
    1 and 7; `course.rs`): six lessons on FIRST GAME, each a goal, numbered
    steps (a change shown as the text to find and the text to put, with
    COPY) and WHAT THIS MEANS for each new idea, in plain English for
-   someone who never programmed; HELP opens on the first lesson, after
+   someone who never programmed, NEXT LESSON at the end of each but the
+   last opening the next; HELP opens on the first lesson, after
    that on the page left (`Memory::help`, by its title). A test makes
    every lesson's changes on the template as built in and plays the game
    after each (`the_course_plays_on_the_first_game_as_its_lessons_say`).
@@ -656,7 +657,10 @@ Stage by stage (the plan of 2026-10-18):
    CAMERA, MODELS, THE EDITORS, TRY AND SHARE, THE AGENT, then EVERY
    NAME; test `every_topic_stands_under_one_heading`). For a newcomer
    (2026-12-14): LUA IN TEN MINUTES first on THE CODE (the language, what
-   the sandbox lacks, three mistakes as the red line reads them), WHAT
+   the sandbox lacks), then THE RED LINE: COMMON MISTAKES (the mistakes
+   met most as the red line writes them and what to do; the plain line
+   under PLAY's red line, `play::plain_words`, says the same, test
+   `common_mistakes_are_said_plainly`), WHAT
    THE KITS DO first on THINGS AND RULES (every behavior of each kit,
    test `the_kits_topic_names_every_behavior_and_no_other`), FRAMES AND
    ANIMATION, SCENARIOS (its scenario begun and played by

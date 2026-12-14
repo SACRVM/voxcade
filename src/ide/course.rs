@@ -61,7 +61,7 @@ pub const LESSONS: &[Lesson] = &[
             Step { text: "Press HELP at the top: this course is its first page. HELP and your files take turns in the middle, so opening a file or playing hides it. HELP brings it back at the same lesson.", change: Change::None },
             Step { text: "Press PLAY at the top. The game starts in the middle: a hero in a room with four gems, a slime, spikes and a door.", change: Change::None },
             Step { text: "Press F1 to see the keys, and F1 again to go back. The arrow keys walk and climb the ladder, Space jumps. Take every gem and the door opens. Walk into it to win.", change: Change::None },
-            Step { text: "Press Escape. The game waits, and main.lua shows again. At the top are now STOP, AGAIN and BACK TO THE GAME.", change: Change::None },
+            Step { text: "Press Escape. The game waits, and main.lua shows again. At the top are now STOP, AGAIN and BACK TO THE GAME. Every change you save comes into the waiting game at once, and where it changes how the game begins, the game begins anew by itself. BACK TO THE GAME goes on where you left it, AGAIN begins it anew from the start, and STOP ends it, so that PLAY is back.", change: Change::None },
             Step {
                 text: "Near the top of main.lua, find the line below. Change the 3 to a 5.",
                 change: Change::Edit { file: "main.lua", find: "local HEARTS = 3", put: "local HEARTS = 5" },
@@ -87,11 +87,11 @@ pub const LESSONS: &[Lesson] = &[
                 change: Change::Things { level: "01_room", things: &[("gem", [65, 5, 40])] },
             },
             Step {
-                text: "Press BLOCKS at the top. Click stone on the left, then ADD under TOOL. Click on the top of the floor: a stone block appears on it. Every click sets one more; UNDO at the top takes the last one back.",
-                change: Change::Blocks { level: "01_room", block: "stone", cells: &[[3, 0, 1]] },
+                text: "Press BLOCKS at the top. Click stone on the left, then ADD under TOOL. Click on the top of the floor just left of the spikes: a stone block appears there. It is a step: the hero can jump onto it, and from it over the spikes. Every click sets one more; UNDO at the top takes the last one back.",
+                change: Change::Blocks { level: "01_room", block: "stone", cells: &[[7, 0, 1]] },
             },
             Step { text: "Close the editor's window. It has saved every step already.", change: Change::None },
-            Step { text: "Press PLAY. The new gem and the new block are in the room. The door now opens only after five gems.", change: Change::None },
+            Step { text: "Press PLAY, or AGAIN if the game still waits. The new gem and the new block are in the room. The door now opens only after five gems.", change: Change::None },
         ],
         ideas: &[
             ("A voxel", "A voxel is a small cube, a pixel in 3D. Everything in Voxcade is made of them."),
@@ -109,7 +109,7 @@ pub const LESSONS: &[Lesson] = &[
             Step { text: "On the right, under COLOR, are the hero's colors, numbered. 7 is the teal of the hair.", change: Change::None },
             Step { text: "Click the long swatch beside HELD. A color picker opens: choose the new color, then click anywhere outside the picker. The new color is held now.", change: Change::None },
             Step { text: "Right-click swatch 7 under COLOR and choose REPLACE WITH HELD. Every voxel of that color takes the new one, in all 14 frames at once.", change: Change::None },
-            Step { text: "Close the editor's window and press PLAY. The hero wears the new color while it runs, jumps and climbs.", change: Change::None },
+            Step { text: "Close the editor's window and press PLAY, or AGAIN if the game still waits. The hero wears the new color while it runs, jumps and climbs.", change: Change::None },
         ],
         ideas: &[
             ("A model", "A model is a file of voxels, such as hero.vvx. It keeps each of its colors once, and every voxel names one of them: that is why one color changes everywhere at once."),
@@ -126,7 +126,7 @@ pub const LESSONS: &[Lesson] = &[
                 text: "In on_touch, under the comment about a gem, find the line below. Change the 1 to a 5.",
                 change: Change::Edit { file: "main.lua", find: "level.state.gems = level.state.gems + 1", put: "level.state.gems = level.state.gems + 5" },
             },
-            Step { text: "Press PLAY and take a gem. GEMS at the top right goes up by 5. Press Escape to come back to main.lua.", change: Change::None },
+            Step { text: "Press PLAY, or AGAIN if the game still waits, and take a gem. GEMS at the top right goes up by 5. Press Escape to come back to main.lua.", change: Change::None },
             Step {
                 text: "A little further down, under the comment about a slime, find the line below. Add * 2 after BOUNCE: * means times.",
                 change: Change::Edit { file: "main.lua", find: "player:bounce(BOUNCE)", put: "player:bounce(BOUNCE * 2)" },
@@ -153,7 +153,7 @@ pub const LESSONS: &[Lesson] = &[
                 change: Change::Copy { from: "gem.vvx", to: "heart.vvx" },
             },
             Step {
-                text: "In that text, find the line of its color below. Change #f02850 to #40d870. A color is written as # and six letters or digits: two for red, two for green, two for blue. PICTURE above shows a green gem.",
+                text: "In that text, find the line of its color below. Change #f02850 to #40d870. A color is written as # and six letters or digits: two for red, two for green, two for blue. PICTURE above shows a green gem: it keeps the gem's shape, which the voxel editor of lesson 3 can make a heart.",
                 change: Change::Edit {
                     file: "heart.vvx",
                     find: "a = { color = \"#f02850\", glass = 0.25, rough = 0.3 }",
@@ -161,7 +161,7 @@ pub const LESSONS: &[Lesson] = &[
                 },
             },
             Step {
-                text: "Open conf.lua, under LOGIC. Find the line below and click at its very start, left of its first space. Press COPY beside the new lines, then Ctrl+V in conf.lua: they go in above that line.",
+                text: "Press HELP at the top to come back here. Press COPY beside PUT ABOVE IT below. Open conf.lua, under LOGIC, and find in it the line shown under THE LINE. Click on that line. Press Home: the cursor goes to its very start. Press Ctrl+V: the new lines go in above it.",
                 change: Change::Above {
                     file: "conf.lua",
                     line: "-- The door: it stands on the floor, shut or open.",
@@ -169,18 +169,18 @@ pub const LESSONS: &[Lesson] = &[
                 },
             },
             Step {
-                text: "Open main.lua. In on_touch, put these lines above the line below, the same way.",
+                text: "Press HELP at the top to come back here. Press COPY beside PUT ABOVE IT below. Open main.lua and find in on_touch the line shown under THE LINE. Click on that line. Press Home, then Ctrl+V: the new lines go in above it.",
                 change: Change::Above {
                     file: "main.lua",
-                    line: "-- The open door: the game is won.",
+                    line: "-- The open door: the hero goes through it.",
                     put: "  -- A heart: one more heart, if one is missing, and it goes.\n  if b.kind == \"heart\" and player.state.hp < HEARTS then\n    player.state.hp = player.state.hp + 1\n    b:remove()\n  end\n\n",
                 },
             },
             Step {
-                text: "Open 01_room in the level editor (under LEVELS, then EDIT). Press THINGS: heart is under KINDS now. Click it, press ADD and click on the wall just past the spikes.",
-                change: Change::Things { level: "01_room", things: &[("heart", [110, 5, 20])] },
+                text: "Open 01_room in the level editor (under LEVELS, then EDIT). Press THINGS: heart is under KINDS now. Click it and press ADD. Click on the back wall just right of the spikes, a little above the floor: the heart floats there.",
+                change: Change::Things { level: "01_room", things: &[("heart", [107, 5, 14])] },
             },
-            Step { text: "Close the window and press PLAY. Walk into the spikes once: a heart goes. Take the green heart: it comes back.", change: Change::None },
+            Step { text: "Close the window and press PLAY, or AGAIN if the game still waits. Walk into the spikes once: a heart goes. Take the green heart: it comes back.", change: Change::None },
         ],
         ideas: &[
             ("A kit", "A kit is a set of ready-made rules. c.kit = \"platformer\" in conf.lua gives your game the jump & run kit: it runs and jumps the hero with the keys and moves the other things."),
@@ -204,18 +204,18 @@ pub const LESSONS: &[Lesson] = &[
                 change: Change::Blocks { level: "02_hall", block: "stone", cells: &[[0, 0, 1], [0, 0, 2], [0, 0, 3], [19, 0, 1], [19, 0, 2], [19, 0, 3]] },
             },
             Step {
-                text: "Press THINGS. Click hero, press ADD and click just above the floor near the left wall: the hero begins this room there. Set down two gems and a door the same way, the door on the floor near the right wall. Close the window.",
-                change: Change::Things { level: "02_hall", things: &[("hero", [25, 5, 10]), ("gem", [80, 5, 25]), ("gem", [130, 5, 25]), ("door", [175, 5, 10])] },
+                text: "Press THINGS. Click hero, press ADD and click on the top of the floor near the left wall: the hero begins this room there. Click gem and set down two gems on the floor the same way, then a door on the floor near the right wall. Close the window.",
+                change: Change::Things { level: "02_hall", things: &[("hero", [17, 5, 10]), ("gem", [72, 5, 10]), ("gem", [131, 5, 10]), ("door", [180, 5, 10])] },
             },
             Step {
-                text: "Open main.lua and find these lines at the end of on_touch:",
+                text: "Press COPY beside CHANGE IT TO below. Open main.lua. At the end of on_touch, in the rule for the open door, find the line world:win(). Click at the end of that line. Hold Shift and press Home: the line is selected. Press Ctrl+V: the new lines take its place.",
                 change: Change::Edit {
                     file: "main.lua",
-                    find: "  -- The open door: the game is won.\n  if b.kind == \"door\" and level.state.open then\n    world:win()\n  end\n",
-                    put: "  -- The open door: on to the second room, or from there the game is won.\n  if b.kind == \"door\" and level.state.open then\n    if level.name == \"01_room\" then\n      world:go_to(\"02_hall\")\n    else\n      world:win()\n    end\n  end\n",
+                    find: "    world:win()",
+                    put: "    -- From the first room on to the second; from there the game is won.\n    if level.name == \"01_room\" then\n      world:go_to(\"02_hall\")\n    else\n      world:win()\n    end",
                 },
             },
-            Step { text: "Press PLAY. Take the gems and go through the door: the second room begins, with full hearts. Take its gems and go through its door to win.", change: Change::None },
+            Step { text: "Press PLAY, or AGAIN if the game still waits. Take the gems and go through the door: the second room begins, with full hearts. Take its gems and go through its door to win.", change: Change::None },
         ],
         ideas: &[
             ("world:go_to", "world:go_to(\"02_hall\") ends this room and begins the level of that name. world:win() ends the game, won."),
@@ -223,7 +223,7 @@ pub const LESSONS: &[Lesson] = &[
             ("else", "if ... then ... else ... end runs the lines after then when the question is true, and the lines after else when it is not."),
             ("on_level_start", "on_level_start runs each time a room begins. In main.lua it gives the hero full hearts and counts the gems from 0 again."),
         ],
-        next: "Where to go next: the recipes below in this list are small games to copy, each about one thing, such as sounds, a menu or two players. In the launcher, EDIT on one of the games that come with Voxcade shows how it is made. BUILD at the top packs your game and Voxcade into one zip file, in the folder builds of your game, to give to a friend. QUESTIONS? at the top of this list opens the place to ask.",
+        next: "Where to go next: the recipes in HELP, below the course, are small games to copy, each about one thing, such as sounds, a menu or two players. In the launcher, EDIT on one of the games that come with Voxcade shows how it is made. BUILD at the top packs your game and Voxcade into one zip file, in the folder builds of your game, to give to a friend. QUESTIONS? at the top of HELP's list opens the place to ask.",
     },
 ];
 

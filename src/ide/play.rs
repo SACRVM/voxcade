@@ -1345,6 +1345,12 @@ pub fn plain_words(trouble: &str) -> Option<String> {
         format!("Something called here is a {t}, not a function.")
     } else if let Some(t) = what("attempt to perform arithmetic on a ") {
         format!("Something counted with here is a {t}, not a number.")
+    } else if first.contains("expected near '='") {
+        "A single = sets a value: to ask whether two are equal, write ==.".to_string()
+    } else if let Some((what, line)) = closing(first, "'end' expected (to close '") {
+        format!("The {what} that begins at line {line} has no end: one is missing between there and here.")
+    } else if first.contains(", not nil") {
+        "A value here is nil, the value of a name never set: a name misspelled on this line is the usual cause.".to_string()
     } else if first.contains("' expected") || first.contains("unexpected symbol") || first.contains("unfinished string") {
         "Lua cannot read this line: often an end, a bracket or a quote missing, here or above.".to_string()
     } else if first.contains("stack overflow") {
@@ -1353,6 +1359,15 @@ pub fn plain_words(trouble: &str) -> Option<String> {
         return None;
     };
     Some(said)
+}
+
+/// What Lua's message `first` says is not closed after `before` (`'end'
+/// expected (to close 'function' at line 20)`): its word and its line.
+fn closing<'a>(first: &'a str, before: &str) -> Option<(&'a str, &'a str)> {
+    let rest = first.split_once(before)?.1;
+    let (what, rest) = rest.split_once("' at line ")?;
+    let line = rest.split(')').next()?;
+    line.bytes().all(|b| b.is_ascii_digit()).then_some((what, line))
 }
 
 /// A game just loaded begun as PLAY begins it: from `scenario` if one is
@@ -1577,7 +1592,12 @@ mod tests {
         assert!(said("main.lua:3: attempt to perform arithmetic on a nil value (field 'x')").starts_with("A number here is nil"));
         assert!(said("main.lua:3: attempt to compare number with nil").starts_with("Two values"));
         assert_eq!(said("main.lua:3: attempt to index a number value (local 'n')"), "Something here is a number, not a table: it has no fields to read.");
-        assert!(said("main.lua:9: 'end' expected (to close 'function' at line 3) near <eof>").starts_with("Lua cannot read"));
+        assert_eq!(said("main.lua:96: 'end' expected (to close 'function' at line 20) near <eof>"), "The function that begins at line 20 has no end: one is missing between there and here.");
+        assert_eq!(said("main.lua:30: 'end' expected (to close 'if' at line 25) near 'function'"), "The if that begins at line 25 has no end: one is missing between there and here.");
+        assert!(said("main.lua:9: 'end' expected near <eof>").starts_with("Lua cannot read"));
+        assert_eq!(said("main.lua:25: 'then' expected near '='"), "A single = sets a value: to ask whether two are equal, write ==.");
+        assert!(said("main.lua:13: player.state.hp: a whole number, not nil\nstack traceback:").starts_with("A value here is nil, the value of a name never set"));
+        assert!(said("main.lua:4: level:spawn: x should be a number, not nil").starts_with("A value here is nil"));
         assert_eq!(plain_words("main.lua:1: the level 'x' is not there"), None);
     }
 

@@ -211,8 +211,8 @@ pub struct EditorWindow {
     pub(super) looked: Instant,
 }
 
-/// How a game reads its `conf.lua` (`session::config` for its type).
-type ReadConf = fn(&Path) -> Result<crate::config::GameConfig>;
+/// How a game reads its `conf.lua` (`read_conf` for its type).
+type ReadConf = fn(&Path) -> Result<(crate::config::GameConfig, bool)>;
 
 /// An editor window's own: the window, the 3D view's renderer, the
 /// panels' painter.
@@ -232,14 +232,14 @@ impl EditorWindow {
             Some(name) => format!("Level {} - {}", name.to_string_lossy(), cfg.title),
             None => format!("Level - {}", cfg.title),
         };
-        Self::with(video, &title, ed, view, cfg, crate::session::config::<G>, dir, gpu)
+        Self::with(video, &title, ed, view, cfg, read_conf::<G>, dir, gpu)
     }
 
     /// A window on the model `file` of the game in `dir`.
     pub fn open_model<G: Game>(video: &sdl3::VideoSubsystem, dir: &Path, file: &str, gpu: Option<&crate::window::Gpu>) -> Result<Self> {
         let (ed, view, cfg) = open_model::<G>(dir, file)?;
         let title = format!("{file} - {}", cfg.title);
-        Self::with(video, &title, ed, view, cfg, crate::session::config::<G>, dir, gpu)
+        Self::with(video, &title, ed, view, cfg, read_conf::<G>, dir, gpu)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -283,8 +283,8 @@ impl EditorWindow {
             return false;
         }
         *seen = now;
-        let Ok(fresh) = read(&ed.dir) else { return false };
-        ed.take_kinds(&fresh);
+        let Ok((fresh, one_lane)) = read(&ed.dir) else { return false };
+        ed.take_kinds(&fresh, one_lane);
         *cfg = fresh;
         true
     }
@@ -297,7 +297,7 @@ impl EditorWindow {
         let figures = Figures::load(dir, &cfg).with_pieces(dir, &ed.level);
         let gui = egui::Context::default();
         crate::gui::style(&gui);
-        Ok(Self::of(None, ed, view, (cfg, crate::session::config::<crate::Voxcade>), shown, figures, gui))
+        Ok(Self::of(None, ed, view, (cfg, read_conf::<crate::Voxcade>), shown, figures, gui))
     }
 
     #[allow(clippy::too_many_arguments)]

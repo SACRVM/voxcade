@@ -24,7 +24,46 @@ pub(super) fn reframe(level: &mut GridLevel, lo: IVec3, size: IVec3) {
     (level.size, level.cells) = (s, cells);
 }
 
+/// The lane things of a kind stand in among `things`: the depth (y) of
+/// the first that becomes the player (its kind among `players`), else of
+/// the first thing of a kind; None where there is none.
+pub fn lane_of(things: &[Thing], players: &std::collections::BTreeSet<String>) -> Option<i32> {
+    let kinds = || things.iter().filter(|t| !t.is_piece());
+    kinds().find(|t| players.contains(&t.kind)).or_else(|| kinds().next()).map(|t| t.at[1])
+}
+
 impl Editor {
+    /// The depth a thing of a kind is set down and moved at, in a game
+    /// whose kit moves everything in one lane (`Pieces::one_lane`): the
+    /// lane of this level's things (`lane_of`), else of the start level's;
+    /// None where the game has no such kit or no lane is known (then a
+    /// thing stands where the mouse puts it).
+    pub fn lane(&self) -> Option<i32> {
+        if !self.pieces.one_lane {
+            return None;
+        }
+        let deep = (self.level.size.y * self.level.n - 1).max(0);
+        lane_of(&self.level.things, &self.pieces.player_kinds).or(self.pieces.start_lane).map(|y| y.clamp(0, deep))
+    }
+
+    /// Where a ray (in voxels) that meets none of the level's voxels
+    /// crosses the lane (`lane`), on the grid, inside the level: there a
+    /// thing of a kind is set down. None without a lane, or where it
+    /// crosses it outside the level or not ahead.
+    pub fn lane_spot(&self, origin: Vec3, dir: Vec3) -> Option<IVec3> {
+        let y = self.lane()?;
+        if dir.y.abs() < 1e-6 {
+            return None;
+        }
+        let along = (y as f32 + 0.5 - origin.y) / dir.y;
+        if along <= 0.0 {
+            return None;
+        }
+        let p = (origin + dir * along).floor().as_ivec3();
+        let size = self.level.size * self.level.n;
+        (p.x >= 0 && p.x < size.x && p.z >= 0 && p.z < size.z).then_some(IVec3::new(p.x, y, p.z))
+    }
+
     /// A copy of the block shown or held, under a new number, held (and
     /// opened, when a block was open).
     pub fn clone_block(&mut self) -> Result<()> {
@@ -104,8 +143,9 @@ impl Editor {
 
     /// Where a thing stands for a hit on the level's voxels (`voxel`, the
     /// face it was entered through as `normal`; z -1 the floor): before the
-    /// face, on a top or before a wall, in the middle of its row's depth so
-    /// it stands in the lane. None: outside the level.
+    /// face, on a top or before a wall, in the middle of its row's depth,
+    /// or in the game's one lane where it has one (`lane`). None: outside
+    /// the level.
     pub fn thing_spot(&self, voxel: IVec3, normal: IVec3) -> Option<IVec3> {
         if normal == IVec3::ZERO {
             return None;
@@ -117,7 +157,7 @@ impl Editor {
             return None;
         }
         let row = at.y.div_euclid(n).clamp(0, self.level.size.y - 1);
-        at.y = row * n + n / 2;
+        at.y = self.lane().unwrap_or(row * n + n / 2);
         Some(at)
     }
 

@@ -88,6 +88,9 @@ const PLAY_A_SOUND: &str = "PLAY A SOUND";
 /// opens it).
 pub const CLAUDE: &str = "CLAUDE IN THE CONSOLE";
 
+/// The topic of the common mistakes (LUA IN TEN MINUTES points to it).
+const RED_LINE: &str = "THE RED LINE: COMMON MISTAKES";
+
 /// Where to ask: the project's discussions (QUESTIONS? in HELP and the
 /// launcher).
 pub const QUESTIONS: &str = "https://github.com/SACRVM/voxcade/discussions";
@@ -850,7 +853,7 @@ end
     },
     Topic {
         title: PLAY_A_SOUND,
-        text: "A sound is a file of your game in the folder sounds (the plus beside SOUNDS makes one; over its text PLAY plays it and LOOP again and again, COIN, JUMP and the other sorts roll a fresh one each time they are pressed, UNDO goes back, and the faders change it), a few numbers a line: its wave (square, saw, triangle, sine or noise), its freq (the pitch in Hz), how long it holds and decays (fades) in seconds, its volume from 0 to 1. Only what differs from the defaults is written; sweep slides the pitch and jump lifts it once, both in semitones (12 an octave). The file's name is the sound's: play it by that name at a place, a thing or a point. Recordings (.wav) are no sounds: a sound is code or text; a song's instrument plays a recording of the folder samples (A SONG IN MML).",
+        text: "A sound is a file of your game in the folder sounds (the plus beside SOUNDS makes one; over its text PLAY plays it and LOOP again and again, COIN, JUMP and the other sorts roll a fresh one each time they are pressed, UNDO goes back, and the faders change it), a few numbers a line: its wave (square, saw, triangle, sine or noise), its freq (the pitch in Hz), how long it holds and decays (fades) in seconds, its volume from 0 to 1. Only what differs from the defaults is written; sweep slides the pitch and jump lifts it once, both in semitones (12 an octave). The file's name is the sound's: play it by that name at a place, a thing or a point. A kind's sound = \"NAME\" in conf.lua is heard when one of its things goes: FIRST GAME's gem has sound = \"pickup\", a sound the jump & run kit brings. Take that out of the gem to hear only your own, or silence the kit's with a file sounds/pickup.toml that says silent = true. Recordings (.wav) are no sounds: a sound is code or text; a song's instrument plays a recording of the folder samples (A SONG IN MML).",
         conf: "",
         files: &[("sounds/beep.toml", "# a short high beep\nwave = \"square\"\nfreq = 880\nhold = 0.05\ndecay = 0.2\nvolume = 0.3\n")],
         code: r##"function on_tick()
@@ -2248,14 +2251,8 @@ A game cannot read or write files. What it keeps goes into its states, and savin
 A game cannot ask the clock. world.tick counts the ticks instead, 60 a second, the same on every machine and in every replay.
 math.random is the game's own: a replay of the run gets the same numbers again. math.randomseed is refused.
 Lua's libraries for files, the system and the clock (io, os, debug) are not there. voxcade api, and REFERENCE at the end of HELP, list everything a script has.
-# THREE COMMON MISTAKES
-A mistake stops the game and shows a red line over the main area, with the file and the line. TO THE LINE takes you there.
-main.lua:54: 'end' expected (to close 'function' at line 50) near <eof>
-An end is missing. Count the if, for and function from line 50 on, and give each its end.
-main.lua:54: attempt to perform arithmetic on a nil value (field 'tme')
-A name is misspelled, or has no value yet: here tme should be time. The red line goes on to name the nearest name it knows.
-main.lua:51: 'then' expected near '='
-A single = stands in a question. Write if count == 3 then.",
+# MISTAKES
+A mistake stops the game and shows a red line over the main area, with the file and the line. TO THE LINE takes you there. The next page, THE RED LINE: COMMON MISTAKES, says what the common ones mean and what to do.",
         conf: r##"c.things.coin = {}"##,
         files: &[],
         code: r##"-- Coins to collect. Two dashes begin a comment.
@@ -2329,6 +2326,26 @@ end
 "##,
     },
     Topic {
+        title: RED_LINE,
+        text: "A mistake in the code stops the game. A red line over the main area says the file, the line and what Lua found there; TO THE LINE takes you to that line, and under the game a line in plain words says what it often means. These are the mistakes met most, each as the red line writes it.
+# AN END MISSING
+main.lua:87: 'end' expected (to close 'function' at line 20) near <eof>
+Every if, for and function ends with the word end, and one has none. The function that begins at line 20 is not closed: its end is missing somewhere between line 20 and line 87. TO THE LINE goes to line 87, here the end of the file, so look from line 20 on and give each if, for and function its end.
+# AN END TAKEN OUT BY ACCIDENT
+Lines selected with the mouse to replace them can take an end with them, and the red line above comes. Press Ctrl+Z until the text is as it was before, then select again, more carefully.
+# A SINGLE = IN A QUESTION
+main.lua:25: 'then' expected near '='
+A single = sets a value and never asks. To ask whether two values are the same, write ==: if count == 3 then.
+# A NAME MISSPELLED
+main.lua:13: player.state.hp: a whole number, not nil
+A name that was never given a value is nil, and nil is no number. A name misspelled on that line is the usual cause: here HAERTS, where HEARTS was meant. Where Lua says the name it could not find (a global, or a field of a state), the red line names it, and the name you may have meant where one is near.
+# A NAME MISSPELLED THAT SAYS NOTHING
+A misspelled name is often no mistake to Lua: it is nil, and the code goes on with nil. if b.knd == \"gem\" then is never true, because b.knd is nil, so the gems stop counting and no red line comes. When something does nothing, look for a name written two ways. print(x) writes a value into OUTPUT, to see what it is.",
+        conf: "",
+        files: &[],
+        code: "",
+    },
+    Topic {
         title: "WHAT THE KITS DO",
         text: "A kit is a set of ready-made rules for one sort of game. conf.lua names it: c.kit = \"platformer\" for a jump & run, \"shooter\", or \"rpg\" for an action role-playing game. A game may have no kit at all: then main.lua makes every rule itself, as the examples in HELP do. The templates JUMP & RUN, SHOOTER and ACTION RPG each begin a game with their kit.
 In a game with a kit, a kind of thing may name a behavior: c.things.slime = { behavior = \"walker\", model = \"slime.vvx\" }. The kit then moves every thing of that kind by itself, each tick. What a touch, a hit, a pickup or a death means is left to main.lua: points, lives, winning and losing are always your code (TOUCH THINGS, HITS AND DEATHS, SCORE, WIN AND LOSE). A kind without a behavior stays where it is put until your code moves it.
@@ -2337,7 +2354,7 @@ In a game with a kit, a kind of thing may name a behavior: c.things.slime = { be
 \"walker\": walks to and fro, and turns round at walls and at the edge of a drop.
 \"hopper\": hops, to the left and to the right in turn.
 \"flyer\": flies up and down round the place it was put, and turns to face the hero.
-\"pickup\": stays where it was put, in the air too, and spins. Your code says what taking it gives.
+\"pickup\": stays where it was put, in the air too, and spins. Your code says what taking it gives. It makes no sound of its own: a kind's sound = \"NAME\" is heard when one of its things goes, as FIRST GAME's gem has sound = \"pickup\", the kit's own.
 \"platform\": moves to and fro and waits at each end; the hero rides on it. Your code may send it to one end to stay there (a lift).
 \"prop\": stands still and shows the frames your code names (a door, open or shut: FRAMES AND ANIMATION).
 \"crate\": the hero pushes it by walking into it. It falls over edges, and the hero can stand on it.
@@ -2642,6 +2659,7 @@ The outliner on the left: the frames, or the figure whole and its parts by what 
 The inspector on the right: the part chosen, the tools, the colors and the held color's material.
 # TOOLS
 ADD, ERASE and PAINT work on the voxel clicked; FILL paints the connected voxels of its color (Ctrl: all of it).
+DEEP PAINT (N) paints the voxel clicked and every voxel behind it, on through the model in a line; holes stay holes.
 BOX and SPHERE: drag a footprint on a face; + and - make it deeper while it is fresh. Alt: only where empty, Ctrl: cut.
 PICK (or Shift held) takes up a color. SYMMETRY mirrors every tool left to right.
 # SELECT
@@ -2711,7 +2729,7 @@ const ALL: &str = "REFERENCE";
 /// list shows them by, in its order (every topic once: test
 /// `every_topic_stands_under_one_heading`).
 pub(crate) const SHELVES: &[(&str, &[&str])] = &[
-    ("THE CODE", &["LUA IN TEN MINUTES", "THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
+    ("THE CODE", &["LUA IN TEN MINUTES", RED_LINE, "THE HANDLERS", "MOVE WITH THE ARROWS", "A BUTTON OF YOUR OWN", "REMEMBER THINGS", "YOUR OWN LUA FILES"]),
     ("THINGS AND RULES", &["WHAT THE KITS DO", "PICK THINGS UP", "CARRY ITEMS", "TOUCH THINGS", "HITS AND DEATHS", "TALK AND HOLD", "SCORE, WIN AND LOSE", "A THING THAT STOPS YOU", "TWO PLAYERS"]),
     ("LEVELS", &["BUILD THE LEVEL", "A LEVEL AS TEXT", "A ROOM OF PIECES", "LEVEL AFTER LEVEL", "DOORS WITH PROPS", "A DOOR THAT OPENS", "ROOMS THAT REMEMBER", "SAVE THE GAME", "YOUR OWN TITLE"]),
     ("SOUND AND MUSIC", &[PLAY_A_SOUND, "GO WITH THE MUSIC", "A CAR RADIO", "A DRUM MACHINE", "A SONG IN MML", "MUSIC THROUGH A WALL"]),
@@ -3092,7 +3110,11 @@ pub fn ui(ui: &mut egui::Ui, help: &mut Help, keys: bool) {
         ui.add_space(20.0);
         ui.vertical(|ui| {
             egui::ScrollArea::vertical().id_salt(("help", help.page)).auto_shrink([false, false]).content_margin(egui::Margin { right: 12, bottom: 14, ..egui::Margin::ZERO }).show(ui, |ui| match help.page {
-                Page::Lesson(i) => lesson(ui, &LESSONS[i]),
+                Page::Lesson(i) => {
+                    if lesson(ui, i) {
+                        help.page = Page::Lesson(i + 1);
+                    }
+                }
                 Page::Topic(i) => topic(ui, &TOPICS[i]),
                 Page::Reference => reference(ui),
             });
@@ -3100,10 +3122,12 @@ pub fn ui(ui: &mut egui::Ui, help: &mut Help, keys: bool) {
     });
 }
 
-/// A lesson of the course: what one will have, the steps numbered (a
+/// The course's lesson `i`: what one will have, the steps numbered (a
 /// change's text to find and to put each in a block to copy), what the
-/// new ideas mean, and its last line.
-fn lesson(ui: &mut egui::Ui, lesson: &Lesson) {
+/// new ideas mean, its last line, and NEXT LESSON to the next one (none
+/// after the last): whether that was pressed.
+fn lesson(ui: &mut egui::Ui, i: usize) -> bool {
+    let lesson: &Lesson = &LESSONS[i];
     ui.label(RichText::new(course::COURSE).small().color(QUIET));
     ui.label(RichText::new(lesson.title).color(ACCENT));
     ui.add_space(8.0);
@@ -3130,6 +3154,9 @@ fn lesson(ui: &mut egui::Ui, lesson: &Lesson) {
     }
     ui.add_space(20.0);
     ui.label(lesson.next);
+    let Some(next) = LESSONS.get(i + 1) else { return false };
+    ui.add_space(12.0);
+    ui.button(format!("NEXT LESSON: {}", next.title)).clicked()
 }
 
 /// A topic: its words (a line "# WORD" a heading), its lines for

@@ -57,7 +57,7 @@ fn open<G: Game>(dir: &Path, level: Option<&str>, block: Option<&str>, things: b
     if cfg.camera.rotates == crate::config::Rotates::Quarter && !off.is_empty() {
         ed.question = Some(off.iter().map(|t| t.called()).collect());
     }
-    ed.take_kinds(&cfg);
+    ed.take_kinds(&cfg, G::one_lane(&cfg));
     ed.pieces.world = cfg.world.clone();
     ed.pieces.free_turns = cfg.camera.rotates == crate::config::Rotates::Free;
     ed.game_light = cfg.light.clone();
@@ -72,6 +72,14 @@ fn open<G: Game>(dir: &Path, level: Option<&str>, block: Option<&str>, things: b
         view.block = View::new(&ed, &cfg).block;
     }
     Ok((ed, view, cfg))
+}
+
+/// The game's `conf.lua` read (`session::config`) and whether its kit
+/// moves everything in one lane (`Game::one_lane`).
+fn read_conf<G: Game>(dir: &Path) -> Result<(crate::config::GameConfig, bool)> {
+    let cfg = crate::session::config::<G>(dir)?;
+    let one_lane = G::one_lane(&cfg);
+    Ok((cfg, one_lane))
 }
 
 /// Opens the editor on the model `file` of the game in `dir`.
@@ -285,6 +293,78 @@ mod tests {
         // A conf.lua that does not read: the kinds as they were.
         later(&mut win, "  c.things.heart = {\n");
         assert_eq!(win.ed.kinds, vec!["heart".to_string(), "walker".to_string()]);
+    }
+
+    /// In a game whose kit moves everything in one lane (the jump & run
+    /// kit's), THINGS' ADD sets a thing of a kind in the lane of the thing
+    /// that becomes the player (else of the first thing of a kind, else
+    /// the start level's), wherever the mouse meets the level: on the top
+    /// of a back wall, on the floor of the back row, over empty space
+    /// where the ray crosses the lane; MOVE keeps it there. A game without
+    /// such a kit sets it in the row the mouse met, as ever.
+    #[test]
+    fn a_thing_of_a_kind_lands_and_stays_in_the_heros_lane() {
+        use glam::Vec3;
+        // The template FIRST GAME, and a second level of a floor alone.
+        let dir = crate::scratch::Scratch::new("editor-lane");
+        fn copy(from: &Path, to: &Path) {
+            std::fs::create_dir_all(to).unwrap();
+            for e in std::fs::read_dir(from).unwrap().flatten() {
+                match e.path().is_dir() {
+                    true => copy(&e.path(), &to.join(e.file_name())),
+                    false => _ = std::fs::copy(e.path(), to.join(e.file_name())).unwrap(),
+                }
+            }
+        }
+        copy(&Path::new(env!("CARGO_MANIFEST_DIR")).join("templates/first"), &dir);
+        let empty = format!("{}\n", ".".repeat(20)).repeat(7);
+        let floor = format!("{empty}{}\n", "s".repeat(20));
+        let hall = format!("format = \"voxcade level 1\"\nblock = 10\nsize = [20, 2, 8]\nview = \"front\"\n\n[blocks]\nstone = \"solid\"\n\n[legend]\ns = \"stone\"\n\n[cells]\nlayers = \"\"\"\n{floor}\n{floor}\"\"\"\n");
+        std::fs::write(dir.join("levels/02_hall.toml"), hall).unwrap();
+        let cfg = crate::session::config::<crate::Voxcade>(&dir).unwrap();
+        let down = |x: i32, y: i32| (Vec3::new(x as f32 + 0.5, y as f32 + 0.5, 300.0), Vec3::NEG_Z);
+        let aim = |ed: &Editor, (origin, dir): (Vec3, Vec3)| {
+            let shown = Shown::new(ed).unwrap();
+            view::things_along(ed, &shown.world, &Figures::load(&ed.dir, &cfg), origin, dir).0
+        };
+        let add = |ed: &mut Editor, kind: &str, ray: (Vec3, Vec3)| {
+            ed.hold_kind(ed.kinds.iter().position(|k| k == kind).unwrap());
+            ed.choose(Tool::Add);
+            let spot = aim(ed, ray);
+            ed.press_thing(spot, None);
+            ed.release();
+            ed.level.things.last().unwrap().at
+        };
+        // The first room: its hero stands at y 5, the wall behind it the
+        // back row's front (y 10 to 12), eight blocks high.
+        let (mut room, ..) = open::<crate::Voxcade>(&dir, Some("levels/01_room.toml"), None, true).unwrap();
+        assert!(room.pieces.one_lane);
+        assert_eq!(add(&mut room, "gem", (Vec3::new(70.5, -60.0, 30.5), Vec3::Y)), [70, 5, 30], "on the back wall's face: in the hero's lane");
+        assert_eq!(add(&mut room, "gem", down(60, 11)), [60, 5, 80], "on the back wall's top: in the hero's lane, not the back row's");
+        // A new level, only a floor: the lane is the start level's until a
+        // thing stands in it, then its own.
+        let (mut hall, ..) = open::<crate::Voxcade>(&dir, Some("levels/02_hall.toml"), None, true).unwrap();
+        assert_eq!(hall.pieces.start_lane, Some(5));
+        assert_eq!(add(&mut hall, "hero", down(25, 15)), [25, 5, 10], "on the floor's top in the back row: in the start level's lane");
+        let over = (Vec3::new(80.5, -60.0, 30.5), Vec3::Y);
+        assert_eq!(add(&mut hall, "gem", over), [80, 5, 30], "over empty space: where the ray crosses the lane");
+        // MOVE: dragged over the back row, it stays in the lane.
+        hall.choose(Tool::Move);
+        let gem = hall.level.things.len() - 1;
+        hall.press_thing(None, Some(gem));
+        let spot = aim(&hall, down(130, 15));
+        hall.drag_thing(spot);
+        hall.release();
+        assert_eq!(hall.level.things[gem].at, [130, 5, 10], "a MOVE drag keeps the lane");
+        assert_eq!(crate::grid::GridLevel::read(&dir.join("levels/02_hall.toml")).unwrap().things.iter().map(|t| t.at).collect::<Vec<_>>(), vec![[25, 5, 10], [130, 5, 10]], "written so, each step one");
+        assert_eq!(hall.steps(), 3);
+        // A game without the kit: the row the mouse met, nothing over empty
+        // space.
+        std::fs::write(dir.join("conf.lua"), "function conf(c)\n  c.world.blocks = { file = \"levels/01_room.toml\" }\n  c.things.gem = { model = \"gem.vvx\" }\nend\n").unwrap();
+        let (mut plain, ..) = open::<crate::Voxcade>(&dir, Some("levels/02_hall.toml"), None, true).unwrap();
+        assert!(!plain.pieces.one_lane);
+        assert_eq!(add(&mut plain, "gem", down(60, 15)), [60, 15, 10], "the back row's middle");
+        assert_eq!(aim(&plain, over), None, "over empty space: nothing");
     }
 
     /// A level turned off the grid in a game on the grid asks before it

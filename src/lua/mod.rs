@@ -529,6 +529,10 @@ impl<K: Kit> Game for LuaGame<K> {
         actions
     }
 
+    fn one_lane(cfg: &GameConfig) -> bool {
+        with::<K>(cfg) && K::sees_from_the_side(cfg)
+    }
+
     fn default_keys(cfg: &GameConfig) -> Bindings {
         let mut keys = cfg.keys.clone();
         if with::<K>(cfg) {
