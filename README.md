@@ -319,7 +319,6 @@ opens the launcher, which also fetches new versions (`src/update.rs`).
 | `games/`, `templates/`, `examples/` | The games, the templates new games begin from, the game in Rust |
 | `tools/`, `music/` | Generators for models and levels, music tools, the song library |
 | `docs/` | The concept, the engine, the game model, the IDE, levels of blocks, BunnyFarm's design |
-| `.claude/skills/` | How an agent makes games, models, music and checks a change here |
 
 ## Credits
 

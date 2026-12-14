@@ -1,6 +1,8 @@
 //! The documentation names files, tests and commands; a name that no longer
-//! exists is drift. Every backticked `src/...` path in CLAUDE.md, README.md, CONTRIBUTING.md, `docs/*.md` and the skills must
-//! exist, and every `mml-engine/src/...` path in the crate `mml-engine`
+//! exists is drift. Every backticked `src/...` path in README.md,
+//! CONTRIBUTING.md and `docs/*.md` must exist (and in the maintainer's own
+//! notes, CLAUDE.md and the skills, where a checkout has them: the
+//! repository does not), and every `mml-engine/src/...` path in the crate `mml-engine`
 //! (the music, found by `cargo metadata`); every test named after the word
 //! "test" or "tests" (a list joined by commas or "and") must be a `fn`
 //! somewhere under `src/`, `tests/` or `examples/`, or under the crate's
@@ -34,13 +36,14 @@ fn engine_root() -> PathBuf {
 }
 
 fn documents() -> Vec<(String, String)> {
-    let mut names = vec![PathBuf::from(ROOT).join("CLAUDE.md")];
+    let notes = PathBuf::from(ROOT).join("CLAUDE.md");
+    let mut names: Vec<PathBuf> = notes.exists().then_some(notes).into_iter().collect();
     let mut docs: Vec<_> = std::fs::read_dir(Path::new(ROOT).join("docs")).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "md")).collect();
     docs.sort();
     names.extend(docs);
     names.push(PathBuf::from(ROOT).join("README.md"));
     names.push(PathBuf::from(ROOT).join("CONTRIBUTING.md"));
-    let mut skills: Vec<_> = std::fs::read_dir(Path::new(ROOT).join(".claude/skills")).unwrap().flatten().map(|e| e.path().join("SKILL.md")).filter(|p| p.exists()).collect();
+    let mut skills: Vec<_> = std::fs::read_dir(Path::new(ROOT).join(".claude/skills")).into_iter().flatten().flatten().map(|e| e.path().join("SKILL.md")).filter(|p| p.exists()).collect();
     skills.sort();
     names.extend(skills);
     names.into_iter().map(|p| (p.strip_prefix(ROOT).unwrap().display().to_string(), std::fs::read_to_string(&p).unwrap())).collect()

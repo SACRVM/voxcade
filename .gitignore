@@ -1,12 +1,5 @@
 /target
 /shots
-.firepit/inbox/
-.firepit/runs/
-.firepit/knowledge.db*
-!.firepit/config.json
-.claude/settings.local.json
-.claude/*.lock
-.claude/agent-memory/
 __pycache__/
 builds/
 
@@ -14,10 +7,14 @@ builds/
 # Reports and research notes: this machine only.
 reports/
 research_notes/
-.claude/launch.json
 games/*/shots/
 games/*/.mcp.json
-.firepit/knowledge-pinned.md
 .mcp.json
-.claude/worktrees/
 target-work/
+
+# The maintainer's own working notes and tools, on this machine only: the
+# rules for contributors are in CONTRIBUTING.md.
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.firepit/

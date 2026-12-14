@@ -13,9 +13,7 @@ translations of the menus, docs.
   in it needs a reason there.
 ## The rules that matter
 
-These are the ones a change most often breaks. `CLAUDE.md` holds every
-rule with its reason, as the maintainer and his agent keep them; it is
-long, read the part about what you change.
+These are the ones a change most often breaks.
 
 - **The simulation is deterministic, on every system.** In `src/sim/`,
   the kits (`src/shooter/`, `src/platformer/`) and `src/lua/`: a fixed
