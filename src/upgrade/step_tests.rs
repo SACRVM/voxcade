@@ -166,6 +166,13 @@ fn old_games() -> Vec<(&'static str, crate::scratch::Scratch)> {
             }),
         ),
         (
+            "noise as it sounded",
+            game("step-noise", &|d| {
+                put(d, "conf.lua", &conf(""));
+                put(d, "music/beat.mml", "#tempo 120\n@hat noise decay=0.05 ; closed\n@lead square\nA: @hat c4\nB: @lead c4\n");
+            }),
+        ),
+        (
             "the camera across a corner",
             game("step-corner", &|d| {
                 put(d, "conf.lua", &conf("  c.camera.yaw = 45\n  c.camera.hold = { 200 }\n"));
@@ -277,7 +284,7 @@ fn a_game_of_this_version_listing_models_is_brought_over() {
         put(d, "main.lua", "function on_world_start() end\n");
     });
     let Standing::Older { made: Some(_), steps } = standing(&dir).unwrap() else { panic!("not older") };
-    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["no list of models", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "the camera across a corner", "a block's frames are its variants", "the level c.world.blocks names"]);
+    assert_eq!(steps.iter().map(|s| s.name).collect::<Vec<_>>(), ["no list of models", "lamps stopped by walls", "colors from 0 to 255", "names of 0.7", "music from the code", "kinds facing their way", "the title's song named", "see-through colors on the HUD", "key and button names checked", "ducking asked for", "noise as it sounded", "the camera across a corner", "a block's frames are its variants", "the level c.world.blocks names"]);
     assert!(steps[1].would.is_empty(), "no lamps to speak of");
     let e = opens(&dir).unwrap_err().to_string();
     assert!(e.contains("made for Voxcade 0.6.0"), "{e}");

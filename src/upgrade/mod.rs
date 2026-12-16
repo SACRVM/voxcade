@@ -61,6 +61,7 @@ const STEPS: &[Step] = &[
     Step { since: "0.7.0", name: "see-through colors on the HUD", plan: see_through::plan, apply: see_through::plan, left: None, joins: None },
     Step { since: "0.7.0", name: "key and button names checked", plan: bindings::plan, apply: bindings::plan, left: None, joins: None },
     Step { since: "0.7.5", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
+    Step { since: "0.7.5", name: "noise as it sounded", plan: noise::plan, apply: noise::apply, left: None, joins: None },
     Step { since: "0.7.5", name: "the camera across a corner", plan: corner::plan, apply: corner::plan, left: None, joins: None },
     Step { since: "0.7.5", name: "a block's frames are its variants", plan: variants::plan, apply: variants::plan, left: None, joins: None },
     Step { since: "0.7.5", name: "the level c.world.blocks names", plan: blocks_file::plan, apply: blocks_file::plan, left: None, joins: None },
@@ -533,6 +534,9 @@ mod bindings;
 /// Step 0.7.5: an instrument ducks under a sidechain only where it says
 /// `duck=` (unset 0, was 1): `duck=1` written where one ducked unasked.
 mod duck;
+/// Step 0.7.5: noise without `freq` is white (it was held at the note's
+/// pitch): `pitched=yes` written where a noise says neither.
+mod noise;
 /// Step 0.7.5: a game's camera across a corner (`c.camera.yaw` off the
 /// quarter turns): things at rest face it, the hold is the screen's;
 /// notes only.
