@@ -115,6 +115,75 @@ impl Reading {
     }
 }
 
+/// Global names a script read that nothing set (`HAERTS` for `HEARTS`):
+/// Lua reads them as nil and says nothing, so the engine says it once for
+/// each name and place, a hint only (nothing of a run hears of it). Only
+/// a read that misses every global comes here: base's own `__index`, past
+/// the game's and the sandbox's names. While the game starts (before its
+/// globals freeze) a name may yet be set: those reads wait and are said
+/// at the freeze for the names still unset; after it nothing can be set,
+/// so a read is said at once.
+#[derive(Default)]
+pub struct Unset {
+    /// The globals are frozen: what is read now stays unset.
+    frozen: bool,
+    /// The names the game set (its globals at the freeze), every name a
+    /// script is given and the names its code gives (a local's too): those
+    /// the nearest is looked for among.
+    known: Vec<String>,
+    /// The names `main.lua` and the files it requires give (`lex::own_names`).
+    code: Vec<String>,
+    /// Reads while the game starts, as (place, name), in order.
+    waiting: Vec<(String, String)>,
+    told: std::collections::BTreeSet<(String, String)>,
+    /// What is to be said, taken by `LuaGame::notices`.
+    pub said: Vec<String>,
+}
+
+/// The names Lua 5.4 gives a script of its own: never a misspelling of
+/// the game's, though the sandbox leaves some out (`ABSENT` says why).
+const LUA_NAMES: [&str; 31] = [
+    "_G", "_VERSION", "assert", "collectgarbage", "coroutine", "debug", "dofile", "error", "getmetatable", "io", "ipairs", "load", "loadfile", "loadstring", "math", "next",
+    "os", "package", "pairs", "pcall", "print", "rawequal", "rawget", "rawlen", "rawset", "require", "select", "setmetatable", "string", "table", "tonumber",
+];
+const LUA_MORE_NAMES: [&str; 5] = ["tostring", "type", "utf8", "warn", "xpcall"];
+
+impl Unset {
+    /// `name` read at `place` and set nowhere: said once.
+    fn tell(&mut self, place: String, name: String) {
+        if !self.told.insert((place.clone(), name.clone())) {
+            return;
+        }
+        // Letters' case aside (`Hearts` for `HEARTS`); within one letter
+        // for a short name, two for a longer one.
+        let lower = name.to_lowercase();
+        let lowered: Vec<(String, &str)> = self.known.iter().filter(|k| **k != name).map(|k| (k.to_lowercase(), k.as_str())).collect();
+        let near = super::checks::nearest(&lower, lowered.iter().map(|(l, k)| (l.as_str(), *k)), |n| if n.chars().count() <= 4 { 1 } else { 2 });
+        self.said.push(match near {
+            Some(near) => format!("{place}: {name} is read but never set; did you mean {near}?"),
+            None => format!("{place}: {name} is read but never set (it is always nil)"),
+        });
+    }
+}
+
+/// Where a global read that missed was made: the script's line (`main.lua:13`)
+/// when a script's own code read it, directly or through the frozen
+/// globals' `__index` (the prelude's); None when the engine read it.
+fn reading_place(lua: &Lua) -> Option<String> {
+    let mut through_prelude = false;
+    for level in 0..4 {
+        let frame = lua.inspect_stack(level, |d| (d.source().short_src.map(|s| s.to_string()), d.current_line()))?;
+        match frame {
+            // The callback's own frame.
+            (Some(src), _) if level == 0 && src.starts_with('[') => continue,
+            (Some(src), _) if src == "prelude" && !through_prelude => through_prelude = true,
+            (Some(src), Some(line)) if !src.starts_with('[') && src != "prelude" && !src.starts_with("__mlua") => return Some(format!("{src}:{line}")),
+            _ => return None,
+        }
+    }
+    None
+}
+
 pub struct Sandbox {
     pub lua: Lua,
     /// The safe functions and libraries scripts see.
@@ -125,6 +194,8 @@ pub struct Sandbox {
     /// What the script printed since last asked (the IDE's OUTPUT), the
     /// newest `PRINTED` lines.
     pub printed: Rc<RefCell<std::collections::VecDeque<String>>>,
+    /// Global names read but never set (`Unset`).
+    pub unset: Rc<RefCell<Unset>>,
 }
 
 /// How many printed lines wait to be asked for.
@@ -230,8 +301,32 @@ impl Sandbox {
         lua.set_named_registry_value("voxcade.read", lua.create_function(move |lua, name: String| read(lua, &mut files.borrow_mut(), &name))?)?;
         base.raw_set("read", lua.create_function(|_, _: mlua::MultiValue| -> mlua::Result<()> { Err(mlua::Error::runtime("read(name) is world:read(name) now")) })?)?;
         let files = reading.clone();
-        base.raw_set("require", lua.create_function(move |lua, name: String| require(lua, &files, &name))?)?;
-        Ok(Self { lua, base, tools, budget, reading, printed })
+        let unset = Rc::new(RefCell::new(Unset::default()));
+        let names = unset.clone();
+        base.raw_set("require", lua.create_function(move |lua, name: String| require(lua, &files, &names, &name))?)?;
+        // A read that misses every name: past the game's globals and
+        // base's, so a read that finds one costs nothing more.
+        let heard = unset.clone();
+        let named: std::collections::BTreeSet<&str> = super::api::OBJECTS.iter().filter(|o| o.global).map(|o| o.of).chain(LUA_NAMES).chain(LUA_MORE_NAMES).collect();
+        let missed = lua.create_function(move |lua, (_, key): (Value, Value)| {
+            if let Value::String(name) = key
+                && let Ok(name) = name.to_str()
+                && !named.contains(&*name)
+                && let Some(place) = reading_place(lua)
+            {
+                let mut unset = heard.borrow_mut();
+                if unset.frozen {
+                    unset.tell(place, name.to_string());
+                } else if !unset.waiting.iter().any(|(p, n)| *p == place && *n == *name) {
+                    unset.waiting.push((place, name.to_string()));
+                }
+            }
+            Ok(Value::Nil)
+        })?;
+        let meta = lua.create_table()?;
+        meta.raw_set("__index", missed)?;
+        base.set_metatable(Some(meta))?;
+        Ok(Self { lua, base, tools, budget, reading, printed, unset })
     }
 
     /// Runs a script (its text, by its file name) in a fresh environment
@@ -245,6 +340,12 @@ impl Sandbox {
         meta.raw_set("__newindex", self.tools.raw_get::<Function>("set_global")?)?;
         env.set_metatable(Some(meta))?;
         self.reading.borrow_mut().env = Some(env.clone());
+        {
+            let mut unset = self.unset.borrow_mut();
+            unset.frozen = false;
+            unset.waiting.clear();
+            unset.code = super::lex::own_names(src);
+        }
         self.start("the start", START_BUDGET);
         self.spent(self.lua.load(src).set_name(format!("@{file}")).set_environment(env.clone()).exec().map_err(script_error))?;
         Ok(env)
@@ -269,7 +370,24 @@ impl Sandbox {
     /// on); returns the table that keeps them.
     pub fn freeze(&self, env: &Table) -> Result<Table> {
         let freeze: Function = self.tools.raw_get("freeze")?;
-        Ok(freeze.call((env.clone(), self.base.clone()))?)
+        let kept: Table = freeze.call((env.clone(), self.base.clone()))?;
+        // The names read while the game started that it never set.
+        let set: Vec<String> = kept.pairs::<Value, Value>().filter_map(|p| match p {
+            Ok((Value::String(k), _)) => k.to_str().ok().map(|k| k.to_string()),
+            _ => None,
+        }).collect();
+        let mut unset = self.unset.borrow_mut();
+        let code = std::mem::take(&mut unset.code);
+        unset.known = set.iter().cloned().chain(code).chain(self.given_names()).chain(super::api::OBJECTS.iter().filter(|o| o.global).map(|o| o.of.to_string())).collect();
+        unset.known.sort();
+        unset.known.dedup();
+        unset.frozen = true;
+        for (place, name) in std::mem::take(&mut unset.waiting) {
+            if !set.contains(&name) {
+                unset.tell(place, name);
+            }
+        }
+        Ok(kept)
     }
 
     /// Calls a script's function with a fresh budget; `what` names the call
@@ -421,7 +539,7 @@ fn read(lua: &Lua, files: &mut Reading, name: &str) -> mlua::Result<mlua::LuaStr
 /// `require(name)`: the game's Lua file `name.lua` (dots between folders:
 /// `lang.de` is `lang/de.lua`), run once in the game's environment while
 /// it starts; what it gives back (true if nothing), the same every time.
-fn require(lua: &Lua, files: &Rc<RefCell<Reading>>, name: &str) -> mlua::Result<Value> {
+fn require(lua: &Lua, files: &Rc<RefCell<Reading>>, unset: &RefCell<Unset>, name: &str) -> mlua::Result<Value> {
     let fail = |what: String| Err(mlua::Error::runtime(format!("require(\"{name}\"): {what}")));
     let (game, env, path) = {
         let reading = files.borrow();
@@ -452,6 +570,7 @@ fn require(lua: &Lua, files: &Rc<RefCell<Reading>>, name: &str) -> mlua::Result<
     let tokens = super::lex::tokens(&path, &src).map_err(|e| mlua::Error::runtime(format!("{e:#}")))?;
     let (music, daylight) = (super::lex::names(&src, &["music", "on_beat"]), super::lex::names(&src, &["daylight"]));
     let camera = super::lex::calls(&src, "camera");
+    unset.borrow_mut().code.extend(super::lex::own_names(&src));
     files.borrow_mut().loading.push(name.to_string());
     // No borrow while it runs: it may read and require in turn.
     let ran = lua.load(&src).set_name(format!("@{path}")).set_environment(env).call::<Value>(());

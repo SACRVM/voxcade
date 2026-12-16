@@ -40,6 +40,22 @@ pub fn names(src: &str, words: &[&str]) -> bool {
     spans(src).iter().any(|s| s.kind == Kind::Name && words.contains(&&src[s.range.clone()]))
 }
 
+/// The names the code gives (globals, locals, parameters, functions), each
+/// once in the order first written; a field's (`b.kind`, `t:walk`) not.
+pub fn own_names(src: &str) -> Vec<String> {
+    let spans: Vec<Span> = spans(src).into_iter().filter(|s| s.kind != Kind::Comment).collect();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out: Vec<String> = Vec::new();
+    for (i, s) in spans.iter().enumerate() {
+        let field = i > 0 && spans[i - 1].kind == Kind::Symbol && matches!(&src[spans[i - 1].range.clone()], "." | ":");
+        let name = &src[s.range.clone()];
+        if s.kind == Kind::Name && !field && seen.insert(name) {
+            out.push(name.to_string());
+        }
+    }
+    out
+}
+
 /// Whether the code calls a method `name` (`frame:camera(...)`, or
 /// `frame.camera(frame, ...)`), not in a string or a comment; a field of
 /// that name (`level.camera:follow`) is no call.

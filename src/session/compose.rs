@@ -198,12 +198,15 @@ impl<G: Game> Session<G> {
     }
 
     /// What pictures went past since last asked (lights dropped and the
-    /// like), each limit said once: `shot` prints it, `inspect` lists it
-    /// under "warnings", the IDE's PLAY puts it in OUTPUT.
+    /// like), each limit said once, and what the game's data and code made
+    /// the engine say (a global read but never set, `Game::notices`):
+    /// `shot` prints it, `inspect` lists it under "warnings", the IDE's
+    /// PLAY puts it in OUTPUT.
     pub fn warnings(&mut self) -> Vec<String> {
         let mut limits = self.limits.borrow_mut();
-        // What the game's data made the engine say, each text once.
-        for text in std::mem::take(&mut self.game.sim_mut().warnings) {
+        // What the game's data and code made the engine say, each text once.
+        let notices = self.game.notices();
+        for text in std::mem::take(&mut self.game.sim_mut().warnings).into_iter().chain(notices) {
             if limits.said.insert(text.clone()) {
                 limits.new.push(text);
             }

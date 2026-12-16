@@ -727,6 +727,13 @@ held, as dialogue and shops always were; light is the picture's, so
   fingerprint (as tokens) and for hot reload (saving any of them swaps the
   functions, the states stay), and `check`'s guard names a local of any
   of them that keeps state.
+- **A global read but never set.** Lua reads it as nil and says nothing
+  (`HAERTS` where `HEARTS` was meant); the engine says it once for each
+  name and place, with the name the code or the API has nearly so
+  (`main.lua:13: HAERTS is read but never set; did you mean HEARTS?`), as
+  a warning (`shot`, `inspect`, OUTPUT), never a mistake: the value stays
+  nil, the run the same (`sandbox::Unset`). A name the start reads before
+  it sets it (`if not CACHE then CACHE = {} end`) is no such read.
 - **Letters.** The pixel font has lower case (descenders a row or
   two below the line), the letters of German and French with their
   accents (ä ö ü ß à â ç è é ê ë î ï ô û ù œ and the capitals), and a few

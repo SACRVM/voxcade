@@ -37,6 +37,7 @@ mod seats;
 mod start;
 mod states;
 pub(crate) mod title;
+mod unset;
 
 use std::path::{Path, PathBuf};
 

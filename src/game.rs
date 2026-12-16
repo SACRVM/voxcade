@@ -623,6 +623,13 @@ pub trait Game: Sized + 'static {
         Vec::new()
     }
 
+    /// What its code did that its maker should hear of since last asked
+    /// (a Lua game: a global read but never set), for `Session::warnings`;
+    /// only said, in no hash, replay or snapshot.
+    fn notices(&mut self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// Its things and state as JSON for tools (`voxcade inspect`, the MCP
     /// tool `things`); nothing by default.
     fn inspect(&self) -> serde_json::Value {

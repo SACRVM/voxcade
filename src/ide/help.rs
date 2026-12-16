@@ -2340,7 +2340,7 @@ A single = sets a value and never asks. To ask whether two values are the same, 
 main.lua:13: player.state.hp: a whole number, not nil
 A name that was never given a value is nil, and nil is no number. A name misspelled on that line is the usual cause: here HAERTS, where HEARTS was meant. Where Lua says the name it could not find (a global, or a field of a state), the red line names it, and the name you may have meant where one is near.
 # A NAME MISSPELLED THAT SAYS NOTHING
-A misspelled name is often no mistake to Lua: it is nil, and the code goes on with nil. if b.knd == \"gem\" then is never true, because b.knd is nil, so the gems stop counting and no red line comes. When something does nothing, look for a name written two ways. print(x) writes a value into OUTPUT, to see what it is.",
+A misspelled name is often no mistake to Lua: it is nil, and the code goes on with nil. if b.knd == \"gem\" then is never true, because b.knd is nil, so the gems stop counting and no red line comes. A global name read but never set, HAERTS where only HEARTS was set, is named in OUTPUT all the same, with its line and the name you may have meant; a field such as b.knd is not. When something does nothing, look for a name written two ways. print(x) writes a value into OUTPUT, to see what it is.",
         conf: "",
         files: &[],
         code: "",
@@ -3378,6 +3378,8 @@ mod tests {
                     let _ = game.compose(0.0, 16.0 / 9.0, crate::session::Scene::Play, None);
                 }
                 assert!(game.trouble().is_none(), "{}: {:?}", topic.title, game.trouble());
+                let unset: Vec<String> = game.warnings().into_iter().filter(|w| w.contains("is read but never set")).collect();
+                assert!(unset.is_empty(), "{}: {unset:?}", topic.title);
             }
             // Its scenarios, each begun and played a while.
             for (name, _) in topic.files {
@@ -3389,6 +3391,8 @@ mod tests {
                     let _ = game.compose(0.0, 16.0 / 9.0, crate::session::Scene::Play, None);
                 }
                 assert!(game.trouble().is_none(), "{}: {scenario}: {:?}", topic.title, game.trouble());
+                let unset: Vec<String> = game.warnings().into_iter().filter(|w| w.contains("is read but never set")).collect();
+                assert!(unset.is_empty(), "{}: {scenario}: {unset:?}", topic.title);
             }
             let _ = std::fs::remove_dir_all(&dir);
         }

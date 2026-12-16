@@ -884,6 +884,11 @@ impl<K: Kit> Game for LuaGame<K> {
         self.sandbox.printed.borrow_mut().drain(..).collect()
     }
 
+    /// The global names its scripts read and never set (`sandbox::Unset`).
+    fn notices(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.sandbox.unset.borrow_mut().said)
+    }
+
     /// The things (where, kind, state with hit points), `world.state`,
     /// `level.state` and `player.state` (with the engine's keys). A state
     /// that is no plain data stops the game, as it would at the next check.
