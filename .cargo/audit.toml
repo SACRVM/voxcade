@@ -1,0 +1,13 @@
+# cargo audit's settings (the Audit workflow, .github/workflows/audit.yml).
+# Ignored: advisories that say a crate is unmaintained, with no
+# vulnerability and no fixed version to move to. Look again when the
+# crate that pulls one in changes.
+[advisories]
+ignore = [
+    # chrono is unmaintained; it comes through trash (the IDE's DELETE,
+    # the system's trash) and, on Windows, iroh's netwatch (wmi).
+    "RUSTSEC-2026-0543",
+    # paste is no longer maintained; a proc macro at build time only,
+    # through iroh (netwatch's netlink-packet-core, on Linux).
+    "RUSTSEC-2024-0436",
+]

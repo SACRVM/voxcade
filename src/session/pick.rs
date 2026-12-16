@@ -600,8 +600,10 @@ mod tests {
     /// level's land (`big_figure_game`: 512 by 310 voxels, 387,000 of
     /// them): a grid of 64 by 36 pointers over the picture, the things met
     /// by the walk and by trying every voxel, and whole answers (`point`)
-    /// over a key; said, and the walk kept under 300 voxels tried and 40 µs
-    /// a pointer on average.
+    /// over a key; said, and the walk kept under 300 voxels tried and 20
+    /// times as quick as trying every voxel on the same machine (here about
+    /// 280 times, 167 on the CI's slower runner, where 40 µs a pointer
+    /// failed: a time of its own says nothing of another machine).
     #[test]
     fn a_pointer_on_a_big_figure_is_answered_quickly() {
         let board = big_figure_game();
@@ -645,7 +647,7 @@ mod tests {
         let part = p.level.as_ref().and_then(|m| m.part.clone());
         println!("board, the walk over {part:?}: {over:.1} µs and {} voxels tried a pointer", (TRIED.with(|n| n.get()) - tried) / 100);
         assert_eq!(part.as_deref(), Some("key_2"));
-        assert!(each[0] < 40.0, "{:.1} µs a pointer", each[0]);
+        assert!(each[0] * 20.0 < each[1], "the walk {:.1} µs a pointer, every voxel {:.1} µs", each[0], each[1]);
     }
 
     /// What a pointer costs to answer on a big scene: the Bench (a map of

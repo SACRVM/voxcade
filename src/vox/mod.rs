@@ -973,40 +973,60 @@ mod tests {
     /// it, every tenth a mark held a voxel over it, touching nothing) is
     /// read, and a game holding it in its level loads, in a time that
     /// grows with its voxels: it took 3.4 s to read when every mark asked
-    /// every voxel of the case for the nearest, under 100 ms now.
+    /// every voxel of the case for the nearest, under 100 ms now. Measured
+    /// against the case alone as a model of one frame, read and loaded the
+    /// same way on the same machine, the best of two each (a slow or busy
+    /// machine is slow for both; milliseconds failed on the CI's runner):
+    /// the figure within 20 times its time (here about 6 and 3), where the
+    /// marks asking every voxel took some 300.
     #[test]
     fn a_big_figure_of_parts_loads_quickly() {
         use crate::game::Game as _;
         let (width, depth, parts) = (512, 300, 200);
         let (px, py) = (width / 2, depth / 2);
         let part = |name: &str, at: (i32, i32, i32), layers: &str| format!("[[part]]\nname = \"{name}\"\nat = [{}, {}, {}]\nlayers = \"\"\"\n{layers}\"\"\"\n\n", at.0 - px, at.1 - py, at.2);
-        let mut text = format!("format = \"voxcade voxel 1\"\nsize = [{width}, {depth}, 30]\n\n[palette]\na = \"#34343a\"\nb = \"#d6d4cc\"\nc = \"#c8382a\"\n\n");
+        let head = format!("format = \"voxcade voxel 1\"\nsize = [{width}, {depth}, 30]\n\n[palette]\na = \"#34343a\"\nb = \"#d6d4cc\"\nc = \"#c8382a\"\n\n");
         // The case: a tray, its floor two voxels thick, its rim 24 high.
         let (full, rim) = ("a".repeat(width as usize), format!("aa{}aa", ".".repeat(width as usize - 4)));
-        text += &part("case", (0, 0, 0), &format!("{full} *{depth}\n*2\n\n{full} *2\n{rim} *{}\n{full} *2\n*22\n", depth - 4));
+        let case = format!("{full} *{depth}\n*2\n\n{full} *2\n{rim} *{}\n{full} *2\n*22\n", depth - 4);
+        let mut text = head.clone() + &part("case", (0, 0, 0), &case);
         let cols = 18;
         for i in 0..parts {
             let (x, y) = (2 + (i % cols) * (width - 12) / cols, 6 + (i / cols) * (depth - 12) / ((parts + cols - 1) / cols));
             text += &if i % 10 == 9 { part(&format!("mark_{i}"), (x, y, 3), &format!("{} *8\n", "c".repeat(8))) } else { part(&format!("button_{i}"), (x, y, 2), &format!("{} *6\n*3\n", "b".repeat(6))) };
         }
-        let started = std::time::Instant::now();
-        let model = crate::vvx::read(&text).unwrap();
-        let read = started.elapsed().as_secs_f64() * 1000.0;
+        // The case alone, a model of one frame: the measure.
+        let plain = format!("{head}[[frame]]\nlayers = \"\"\"\n{case}\"\"\"\n");
+        let timed = |f: &mut dyn FnMut()| {
+            (0..2).map(|_| {
+                let started = std::time::Instant::now();
+                f();
+                started.elapsed().as_secs_f64() * 1000.0
+            }).fold(f64::INFINITY, f64::min)
+        };
+        let mut model = None;
+        let read = timed(&mut || model = Some(crate::vvx::read(&text).unwrap()));
+        let read_plain = timed(&mut || drop(crate::vvx::read(&plain).unwrap()));
+        let model = model.unwrap();
         assert_eq!(model.parts.len(), parts as usize + 1);
         let marks = model.parts.iter().filter(|p| p.name.starts_with("mark")).collect::<Vec<_>>();
         assert!(marks.len() == 20 && marks.iter().all(|p| p.parent == Some(0) && matches!(p.hung, Hung::Nearest { .. })), "the marks hang on the case by their nearest voxels");
-        let dir = crate::scratch::Scratch::new("big-figure");
-        std::fs::create_dir_all(dir.join("levels")).unwrap();
-        std::fs::write(dir.join("machine.vvx"), &text).unwrap();
-        std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\n  c.world.size = nil\nend\n", env!("CARGO_PKG_VERSION"))).unwrap();
-        std::fs::write(dir.join("main.lua"), "function on_level_start() end\n").unwrap();
-        std::fs::write(dir.join("levels/room.toml"), "format = \"voxcade level 1\"\nsize = [580, 340, 40]\n\n[[thing]]\nname = \"machine\"\nmodel = \"machine.vvx\"\nat = [290, 170, 1]\n\n[[place]]\nname = \"start\"\nat = [290, 156, 1]\n").unwrap();
-        let started = std::time::Instant::now();
-        let game = crate::session::Session::<crate::Voxcade>::load(&dir).unwrap();
-        let loaded = started.elapsed().as_secs_f64() * 1000.0;
-        assert!(game.game.halted().is_none());
-        println!("a figure of {} parts, {} voxels: read in {read:.1} ms, its game loaded in {loaded:.1} ms", model.parts.len(), model.frames[0].len());
-        assert!(read < 600.0 && loaded < 1200.0, "read in {read:.1} ms, loaded in {loaded:.1} ms");
+        let game_of = |name: &str, text: &str| {
+            let dir = crate::scratch::Scratch::new(name);
+            std::fs::create_dir_all(dir.join("levels")).unwrap();
+            std::fs::write(dir.join("machine.vvx"), text).unwrap();
+            std::fs::write(dir.join("conf.lua"), format!("function conf(c)\n  c.voxcade = \"{}\"\n  c.world.size = nil\nend\n", env!("CARGO_PKG_VERSION"))).unwrap();
+            std::fs::write(dir.join("main.lua"), "function on_level_start() end\n").unwrap();
+            std::fs::write(dir.join("levels/room.toml"), "format = \"voxcade level 1\"\nsize = [580, 340, 40]\n\n[[thing]]\nname = \"machine\"\nmodel = \"machine.vvx\"\nat = [290, 170, 1]\n\n[[place]]\nname = \"start\"\nat = [290, 156, 1]\n").unwrap();
+            dir
+        };
+        let (dir, plain_dir) = (game_of("big-figure", &text), game_of("big-figure-plain", &plain));
+        let mut halted = None;
+        let loaded = timed(&mut || halted = Some(crate::session::Session::<crate::Voxcade>::load(&dir).unwrap().game.halted().is_none()));
+        let loaded_plain = timed(&mut || drop(crate::session::Session::<crate::Voxcade>::load(&plain_dir).unwrap()));
+        assert_eq!(halted, Some(true));
+        println!("a figure of {} parts, {} voxels: read in {read:.1} ms, its game loaded in {loaded:.1} ms; the case alone read in {read_plain:.1} ms, loaded in {loaded_plain:.1} ms", model.parts.len(), model.frames[0].len());
+        assert!(read < 20.0 * read_plain && loaded < 20.0 * loaded_plain, "read in {read:.1} ms, loaded in {loaded:.1} ms; the case alone read in {read_plain:.1} ms, loaded in {loaded_plain:.1} ms");
     }
 
     /// Parents and joints set in the file win: a parent named hangs the
