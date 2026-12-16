@@ -1,28 +1,67 @@
-//! The main area: the red line of what is wrong over the one thing open,
-//! a file (its name and buttons above it: SAVED, FIND, RENAME, DELETE,
-//! EDIT, TEXT, PLAY SONG, PLAY SCENARIO), a picture, HELP or the game.
+//! The main area: the one thing open, a file (its name and buttons above
+//! it: SAVED, FIND, RENAME, DELETE, EDIT, TEXT, PLAY SONG, PLAY SCENARIO),
+//! a picture, HELP or the game, and what is wrong at its foot (over the
+//! game played, on top).
 
 use super::*;
 
 impl Shell {
-    /// The main area: the red line of what is wrong with the game, over the
-    /// open file (or the game, HELP, nothing).
+    /// The main area: the open file (or the game, HELP, nothing) and the
+    /// red line of what is wrong with the game.
     pub(super) fn main(&mut self, ui: &mut egui::Ui) {
-        if let Some((said, copy)) = self.game_error() {
-            let at = crate::ide::play::line_of(&copy).filter(|(file, _)| self.files.has(file));
-            let (go, show) = game_error_row(ui, &said, &copy, at.is_some());
-            if let Some(plain) = crate::ide::play::plain_words(&copy) {
-                ui.label(RichText::new(plain).color(QUIET));
+        let error = self.game_error();
+        let at = error.as_ref().and_then(|(_, copy)| crate::ide::play::line_of(copy).filter(|(file, _)| self.files.has(file)));
+        let (mut go, mut show) = (false, false);
+        if self.stage.as_ref().is_some_and(|s| s.shown) {
+            // The game played: the red line over it, as ever.
+            if let Some((said, copy)) = &error {
+                (go, show) = game_error_row(ui, said, copy, at.is_some());
+                if let Some(plain) = crate::ide::play::plain_words(copy) {
+                    ui.add(egui::Label::new(RichText::new(plain).color(QUIET)).truncate());
+                }
+                ui.add_space(8.0);
             }
-            ui.add_space(8.0);
-            if show {
-                self.show_output();
-            }
-            if let (true, Some((file, line))) = (go, at) {
-                self.show_at(&file, line);
+        } else {
+            // Over a file, HELP or a picture what is wrong lies at the foot,
+            // one line each: as it comes and goes what is open only grows
+            // or shrinks at its bottom, nothing above moves (a click landed
+            // a line or two off when it stood on top).
+            let mistake = self.text_mistake();
+            if error.is_some() || mistake.is_some() {
+                egui::Panel::bottom("what is wrong").frame(egui::Frame::new().inner_margin(egui::Margin { left: 0, right: 0, top: 8, bottom: 4 })).show(ui, |ui| {
+                    if let Some((shown, copy)) = &mistake {
+                        error_line(ui, shown, copy);
+                    }
+                    if let Some((said, copy)) = &error {
+                        (go, show) = game_error_row(ui, said, copy, at.is_some());
+                        if let Some(plain) = crate::ide::play::plain_words(copy) {
+                            ui.add(egui::Label::new(RichText::new(plain).color(QUIET)).truncate());
+                        }
+                    }
+                });
             }
         }
+        if show {
+            self.show_output();
+        }
+        if let (true, Some((file, line))) = (go, at) {
+            self.show_at(&file, line);
+        }
         self.main_area(ui);
+    }
+
+    /// The open text's own mistake as it is shown ("LINE n: why") and as
+    /// it is copied (with the file's name, to stand alone when pasted),
+    /// when the main area shows that text.
+    fn text_mistake(&mut self) -> Option<(String, String)> {
+        if self.help || self.outside.is_some() || self.sound.builtin.is_some() {
+            return None;
+        }
+        let path = self.memory.open.clone()?;
+        let Some(Shown::Code(buffer)) = &mut self.shown else { return None };
+        buffer.code.check();
+        let (line, why) = buffer.code.error.as_ref()?;
+        Some(if *line > 0 { (format!("LINE {line}: {why}"), format!("{path} line {line}: {why}")) } else { (why.clone(), format!("{path}: {why}")) })
     }
 
     /// The main area: the open file.
@@ -309,15 +348,10 @@ impl Shell {
                 ui.label(RichText::new("RESTORED FROM THE JOURNAL").color(QUIET));
                 ui.add_space(8.0);
             }
-            if let Some((line, why)) = &buffer.code.error {
-                // Copied with the file's name, to stand alone when pasted.
-                let (shown, copy) = if *line > 0 { (format!("LINE {line}: {why}"), format!("{path} line {line}: {why}")) } else { (why.clone(), format!("{path}: {why}")) };
-                error_row(ui, &shown, &copy);
-                ui.add_space(8.0);
-            }
+            // (Its own mistake lies at the foot of the main area: `main`.)
             // Where the game played stopped, if in this file: its line
-            // marked until the game takes the file anew (the red line over the
-            // main area says why).
+            // marked until the game takes the file anew (the red line at the
+            // main area's foot says why).
             let trouble = self.stage.as_ref().and_then(|s| s.trouble.as_deref());
             let stopped = trouble.and_then(|t| crate::ide::play::line_of(t).filter(|(file, _)| *file == path).map(|(file, line)| (file, line, t)));
             buffer.code.stopped = stopped.as_ref().map(|(_, line, _)| *line);

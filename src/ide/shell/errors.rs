@@ -1,4 +1,4 @@
-//! What is wrong, said: the red line over the main area (the game
+//! What is wrong, said: the red line at the main area's foot (the game
 //! stopped, a file that would not load, a game that would not start),
 //! OUTPUT's lines from the game, a mistake in red with COPY, and the
 //! errors as the agent reads them.
@@ -144,26 +144,40 @@ pub(super) fn error_row(ui: &mut egui::Ui, shown: &str, copy: &str) {
     });
 }
 
-/// The red line of what is wrong with the game: the message in the room
-/// left of the buttons, breaking into lines there (a long one cannot push
-/// them out of the window), TO THE LINE if `line`, SHOW and COPY at the
-/// right end. Whether TO THE LINE and SHOW were pressed.
+/// A mistake in red on one line with COPY at its right end, cut with "…"
+/// where it is longer than the room (the whole on hover).
+pub(super) fn error_line(ui: &mut egui::Ui, shown: &str, copy: &str) {
+    egui::Sides::new().spacing(14.0).shrink_left().truncate().show(
+        ui,
+        |ui| {
+            ui.label(RichText::new(shown).color(ERROR)).on_hover_text(shown);
+        },
+        |ui| {
+            ui.add_space(16.0);
+            copy_button(ui, copy);
+        },
+    );
+}
+
+/// The red line of what is wrong with the game: the message on one line left of the buttons, cut with "…" where it is longer
+/// than the room (the whole on hover, and in OUTPUT), TO THE LINE if
+/// `line`, SHOW and COPY at the right end. Whether TO THE LINE and SHOW
+/// were pressed.
 pub(super) fn game_error_row(ui: &mut egui::Ui, shown: &str, copy: &str, line: bool) -> (bool, bool) {
     let (mut go, mut show) = (false, false);
-    ui.horizontal_top(|ui| {
-        let room = (ui.available_width() - if line { 290.0 } else { 170.0 }).max(120.0);
-        ui.allocate_ui_with_layout(egui::vec2(room, 0.0), egui::Layout::top_down(egui::Align::Min), |ui| {
-            ui.set_max_width(room);
-            ui.add(egui::Label::new(RichText::new(shown).color(ERROR)).wrap());
-        });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+    egui::Sides::new().spacing(14.0).shrink_left().truncate().show(
+        ui,
+        |ui| {
+            ui.label(RichText::new(shown).color(ERROR)).on_hover_text(shown);
+        },
+        |ui| {
             ui.add_space(16.0);
             copy_button(ui, copy);
             show = ui.small_button("SHOW").on_hover_text("Shows OUTPUT below, where the whole message is.").clicked();
             if line {
                 go = ui.small_button("TO THE LINE").on_hover_text("Opens the file at the line the message names.").clicked();
             }
-        });
-    });
+        },
+    );
     (go, show)
 }

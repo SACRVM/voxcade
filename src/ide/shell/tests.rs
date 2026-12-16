@@ -1705,6 +1705,49 @@ fn the_games_error_shows_over_whatever_is_open() {
     assert!(!says(&drawn_text(&ctx, &mut shell, vec![]), "TO THE LINE"));
 }
 
+/// The text and HELP's FILTER stay where they are as the text's own
+/// mistake and the game's red line come and go (at the main area's foot):
+/// a click lands on the line it was aimed at (the text moved two lines
+/// once).
+#[test]
+fn the_text_stays_put_as_mistakes_come_and_go() {
+    let (dir, memory) = bare_game("stays-put");
+    std::fs::write(dir.join("main.lua"), "-- the top line\nfunction on_tick() end\n").unwrap();
+    let mut shell = shell_on(&dir, &memory);
+    let ctx = egui::Context::default();
+    // The top of the text drawn that begins so, the rightmost such (the
+    // list's own FILTER lies left of HELP's).
+    let top = |shell: &mut Shell, begins: &str| -> f32 {
+        let time = ctx.input(|i| i.time) + 0.1;
+        let raw = egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0, 720.0))), time: Some(time), ..Default::default() };
+        let out = ctx.run_ui(raw, |ui| shell.ui(ui));
+        let found = out.shapes.iter().filter_map(|c| match &c.shape {
+            egui::Shape::Text(t) if t.galley.text().starts_with(begins) => Some((t.pos.x, t.pos.y + t.galley.rect.min.y)),
+            _ => None,
+        });
+        found.max_by(|a, b| a.0.total_cmp(&b.0)).unwrap_or_else(|| panic!("no text beginning {begins:?}")).1
+    };
+    shell.open("main.lua");
+    frame(&ctx, &mut shell);
+    frame(&ctx, &mut shell);
+    let calm = top(&mut shell, "-- the top line");
+    type_into_text(&ctx, &mut shell, "function (");
+    assert!(buffer(&shell).code.error.is_some(), "Lua cannot read it");
+    let line = drawn_text(&ctx, &mut shell, vec![]).into_iter().find(|(t, _)| t.starts_with("LINE 3")).expect("the text's own mistake").1;
+    assert!(line.y > 600.0, "at the main area's foot: {line:?}");
+    assert_eq!(top(&mut shell, "-- the top line"), calm, "under the text's own mistake");
+    shell.wont_start("main.lua:3: unexpected symbol near '('".into());
+    frame(&ctx, &mut shell);
+    let red = drawn_text(&ctx, &mut shell, vec![]).into_iter().find(|(t, _)| t.starts_with("THE GAME WOULD NOT START")).expect("the red line").1;
+    assert!(red.y > 600.0, "at the main area's foot: {red:?}");
+    assert_eq!(top(&mut shell, "-- the top line"), calm, "under the game's red line too");
+    shell.start_mended();
+    shell.help = true;
+    let filter = top(&mut shell, "FILTER");
+    shell.wont_start("main.lua:3: unexpected symbol near '('".into());
+    assert_eq!(top(&mut shell, "FILTER"), filter, "HELP's FILTER under the game's red line");
+}
+
 /// BUILD says BUILDING… while it packs (the window goes on), makes the
 /// zip in the game's own folder under `builds/`, and says where, with
 /// SHOW IN FOLDER; a build that cannot says why, in red, with COPY. The
