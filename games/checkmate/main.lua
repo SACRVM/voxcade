@@ -73,6 +73,7 @@ end
 -- The puzzles: "id;rating;mate in;fen;moves" a line, # a comment.
 local PUZZLES = {}
 for line in (world:read("puzzles.txt") .. "\n"):gmatch("([^\n]*)\n") do
+  line = line:gsub("\r$", "")
   if line ~= "" and line:sub(1, 1) ~= "#" then
     local id, rating, mate, fen, moves = line:match("^([^;]+);(%d+);(%d+);([^;]+);(.+)$")
     local list = {}

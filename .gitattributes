@@ -1,2 +1,5 @@
+# Text files keep LF line ends on every system: a game's files read the
+# same everywhere (Checkmate's puzzles.txt read "\r" lines on Windows).
+* text=auto eol=lf
 # Windows batch files need CRLF line ends, whatever the checkout.
 *.bat text eol=crlf
