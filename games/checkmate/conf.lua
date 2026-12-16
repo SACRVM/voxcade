@@ -5,7 +5,7 @@
 -- tools/gen_checkmate.py.
 
 function conf(c)
-  c.voxcade = "0.8.0"   -- the Voxcade its files are for (voxcade upgrade brings an older game up to date)
+  c.voxcade = "0.7.5"   -- the Voxcade its files are for (voxcade upgrade brings an older game up to date)
   c.title = "Checkmate"
   c.languages = { "en", "de", "fr" }
   c.world.size = { 448, 448, 72 }   -- black ground, the board in its middle: 8 by 8 squares of 27 voxels

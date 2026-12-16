@@ -1,7 +1,7 @@
-//! "the level c.world.blocks names" (0.8.0): `c.world.blocks.file`
+//! "the level c.world.blocks names" (0.7.5): `c.world.blocks.file`
 //! naming a file that is not there, or one beside files in `levels/`
 //! (which are the game's levels, so it was never played), loaded before
-//! without a word; since 0.8 it is a mistake as the game loads
+//! without a word; since 0.7.5 it is a mistake as the game loads
 //! (`levels::blocks_file_mistake`). The step names the line; where the
 //! level belongs is the maker's to choose, so it changes nothing.
 
@@ -19,5 +19,5 @@ pub fn plan(dir: &Path) -> Result<Vec<String>> {
     let Some(why) = crate::levels::blocks_file_mistake(&files, &cfg.world) else { return Ok(Vec::new()) };
     let conf = std::fs::read_to_string(dir.join("conf.lua")).unwrap_or_default();
     let at = conf.lines().position(|l| l.split("--").next().unwrap_or("").contains("world.blocks")).map_or("conf.lua".to_string(), |n| format!("conf.lua:{}", n + 1));
-    Ok(vec![format!("{at}: {why}"), "this was taken without a word before Voxcade 0.8, which does not load the game so; nothing here is changed".into()])
+    Ok(vec![format!("{at}: {why}"), "this was taken without a word before Voxcade 0.7.5, which does not load the game so; nothing here is changed".into()])
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 /// What the step says of a game whose camera looks across a corner
-/// (`c.camera.yaw` off the quarter turns, 45): since Voxcade 0.8 a thing
+/// (`c.camera.yaw` off the quarter turns, 45): since Voxcade 0.7.5 a thing
 /// whose way nothing states rests facing the camera (its model the quarter
 /// turn clockwise of that), where it faced south before, and `c.camera.hold`
 /// is measured along the screen, not the world's x and y. Nothing for a

@@ -2,7 +2,7 @@ use super::*;
 
 /// What the step says of a game's blocks with several frames
 /// (`blocks/NAME.vvx`): a level of blocks showed only a block's first
-/// frame; since Voxcade 0.8 its frames are its variants, shown cell by
+/// frame; since Voxcade 0.7.5 its frames are its variants, shown cell by
 /// cell (as its `weights` say, all alike unless said), so those cells
 /// change. Each file and how to keep the old look; nothing changed.
 pub fn plan(dir: &Path) -> Result<Vec<String>> {
@@ -19,7 +19,7 @@ pub fn plan(dir: &Path) -> Result<Vec<String>> {
         }
     }
     if !out.is_empty() {
-        out.push("a block's frames are its variants since Voxcade 0.8; nothing here is changed".into());
+        out.push("a block's frames are its variants since Voxcade 0.7.5; nothing here is changed".into());
     }
     Ok(out)
 }

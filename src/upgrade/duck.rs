@@ -1,5 +1,5 @@
-//! "ducking asked for" (0.8.0): an instrument ducks under a sidechain only
-//! where it says `duck=` (unset 0 since 0.8.0, b62b1c6; it was 1). Before,
+//! "ducking asked for" (0.7.5): an instrument ducks under a sidechain only
+//! where it says `duck=` (unset 0 since 0.7.5, b62b1c6; it was 1). Before,
 //! one instrument with `sidechain=` ducked every other instrument of its
 //! song that did not say `duck=`. For each song (`.mml`, a studio too)
 //! with an instrument whose `sidechain=` is above 0, the step writes
@@ -9,7 +9,7 @@
 
 use super::*;
 
-const NOW: &str = "an instrument ducks under a sidechain only where it says duck= since Voxcade 0.8.0 (unset, it was 1 and ducked fully): duck=1 written on the instruments that ducked, so each song pumps as before; take it out where an instrument should not";
+const NOW: &str = "an instrument ducks under a sidechain only where it says duck= since Voxcade 0.7.5 (unset, it was 1 and ducked fully): duck=1 written on the instruments that ducked, so each song pumps as before; take it out where an instrument should not";
 
 /// A song's file changed: its text before and after, and what is said.
 struct Change {

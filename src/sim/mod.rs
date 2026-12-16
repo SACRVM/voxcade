@@ -695,7 +695,7 @@ impl Sim {
     /// The way towards the camera on the ground, which a thing whose way
     /// nothing states rests facing, in a level whose file turns the camera
     /// (`[camera] yaw`) or a game whose camera looks across a corner
-    /// (`c.camera.yaw` off the quarter turns: 45, Voxcade 0.8); None
+    /// (`c.camera.yaw` off the quarter turns: 45, Voxcade 0.7.5); None
     /// elsewhere: such a thing faces south as it always did (towards the
     /// camera at the yaw 0).
     pub fn rest_way(&self) -> Option<Vec3> {

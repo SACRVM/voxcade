@@ -222,7 +222,7 @@ mod tests {
         upgrade(&dir, false).unwrap();
         assert_eq!(
             std::fs::read_to_string(dir.join("conf.lua")).unwrap(),
-            "function conf(c)\n  c.voxcade = \"0.8.0\"\n  c.light.sky = \"#0f121a\"   -- night\n  c.light = { sun_color = \"#ffffff\", fog_color = { 0, 0, 0 } }\n  c.effects.outline_color = DARK\n  c.title_screen.logo_colors = { \"#f0e8d0\", \"#c8181a\" }\n  c.icons.heart = { rows = { \"R\" }, colors = { R = { 214, 36, 44 } } }\nend\n"
+            "function conf(c)\n  c.voxcade = \"0.7.5\"\n  c.light.sky = \"#0f121a\"   -- night\n  c.light = { sun_color = \"#ffffff\", fog_color = { 0, 0, 0 } }\n  c.effects.outline_color = DARK\n  c.title_screen.logo_colors = { \"#f0e8d0\", \"#c8181a\" }\n  c.icons.heart = { rows = { \"R\" }, colors = { R = { 214, 36, 44 } } }\nend\n"
         );
         assert_eq!(std::fs::read_to_string(dir.join("levels/hall.toml")).unwrap(), "format = \"voxcade level 1\"\nsize = [32, 32, 16]\n\n[light]\nsky = \"#20304a\"   # dusk\nsun_color = [0, 0, 0]\n");
         // What is left is only said: the game opens once nothing else is.

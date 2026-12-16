@@ -62,7 +62,7 @@ Besides FIRST GAME, NEW offers EMPTY, JUMP & RUN, SHOOTER and ACTION RPG.
 The rest of this page is for those who want to build Voxcade from source
 or to see how it is made.
 
-> **Status: early, and in use.** Version 0.8, for Windows and Linux (macOS
+> **Status: early, and in use.** Version 0.7.5, for Windows and Linux (macOS
 > builds from source). Seven games come with it, five templates to begin
 > new ones from, a launcher, the IDE. The Lua API may still change before
 > 1.0. Where it is going: [docs/concept.md](docs/concept.md) and
@@ -164,13 +164,13 @@ ask, and the IDE's settings leave the whole console out.
 
 A game is a folder: `conf.lua` sets it up, `main.lua` is its rules,
 `.vvx` models beside them (Voxcade's own, text). `conf.lua` says which
-Voxcade the game is for (`c.voxcade = "0.8.0"`); a game made for an older
+Voxcade the game is for (`c.voxcade = "0.7.5"`); a game made for an older
 one is brought up to date with `voxcade upgrade <game>`.
 
 ```lua
 -- conf.lua
 function conf(c)
-  c.voxcade = "0.8.0"                    -- the Voxcade it is for
+  c.voxcade = "0.7.5"                    -- the Voxcade it is for
   c.title = "Walk"
   c.world.size = { 128, 128, 16 }        -- a world made in code
   c.actions = { "jump" }

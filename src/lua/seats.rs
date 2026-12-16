@@ -319,7 +319,7 @@ impl<K: Kit> LuaGame<K> {
             limit.swap(0, 1);
         }
         // A game's camera across a corner (`c.camera.yaw` off the quarter
-        // turns, Voxcade 0.8): along the screen's own axes, across and deep
+        // turns, Voxcade 0.7.5): along the screen's own axes, across and deep
         // (the world's x and y turned by the yaw), and back.
         let corner = sim.world.yaw.is_none() && sim.cfg.camera.yaw.rem_euclid(90.0) != 0.0;
         let (sin, cos) = sim.yaw_sin_cos();

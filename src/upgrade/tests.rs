@@ -51,6 +51,37 @@ fn a_game_opens_only_for_its_version() {
     std::fs::remove_dir_all(&dir).ok();
 }
 
+/// A game stating "0.8.0", the working name of 0.7.5, opens in 0.7.5 as
+/// one of its own, and `upgrade` writes that one line anew; a later
+/// version is still newer, and from 0.8 on "0.8.0" means itself again.
+#[test]
+fn a_game_stating_the_working_name_0_8_0_opens_in_0_7_5() {
+    assert_eq!(meant_by("0.8.0".into(), "0.7.5"), "0.7.5");
+    assert_eq!(meant_by("0.8.0".into(), "0.8.0"), "0.8.0");
+    assert_eq!(meant_by("0.8.0".into(), "0.8.1"), "0.8.0");
+    assert_eq!(meant_by("0.8.1".into(), "0.7.5"), "0.8.1");
+    assert_eq!(meant_by("0.7.0".into(), "0.7.5"), "0.7.0");
+    if !engine().starts_with("0.7.") {
+        return;
+    }
+    let dir = crate::scratch::Scratch::new("upgrade-working-name");
+    let conf = "function conf(c)\n  c.voxcade = \"0.8.0\"   -- the Voxcade its files are for\n  c.title = \"X\"\nend\n";
+    std::fs::write(dir.join("conf.lua"), conf).unwrap();
+    std::fs::write(dir.join("main.lua"), "function on_tick() end\n").unwrap();
+    opens(&dir).unwrap();
+    assert!(matches!(standing(&dir).unwrap(), Standing::Current));
+    let said = upgrade(&dir, false).unwrap();
+    assert!(said.iter().any(|l| l.contains(&format!("says c.voxcade = \"{}\"", engine()))), "{said:?}");
+    assert_eq!(std::fs::read_to_string(dir.join("conf.lua")).unwrap(), conf.replace("0.8.0", engine()));
+    assert_eq!(std::fs::read_to_string(dir.join("main.lua")).unwrap(), "function on_tick() end\n");
+    assert!(upgrade(&dir, false).unwrap().join("\n").contains("nothing to do"));
+    for newer in ["0.8.1", "0.9.0"] {
+        std::fs::write(dir.join("conf.lua"), conf.replace("0.8.0", newer)).unwrap();
+        assert!(matches!(standing(&dir).unwrap(), Standing::Newer { .. }), "{newer}");
+        assert!(opens(&dir).unwrap_err().to_string().contains(&format!("made with Voxcade {newer}")), "{newer}");
+    }
+}
+
 /// Every game and template here is for this Voxcade.
 #[test]
 fn the_games_here_open() {

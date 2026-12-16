@@ -12,7 +12,7 @@
 -- per second, times in ticks (60 a second).
 
 function conf(c)
-  c.voxcade = "0.8.0"   -- the Voxcade version these files are for
+  c.voxcade = "0.7.5"   -- the Voxcade version these files are for
   c.title = "My Game"
   c.kit = "rpg"
   c.players = 4                                   -- up to four players

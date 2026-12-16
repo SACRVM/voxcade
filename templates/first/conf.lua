@@ -3,7 +3,7 @@
 -- Save while the game runs and most settings change at once; the kit,
 -- the level and the player change after a restart (F5).
 function conf(c)
-  c.voxcade = "0.8.0"   -- the Voxcade version these files are for
+  c.voxcade = "0.7.5"   -- the Voxcade version these files are for
   c.title = "My Game"   -- the game's name
   c.kit = "platformer"  -- the jump & run kit: it runs, jumps and climbs the hero
 

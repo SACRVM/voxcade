@@ -10,7 +10,7 @@
 -- Lengths are voxels (the heroes 32 tall, blocks 16 each way), speeds
 -- voxels a second, times ticks (60 a second).
 function conf(c)
-  c.voxcade = "0.8.0"   -- the Voxcade its files are for
+  c.voxcade = "0.7.5"   -- the Voxcade its files are for
   c.title = "Warriors of Vox"
   c.languages = { "en", "de", "fr" }
   c.kit = "rpg"

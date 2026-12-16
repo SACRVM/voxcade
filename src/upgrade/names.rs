@@ -311,7 +311,7 @@ end
         assert_eq!(
             std::fs::read_to_string(dir.join("conf.lua")).unwrap(),
             "function conf(c)
-  c.voxcade = \"0.8.0\"
+  c.voxcade = \"0.7.5\"
   c.kit = \"shooter\"
   c.player.landing_height = 3          -- dust from this high
   c.title_screen.logo_drip = 1       -- BLOOD bleeds

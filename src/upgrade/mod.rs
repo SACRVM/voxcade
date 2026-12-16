@@ -60,10 +60,10 @@ const STEPS: &[Step] = &[
     Step { since: "0.7.0", name: "the title's song named", plan: title_song::plan, apply: title_song::apply, left: None, joins: None },
     Step { since: "0.7.0", name: "see-through colors on the HUD", plan: see_through::plan, apply: see_through::plan, left: None, joins: None },
     Step { since: "0.7.0", name: "key and button names checked", plan: bindings::plan, apply: bindings::plan, left: None, joins: None },
-    Step { since: "0.8.0", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
-    Step { since: "0.8.0", name: "the camera across a corner", plan: corner::plan, apply: corner::plan, left: None, joins: None },
-    Step { since: "0.8.0", name: "a block's frames are its variants", plan: variants::plan, apply: variants::plan, left: None, joins: None },
-    Step { since: "0.8.0", name: "the level c.world.blocks names", plan: blocks_file::plan, apply: blocks_file::plan, left: None, joins: None },
+    Step { since: "0.7.5", name: "ducking asked for", plan: duck::plan, apply: duck::apply, left: Some(duck::left), joins: None },
+    Step { since: "0.7.5", name: "the camera across a corner", plan: corner::plan, apply: corner::plan, left: None, joins: None },
+    Step { since: "0.7.5", name: "a block's frames are its variants", plan: variants::plan, apply: variants::plan, left: None, joins: None },
+    Step { since: "0.7.5", name: "the level c.world.blocks names", plan: blocks_file::plan, apply: blocks_file::plan, left: None, joins: None },
 ];
 
 /// The steps that only say what the author should change and write nothing.
@@ -97,6 +97,22 @@ fn numbers(version: &str) -> Option<Vec<u64>> {
 
 fn older(a: &str, b: &str) -> bool {
     numbers(a) < numbers(b)
+}
+
+/// The version a game's line means: what it states, but "0.8.0" read as
+/// this engine's version while that is a 0.7.x. What is built since 0.7.0
+/// was made under the working name 0.8.0 and comes out as 0.7.5; games made
+/// with those builds (the owner's among them) state "0.8.0" and are the
+/// 0.7.5's, never a newer Voxcade's. Only a 0.7.x engine reads it so: from
+/// the real 0.8.0 on, "0.8.0" is that version again and newer than 0.7.5.
+/// `upgrade` writes such a game's line anew as this version.
+fn meant(stated: String) -> String {
+    meant_by(stated, engine())
+}
+
+fn meant_by(stated: String, engine: &str) -> String {
+    let working_name = numbers(&stated) == Some(vec![0, 8, 0]);
+    if working_name && numbers(engine).is_some_and(|e| e.starts_with(&[0, 7])) { engine.to_string() } else { stated }
 }
 
 /// Whether the folder is a Lua game (it has `conf.lua` or `main.lua`).
@@ -161,7 +177,7 @@ pub fn standing(dir: &Path) -> Result<Standing> {
     if !is_lua_game(dir) {
         return Ok(Standing::Current);
     }
-    let made = stated(dir)?;
+    let made = stated(dir)?.map(meant);
     if let Some(v) = &made
         && older(engine(), v)
     {
@@ -273,6 +289,13 @@ fn upgrade_told_keeping(dir: &Path, dry: bool, keep: &Path) -> Result<(Vec<Strin
         Standing::Newer { made } => bail!("{}: made with Voxcade {made}, this is {}: get the new version to open it", dir.display(), engine()),
         // Only the version line missing: it is written, nothing else.
         Standing::Current if stated(dir)?.is_none() => {
+            out.push(format!("{}: its files are for Voxcade {} already", dir.display(), engine()));
+            out.extend(set_version_in_file(dir, engine(), dry)?);
+            return Ok((out, false));
+        }
+        // Stating the working name of this version (`meant`): the line
+        // written as this version, nothing else.
+        Standing::Current if stated(dir)?.is_some_and(|v| meant(v.clone()) != v) => {
             out.push(format!("{}: its files are for Voxcade {} already", dir.display(), engine()));
             out.extend(set_version_in_file(dir, engine(), dry)?);
             return Ok((out, false));
@@ -507,17 +530,17 @@ mod see_through;
 /// loads now: the step names each by its line and the name meant where
 /// that is clear; it changes nothing.
 mod bindings;
-/// Step 0.8.0: an instrument ducks under a sidechain only where it says
+/// Step 0.7.5: an instrument ducks under a sidechain only where it says
 /// `duck=` (unset 0, was 1): `duck=1` written where one ducked unasked.
 mod duck;
-/// Step 0.8.0: a game's camera across a corner (`c.camera.yaw` off the
+/// Step 0.7.5: a game's camera across a corner (`c.camera.yaw` off the
 /// quarter turns): things at rest face it, the hold is the screen's;
 /// notes only.
 mod corner;
-/// Step 0.8.0: a level's block's frames are its variants, shown cell by
+/// Step 0.7.5: a level's block's frames are its variants, shown cell by
 /// cell; notes only.
 mod variants;
-/// Step 0.8.0: `c.world.blocks.file` naming no file, or a level never
+/// Step 0.7.5: `c.world.blocks.file` naming no file, or a level never
 /// played beside the files in `levels/`, is a mistake as the game loads;
 /// notes only.
 mod blocks_file;
